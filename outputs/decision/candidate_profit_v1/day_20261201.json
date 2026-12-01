@@ -1,0 +1,346 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 9,
+  "candidate_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": 1,
+      "candidate_score": -0.0033480949477171775,
+      "net_return": null,
+      "promotion_rank": 8,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603306.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": 2,
+      "candidate_score": -0.003652869450537913,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000766.SZ"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603608.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000766.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603739.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000026.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600165.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600641.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603500.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 8,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603306.SH"
+    },
+    {
+      "eligible": false,
+      "observed_bar_count": 20,
+      "promotion_rank": 9,
+      "reason": "INSUFFICIENT_OBSERVED_HISTORY",
+      "required_observed_bar_count": 21,
+      "ts_code": "600381.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 10,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000716.SZ"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261202",
+  "exit_date": "20261203",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-02T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 10,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "服装家纺",
+      "name": "天创股份",
+      "promotion_rank": 1,
+      "ts_code": "603608.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "化学制药",
+      "name": "通化金马",
+      "promotion_rank": 2,
+      "ts_code": "000766.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "化学制品",
+      "name": "蔚蓝生物",
+      "promotion_rank": 3,
+      "ts_code": "603739.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "饰品",
+      "name": "飞亚达",
+      "promotion_rank": 4,
+      "ts_code": "000026.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "化学制品",
+      "name": "宁科生物",
+      "promotion_rank": 5,
+      "ts_code": "600165.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "半导体",
+      "name": "先导基电",
+      "promotion_rank": 6,
+      "ts_code": "600641.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "轨交设备",
+      "name": "祥和实业",
+      "promotion_rank": 7,
+      "ts_code": "603500.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "华懋科技",
+      "promotion_rank": 8,
+      "ts_code": "603306.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "食品加工",
+      "name": "青海春天",
+      "promotion_rank": 9,
+      "ts_code": "600381.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "休闲食品",
+      "name": "黑芝麻",
+      "promotion_rank": 10,
+      "ts_code": "000716.SZ"
+    }
+  ],
+  "p0_file_sha256": "74a38b73c4e0d5ec6c3d533128ccc9d3ab3350282ab02a98629ba67b164d4fd7",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261201.json",
+    "sha256": "74a38b73c4e0d5ec6c3d533128ccc9d3ab3350282ab02a98629ba67b164d4fd7"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-01T11:31:31.831949+00:00",
+  "prediction_generated_at_utc": "2026-12-01T11:31:31.813550+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-01T11:39:09.766095+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603608.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000766.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "e640f3b8b3769dd748854232a9dff7ba7f1c7fb9",
+    "evidence_manifest_sha256": "a9c5aa370d5e7a88116abd330376f522bb2e4bb280ae9a82b34fa2ccfe880607",
+    "observer_run_id": 46637310673,
+    "publication_observation_sha256": "8c90640e321ce65621c0a5c55bedd6629f25242f4a0eef1b521b536cf51704b2"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0033480949477171775,
+      "industry": "汽车零部件",
+      "name": "华懋科技",
+      "promotion_rank": 8,
+      "ts_code": "603306.SH"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.003652869450537913,
+      "industry": "化学制药",
+      "name": "通化金马",
+      "promotion_rank": 2,
+      "ts_code": "000766.SZ"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.003937388495316572,
+      "industry": "饰品",
+      "name": "飞亚达",
+      "promotion_rank": 4,
+      "ts_code": "000026.SZ"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.006273591133780102,
+      "industry": "服装家纺",
+      "name": "天创股份",
+      "promotion_rank": 1,
+      "ts_code": "603608.SH"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.008811281576148852,
+      "industry": "半导体",
+      "name": "先导基电",
+      "promotion_rank": 6,
+      "ts_code": "600641.SH"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.015205857765697986,
+      "industry": "化学制品",
+      "name": "蔚蓝生物",
+      "promotion_rank": 3,
+      "ts_code": "603739.SH"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.01772686344726168,
+      "industry": "轨交设备",
+      "name": "祥和实业",
+      "promotion_rank": 7,
+      "ts_code": "603500.SH"
+    },
+    {
+      "candidate_rank": 8,
+      "candidate_score": -0.027093054449306285,
+      "industry": "休闲食品",
+      "name": "黑芝麻",
+      "promotion_rank": 10,
+      "ts_code": "000716.SZ"
+    },
+    {
+      "candidate_rank": 9,
+      "candidate_score": -0.031110353350248414,
+      "industry": "化学制品",
+      "name": "宁科生物",
+      "promotion_rank": 5,
+      "ts_code": "600165.SH"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261201",
+  "snapshot_file_sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261201.json",
+    "sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883"
+  },
+  "source_main_sha": "e640f3b8b3769dd748854232a9dff7ba7f1c7fb9",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
