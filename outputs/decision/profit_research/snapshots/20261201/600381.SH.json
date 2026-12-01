@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": "INSUFFICIENT_OBSERVED_HISTORY",
+    "exec_date": "20261202",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": null,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": null,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.4444444444444444,
+      "five_year_streak_runup": null,
+      "focus_pool_size": 16.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 9,
+      "ret_10d": null,
+      "ret_2d": null,
+      "ret_5d": null,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 11.0,
+      "stage_pool_share": 0.3125,
+      "volatility_20d": null,
+      "volatility_5d": null,
+      "volume_ratio": null
+    },
+    "frozen_at": "2026-12-01T11:31:31.831949+00:00",
+    "industry": "食品加工",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "青海春天",
+    "profit_eligible": false,
+    "profit_rank": null,
+    "promotion_rank": 9,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261203",
+    "score": null,
+    "signal_date": "20261201",
+    "ts_code": "600381.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261201.json",
+      "sha256": "74a38b73c4e0d5ec6c3d533128ccc9d3ab3350282ab02a98629ba67b164d4fd7"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261201.json",
+      "sha256": "e1eb500e2906d3bed62c354fa579dddba1ce7d862b8340806d3776dc867fc4b5"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261201.json",
+      "sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883"
+    }
+  ]
+}

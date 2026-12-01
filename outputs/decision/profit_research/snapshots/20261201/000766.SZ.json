@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261202",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.034602076124568,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": 0.006322444678609207,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.3333333333333333,
+      "five_year_streak_runup": 0.331937172774869,
+      "focus_pool_size": 16.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": -0.04861630516080773,
+      "ret_2d": 0.21027592768791625,
+      "ret_5d": 0.2172248803827752,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 11.0,
+      "stage_pool_share": 0.6875,
+      "volatility_20d": 0.07451819494299915,
+      "volatility_5d": 0.076641720260393,
+      "volume_ratio": 0.17365067614488394
+    },
+    "frozen_at": "2026-12-01T11:31:31.831949+00:00",
+    "industry": "化学制药",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "通化金马",
+    "profit_eligible": true,
+    "profit_rank": 2,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261203",
+    "score": -0.003652869450537913,
+    "signal_date": "20261201",
+    "ts_code": "000766.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261201.json",
+      "sha256": "74a38b73c4e0d5ec6c3d533128ccc9d3ab3350282ab02a98629ba67b164d4fd7"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261201.json",
+      "sha256": "e1eb500e2906d3bed62c354fa579dddba1ce7d862b8340806d3776dc867fc4b5"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261201.json",
+      "sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883"
+    }
+  ]
+}
