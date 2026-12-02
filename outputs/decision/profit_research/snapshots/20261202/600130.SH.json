@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261203",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.10101010101011,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.019830028328611915,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.45454545454545453,
+      "five_year_streak_runup": 0.21111111111111125,
+      "focus_pool_size": 7.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.2011019283746558,
+      "ret_2d": 0.21111111111111125,
+      "ret_5d": 0.3212121212121213,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.8571428571428571,
+      "volatility_20d": 0.041321724507208724,
+      "volatility_5d": 0.039486973996517204,
+      "volume_ratio": 3.015012800686285
+    },
+    "frozen_at": "2026-12-02T11:32:21.702329+00:00",
+    "industry": "消费电子",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "波导股份",
+    "profit_eligible": true,
+    "profit_rank": 3,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261204",
+    "score": -0.005966526152887259,
+    "signal_date": "20261202",
+    "ts_code": "600130.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261202.json",
+      "sha256": "2a9326e513c6d619855395503d57360afd7701e36ca54900a1a2a9d18f17be14"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261202.json",
+      "sha256": "c7346d4169838561ec0de8698efa020da641e01a246acaa35dd8576fc21f3685"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261202.json",
+      "sha256": "3d8f50b9fb25354204c73dc3e85b164d7ccdfdabdab0293c94abd4c03f340d17"
+    }
+  ]
+}

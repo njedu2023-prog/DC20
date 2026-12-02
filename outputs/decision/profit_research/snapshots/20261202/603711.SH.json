@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261203",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.973285841495985,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.0029469548133596035,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.3333333333333333,
+      "five_year_streak_runup": 0.20959843290891267,
+      "focus_pool_size": 7.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 5,
+      "ret_10d": 0.1875,
+      "ret_2d": 0.20959843290891267,
+      "ret_5d": 0.24621594349142284,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.8571428571428571,
+      "volatility_20d": 0.03391353274311035,
+      "volatility_5d": 0.044221369257347515,
+      "volume_ratio": 2.8575579193776037
+    },
+    "frozen_at": "2026-12-02T11:32:21.702329+00:00",
+    "industry": "饮料乳品",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "香飘飘",
+    "profit_eligible": true,
+    "profit_rank": 5,
+    "promotion_rank": 5,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261204",
+    "score": -0.010717043717185779,
+    "signal_date": "20261202",
+    "ts_code": "603711.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261202.json",
+      "sha256": "2a9326e513c6d619855395503d57360afd7701e36ca54900a1a2a9d18f17be14"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261202.json",
+      "sha256": "c7346d4169838561ec0de8698efa020da641e01a246acaa35dd8576fc21f3685"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261202.json",
+      "sha256": "3d8f50b9fb25354204c73dc3e85b164d7ccdfdabdab0293c94abd4c03f340d17"
+    }
+  ]
+}
