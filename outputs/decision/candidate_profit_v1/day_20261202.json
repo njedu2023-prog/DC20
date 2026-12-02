@@ -1,0 +1,279 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 7,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": -0.0036780855024808002,
+      "net_return": null,
+      "promotion_rank": 6,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000525.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.004480254639826353,
+      "net_return": null,
+      "promotion_rank": 3,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "600980.SH"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000716.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600130.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600980.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000544.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603711.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000525.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600505.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261203",
+  "exit_date": "20261204",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-03T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 7,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "休闲食品",
+      "name": "黑芝麻",
+      "promotion_rank": 1,
+      "ts_code": "000716.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "消费电子",
+      "name": "波导股份",
+      "promotion_rank": 2,
+      "ts_code": "600130.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "专用设备",
+      "name": "北矿科技",
+      "promotion_rank": 3,
+      "ts_code": "600980.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "环境治理",
+      "name": "中原环保",
+      "promotion_rank": 4,
+      "ts_code": "000544.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "饮料乳品",
+      "name": "香飘飘",
+      "promotion_rank": 5,
+      "ts_code": "603711.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "农化制品",
+      "name": "红太阳",
+      "promotion_rank": 6,
+      "ts_code": "000525.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "电力",
+      "name": "西昌电力",
+      "promotion_rank": 7,
+      "ts_code": "600505.SH"
+    }
+  ],
+  "p0_file_sha256": "2a9326e513c6d619855395503d57360afd7701e36ca54900a1a2a9d18f17be14",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261202.json",
+    "sha256": "2a9326e513c6d619855395503d57360afd7701e36ca54900a1a2a9d18f17be14"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-02T11:32:21.702329+00:00",
+  "prediction_generated_at_utc": "2026-12-02T11:32:21.683848+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-02T11:40:05.558948+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000716.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "600130.SH"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "89d216e58f2a5e301a2643ee3c87669afba96758",
+    "evidence_manifest_sha256": "d6e1aba98e76fc40a84ede903a3ca21ccc2642a0f766e350393510bcf1b5442e",
+    "observer_run_id": 46872251883,
+    "publication_observation_sha256": "9d0d7268f3d5ce3afdf2d58a3b4c425a19619b08b09a0d3cef5694abdb4f5b79"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0036780855024808002,
+      "industry": "农化制品",
+      "name": "红太阳",
+      "promotion_rank": 6,
+      "ts_code": "000525.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.004480254639826353,
+      "industry": "专用设备",
+      "name": "北矿科技",
+      "promotion_rank": 3,
+      "ts_code": "600980.SH"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.005966526152887259,
+      "industry": "消费电子",
+      "name": "波导股份",
+      "promotion_rank": 2,
+      "ts_code": "600130.SH"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.007886688895548027,
+      "industry": "电力",
+      "name": "西昌电力",
+      "promotion_rank": 7,
+      "ts_code": "600505.SH"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.010717043717185779,
+      "industry": "饮料乳品",
+      "name": "香飘飘",
+      "promotion_rank": 5,
+      "ts_code": "603711.SH"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.012371005342157548,
+      "industry": "休闲食品",
+      "name": "黑芝麻",
+      "promotion_rank": 1,
+      "ts_code": "000716.SZ"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.0170856546451171,
+      "industry": "环境治理",
+      "name": "中原环保",
+      "promotion_rank": 4,
+      "ts_code": "000544.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261202",
+  "snapshot_file_sha256": "3d8f50b9fb25354204c73dc3e85b164d7ccdfdabdab0293c94abd4c03f340d17",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261202.json",
+    "sha256": "3d8f50b9fb25354204c73dc3e85b164d7ccdfdabdab0293c94abd4c03f340d17"
+  },
+  "source_main_sha": "89d216e58f2a5e301a2643ee3c87669afba96758",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
