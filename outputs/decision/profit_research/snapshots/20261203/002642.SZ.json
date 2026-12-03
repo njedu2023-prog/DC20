@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261204",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.043668122270745,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": 0.032738095238095344,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.3,
+      "five_year_streak_runup": 0.21037463976945237,
+      "focus_pool_size": 12.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 7,
+      "ret_10d": 0.9090909090909092,
+      "ret_2d": 0.21037463976945237,
+      "ret_5d": 0.5126050420168067,
+      "stage2_pool_size": 11.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.9166666666666666,
+      "volatility_20d": 0.05359686076854207,
+      "volatility_5d": 0.026948246999059483,
+      "volume_ratio": 0.8771234195288786
+    },
+    "frozen_at": "2026-12-03T11:29:45.582458+00:00",
+    "industry": "IT服务Ⅱ",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "荣联科技",
+    "profit_eligible": true,
+    "profit_rank": 1,
+    "promotion_rank": 7,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261207",
+    "score": 0.0029165812236747937,
+    "signal_date": "20261203",
+    "ts_code": "002642.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261203.json",
+      "sha256": "5b940e0a5e9666c8bf0df59069ad0f19389ddfe2105d285e51ecf5685b17fa4b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261203.json",
+      "sha256": "cd9a6df41673c1d70598f4d39b0bad2b4ef35270f26760ff87bb7e6a1dbe6a3d"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261203.json",
+      "sha256": "6d55747b1048a24d440854f58a507cd45a8499cbae4b5155669a6816a0b69abd"
+    }
+  ]
+}

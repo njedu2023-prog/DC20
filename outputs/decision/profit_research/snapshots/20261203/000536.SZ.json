@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261204",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.0609756097561,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": -0.03870967741935483,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.5789473684210527,
+      "five_year_streak_runup": 0.21140939597315422,
+      "focus_pool_size": 12.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.15335463258785942,
+      "ret_2d": 0.21140939597315422,
+      "ret_5d": 0.29856115107913683,
+      "stage2_pool_size": 11.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.9166666666666666,
+      "volatility_20d": 0.04565681157315961,
+      "volatility_5d": 0.05429920748623044,
+      "volume_ratio": 1.1040786525086612
+    },
+    "frozen_at": "2026-12-03T11:29:45.582458+00:00",
+    "industry": "光学光电",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "华映科技",
+    "profit_eligible": true,
+    "profit_rank": 8,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261207",
+    "score": -0.010666169453738952,
+    "signal_date": "20261203",
+    "ts_code": "000536.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261203.json",
+      "sha256": "5b940e0a5e9666c8bf0df59069ad0f19389ddfe2105d285e51ecf5685b17fa4b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261203.json",
+      "sha256": "cd9a6df41673c1d70598f4d39b0bad2b4ef35270f26760ff87bb7e6a1dbe6a3d"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261203.json",
+      "sha256": "6d55747b1048a24d440854f58a507cd45a8499cbae4b5155669a6816a0b69abd"
+    }
+  ]
+}

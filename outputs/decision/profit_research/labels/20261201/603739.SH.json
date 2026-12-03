@@ -1,0 +1,118 @@
+{
+  "actual_execution_claimed": false,
+  "actual_exit_date": "20261203",
+  "as_of_date": "20261203",
+  "basis": "COUNTERFACTUAL_NATIVE_POLICY",
+  "collector_test_only": false,
+  "entry_observation": {
+    "auction_request_receipt_observed": true,
+    "auction_trade_observed": true,
+    "capacity_reason": "PRICE_VOLUME_AMOUNT_UNIT_CONFLICT",
+    "daily_open_cent_match": true,
+    "entry_price": 13.28,
+    "entry_price_source": "TUSHARE_STK_AUCTION",
+    "entry_qualification_status": "CANONICAL_PRICE_OBSERVED",
+    "reported_auction_amount": 21558221.0,
+    "t_opening_limit_up_observed": false
+  },
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "label_available_date": "20261203",
+  "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "net_return": -0.027090361445783192,
+  "proxy_fill": 1,
+  "raw_provider_data_public": false,
+  "request_receipts": [
+    {
+      "api": "daily",
+      "date": "20261202",
+      "fetched_at": "2026-12-03T11:47:56.996566+00:00",
+      "response_sha256": "d27e53e634ed6bd232aff333b9f42e6439a467d6cc27b9991f71a6a21b153d47",
+      "ts_code": "603739.SH"
+    },
+    {
+      "api": "stk_limit",
+      "date": "20261202",
+      "fetched_at": "2026-12-03T11:47:58.539344+00:00",
+      "response_sha256": "8e215b4bb1034581a5f2fb00614257a76bf9701d80d8d895f9b28457f81c264a",
+      "ts_code": "603739.SH"
+    },
+    {
+      "api": "stk_auction",
+      "date": "20261202",
+      "fetched_at": "2026-12-03T11:48:00.197040+00:00",
+      "response_sha256": "76d818ac7e3daf9b873312c9554803c1a92ae29d31cd812b94d7c739020555d3",
+      "ts_code": "603739.SH"
+    },
+    {
+      "api": "daily",
+      "date": "20261203",
+      "fetched_at": "2026-12-03T11:48:01.762943+00:00",
+      "response_sha256": "6b9b0e9be96142b55fc172d66044e8991fa59e109539dd09261ffb3033dd9d08",
+      "ts_code": "603739.SH"
+    },
+    {
+      "api": "stk_limit",
+      "date": "20261203",
+      "fetched_at": "2026-12-03T11:48:03.284556+00:00",
+      "response_sha256": "77dc4dd6e05641a5f3f72cb9ee60216851232e2eb6e241f08c5695db8f52891f",
+      "ts_code": "603739.SH"
+    },
+    {
+      "api": "stk_mins",
+      "date": "20261203",
+      "fetched_at": "2026-12-03T11:48:05.250985+00:00",
+      "response_sha256": "bd823e8eba7d67c7d15c400c0b9dec202cd06384ff9f5a79b6c9c6f374a20f5f",
+      "ts_code": "603739.SH"
+    }
+  ],
+  "round_trip_cost_rate": 0.0045,
+  "schema_version": "dc20_research_counterfactual_label_v1",
+  "signal_date": "20261201",
+  "snapshot_sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883",
+  "source_bindings": [
+    {
+      "path": "data/market/raw/2026/20261202/daily.csv",
+      "sha256": "5c21388a866bf99c7be89dfd165ba81556c4f07e2877c83cef03ca7a1f0b5b6e"
+    },
+    {
+      "path": "data/market/raw/2026/20261202/stk_limit.csv",
+      "sha256": "dd5bf61e71b26f9f4c4b47db047b876e9a73a712e68640465bc46e5d6877987f"
+    },
+    {
+      "path": "data/market/raw/2026/20261203/daily.csv",
+      "sha256": "4a331bd48bff86f16ec15e5b74d1e9b7c7dfc5119b980df594cfbc3ea07df411"
+    },
+    {
+      "path": "data/market/raw/2026/20261203/stk_limit.csv",
+      "sha256": "85078bcc059eff71ad3e8549c06f67cf839036486cf4a1bcd71b14a0e6bb15ee"
+    },
+    {
+      "path": "data/market/trade_cal_sse.csv",
+      "sha256": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+    },
+    {
+      "path": "data/research/canonical_auction_price_v3/2026/20261202/stk_auction.data.json",
+      "sha256": "98c6d3f4b21d83d9d10bbb244057d5763b3a71597afa82f52bbe3de5572bc73c"
+    },
+    {
+      "path": "data/research/canonical_auction_price_v3/2026/20261202/stk_auction.meta.json",
+      "sha256": "a45ca9b3d9f1cb576efe2741bc1a2161f25881d32396ba30d87049115f880c30"
+    },
+    {
+      "path": "research_inputs/candidate_natural_forward/day_20261201.json",
+      "sha256": "aa4761568c64979c41e98aa6e0dd316e51ec2e7ab0e90579b3b6572c28745883"
+    },
+    {
+      "path": "research_inputs/minute_truth_0931/2026/20261203/603739_SH.data.json",
+      "sha256": "11030f39bf361867d13d77741d7d20d069c7c8810c1475c7a119c995fe81e368"
+    },
+    {
+      "path": "research_inputs/minute_truth_0931/2026/20261203/603739_SH.meta.json",
+      "sha256": "792ad8acca47755d7405c3e008db6f86b4bac80d421c6c285899575f9aed43b4"
+    }
+  ],
+  "source_revision": "7c4c2a2f6f3ee64263d10b47ec7f9ac08f295e0c",
+  "status": "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY",
+  "ts_code": "603739.SH"
+}
