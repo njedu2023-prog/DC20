@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261207",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.994321408290753,
+      "five_year_board_stage_delta": -0.016898939494454368,
+      "five_year_pre_streak_1d_return": 0.03045325779036845,
+      "five_year_recent_20d_rate": 0.5582184788671801,
+      "five_year_recent_60d_rate": 0.4514978943627888,
+      "five_year_stock_prior_rate": 0.3333333333333333,
+      "five_year_streak_runup": 0.3312714776632302,
+      "focus_pool_size": 9.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 1,
+      "ret_10d": 0.6843478260869567,
+      "ret_2d": 0.20986883198001238,
+      "ret_5d": 0.5085669781931466,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 3.0,
+      "stage_pool_share": 0.3333333333333333,
+      "volatility_20d": 0.05164578248822462,
+      "volatility_5d": 0.02781077620055778,
+      "volume_ratio": 0.40151683265047133
+    },
+    "frozen_at": "2026-12-04T11:30:36.664565+00:00",
+    "industry": "软件开发",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "格尔软件",
+    "profit_eligible": true,
+    "profit_rank": 1,
+    "promotion_rank": 1,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261208",
+    "score": -0.004081323407879285,
+    "signal_date": "20261204",
+    "ts_code": "603232.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261204.json",
+      "sha256": "745e4d33df5f85535b34b3e9a5e83f40a114a1993033814fbf20841634469484"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261204.json",
+      "sha256": "1dbb9a44ea7b75909359e897ab8269b743be003cb0d87f2cf11a171167987575"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261204.json",
+      "sha256": "ddcd69df535b482b003c30c2dc2de0f06ced6ad05e29e2d84e6f333e1d4e55ba"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261207",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.004312203536008,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": 0.023797960174842148,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.4375,
+      "five_year_streak_runup": 0.21015180265654676,
+      "focus_pool_size": 9.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 8,
+      "ret_10d": 0.310220852593734,
+      "ret_2d": 0.21015180265654676,
+      "ret_5d": 0.27231920199501247,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 3.0,
+      "stage_pool_share": 0.6666666666666666,
+      "volatility_20d": 0.04543966306066576,
+      "volatility_5d": 0.04156317061619512,
+      "volume_ratio": 1.9329263513494537
+    },
+    "frozen_at": "2026-12-04T11:30:36.664565+00:00",
+    "industry": "塑料",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "博菲电气",
+    "profit_eligible": true,
+    "profit_rank": 7,
+    "promotion_rank": 8,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261208",
+    "score": -0.012697069349183444,
+    "signal_date": "20261204",
+    "ts_code": "001255.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261204.json",
+      "sha256": "745e4d33df5f85535b34b3e9a5e83f40a114a1993033814fbf20841634469484"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261204.json",
+      "sha256": "1dbb9a44ea7b75909359e897ab8269b743be003cb0d87f2cf11a171167987575"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261204.json",
+      "sha256": "ddcd69df535b482b003c30c2dc2de0f06ced6ad05e29e2d84e6f333e1d4e55ba"
+    }
+  ]
+}
