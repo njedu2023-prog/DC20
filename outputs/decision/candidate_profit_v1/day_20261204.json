@@ -1,0 +1,329 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 9,
+  "candidate_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": 1,
+      "candidate_score": -0.004081323407879285,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603232.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.007297428857023356,
+      "net_return": null,
+      "promotion_rank": 4,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002226.SZ"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603232.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000555.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002268.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002226.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000536.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000545.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600198.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 8,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "001255.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 9,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603169.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261207",
+  "exit_date": "20261208",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-07T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 9,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "软件开发",
+      "name": "格尔软件",
+      "promotion_rank": 1,
+      "ts_code": "603232.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "IT服务Ⅱ",
+      "name": "神州信息",
+      "promotion_rank": 2,
+      "ts_code": "000555.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "计算机设",
+      "name": "电科网安",
+      "promotion_rank": 3,
+      "ts_code": "002268.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "化学制品",
+      "name": "江南化工",
+      "promotion_rank": 4,
+      "ts_code": "002226.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "光学光电",
+      "name": "华映科技",
+      "promotion_rank": 5,
+      "ts_code": "000536.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "化学原料",
+      "name": "金浦钛业",
+      "promotion_rank": 6,
+      "ts_code": "000545.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "通信设备",
+      "name": "大唐电信",
+      "promotion_rank": 7,
+      "ts_code": "600198.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "塑料",
+      "name": "博菲电气",
+      "promotion_rank": 8,
+      "ts_code": "001255.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "专用设备",
+      "name": "兰石重装",
+      "promotion_rank": 9,
+      "ts_code": "603169.SH"
+    }
+  ],
+  "p0_file_sha256": "745e4d33df5f85535b34b3e9a5e83f40a114a1993033814fbf20841634469484",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261204.json",
+    "sha256": "745e4d33df5f85535b34b3e9a5e83f40a114a1993033814fbf20841634469484"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-04T11:30:36.664565+00:00",
+  "prediction_generated_at_utc": "2026-12-04T11:30:36.631505+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-04T11:38:57.351389+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603232.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000555.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "63eb284f3f219abb9a31d6feca878818fe9b5931",
+    "evidence_manifest_sha256": "bbbf169ea4829f34f0ecd518ff9d80e4d6a291b4a321069cc4ab6efab7533d13",
+    "observer_run_id": 47325908211,
+    "publication_observation_sha256": "5717f59f113cf071af3c817a66c8458d8ebab1dacf3a9130ba96c5965e62325a"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.004081323407879285,
+      "industry": "软件开发",
+      "name": "格尔软件",
+      "promotion_rank": 1,
+      "ts_code": "603232.SH"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.007297428857023356,
+      "industry": "化学制品",
+      "name": "江南化工",
+      "promotion_rank": 4,
+      "ts_code": "002226.SZ"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.007602450917032082,
+      "industry": "光学光电",
+      "name": "华映科技",
+      "promotion_rank": 5,
+      "ts_code": "000536.SZ"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.0087665378751615,
+      "industry": "IT服务Ⅱ",
+      "name": "神州信息",
+      "promotion_rank": 2,
+      "ts_code": "000555.SZ"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.010806490937325131,
+      "industry": "专用设备",
+      "name": "兰石重装",
+      "promotion_rank": 9,
+      "ts_code": "603169.SH"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.011605244168192615,
+      "industry": "计算机设",
+      "name": "电科网安",
+      "promotion_rank": 3,
+      "ts_code": "002268.SZ"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.012697069349183444,
+      "industry": "塑料",
+      "name": "博菲电气",
+      "promotion_rank": 8,
+      "ts_code": "001255.SZ"
+    },
+    {
+      "candidate_rank": 8,
+      "candidate_score": -0.013300308101213106,
+      "industry": "化学原料",
+      "name": "金浦钛业",
+      "promotion_rank": 6,
+      "ts_code": "000545.SZ"
+    },
+    {
+      "candidate_rank": 9,
+      "candidate_score": -0.015470486823677236,
+      "industry": "通信设备",
+      "name": "大唐电信",
+      "promotion_rank": 7,
+      "ts_code": "600198.SH"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261204",
+  "snapshot_file_sha256": "ddcd69df535b482b003c30c2dc2de0f06ced6ad05e29e2d84e6f333e1d4e55ba",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261204.json",
+    "sha256": "ddcd69df535b482b003c30c2dc2de0f06ced6ad05e29e2d84e6f333e1d4e55ba"
+  },
+  "source_main_sha": "63eb284f3f219abb9a31d6feca878818fe9b5931",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
