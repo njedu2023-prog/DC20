@@ -1,15 +1,15 @@
 {
-  "created_at_utc": "2026-12-03T11:23:06+00:00",
+  "created_at_utc": "2026-12-04T11:23:46+00:00",
   "source": "url",
-  "source_ref": "https://raw.githubusercontent.com/njedu2023-prog/a-top10/b35397d6cc99d8dccc0d003155d8e6b476cc2bcd/outputs/decisio/pred_decisio_20261203.csv",
-  "sha256": "9d6e07d0105140bec1a172f46ddef32ea57689b62a313ae87ef54da04d8aed19",
-  "body_sha256": "9d6e07d0105140bec1a172f46ddef32ea57689b62a313ae87ef54da04d8aed19",
-  "body_bytes": 53675,
-  "resolved_commit": "b35397d6cc99d8dccc0d003155d8e6b476cc2bcd",
+  "source_ref": "https://raw.githubusercontent.com/njedu2023-prog/a-top10/38cbc99481be1d3027f9cec94ccbcd99bb56705f/outputs/decisio/pred_decisio_20261204.csv",
+  "sha256": "8654d888a9b1209ddae844ee8d9b93cb56377bb2fee043f520199346e8cebc52",
+  "body_sha256": "8654d888a9b1209ddae844ee8d9b93cb56377bb2fee043f520199346e8cebc52",
+  "body_bytes": 23713,
+  "resolved_commit": "38cbc99481be1d3027f9cec94ccbcd99bb56705f",
   "source_repository": "njedu2023-prog/a-top10",
-  "resolved_trade_date": "20261203",
+  "resolved_trade_date": "20261204",
   "csv_profile": {
-    "rows_sampled": 74,
+    "rows_sampled": 32,
     "columns": [
       "trade_date",
       "verify_date",
@@ -77,15 +77,15 @@
       "prob_final",
       "rank_v2"
     ],
-    "trade_date": "20261203",
-    "target_trade_date": "20261204",
+    "trade_date": "20261204",
+    "target_trade_date": "20261207",
     "has_intraday_fields": true,
     "missing_intraday_fields": []
   },
   "consistency": {
     "snapshot_path": "data/pred/pred_source_latest.csv",
-    "archive_path": "data/pred/archive/pred_source_20261203.csv",
+    "archive_path": "data/pred/archive/pred_source_20261204.csv",
     "has_intraday_fields": true,
-    "target_trade_date": "20261204"
+    "target_trade_date": "20261207"
   }
 }
