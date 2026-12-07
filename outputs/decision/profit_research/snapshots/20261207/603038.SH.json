@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261208",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.030627871362931,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.019759450171821236,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.3125,
+      "five_year_streak_runup": 0.21061499578770015,
+      "focus_pool_size": 8.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.39109390125847043,
+      "ret_2d": 0.21061499578770015,
+      "ret_5d": 0.22820512820512828,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 3.0,
+      "stage_pool_share": 0.625,
+      "volatility_20d": 0.05619125832490925,
+      "volatility_5d": 0.053277971159441335,
+      "volume_ratio": 0.2960223600585451
+    },
+    "frozen_at": "2026-12-07T11:33:10.336068+00:00",
+    "industry": "装修建材",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "华立股份",
+    "profit_eligible": true,
+    "profit_rank": 3,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261209",
+    "score": -0.005062585715896032,
+    "signal_date": "20261207",
+    "ts_code": "603038.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261207.json",
+      "sha256": "98a8296f122cf616fff2808ab3eb4a9f8083c2f56dabf63a534062eb6f374edc"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261207.json",
+      "sha256": "121cf3abfb2d9062e01e130bd351ad3c6ab3ac28aa0402fee1ac78e464c65b53"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261207.json",
+      "sha256": "cc224670542af6c14b067528d7a7f2669ea7da89a0b7182e9475b61ace99d2db"
+    }
+  ]
+}
