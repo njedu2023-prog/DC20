@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261209",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.935897435897438,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": -0.0840064620355413,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.5,
+      "five_year_streak_runup": 0.2098765432098766,
+      "focus_pool_size": 12.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 1,
+      "ret_10d": 0.2870544090056286,
+      "ret_2d": 0.2098765432098766,
+      "ret_5d": 0.242753623188406,
+      "stage2_pool_size": 9.0,
+      "stage3_pool_size": 3.0,
+      "stage_pool_share": 0.75,
+      "volatility_20d": 0.04672734705288182,
+      "volatility_5d": 0.07250067116866898,
+      "volume_ratio": 0.27349742696761636
+    },
+    "frozen_at": "2026-12-08T11:28:59.585100+00:00",
+    "industry": "酒店餐饮",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "西安饮食",
+    "profit_eligible": true,
+    "profit_rank": 9,
+    "promotion_rank": 1,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261210",
+    "score": -0.018463901960662662,
+    "signal_date": "20261208",
+    "ts_code": "000721.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261208.json",
+      "sha256": "848bc772504f12fb91e60e97dbc3f8a92273aba3adb830f236d16084766a1c0c"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261208.json",
+      "sha256": "f4663d587b0c45831a25768e426a242174cd5f81220ce353851c0b6b06331750"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261208.json",
+      "sha256": "2d2b3d4b78caba259592b80ce0327cc398e4b87f4f3942d408ea3b2c4a21452f"
+    }
+  ]
+}
