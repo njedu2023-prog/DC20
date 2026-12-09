@@ -1,0 +1,354 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 10,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": 0.007396039154226269,
+      "net_return": null,
+      "promotion_rank": 5,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "600467.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": 2,
+      "candidate_score": -0.0015821313032376204,
+      "net_return": null,
+      "promotion_rank": 8,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603040.SH"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000721.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002786.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603316.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "601579.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600467.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002467.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002338.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 8,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603040.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 9,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603360.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 10,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600173.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261210",
+  "exit_date": "20261211",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-10T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 10,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "酒店餐饮",
+      "name": "西安饮食",
+      "promotion_rank": 1,
+      "ts_code": "000721.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "专用设备",
+      "name": "银宝山新",
+      "promotion_rank": 2,
+      "ts_code": "002786.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "半导体",
+      "name": "诚邦股份",
+      "promotion_rank": 3,
+      "ts_code": "603316.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "非白酒",
+      "name": "会稽山",
+      "promotion_rank": 4,
+      "ts_code": "601579.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "渔业",
+      "name": "好当家",
+      "promotion_rank": 5,
+      "ts_code": "600467.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "通信服务",
+      "name": "二六三",
+      "promotion_rank": 6,
+      "ts_code": "002467.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "军工电子",
+      "name": "奥普光电",
+      "promotion_rank": 7,
+      "ts_code": "002338.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "新坐标",
+      "promotion_rank": 8,
+      "ts_code": "603040.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "农化制品",
+      "name": "百傲化学",
+      "promotion_rank": 9,
+      "ts_code": "603360.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "房地产开发",
+      "name": "卧龙新能",
+      "promotion_rank": 10,
+      "ts_code": "600173.SH"
+    }
+  ],
+  "p0_file_sha256": "d3d49ed4d55fbc7e7a4808910544625234bed0e00cd0d751f587ce8e64a48966",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261209.json",
+    "sha256": "d3d49ed4d55fbc7e7a4808910544625234bed0e00cd0d751f587ce8e64a48966"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-09T11:29:00.279322+00:00",
+  "prediction_generated_at_utc": "2026-12-09T11:29:00.256294+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-09T11:36:52.432465+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000721.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002786.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "8e507018beea2b658b1afa8d17137c3768d34442",
+    "evidence_manifest_sha256": "822e0872b8510ab6894ecaecf869a09d0c58dedd3a67ab14468b0e0d36d81620",
+    "observer_run_id": 48291868317,
+    "publication_observation_sha256": "c5bff95115d363d6401147d36bb87ecd943d4435c20e4773913af6d85ea7d436"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": 0.007396039154226269,
+      "industry": "渔业",
+      "name": "好当家",
+      "promotion_rank": 5,
+      "ts_code": "600467.SH"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.0015821313032376204,
+      "industry": "汽车零部件",
+      "name": "新坐标",
+      "promotion_rank": 8,
+      "ts_code": "603040.SH"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.004421755907692422,
+      "industry": "农化制品",
+      "name": "百傲化学",
+      "promotion_rank": 9,
+      "ts_code": "603360.SH"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.006442671059420785,
+      "industry": "军工电子",
+      "name": "奥普光电",
+      "promotion_rank": 7,
+      "ts_code": "002338.SZ"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.007100180142069918,
+      "industry": "半导体",
+      "name": "诚邦股份",
+      "promotion_rank": 3,
+      "ts_code": "603316.SH"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.009270580320638487,
+      "industry": "房地产开发",
+      "name": "卧龙新能",
+      "promotion_rank": 10,
+      "ts_code": "600173.SH"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.011063783328811777,
+      "industry": "非白酒",
+      "name": "会稽山",
+      "promotion_rank": 4,
+      "ts_code": "601579.SH"
+    },
+    {
+      "candidate_rank": 8,
+      "candidate_score": -0.01200215098188033,
+      "industry": "通信服务",
+      "name": "二六三",
+      "promotion_rank": 6,
+      "ts_code": "002467.SZ"
+    },
+    {
+      "candidate_rank": 9,
+      "candidate_score": -0.017223790535263468,
+      "industry": "专用设备",
+      "name": "银宝山新",
+      "promotion_rank": 2,
+      "ts_code": "002786.SZ"
+    },
+    {
+      "candidate_rank": 10,
+      "candidate_score": -0.017275632409360205,
+      "industry": "酒店餐饮",
+      "name": "西安饮食",
+      "promotion_rank": 1,
+      "ts_code": "000721.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261209",
+  "snapshot_file_sha256": "76c04f0c74187dd165d1d229027da2d90db0da240a18ee711799929014a6ce0b",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261209.json",
+    "sha256": "76c04f0c74187dd165d1d229027da2d90db0da240a18ee711799929014a6ce0b"
+  },
+  "source_main_sha": "8e507018beea2b658b1afa8d17137c3768d34442",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
