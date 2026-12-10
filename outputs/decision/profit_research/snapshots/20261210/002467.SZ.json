@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261211",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.059171597633132,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": -0.016431924882629012,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.5833333333333334,
+      "five_year_streak_runup": 0.33174224343675407,
+      "focus_pool_size": 11.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 3,
+      "ret_10d": 0.4307692307692308,
+      "ret_2d": 0.21041214750542303,
+      "ret_5d": 0.2710706150341686,
+      "stage2_pool_size": 7.0,
+      "stage3_pool_size": 4.0,
+      "stage_pool_share": 0.36363636363636365,
+      "volatility_20d": 0.04769059234608644,
+      "volatility_5d": 0.06051283660581293,
+      "volume_ratio": 3.3048902933962636
+    },
+    "frozen_at": "2026-12-10T11:26:39.208222+00:00",
+    "industry": "通信服务",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "二六三",
+    "profit_eligible": true,
+    "profit_rank": 7,
+    "promotion_rank": 3,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261214",
+    "score": -0.013017006008326764,
+    "signal_date": "20261210",
+    "ts_code": "002467.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261210.json",
+      "sha256": "d377b93c906be363cbdf4fb7ec391070174e2053fefb29520f2b1782b3fed135"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261210.json",
+      "sha256": "63fac54881e48506198ca9dd5e9a7024566b05861656e0ba478ed5f9d99cb602"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261210.json",
+      "sha256": "3f1d9a1a113a72c394cf260a697d40aafa701878beaeee666ef7f4298dd4ae6b"
+    }
+  ]
+}

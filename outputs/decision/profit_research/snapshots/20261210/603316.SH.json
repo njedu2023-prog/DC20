@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261211",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.973521624007068,
+      "five_year_board_stage_delta": -0.016898939494454368,
+      "five_year_pre_streak_1d_return": -0.030051813471502653,
+      "five_year_recent_20d_rate": 0.5582184788671801,
+      "five_year_recent_60d_rate": 0.4514978943627888,
+      "five_year_stock_prior_rate": 0.5,
+      "five_year_streak_runup": 0.33119658119658135,
+      "focus_pool_size": 11.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 6,
+      "ret_10d": 0.46588235294117664,
+      "ret_2d": 0.20970873786407762,
+      "ret_5d": 0.21088435374149683,
+      "stage2_pool_size": 7.0,
+      "stage3_pool_size": 4.0,
+      "stage_pool_share": 0.36363636363636365,
+      "volatility_20d": 0.05879348567991039,
+      "volatility_5d": 0.07233059491231959,
+      "volume_ratio": 5.134803302012841
+    },
+    "frozen_at": "2026-12-10T11:26:39.208222+00:00",
+    "industry": "半导体",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "诚邦股份",
+    "profit_eligible": true,
+    "profit_rank": 1,
+    "promotion_rank": 6,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261214",
+    "score": -0.007621730800253872,
+    "signal_date": "20261210",
+    "ts_code": "603316.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261210.json",
+      "sha256": "d377b93c906be363cbdf4fb7ec391070174e2053fefb29520f2b1782b3fed135"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261210.json",
+      "sha256": "63fac54881e48506198ca9dd5e9a7024566b05861656e0ba478ed5f9d99cb602"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261210.json",
+      "sha256": "3f1d9a1a113a72c394cf260a697d40aafa701878beaeee666ef7f4298dd4ae6b"
+    }
+  ]
+}

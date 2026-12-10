@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261211",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.0080064051241,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.08816482989937713,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.4,
+      "five_year_streak_runup": 0.21003963011889026,
+      "focus_pool_size": 11.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 9,
+      "ret_10d": 0.3516969995081163,
+      "ret_2d": 0.21003963011889026,
+      "ret_5d": 0.20420683610867663,
+      "stage2_pool_size": 7.0,
+      "stage3_pool_size": 4.0,
+      "stage_pool_share": 0.6363636363636364,
+      "volatility_20d": 0.051917367170353765,
+      "volatility_5d": 0.06975793289898677,
+      "volume_ratio": 0.7428134493664443
+    },
+    "frozen_at": "2026-12-10T11:26:39.208222+00:00",
+    "industry": "电机Ⅱ",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "华新精科",
+    "profit_eligible": true,
+    "profit_rank": 9,
+    "promotion_rank": 9,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261214",
+    "score": -0.017750918749684146,
+    "signal_date": "20261210",
+    "ts_code": "603370.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261210.json",
+      "sha256": "d377b93c906be363cbdf4fb7ec391070174e2053fefb29520f2b1782b3fed135"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261210.json",
+      "sha256": "63fac54881e48506198ca9dd5e9a7024566b05861656e0ba478ed5f9d99cb602"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261210.json",
+      "sha256": "3f1d9a1a113a72c394cf260a697d40aafa701878beaeee666ef7f4298dd4ae6b"
+    }
+  ]
+}
