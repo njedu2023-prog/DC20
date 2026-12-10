@@ -1,0 +1,55 @@
+name: DC20 · Refresh primary exit evidence
+on:
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ["DC2.0 · Publish Primary D List (P0)", "DC20 · Publish exact research Pages"]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '31 14 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: dc20-primary-exit-evidence
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    outputs:
+      head: ${{ steps.publish.outputs.head }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install --only-binary=:all: --require-hashes -r requirements.lock
+      - name: Collect exact sessions reached by the frozen exit policy
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+        run: |
+          test -n "$TUSHARE_TOKEN"
+          python work/primary_exit_evidence/refresh.py collect "$RUNNER_TEMP/exit-pairs.json"
+      - name: Archive new validated pairs on unchanged main
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python work/primary_exit_evidence/refresh.py publish "$RUNNER_TEMP/exit-pairs.json"
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.head != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy_dc20_pages.yml
+    with:
+      expected_head: ${{ needs.refresh.outputs.head }}
