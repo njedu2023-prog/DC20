@@ -586,7 +586,7 @@ def _context(context, run, manifest, observation):
         writer_sha = '87c2412ba43bc74d9dd002a260b5ba575e78260c536a4aa36ebfc612167e3f8e'
     elif historical:
         writer_sha = HISTORICAL_OBSERVER_WRITER_SHA
-    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):
+    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):
         writer_sha = WRITER_SHA
     else:
         writer_sha = PRE_RELIABILITY_OBSERVER_WRITER_SHA

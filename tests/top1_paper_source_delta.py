@@ -161,7 +161,7 @@ def before_rank_ledger(path, raw):
     return _restore(path, raw, _read(RANK_LEDGER), RANK_LEDGER)
 
 
-PATH_QUERIES = ('models/decision_source_surface_review_20261211_path_queries.json', 'e1834f275d8c95df1954659d89565118fa7fc0fd7f70e83c73576768d6d23c43', '38bdf88238effb3ed2bbf039ce38326603bd5177', '7f7a32cea4f041545ad1f13603bcd0d05ea6eca5')
+PATH_QUERIES = ('models/decision_source_surface_review_20261211_path_queries.json', 'c5f7d04a607c49622c6527e801deb2c29a4b7b755ac028d812bc92c161bbf5c5', '38bdf88238effb3ed2bbf039ce38326603bd5177', '7f7a32cea4f041545ad1f13603bcd0d05ea6eca5')
 
 
 def before_path_queries(path, raw):

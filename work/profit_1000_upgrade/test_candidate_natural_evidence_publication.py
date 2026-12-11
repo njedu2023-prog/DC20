@@ -345,3 +345,17 @@ from tests.test_pages_transport_source_profiles import (
     test_original_d23_observer_materials_remain_verifiable,
     test_prior_pages_continuation_pair_remains_readable,
 )
+
+
+def test_pre_path_query_real_context_retains_exact_writer():
+    root = m.ROOT / "work/profit_1000_upgrade/candidate_natural_evidence/20261210"
+    manifest = m.gh.parse_json((root / "manifest.json").read_bytes())
+    context = m.gh.parse_json((root / "context.json").read_bytes())
+    observation = m.gh.parse_json((root / manifest["native_observation"]["path"]).read_bytes())
+    assert (manifest["capture_code_sha256"], manifest["publication_verifier_sha256"]) == m.capture.PRE_PATH_QUERY_CAPTURE_CONTRACT
+    original_run = {"id": context["observer_run_id"], "head_sha": context["code_head_sha"]}
+    m._context(context, original_run, manifest, observation)
+    with pytest.raises(ValueError, match="EXACT_OBSERVER_CONTEXT_BINDING_REQUIRED"):
+        m._context({**context, "writer_sha256": m.PRE_RELIABILITY_OBSERVER_WRITER_SHA}, original_run, manifest, observation)
+    with pytest.raises(ValueError, match="PRE_PATH_QUERY_OBSERVER_DATE_CHANGED"):
+        m._observer_profile({**manifest, "signal_date": "20261211"})

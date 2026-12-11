@@ -42,7 +42,7 @@
       ]
     },
     "src/top10decision/decision/candidate_profit_publication.py": {
-      "sha256": "9327b8702246a34da066c278dd32c2d8c367a57a1665795f19e4d139edc99f3a",
+      "sha256": "0a78a33832f76063402772e46254d7db7638e93938e9524815adfe006ccf5d0d",
       "base_sha256": "4ce379cfc5251cf10f1cbbfd90b12d0b7bcd82f159b6271c7fcaba6c2e199fc8",
       "inverse": [
         [
@@ -53,7 +53,7 @@
       ]
     },
     "src/top10decision/decision/candidate_formal_shadow_summary.py": {
-      "sha256": "8c6b4a55559fad109600d483523023ab1deb54e57e2fae0ef131c4afc63638e4",
+      "sha256": "9d5b62b3808a69cb30097d43b03ad672f7a129ae0638bab7381a78bc16146aeb",
       "base_sha256": "c334bff3310550bb25b9bd5fd2e0a97b00c62ba61bb082b5948363a7c7362d38",
       "inverse": [
         [
@@ -205,7 +205,7 @@
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_statistics.py": {
-      "sha256": "9c5f82c525c78318e94e3d3a888c4bc7c537fb34d1fc733b90f277e4568df9da",
+      "sha256": "79b7ac9041e1bd8296d64e78fd5520e692f84c2c8e1444be95d7b605bdb736b8",
       "base_sha256": "debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea",
       "inverse": [
         [
@@ -342,7 +342,7 @@
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_settlement_workflow.py": {
-      "sha256": "28f39bd46778ad4b9011cf2d8777a68c2bab28f3826388eba55e858288da65c7",
+      "sha256": "5cee0a7e325050b223ee0175a19c9d95ac8fdb3cb32bea0e0b2453a35eedb037",
       "base_sha256": "ef71e37b2c9e89a7a67b1117aed1470b235e20a5a8ed42bf3bc50569f2e04e08",
       "inverse": [
         [
@@ -379,18 +379,23 @@
       ]
     },
     "work/profit_1000_upgrade/test_candidate_natural_evidence_publication.py": {
-      "sha256": "e88c3e2b9161fb4a9ca5084a93a47980979e2108ff23f4f9bcf88fb5d3989ebb",
+      "sha256": "832aa11ec4c077f6387d2e764189bc86aa81a0b77e0be4e7b7034646d7ace3f2",
       "base_sha256": "71dbfba866348596bde532e3f24689129973dac9c4b9bd095a8f376149c01fa1",
       "inverse": [
         [
           8465,
           123,
           "    assert result[\"original_p0_artifact_refetched\"] is False and result[\"bounded_request_cost\"] <= 25\n"
+        ],
+        [
+          21636,
+          1025,
+          ""
         ]
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_evidence_publication.py": {
-      "sha256": "378e894f4c07f6655022d2a3717d87c46990beef4bb31c8a38fc7a7a7d618eea",
+      "sha256": "b5a4c2e5860f366cedf8893755c0cd948d1c016f14c53192aed6bb02adf9161a",
       "base_sha256": "126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7",
       "inverse": [
         [
@@ -414,7 +419,12 @@
           ""
         ],
         [
-          64117,
+          53571,
+          297,
+          "    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):\n"
+        ],
+        [
+          64158,
           281,
           "    # Tree SHA is independently recomputed by validate_tree; ZIP bytes match its\n    # Git blob SHA. No one-HTTP-request-per-body and no fake merged HTTP body.\n    leaves = lambda t: {p: (v[\"mode\"], v[\"type\"], v[\"sha\"]) for p, v in t.items() if v[\"type\"] != \"tree\"}\n    require(not any(p.startswith(prefix) for p in parent_tree)\n        and leaves(tree) == {**leaves(parent_tree), **{p: (\"100644\", \"blob\", gh.git_blob(b)) for p, b in files.items()}},\n        \"ONLY_FRESH_SINGLE_DAY_CAPSULE_ADDITIONS_ALLOWED\")\n    parents = {str(p) for name in files for p in PurePosixPath(name).parents if str(p) != \".\"}\n    require(set(tree) == set(parent_tree) | set(files) | parents\n        and all(tree[p][\"type\"] == \"tree\" and tree[p][\"mode\"] == \"040000\" for p in parents)\n        and all(tree[p] == v for p, v in parent_tree.items() if v[\"type\"] == \"tree\" and p not in parents),\n        \"UNRELATED_OBSERVER_TREE_CHANGE\")\n"
         ]
