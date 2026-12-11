@@ -1,0 +1,63 @@
+{
+  "actual_execution_claimed": false,
+  "as_of_date": "20261211",
+  "endpoints": {
+    "daily_manifest": {
+      "bytes": 3298,
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/daily_manifest.json",
+      "sha256": "4f3fc166edf05d11acffcdce50dd0672590de382c5bdc7521ef7ee8769b64928"
+    },
+    "final_collection_receipt": {
+      "bytes": 3356,
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/collection_1/candidate_natural_outcome_sources/receipt.json",
+      "sha256": "53fd6f4ee519df1ec829b517b5c115346afa4547baca50268970151bd16efb47"
+    },
+    "final_outcomes": {
+      "bytes": 47939,
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/observation_1/candidate_natural_outcomes/day_20261211.json",
+      "sha256": "00c4d2ac2b475a2507a3f7233732dbf8f920e6bb37a3460b6f822399d6c92c25"
+    }
+  },
+  "files": [
+    {
+      "bytes": 3356,
+      "content_path": "blobs/53fd6f4ee519df1ec829b517b5c115346afa4547baca50268970151bd16efb47.bin",
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/collection_1/candidate_natural_outcome_sources/receipt.json",
+      "sha256": "53fd6f4ee519df1ec829b517b5c115346afa4547baca50268970151bd16efb47"
+    },
+    {
+      "bytes": 821,
+      "content_path": "blobs/244d281d8900ec9d7ade951650a2d391a782b771d65262c53031b3aba7846838.bin",
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/collection_1/candidate_natural_outcome_sources/source_bundle.json",
+      "sha256": "244d281d8900ec9d7ade951650a2d391a782b771d65262c53031b3aba7846838"
+    },
+    {
+      "bytes": 3298,
+      "content_path": "blobs/4f3fc166edf05d11acffcdce50dd0672590de382c5bdc7521ef7ee8769b64928.bin",
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/daily_manifest.json",
+      "sha256": "4f3fc166edf05d11acffcdce50dd0672590de382c5bdc7521ef7ee8769b64928"
+    },
+    {
+      "bytes": 47939,
+      "content_path": "blobs/00c4d2ac2b475a2507a3f7233732dbf8f920e6bb37a3460b6f822399d6c92c25.bin",
+      "origin_path": "/tmp/dc20-candidate-natural-state/20261211/20261211/observation_1/candidate_natural_outcomes/day_20261211.json",
+      "sha256": "00c4d2ac2b475a2507a3f7233732dbf8f920e6bb37a3460b6f822399d6c92c25"
+    }
+  ],
+  "natural_forward_admission_issued": false,
+  "previous_manifest_sha256": null,
+  "production_activation_allowed": false,
+  "publication_binding": {
+    "evidence_commit": "803dccdf37f073803fc607ca1937731100755c99",
+    "evidence_manifest_sha256": "af42120f00204fa13fb5f9afa737144dfab42bbb1bb6d79ca1b4044989b22586",
+    "observer_run_id": 48788515006,
+    "snapshot_file_sha256": "f3c373e2d1423bddddb538e1a028ed33b007cdef46589fabf6bd7a40fd3a0dc7"
+  },
+  "schema_version": "dc20_candidate_natural_day_journal_v1",
+  "signal_date": "20261211",
+  "snapshot_file_sha256": "f3c373e2d1423bddddb538e1a028ed33b007cdef46589fabf6bd7a40fd3a0dc7",
+  "source_authority_issued": false,
+  "state_root": "/tmp/dc20-candidate-natural-state",
+  "storage_integrity_only": true,
+  "test_only": false
+}
