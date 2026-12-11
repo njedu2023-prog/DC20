@@ -153,6 +153,7 @@ RANK_LEDGER_REHEARSAL = (
 
 
 def before_rank_ledger(path, raw):
+    raw = before_path_queries(path, raw)
     if path in _paths(RANK_LEDGER_REHEARSAL):
         raw = _restore(path, raw, _read(RANK_LEDGER_REHEARSAL), RANK_LEDGER_REHEARSAL)
     if path not in _paths(RANK_LEDGER):
@@ -170,7 +171,6 @@ def before_path_queries(path, raw):
 
 
 def before_candidate_pages_handoff(path, raw):
-    raw = before_path_queries(path, raw)
     raw = before_rank_ledger(path, raw)
     if path in _paths(PROFIT_DELIVERY_FOLLOWUP):
         raw = _restore(path, raw, _read(PROFIT_DELIVERY_FOLLOWUP), PROFIT_DELIVERY_FOLLOWUP)
