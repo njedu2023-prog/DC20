@@ -42,7 +42,7 @@
       ]
     },
     "src/top10decision/decision/candidate_profit_publication.py": {
-      "sha256": "0a78a33832f76063402772e46254d7db7638e93938e9524815adfe006ccf5d0d",
+      "sha256": "03588753b2f4b4feb1c5310badd6ff51476af9f632281e5263bbcf771ea2a736",
       "base_sha256": "4ce379cfc5251cf10f1cbbfd90b12d0b7bcd82f159b6271c7fcaba6c2e199fc8",
       "inverse": [
         [
@@ -53,7 +53,7 @@
       ]
     },
     "src/top10decision/decision/candidate_formal_shadow_summary.py": {
-      "sha256": "9d5b62b3808a69cb30097d43b03ad672f7a129ae0638bab7381a78bc16146aeb",
+      "sha256": "1d26dfb3ff5778c84c46917f5f1a34c20027683d6622f2d1a71ad70456bc4aa4",
       "base_sha256": "c334bff3310550bb25b9bd5fd2e0a97b00c62ba61bb082b5948363a7c7362d38",
       "inverse": [
         [
@@ -205,7 +205,7 @@
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_statistics.py": {
-      "sha256": "79b7ac9041e1bd8296d64e78fd5520e692f84c2c8e1444be95d7b605bdb736b8",
+      "sha256": "ea878d65d1b267582e63b6e5facf814ac16970c4412d436ea50b80511a684654",
       "base_sha256": "debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea",
       "inverse": [
         [
@@ -342,7 +342,7 @@
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_settlement_workflow.py": {
-      "sha256": "5cee0a7e325050b223ee0175a19c9d95ac8fdb3cb32bea0e0b2453a35eedb037",
+      "sha256": "f94470719d119743191c47fac6e1bce26705941747b3c681992c059d316352a7",
       "base_sha256": "ef71e37b2c9e89a7a67b1117aed1470b235e20a5a8ed42bf3bc50569f2e04e08",
       "inverse": [
         [
@@ -379,7 +379,7 @@
       ]
     },
     "work/profit_1000_upgrade/test_candidate_natural_evidence_publication.py": {
-      "sha256": "832aa11ec4c077f6387d2e764189bc86aa81a0b77e0be4e7b7034646d7ace3f2",
+      "sha256": "4d5074f2fefc551be1450ae438a09710e251e05ea8e71835bf058f9bbacd412d",
       "base_sha256": "71dbfba866348596bde532e3f24689129973dac9c4b9bd095a8f376149c01fa1",
       "inverse": [
         [
@@ -389,13 +389,13 @@
         ],
         [
           21636,
-          1025,
+          1469,
           ""
         ]
       ]
     },
     "work/profit_1000_upgrade/candidate_natural_evidence_publication.py": {
-      "sha256": "b5a4c2e5860f366cedf8893755c0cd948d1c016f14c53192aed6bb02adf9161a",
+      "sha256": "83869a4085a8989d54a356ebe6ed79b2049f15c20775d442ba00e975fde21b51",
       "base_sha256": "126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7",
       "inverse": [
         [
@@ -424,7 +424,17 @@
           "    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):\n"
         ],
         [
-          64158,
+          55521,
+          694,
+          "    if overrides and (manifest.get(\"capture_code_sha256\"), manifest.get(\"publication_verifier_sha256\")) not in (capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT, capture.D11_CAPTURE_CONTRACT, capture.PRE_RELIABILITY_CAPTURE_CONTRACT, capture.PRE_SUSPENSION_CAPTURE_CONTRACT, capture.PRE_NEXT_DAY_CAPTURE_CONTRACT, capture.PRE_HARDENING_CAPTURE_CONTRACT, capture.HISTORICAL_CAPTURE_CONTRACT, capture.PRE_BOUNDARY_CAPTURE_CONTRACT, capture.PRE_CONTINUATION_CAPTURE_CONTRACT, capture.PRE_CONTROLLED_CAPTURE_CONTRACT):\n"
+        ],
+        [
+          56779,
+          218,
+          "    expected_importer = (PRE_RANK_LEDGER_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]\n"
+        ],
+        [
+          64329,
           281,
           "    # Tree SHA is independently recomputed by validate_tree; ZIP bytes match its\n    # Git blob SHA. No one-HTTP-request-per-body and no fake merged HTTP body.\n    leaves = lambda t: {p: (v[\"mode\"], v[\"type\"], v[\"sha\"]) for p, v in t.items() if v[\"type\"] != \"tree\"}\n    require(not any(p.startswith(prefix) for p in parent_tree)\n        and leaves(tree) == {**leaves(parent_tree), **{p: (\"100644\", \"blob\", gh.git_blob(b)) for p, b in files.items()}},\n        \"ONLY_FRESH_SINGLE_DAY_CAPSULE_ADDITIONS_ALLOWED\")\n    parents = {str(p) for name in files for p in PurePosixPath(name).parents if str(p) != \".\"}\n    require(set(tree) == set(parent_tree) | set(files) | parents\n        and all(tree[p][\"type\"] == \"tree\" and tree[p][\"mode\"] == \"040000\" for p in parents)\n        and all(tree[p] == v for p, v in parent_tree.items() if v[\"type\"] == \"tree\" and p not in parents),\n        \"UNRELATED_OBSERVER_TREE_CHANGE\")\n"
         ]

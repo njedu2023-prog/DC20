@@ -359,3 +359,13 @@ def test_pre_path_query_real_context_retains_exact_writer():
         m._context({**context, "writer_sha256": m.PRE_RELIABILITY_OBSERVER_WRITER_SHA}, original_run, manifest, observation)
     with pytest.raises(ValueError, match="PRE_PATH_QUERY_OBSERVER_DATE_CHANGED"):
         m._observer_profile({**manifest, "signal_date": "20261211"})
+
+    local, _ = m.code_guard()
+    entries = {path: {"type": "blob", "mode": "100644", "sha": blob}
+               for path, blob in m.PRE_PATH_QUERY_OBSERVER_PROFILE[1].items()}
+    m.match_observer_code(entries, entries, local, manifest)
+    for path in entries:
+        mixed = deepcopy(entries)
+        mixed[path]["sha"] = "0" * 40
+        with pytest.raises(ValueError):
+            m.match_observer_code(entries, mixed, local, manifest)
