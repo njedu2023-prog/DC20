@@ -1,0 +1,318 @@
+{
+  "complete_d_feature_admission_performed": false,
+  "critical_jobs": [
+    {
+      "completed_at": "2026-12-11T11:19:49Z",
+      "conclusion": "success",
+      "id": 149937646119,
+      "name": "Build immutable promotion-only D candidate",
+      "run_id": 48771825533,
+      "started_at": "2026-12-11T11:18:30Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-11T11:20:38Z",
+      "conclusion": "success",
+      "id": 149938366786,
+      "name": "CAS publish one primary D commit",
+      "run_id": 48771825533,
+      "started_at": "2026-12-11T11:19:52Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-11T11:23:25Z",
+      "conclusion": "success",
+      "id": 149938811310,
+      "name": "Deploy exact primary D revision / deploy",
+      "run_id": 48771825533,
+      "started_at": "2026-12-11T11:20:44Z",
+      "status": "completed"
+    }
+  ],
+  "exec_date": "20261214",
+  "exit_date": "20261215",
+  "expected_p0_sha256": {
+    "receipt": "bc7267a312c6ef7e24b091edc6e6f7fddd34ab8b796193b9f5353f3cdb2aea1d",
+    "runtime_features": "0dd12d046d7b57602e9efa568b46fd1a890ecc2f2467283fe23bc413e17e4690",
+    "three_rank_csv": "185ec17337445f50d6348df9b034f19ed5443106d322a46d367d5cdf6a6dceb9",
+    "three_rank_json": "466e975f29635a84b51b6d941bbf4f98f6ed8905bf14de8581963d618661398b"
+  },
+  "future_outcomes_read": false,
+  "github_original_byte_bindings_verified": true,
+  "importer_sha256": "ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd",
+  "injected_client_for_test": false,
+  "model_predictions_computed": false,
+  "model_training_performed": false,
+  "network_calls_performed": 77,
+  "new_prediction_freeze_verified": false,
+  "observed_p0_cas_job_completed_at": "2026-12-11T11:20:38Z",
+  "original_file_count": 31,
+  "p0_native_four_file_contract_checked": true,
+  "pages_artifact": {
+    "created_at": "2026-12-11T11:22:39Z",
+    "digest": "sha256:04a79f834a4236bb5f4413cf43e2a295386c24eb703bc5664961735a4494e034",
+    "expired": false,
+    "id": 16516409075,
+    "name": "github-pages",
+    "size_in_bytes": 32756300,
+    "updated_at": "2026-12-11T11:22:39Z"
+  },
+  "pages_revision_sha256": "3be3fc55fc9c03dcebd5e9a9a55475f3f227cf7c4721e9d234d0880dbf40702e",
+  "production_activation_allowed": false,
+  "published_git_sha": "54f2166c5134f8fb07678b3d85023be96361c214",
+  "published_parent_sha": "c59c913bd01f74d8bd54e6edfe83e13e150065d3",
+  "published_tree_sha": "027a8ac7de9fd81ab0742d509fca69ab515de915",
+  "remote_writes_performed": 0,
+  "repository": "njedu2023-prog/DC20",
+  "research_only": true,
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-11T11:18:24Z",
+    "display_title": "DC20 controlled daily NATURAL | D=20261211",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "c59c913bd01f74d8bd54e6edfe83e13e150065d3",
+    "id": 48771825533,
+    "name": "DC20 controlled daily NATURAL | D=20261211",
+    "path": ".github/workflows/run_primary_d_daily.yml",
+    "run_attempt": 1,
+    "run_started_at": "2026-12-11T11:18:24Z",
+    "status": "completed",
+    "updated_at": "2026-12-11T11:23:25Z",
+    "workflow_id": 343703608
+  },
+  "schema_version": "dc20_natural_candidate_p0_github_import_20260914_v1",
+  "signal_date": "20261211",
+  "source_adapter_dependency_sha256": {
+    "scripts/publish_primary_three_rank.py": "1ce33bbb5546f503c6bae28daf52000cb264237c7aa00237939b87330131cba0",
+    "src/top10decision/decision/d_close_features.py": "c46b7cabcab833f4dce4c984ee570a8bc3da861d00c43a95dcc45d6c17b4221e",
+    "src/top10decision/decision/suspension_evidence_registry.py": "efeb7d53abf2cf7138c1853a45e1a8a5b82ded8ec28bda4f1700fcad1c7dffa9",
+    "src/top10decision/decision/three_rank.py": "f39196f352c2b110c3aa2a4e2f94730d1bdded3a0d70f107ae577700fe577d3a",
+    "work/profit_1000_upgrade/candidate_d_feature_projection.py": "aabe73a52482626ab71b042cf4a7c4a1548e6131b7b231707d2d30d29348188f",
+    "work/profit_1000_upgrade/candidate_live_feature_math.py": "922686579ade03fb3818dfa27f015bf5888f61199bfce08e35d5fd6dbceebc68"
+  },
+  "source_adapter_sha256": "bc3387e0ee59b785a94f2f925b234c1175cdfaa3f02c1c92e3a6707595a5facd",
+  "source_authority_issued": false,
+  "source_file_bindings": [
+    {
+      "bytes": 4764361,
+      "git_blob_sha1": "6ae7a5a5b84506893dcb3996c94773b66053003f",
+      "git_mode": "100644",
+      "path": "data/decision_three_engines/five_year_supervised_ledger.csv.gz",
+      "sha256": "7cabe48da6375106b22b2c08c17a7b11780861fed319496ee26761d20fa20a46"
+    },
+    {
+      "bytes": 3661,
+      "git_blob_sha1": "28b5b76b258ace91e6e44aacaf297ec13971adf1",
+      "git_mode": "100644",
+      "path": "data/market/confirmed_suspensions.json",
+      "sha256": "4f9a6341823d23283d25a02b62957671cabfa2e1aa77f6ea25b25d46cfa12158"
+    },
+    {
+      "bytes": 414745,
+      "git_blob_sha1": "fd51172bf5f7a4c1bf6194beefffb3c03880bc4d",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261113/daily.csv",
+      "sha256": "46f3c9ca1109d9f1beb6e139ebb65f721943441d57cea21c1febcc4dc5c1aed9"
+    },
+    {
+      "bytes": 414276,
+      "git_blob_sha1": "d38f984bfbfcb5771c6667848dc3e9809e541fea",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261116/daily.csv",
+      "sha256": "60e1cbf451ec65e7626fe8681a241d9531bce7efd2466a15710b9fd6cb971aa7"
+    },
+    {
+      "bytes": 413250,
+      "git_blob_sha1": "0b84d7330d0d43a934a976e5db10f1a0f5b78ce7",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261117/daily.csv",
+      "sha256": "f87c2a1839697a87d4e105c764a9aa574d39e672c2f9d90a5ecc392740b39dbe"
+    },
+    {
+      "bytes": 412918,
+      "git_blob_sha1": "34c78dc283878041692eb49715bde49569a3c25b",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261118/daily.csv",
+      "sha256": "1dfdabb6c6e165fe57f2833914e643ba4297f557005557f27f21c10e4f80c887"
+    },
+    {
+      "bytes": 413126,
+      "git_blob_sha1": "d3432e9f54aa5a289d52407e98dae6b8a619561d",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261119/daily.csv",
+      "sha256": "522bfd43dd8271f0e3200ed4a5cac2b6de4a0705144a01b97415e753296e2701"
+    },
+    {
+      "bytes": 414134,
+      "git_blob_sha1": "97fd0aa74a60a9da2802da9d8e4d11894f1152d6",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261120/daily.csv",
+      "sha256": "2fec614b2cd39a8c0cecd9b4a86bc8eea28c4528ccff780e435f995e60073585"
+    },
+    {
+      "bytes": 409956,
+      "git_blob_sha1": "9098ccccdb5d76a8732dc8257c374a422f5c22e8",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261123/daily.csv",
+      "sha256": "36d9430926db4cdb3c5e82e0c83b7ea1d9e291139a4efb826abd3a56952fb236"
+    },
+    {
+      "bytes": 412267,
+      "git_blob_sha1": "14a650334819d6e14cf6d149c59539f96eea88a8",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261124/daily.csv",
+      "sha256": "f1ad35e169fafe23800f584125b51c3955ad8c7abaf65d038e00742dc2429cc4"
+    },
+    {
+      "bytes": 412760,
+      "git_blob_sha1": "fd442d597dfb640621d9b29920c9dd5395db8547",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261125/daily.csv",
+      "sha256": "ce660be858ee095111774b0fdc64aed009f78c47659e6df35ea28b1b787994eb"
+    },
+    {
+      "bytes": 411242,
+      "git_blob_sha1": "85435b149f6a1c5dd80cf88e8f5c274aafe18609",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261126/daily.csv",
+      "sha256": "99bbbdbed40c24524701edcea6a53d6cd87e67e813e55e0b2e792f6b49531ba2"
+    },
+    {
+      "bytes": 412061,
+      "git_blob_sha1": "7a964fa351c29ac0c5d3c00d804ace12c0f85bbf",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261127/daily.csv",
+      "sha256": "0ce6e727df5ba40e9a0d58925b421caa447b67619ba00bf3815f1d09a7b340ea"
+    },
+    {
+      "bytes": 412296,
+      "git_blob_sha1": "d2bf0e3f33709d82ba70f476744b56d2ec0824c3",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261130/daily.csv",
+      "sha256": "77fc33405390133e6b3664977908082a8e179b1d933b46658ca56fbc5f04a53a"
+    },
+    {
+      "bytes": 413758,
+      "git_blob_sha1": "a3e922d1e82cf7b15281dd151ef25cc0c3ecb4fa",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261201/daily.csv",
+      "sha256": "b3fada15d4cbdc88e26dbe162bef4c5c2d9fb78c6a576eac46379abc65f26d09"
+    },
+    {
+      "bytes": 410985,
+      "git_blob_sha1": "b1fe902bbcea6aba8ea1ecd1d30c73d822303cf6",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261202/daily.csv",
+      "sha256": "763fa414f706a6fd1e083b12af0d1133d9e73f9bbc9a6e454272eabb618d0f78"
+    },
+    {
+      "bytes": 411180,
+      "git_blob_sha1": "c40b1ef51a4b6cea7b9c4ab2bb0fafc331c94a76",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261203/daily.csv",
+      "sha256": "0a7ce50a9867226c65035ffe2ae7914839217021bb8bab07cd9ecfa6fd2f697b"
+    },
+    {
+      "bytes": 415455,
+      "git_blob_sha1": "7699fbc00e273d00683df48b7fcc966b90eefbff",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261204/daily.csv",
+      "sha256": "c68b0b0b7be4d9e52d97cf2cd45e741140554f8d9c73a07c68b5a11ea7349caf"
+    },
+    {
+      "bytes": 412683,
+      "git_blob_sha1": "85f7c7ef21cf17ef851d2d29d58f47f5a94c8ce0",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261207/daily.csv",
+      "sha256": "b984a5877071998bf6c0e851ddb2a3046c57b706874fa9edb07e13ddb79cbc7e"
+    },
+    {
+      "bytes": 409945,
+      "git_blob_sha1": "58deb04feee21e0479c68d9d3c37cc1c9e4de20d",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261208/daily.csv",
+      "sha256": "aec145b95361c1183326f0f76235883a43d41a8466e3b3ded07490046565f05a"
+    },
+    {
+      "bytes": 413149,
+      "git_blob_sha1": "5d860293aa4f4a60470c6830561e1915eee1bde6",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261209/daily.csv",
+      "sha256": "35a2e5f0cd77a29f6541e45964a20034663a9e584e87dbe676a6fa7aa87aa9d5"
+    },
+    {
+      "bytes": 410336,
+      "git_blob_sha1": "1b2ef06feb977c417cc9d6a122969feb8fb9b61b",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261210/daily.csv",
+      "sha256": "13b00cc024729aa2bb6668821187249e16aa8230d8219c487bf70441e1e4c180"
+    },
+    {
+      "bytes": 16698,
+      "git_blob_sha1": "b1720d5456bc0456dedd593229ea86ee0518f09e",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261211/_sync_meta.json",
+      "sha256": "eba89b5804a0abadd7c34aa9bf1b10f58f6194b22fbea172184399d5ea615dae"
+    },
+    {
+      "bytes": 411732,
+      "git_blob_sha1": "1c8350571f0034b670b8905ed7b6db0f2bfb72e2",
+      "git_mode": "100644",
+      "path": "data/market/raw/2026/20261211/daily.csv",
+      "sha256": "4834ad7f0966c3d1be53ecd8a8d03053995f707c5f50e44710f92566a29eeefd"
+    },
+    {
+      "bytes": 158,
+      "git_blob_sha1": "d92be4c37b2d843a8e140dfbdd2c5af172f23581",
+      "git_mode": "100644",
+      "path": "data/market/suspension_evidence/index.json",
+      "sha256": "f0d48a8c2aeb16f9ddb1849beeb19dde90cf8e03c727bf021ead8a19c5ab747f"
+    },
+    {
+      "bytes": 126,
+      "git_blob_sha1": "43a7c15b585741acbd2b95ec8ffa3cfba16ef580",
+      "git_mode": "100644",
+      "path": "data/market/suspension_evidence/versions/b60caf40673d2fb0f9272437a1781f9d0737112432318bf14d14dd2b4c43a5be.json",
+      "sha256": "b60caf40673d2fb0f9272437a1781f9d0737112432318bf14d14dd2b4c43a5be"
+    },
+    {
+      "bytes": 61411,
+      "git_blob_sha1": "b8cf0e3fc81a67a91f27c2a9098e676ac1449d21",
+      "git_mode": "100644",
+      "path": "data/market/trade_cal_sse.csv",
+      "sha256": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+    },
+    {
+      "bytes": 85648,
+      "git_blob_sha1": "e41b7ed30ac74b4cda46cc4642feac607088d807",
+      "git_mode": "100644",
+      "path": "outputs/decision/primary_d_receipt_20261211.json",
+      "sha256": "bc7267a312c6ef7e24b091edc6e6f7fddd34ab8b796193b9f5353f3cdb2aea1d"
+    },
+    {
+      "bytes": 42668,
+      "git_blob_sha1": "76e65548614ca7f0cb7cb9f0339a19ec1b9ef259",
+      "git_mode": "100644",
+      "path": "outputs/decision/primary_d_runtime_features_20261211.csv",
+      "sha256": "0dd12d046d7b57602e9efa568b46fd1a890ecc2f2467283fe23bc413e17e4690"
+    },
+    {
+      "bytes": 8294,
+      "git_blob_sha1": "36ed53f10544d510d8e947a392b63f416ec81b0d",
+      "git_mode": "100644",
+      "path": "outputs/decision/three_rank_top10_20261211.csv",
+      "sha256": "185ec17337445f50d6348df9b034f19ed5443106d322a46d367d5cdf6a6dceb9"
+    },
+    {
+      "bytes": 9404,
+      "git_blob_sha1": "4e189119fb0e37034761142193bc10788f4a19ec",
+      "git_mode": "100644",
+      "path": "outputs/decision/three_rank_top10_20261211.json",
+      "sha256": "466e975f29635a84b51b6d941bbf4f98f6ed8905bf14de8581963d618661398b"
+    }
+  ],
+  "source_root": "/home/runner/work/_temp/dc20-candidate-natural-qq53q1z1/sources",
+  "status": "IMPORTED_ORIGINAL_P0_BYTES_REQUIRES_D_ADAPTER",
+  "timing_semantics": "GITHUB_API_OBSERVED_JOB_COMPLETION_NOT_NEW_PREDICTION_FREEZE"
+}
