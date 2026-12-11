@@ -49,8 +49,8 @@ MAX_ZIP_BYTES = 128 * 1024 * 1024
 MAX_TAR_BYTES = 512 * 1024 * 1024
 MAX_REVISION_BYTES = 1024 * 1024
 MAX_ENTRIES = 20000
-MAX_API_CALLS = 50
-MAX_CONTINUATION_API_CALLS = 200
+MAX_API_CALLS = 1074
+MAX_CONTINUATION_API_CALLS = 1224
 SOCKET_TIMEOUT_SECONDS = 20
 CRITICAL_JOBS = (
     "Build immutable promotion-only D candidate",
@@ -180,6 +180,7 @@ def continuation_dependencies():
 
 
 def code_guard():
+    require(sha256(read(CODE_ROOT / "work/profit_1000_upgrade/authenticated_git_paths.py")[0]) == '338483cbd421037debf0372e9848ff84a2127ae9120a08626a7f8478cdbcc42f', "PATH_READER_CODE_CHANGED")
     require(Path(adapter.__file__).absolute() == CODE_ROOT / ADAPTER_PATH, "ADAPTER_IMPORT_ORIGIN_CHANGED")
     own, own_stat = read(Path(__file__).absolute())
     dep, dep_stat = read(CODE_ROOT / ADAPTER_PATH)
@@ -408,6 +409,15 @@ def validate_revision(revision, run, run_id, *, expected_workflow=WORKFLOW_NAME)
     return day, trade, exit_day, revision["head_sha"]
 
 
+def read_verified_paths(read_json, tree_sha):
+    """Prove selected membership/absence from the immutable root, never a full map."""
+    logical = "work/profit_1000_upgrade/authenticated_git_paths.py"
+    require(sha256(read(CODE_ROOT / logical)[0]) == '338483cbd421037debf0372e9848ff84a2127ae9120a08626a7f8478cdbcc42f', "PATH_READER_CODE_CHANGED")
+    from work.profit_1000_upgrade.authenticated_git_paths import VerifiedPaths
+    return VerifiedPaths(exact_sha(tree_sha, 40),
+                         lambda sha: read_json(API_PREFIX + "/git/trees/" + sha))
+
+
 def validate_tree(document, expected_sha):
     require(document.get("sha") == expected_sha and document.get("truncated") is False
         and type(document.get("tree")) is list and 0 < len(document["tree"]) <= MAX_ENTRIES, "COMPLETE_GIT_TREE_REQUIRED")
@@ -544,7 +554,7 @@ def validate_boundary_base_membership(receipt, published_entries, github_client)
     require(commit.get("sha") == head and type(commit.get("tree")) is dict,
             "BOUNDARY_EXACT_BASE_COMMIT_REQUIRED")
     tree_sha = exact_sha(commit["tree"].get("sha"), 40)
-    base = validate_tree(github_client.get_json(f"{API_PREFIX}/git/trees/{tree_sha}?recursive=1"), tree_sha)
+    base = read_verified_paths(github_client.get_json, tree_sha)
     bindings = disclosures + registry_files + [binding for item in evidence for binding in [item["calendar"], *item["files"]]]
     for binding in bindings:
         require(all(tree.get(binding["path"], {}).get("type") == "blob"
@@ -582,7 +592,7 @@ def import_p0_sources(source_root, *, expected_run_id, github_client):
     require(commit.get("sha") == published and type(commit.get("tree")) is dict
         and type(commit.get("parents")) is list and len(commit["parents"]) == 1, "EXACT_SINGLE_PARENT_PUBLISHED_COMMIT_REQUIRED")
     tree_sha = exact_sha(commit["tree"].get("sha"), 40)
-    entries = validate_tree(github_client.get_json(f"{API_PREFIX}/git/trees/{tree_sha}?recursive=1"), tree_sha)
+    entries = read_verified_paths(github_client.get_json, tree_sha)
     paths = adapter._p0_paths(day)
     sources = {logical: load_blob(github_client, entries, logical) for logical in paths.values()}
     receipt, contract = parse_json(sources[paths["receipt"]]), parse_json(sources[paths["three_rank_json"]])

@@ -121,7 +121,7 @@ def test_full_synthetic_cross_day_chain_no_original_pages_no_authority(tmp_path,
     result = run(case)
     assert type(result) is dict and result["status"] == "SYNTHETIC_OBSERVER_CHECK_ONLY"
     assert result["injected_client_for_test"] is True and result["research_prospective_publication_observed"] is False
-    assert result["original_p0_artifact_refetched"] is False and result["bounded_request_cost"] <= 25
+    assert result["original_p0_artifact_refetched"] is False and result["bounded_request_cost"] <= m.publication.MAX_CALLS
     assert result["evidence_manifest_sha256"] == case["context"]["manifest_sha256"]
     assert result["snapshot_file_sha256"] == case["manifest"]["snapshot_file_sha256"]
     assert result["reissuance_requires_unexpired_observer_ack_artifact"] and not result["permanent_offline_attestation_verified"]

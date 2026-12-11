@@ -53,7 +53,7 @@ class FakeGitHub:
         assert url.startswith("https://api.github.com" + m.gh.API_PREFIX + "/")
         path = url.removeprefix("https://api.github.com")
         self.requests.append(path)
-        return m.gh.json_bytes(self.responses[path])
+        return m.gh.json_bytes(p0.tree_response(self.responses, path))
 
 
 def make_case(tmp_path, monkeypatch, *, size=2, prefix="", version="eligible"):
@@ -166,7 +166,7 @@ def test_full_synthetic_git_zip_time_chain_no_false_authority(tmp_path, monkeypa
     assert result["status"] == "SYNTHETIC_PUBLICATION_CHECK_ONLY"
     assert not result["research_prospective_publication_observed"] and result["injected_client_for_test"]
     assert result["published_commit_sha"] == PUBLISHED and len(result["published_file_bindings"]) == 4
-    assert len(result["original_source_bindings"]) == 28 and result["bounded_request_cost"] <= 40
+    assert len(result["original_source_bindings"]) == 28 and result["bounded_request_cost"] <= m.MAX_CALLS
     assert result["model_canonical_sha256"] == m.natural.MODEL_SHA
     assert result["current_main_four_file_bytes_preserved"] and result["git_ancestry_verified"] is False
     assert result["files_written"] == result["remote_writes_performed"] == 0
@@ -317,7 +317,7 @@ def test_get_budget_never_retries(tmp_path, monkeypatch):
 
 def test_original_client_no_auth_cdn_tests_remain_delegated():
     assert m.gh.GitHubReadClient.__module__ == "work.profit_1000_upgrade.candidate_natural_p0_github"
-    assert m.IMPORTER_SHA == m.gh.SELF_SHA and m.gh.MAX_API_CALLS == 50
+    assert m.IMPORTER_SHA == m.gh.SELF_SHA and m.gh.MAX_API_CALLS == 50 + 1024
 
 
 def test_frozen_real_client_path_policy_rejects_compare_dots():

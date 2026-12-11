@@ -78,7 +78,7 @@ class JournalGitWriter:
 
     def call(self, method, suffix, payload=None):
         allowed = ((method == "GET" and (suffix == "/git/ref/heads/main" or
-            re.fullmatch(r"/git/commits/[0-9a-f]{40}|/git/trees/[0-9a-f]{40}\?recursive=1", suffix))) or
+            re.fullmatch(r"/git/commits/[0-9a-f]{40}|/git/trees/[0-9a-f]{40}(?:\?recursive=1)?", suffix))) or
             (method == "POST" and suffix in ("/git/blobs", "/git/trees", "/git/commits")) or
             (method == "PATCH" and suffix == "/git/refs/heads/main"))
         require(allowed and (method != "GET" or payload is None), "NON_JOURNAL_GIT_ROUTE_REJECTED")

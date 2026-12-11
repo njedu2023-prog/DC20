@@ -160,7 +160,17 @@ def before_rank_ledger(path, raw):
     return _restore(path, raw, _read(RANK_LEDGER), RANK_LEDGER)
 
 
+PATH_QUERIES = ('models/decision_source_surface_review_20261211_path_queries.json', 'e1834f275d8c95df1954659d89565118fa7fc0fd7f70e83c73576768d6d23c43', '38bdf88238effb3ed2bbf039ce38326603bd5177', '7f7a32cea4f041545ad1f13603bcd0d05ea6eca5')
+
+
+def before_path_queries(path, raw):
+    if path not in _paths(PATH_QUERIES):
+        return raw
+    return _restore(path, raw, _read(PATH_QUERIES), PATH_QUERIES)
+
+
 def before_candidate_pages_handoff(path, raw):
+    raw = before_path_queries(path, raw)
     raw = before_rank_ledger(path, raw)
     if path in _paths(PROFIT_DELIVERY_FOLLOWUP):
         raw = _restore(path, raw, _read(PROFIT_DELIVERY_FOLLOWUP), PROFIT_DELIVERY_FOLLOWUP)

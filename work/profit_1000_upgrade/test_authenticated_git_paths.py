@@ -57,3 +57,22 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'NOT_DIRECTORY'):p.get('required/needed.json/child')
 
 if __name__=='__main__':unittest.main()
+
+class AdditionTests(unittest.TestCase):
+    def test_exact_additions_and_unrelated_mutation(self):
+        from work.profit_1000_upgrade.authenticated_git_paths import verify_only_additions
+        old,od=tree([('untouched','blob','1'*40)])
+        new,nd=tree([('untouched','blob','1'*40),('new','blob','2'*40)])
+        docs={old:od,new:nd}
+        verify_only_additions(VerifiedPaths(old,docs.__getitem__),VerifiedPaths(new,docs.__getitem__),{'new':'2'*40})
+        changed,cd=tree([('untouched','blob','3'*40),('new','blob','2'*40)])
+        docs[changed]=cd
+        with self.assertRaisesRegex(ValueError,'UNRELATED'):
+            verify_only_additions(VerifiedPaths(old,docs.__getitem__),VerifiedPaths(changed,docs.__getitem__),{'new':'2'*40})
+
+    def test_missing_addition_and_existing_file(self):
+        from work.profit_1000_upgrade.authenticated_git_paths import verify_only_additions
+        root,doc=tree([('exists','blob','1'*40)])
+        for name in ['missing','exists']:
+            with self.assertRaises((ValueError,KeyError)):
+                verify_only_additions(VerifiedPaths(root,lambda _:doc),VerifiedPaths(root,lambda _:doc),{name:'1'*40})

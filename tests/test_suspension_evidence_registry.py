@@ -223,12 +223,12 @@ def test_registry_must_exist_in_original_p0_source_head():
     entries[baseline] = {"path": baseline, "type": "blob", "mode": "100644", "sha": binding(baseline, raw)["git_blob_sha1"], "size": 2}
     receipt = {"inputs": {"git_head": "a" * 40, "runtime_consumed_market_files": [
         {**binding(baseline, raw), "table": "confirmed_suspensions", "used_intervals": [], "registry": declaration}]}}
-    from work.profit_1000_upgrade.test_candidate_natural_p0_github import git_tree
+    from work.profit_1000_upgrade.test_candidate_natural_p0_github import git_tree, tree_response
     class Source:
         def __init__(self, source_files): self.tree = git_tree(source_files)
         def get_json(self, route):
             if "/git/commits/" in route: return {"sha": "a" * 40, "tree": {"sha": self.tree["sha"]}}
-            return self.tree
+            return tree_response({"/git/trees/" + self.tree["sha"] + "?recursive=1": self.tree}, route)
     source_files = {**files, baseline: raw}
     importer.validate_boundary_base_membership(receipt, entries, Source(source_files))
     missing = dict(source_files); missing.pop(registry.INDEX_PATH)

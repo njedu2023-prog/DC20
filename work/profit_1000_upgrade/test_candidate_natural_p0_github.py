@@ -64,12 +64,41 @@ def git_tree(sources):
     return {"sha": root, "truncated": False, "tree": sorted(nodes.values(), key=lambda x: x["path"])}
 
 
+def tree_response(responses, route):
+    if route in responses:
+        return deepcopy(responses[route])
+    if "/git/trees/" in route and "?" not in route:
+        wanted = route.rsplit("/", 1)[1]
+        candidates = []
+        for key, value in responses.items():
+            if not key.endswith("?recursive=1") or not isinstance(value, dict):
+                continue
+            prefix = None
+            if value.get("sha") == wanted:
+                prefix = ""
+            else:
+                for item in value.get("tree", []):
+                    if item["type"] == "tree" and item["sha"] == wanted:
+                        prefix = item["path"] + "/"
+                        break
+            if prefix is not None:
+                rows = [{**item, "path": item["path"][len(prefix):]}
+                        for item in value["tree"] if item["path"].startswith(prefix)
+                        and "/" not in item["path"][len(prefix):]]
+                candidates.append({"sha": wanted, "truncated": value["truncated"], "tree": sorted(rows, key=lambda x: x["path"])})
+        if candidates:
+            if any(v != candidates[0] for v in candidates):
+                raise ValueError("INCONSISTENT_SYNTHETIC_IMMUTABLE_TREE")
+            return candidates[0]
+    raise KeyError(route)
+
+
 class StubClient:
     def __init__(self, responses, archive):
         self.responses, self.archive, self.requests = responses, archive, []
     def get_json(self, api_path):
         self.requests.append(api_path)
-        return deepcopy(self.responses[api_path])
+        return tree_response(self.responses, api_path)
     def get_artifact_zip(self, artifact_id):
         self.requests.append(("artifact", artifact_id))
         assert artifact_id == 12345

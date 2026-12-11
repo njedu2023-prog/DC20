@@ -30,7 +30,7 @@ def literal(raw):
 
 class Client:
     def __init__(self,responses,archives): self.responses,self.archives,self.requests=responses,archives,[]
-    def get_json(self,path): self.requests.append(path); return deepcopy(self.responses[path])
+    def get_json(self,path): self.requests.append(path); return __import__("work.profit_1000_upgrade.test_candidate_natural_p0_github", fromlist=["tree_response"]).tree_response(self.responses,path)
     def get_artifact_zip(self,aid): self.requests.append(('archive',aid)); return self.archives[aid]
 
 

@@ -23,7 +23,7 @@ DAY_SCHEMA = "dc20_candidate_formal_profit_day_v1"
 ACTIVATION_ID = "dc20_profit_ridge_999666_auction_exit1000_v1"
 MODEL_SHA = "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589"
 EFFECTIVE_D = "20260914"
-STATISTICS_SHA = 'debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea'
+STATISTICS_SHA = '9c5f82c525c78318e94e3d3a888c4bc7c537fb34d1fc733b90f277e4568df9da'
 GROUPS = ("candidate_top1", "candidate_top2")
 FLAGS = {
     "actual_execution_claimed": False,

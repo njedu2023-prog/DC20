@@ -71,7 +71,7 @@ class Opener:
                 artifact_id = int(path.rsplit("/", 2)[1])
                 raise urllib.error.HTTPError(request.full_url, 302, "Found",
                     {"Location": f"https://artifact.actions.githubusercontent.com/{artifact_id}?sig=NOT_RETAINED"}, None)
-            return old_capture_tests.Response(gh.json_bytes(self.case["client"].responses[path]))
+            return old_capture_tests.Response(gh.json_bytes(old_capture_tests.fixture.p0.tree_response(self.case["client"].responses,path)))
         assert url.hostname == "artifact.actions.githubusercontent.com" and not request.has_header("Authorization")
         return old_capture_tests.Response(self.case["client"].archives[int(url.path.strip("/"))])
 

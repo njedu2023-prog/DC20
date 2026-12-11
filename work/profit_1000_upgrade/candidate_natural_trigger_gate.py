@@ -104,7 +104,7 @@ def _tree(gh, client, commit_sha):
     require(commit.get("sha") == commit_sha and type(commit.get("tree")) is dict,
         "EXACT_TRIGGER_COMMIT_REQUIRED")
     tree_sha = gh.exact_sha(commit["tree"].get("sha"), 40)
-    tree = gh.validate_tree(client.get_json(gh.API_PREFIX + "/git/trees/" + tree_sha + "?recursive=1"), tree_sha)
+    tree = gh.read_verified_paths(client.get_json, tree_sha)
     return commit, tree
 
 

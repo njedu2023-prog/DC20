@@ -124,9 +124,14 @@ def publish_files(files, *, source_head, source_tree_sha, source_tree, client, g
         {"path": path, "mode": "100644", "type": "blob", "content": raw.decode()}
         for path, raw in sorted(changes.items())]})
     new_tree_sha = git_api.sha40(made["sha"])
-    verified = git_api._tree(client.call("GET", "/git/trees/" + new_tree_sha + "?recursive=1"), new_tree_sha)
-    expected = {**leaves(source_tree), **{p: ("100644", "blob", git_api.git_blob(raw)) for p, raw in changes.items()}}
-    require(leaves(verified) == expected, "UNEXPECTED_PUBLICATION_FILE_CHANGE")
+    from work.profit_1000_upgrade.authenticated_git_paths import VerifiedPaths, verify_only_additions
+    if type(source_tree) is VerifiedPaths:
+        verified = VerifiedPaths(new_tree_sha, lambda sha: client.call("GET", "/git/trees/" + sha))
+        verify_only_additions(source_tree, verified, {p: git_api.git_blob(raw) for p, raw in changes.items()}, allow_existing=True)
+    else:
+        verified = git_api._tree(client.call("GET", "/git/trees/" + new_tree_sha + "?recursive=1"), new_tree_sha)
+        expected = {**leaves(source_tree), **{p: ("100644", "blob", git_api.git_blob(raw)) for p, raw in changes.items()}}
+        require(leaves(verified) == expected, "UNEXPECTED_PUBLICATION_FILE_CHANGE")
     commit = client.call("POST", "/git/commits", {
         "message": "feat: publish active candidate profit view [dc20-candidate-pages-owned]",
         "tree": new_tree_sha, "parents": [source_head]})

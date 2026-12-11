@@ -20,12 +20,12 @@ import zlib
 
 ROOT = Path(__file__).absolute().parents[2]
 CAPTURE_PATH = "work/profit_1000_upgrade/candidate_natural_evidence.py"
-CAPTURE_SHA = '75a6798ac3e0ac0083e76d7457f9160567942989f59e4d63b206b2227898c096'
+CAPTURE_SHA = 'ea96ce928a6f9da853608aa548a5a1e5bc656bc945175c0d13d835d9be974858'
 WORKFLOW_PATH = ".github/workflows/research_candidate_natural_observer.yml"
 WORKFLOW_NAME = "DC20 · Preserve natural candidate publication (research)"
 OBSERVER_PATH = "work/profit_1000_upgrade/candidate_natural_observer.py"
 WRITER_PATH = "work/profit_1000_upgrade/candidate_natural_evidence_git.py"
-OBSERVER_SHA = '9bb2acfe1e58a7d850a05169a94162e640fac54859237d235c9ae994917c92bc'
+OBSERVER_SHA = '7392a02498421f24cf5503262427833f862e348f170d85c6bd569fc4f79dec2d'
 WORKFLOW_SHA = "6d9b48e1a74e8b1bca8edfb00395b125c86095df946567742b5cde73a7994b4b"
 WRITER_SHA = '87c2412ba43bc74d9dd002a260b5ba575e78260c536a4aa36ebfc612167e3f8e'
 JOBS = ("Validate publication evidence preservation", "Verify and preserve original publication evidence")
@@ -519,9 +519,14 @@ PRE_RANK_LEDGER_OBSERVER_PROFILE = ('e285a47db5e3d7fc5ae8f7dea12741bd9a8d092ff2c
   'work/profit_1000_upgrade/candidate_snapshot_versions.py': 'd33896a270c9359fc4fa00dc192005906903061e'})
 
 
+PRE_PATH_QUERY_OBSERVER_PROFILE = ('9bb2acfe1e58a7d850a05169a94162e640fac54859237d235c9ae994917c92bc', {'work/profit_1000_upgrade/candidate_natural_p0_github.py': 'a42ec38ba346aa9f9e80ffae0778036a4f2ef466', 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '3d6c4d156e9817cdf2770954bebe78370f878a8e', 'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '9b5a1b9f20f284a4881595bfcc791a4633ed677f', 'work/profit_1000_upgrade/candidate_natural_workflow.py': '1aa3c66ab0c4d143a1082cd5325006f937949c29', '.github/workflows/research_candidate_natural_forward.yml': 'cf76a94754adc75d9dfe6aa29a801c473c905b58', 'requirements-dev.lock': '892183b9e5c4ed2e1c1899589b8793f556b32136', 'work/profit_1000_upgrade/candidate_natural_forward.py': '93d685b99cb0e94a78ab47dd2d055ad571b21648', 'work/profit_1000_upgrade/candidate_natural_forward_registration.json': '5a81dad5e229b0c19d744ece4b984acf1db3a219', 'work/profit_1000_upgrade/candidate_natural_model/evaluation.json': '2546af3bfab7ece915d43c86ffa5779b3e19e2a0', 'work/profit_1000_upgrade/candidate_eligible_forward.py': '5c64354ec32d9cf55a1b90f0e430b388eceea7c0', 'work/profit_1000_upgrade/candidate_eligible_forward_registration.json': '9affd7b1ec43f11ea4b760df0a6f233fddb95b12', 'work/profit_1000_upgrade/candidate_eligible_pool.py': '3855dbedf6e4b6c85454c50d95a22cc128d52273', 'work/profit_1000_upgrade/candidate_snapshot_versions.py': 'd33896a270c9359fc4fa00dc192005906903061e', 'work/profit_1000_upgrade/candidate_legacy_workflow.py': '2d07aa2963e637a5b5e8c7384cd73165da9d4b17', 'scripts/candidate_runtime_preflight.py': 'dfa65d534b65a3b9f00d7dfff2f6c5c0fee281d7', 'work/profit_1000_upgrade/candidate_d_source_adapter.py': '13efdec85080f2a5ae25a98ab0251a24ee613f3a', 'work/profit_1000_upgrade/candidate_forward_predict.py': 'e69a1792ca8c35cd73deffac53f772d47bcb432c', 'forward/storage.py': '7e622895c32455123d71244ae491a7302b9b2abe', 'scripts/publish_primary_three_rank.py': '2a730786322ffa4d697804c9d17f5c55d3c5a0a8', 'work/profit_1000_upgrade/candidate_d_feature_projection.py': '0e11d8291ef7fde857ea3dd0afb1aadd7f277dbe', 'work/profit_1000_upgrade/candidate_live_feature_math.py': '4c38f38adae98d8f3a8a9eb4bd0c72b0e2bd5e04', 'src/top10decision/decision/d_close_features.py': 'caf8bb44beb93f2d78f9e24af706bbf0b1157ee7', 'src/top10decision/decision/three_rank.py': 'cf18b86656e71eff5a38e0e57d35494db172528f', 'src/top10decision/decision/suspension_evidence_registry.py': 'ff88c1442dee7586adb14e6d00047408aeac53f8', 'work/profit_1000_upgrade/candidate_natural_evidence.py': '0578914213fdc20ca078ba772d3e2a868fba28a1', 'work/profit_1000_upgrade/candidate_natural_observer.py': '40739af9709b6e015169547fa6299f836235e316', '.github/workflows/research_candidate_natural_observer.yml': 'bed0f4ffccc979e2f8a18bb8f9f96e2234971130', 'work/profit_1000_upgrade/candidate_natural_evidence_git.py': 'b6676d6c500fab8a721848de70ce2adcac91e920'})
+
 def _observer_profile(manifest):
     contract = (manifest.get("capture_code_sha256"), manifest.get("publication_verifier_sha256"))
     require(contract in capture.capture_contracts(), "EXACT_CAPTURE_PROFILE_REQUIRED")
+    if contract == capture.PRE_PATH_QUERY_CAPTURE_CONTRACT:
+        require(gh.date(manifest.get("signal_date")) <= "20261210", "PRE_PATH_QUERY_OBSERVER_DATE_CHANGED")
+        return PRE_PATH_QUERY_OBSERVER_PROFILE
     if contract == capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT:
         require(gh.date(manifest.get("signal_date")) == "20261124", "PRE_RANK_LEDGER_OBSERVER_DATE_CHANGED")
         return PRE_RANK_LEDGER_OBSERVER_PROFILE
@@ -709,17 +714,9 @@ def verify_published_evidence(*, evidence_commit, observer_run_id, github_client
     expected_ack = [{"path": p, "sha256": sha(raw), "git_blob_sha1": gh.git_blob(raw), "bytes": len(raw)} for p, raw in sorted(files.items())]
     publication.natural.scorer._exact(ack.get("files"), expected_ack, "ORIGINAL_CAPSULE_GIT_ACK_FILES_CHANGED")
     for path, raw in files.items(): publication._blob_matches(tree, path, raw)
-    # Tree SHA is independently recomputed by validate_tree; ZIP bytes match its
-    # Git blob SHA. No one-HTTP-request-per-body and no fake merged HTTP body.
-    leaves = lambda t: {p: (v["mode"], v["type"], v["sha"]) for p, v in t.items() if v["type"] != "tree"}
-    require(not any(p.startswith(prefix) for p in parent_tree)
-        and leaves(tree) == {**leaves(parent_tree), **{p: ("100644", "blob", gh.git_blob(b)) for p, b in files.items()}},
-        "ONLY_FRESH_SINGLE_DAY_CAPSULE_ADDITIONS_ALLOWED")
-    parents = {str(p) for name in files for p in PurePosixPath(name).parents if str(p) != "."}
-    require(set(tree) == set(parent_tree) | set(files) | parents
-        and all(tree[p]["type"] == "tree" and tree[p]["mode"] == "040000" for p in parents)
-        and all(tree[p] == v for p, v in parent_tree.items() if v["type"] == "tree" and p not in parents),
-        "UNRELATED_OBSERVER_TREE_CHANGE")
+    require(prefix.rstrip("/") not in parent_tree, "ONLY_FRESH_SINGLE_DAY_CAPSULE_ADDITIONS_ALLOWED")
+    from work.profit_1000_upgrade.authenticated_git_paths import verify_only_additions
+    verify_only_additions(parent_tree, tree, {p: gh.git_blob(b) for p, b in files.items()})
     for route in (workflow_api, run_api, run_api + "/attempts/1/jobs?per_page=100", run_api + "/artifacts?per_page=100"):
         reads.json(route)
     current = reads.json("/git/ref/heads/main", immutable=False)

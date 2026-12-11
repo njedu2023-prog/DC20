@@ -1,0 +1,435 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "38bdf88238effb3ed2bbf039ce38326603bd5177",
+  "base_tree": "7f7a32cea4f041545ad1f13603bcd0d05ea6eca5",
+  "files": {
+    "tests/test_candidate_continuation_evidence.py": {
+      "sha256": "2e0cc90c15c034d875fd9ec92275cc7fe0a13b735b0dcad42defedccf086dd55",
+      "base_sha256": "495c053e0417c8e4d291800c746468640f77537ada597ab8d114e8ef3ae8c83a",
+      "inverse": [
+        [
+          4149,
+          141,
+          "            return old_capture_tests.Response(gh.json_bytes(self.case[\"client\"].responses[path]))\n"
+        ]
+      ]
+    },
+    "tests/test_suspension_evidence_registry.py": {
+      "sha256": "8b3f6f7188ba948f52359c7c6ef197654f8cd53b441d542a1711a9ec64d225d5",
+      "base_sha256": "4ed74e17f5c72b5da97c5cdf19ea40e7d3a2d1dc7477ee9539b6199f86cb8993",
+      "inverse": [
+        [
+          12855,
+          98,
+          "    from work.profit_1000_upgrade.test_candidate_natural_p0_github import git_tree\n"
+        ],
+        [
+          13184,
+          104,
+          "            return self.tree\n"
+        ]
+      ]
+    },
+    "scripts/publish_candidate_profit.py": {
+      "sha256": "99c6c2a2dc47f5add0a4e677c1f152636841434dfe2720ed0af67fbfdbd2ebe8",
+      "base_sha256": "f448aeded80667efb65768f6173d4a0dab9aaa60d200c294e3c7138c42874396",
+      "inverse": [
+        [
+          6307,
+          708,
+          "    verified = git_api._tree(client.call(\"GET\", \"/git/trees/\" + new_tree_sha + \"?recursive=1\"), new_tree_sha)\n    expected = {**leaves(source_tree), **{p: (\"100644\", \"blob\", git_api.git_blob(raw)) for p, raw in changes.items()}}\n    require(leaves(verified) == expected, \"UNEXPECTED_PUBLICATION_FILE_CHANGE\")\n"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_profit_publication.py": {
+      "sha256": "9327b8702246a34da066c278dd32c2d8c367a57a1665795f19e4d139edc99f3a",
+      "base_sha256": "4ce379cfc5251cf10f1cbbfd90b12d0b7bcd82f159b6271c7fcaba6c2e199fc8",
+      "inverse": [
+        [
+          5328,
+          220,
+          "    pins = {'candidate_natural_outcomes': '51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4', 'candidate_natural_evidence_publication': '126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7'}\n"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_formal_shadow_summary.py": {
+      "sha256": "8c6b4a55559fad109600d483523023ab1deb54e57e2fae0ef131c4afc63638e4",
+      "base_sha256": "c334bff3310550bb25b9bd5fd2e0a97b00c62ba61bb082b5948363a7c7362d38",
+      "inverse": [
+        [
+          1042,
+          84,
+          "STATISTICS_SHA = 'debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_publication.py": {
+      "sha256": "bf314d9a75e621d5328a7b5969b84e25f426cf2ed3a54efec8e044e913f48d4c",
+      "base_sha256": "7d3fee9f7c360e1c131a1592a0ffb5e08a5e31a17cac9d2dc75c42697b364a2a",
+      "inverse": [
+        [
+          604,
+          82,
+          "IMPORTER_SHA = '9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c'\n"
+        ],
+        [
+          1085,
+          142,
+          "FIXED_FILES = {'work/profit_1000_upgrade/candidate_natural_p0_github.py': '9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c',\n"
+        ],
+        [
+          1494,
+          127,
+          " 'work/profit_1000_upgrade/candidate_natural_workflow.py': 'b14df6e5074b06d1b85bfcd08ee67d0aa88ab2fc83771e0528aedc7cc123e4ef',\n"
+        ],
+        [
+          2769,
+          126,
+          " 'work/profit_1000_upgrade/candidate_legacy_workflow.py': 'c0236443862d2743df66c72a279b2b3e14c72097f5200be6436d9a6edd31840e',\n"
+        ],
+        [
+          9167,
+          82,
+          "MAX_CALLS = 40  # Includes two artifact downloads, each at most two HTTP calls.\n"
+        ],
+        [
+          77415,
+          5908,
+          ""
+        ],
+        [
+          83483,
+          631,
+          ""
+        ],
+        [
+          96898,
+          109,
+          "        return commit, gh.validate_tree(self.json(\"/git/trees/\" + tree_sha + \"?recursive=1\"), tree_sha)\n"
+        ],
+        [
+          116991,
+          179,
+          "    leaves = lambda entries: {p: (v[\"mode\"], v[\"type\"], v[\"sha\"]) for p, v in entries.items() if v[\"type\"] != \"tree\"}\n    old, new = leaves(parent_tree), leaves(tree)\n    require(not names.intersection(parent_tree) and new == {**old, **{p: (\"100644\", \"blob\", gh.git_blob(b)) for p, b in blobs.items()}},\n        \"PUBLICATION_MUST_ADD_ONLY_FOUR_NEW_FILES\")\n    parents = {str(p) for name in names for p in PurePosixPath(name).parents if str(p) != \".\"}\n    require(set(tree) == set(parent_tree) | names | parents\n        and all(tree[p][\"type\"] == \"tree\" and tree[p][\"mode\"] == \"040000\" for p in parents)\n        and all(tree[p] == value for p, value in parent_tree.items() if value[\"type\"] == \"tree\" and p not in parents),\n        \"PUBLICATION_UNRELATED_DIRECTORY_CHANGE\")\n"
+        ],
+        [
+          125964,
+          216,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_candidate_natural_p0_continuation.py": {
+      "sha256": "0a20528eb2cb063f5a4f6dd5c39033732338f70d028490ee78cce55a0e175579",
+      "base_sha256": "d56fa25c1869a3e342be3f574608f4e8ff19a4b11b6331787844d7a66360035f",
+      "inverse": [
+        [
+          1274,
+          199,
+          "    def get_json(self,path): self.requests.append(path); return deepcopy(self.responses[path])\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_p0_github.py": {
+      "sha256": "ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd",
+      "base_sha256": "9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c",
+      "inverse": [
+        [
+          1974,
+          55,
+          "MAX_API_CALLS = 50\nMAX_CONTINUATION_API_CALLS = 200\n"
+        ],
+        [
+          6466,
+          194,
+          ""
+        ],
+        [
+          20613,
+          562,
+          ""
+        ],
+        [
+          28858,
+          65,
+          "    base = validate_tree(github_client.get_json(f\"{API_PREFIX}/git/trees/{tree_sha}?recursive=1\"), tree_sha)\n"
+        ],
+        [
+          31240,
+          68,
+          "    entries = validate_tree(github_client.get_json(f\"{API_PREFIX}/git/trees/{tree_sha}?recursive=1\"), tree_sha)\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_observer.py": {
+      "sha256": "7392a02498421f24cf5503262427833f862e348f170d85c6bd569fc4f79dec2d",
+      "base_sha256": "9bb2acfe1e58a7d850a05169a94162e640fac54859237d235c9ae994917c92bc",
+      "inverse": [
+        [
+          550,
+          81,
+          "CAPTURE_SHA = '75a6798ac3e0ac0083e76d7457f9160567942989f59e4d63b206b2227898c096'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_candidate_natural_evidence.py": {
+      "sha256": "3fd9af28aa90f2b3409fa71d52b17b6ae7a4c6329498b646b3bfdcb43da289ae",
+      "base_sha256": "728f37f1ba9a39d03dbcfb945295909e317f497378c595b5bacc6db2b5312cac",
+      "inverse": [
+        [
+          1408,
+          108,
+          "            return Response(m.gh.json_bytes(self.case[\"client\"].responses[path]))\n"
+        ],
+        [
+          4389,
+          100,
+          "    assert len(manifest[\"http_observations\"]) == len(case[\"opener\"].requests) <= 50\n"
+        ],
+        [
+          5075,
+          106,
+          "            expected = m.gh.json_bytes(case[\"client\"].responses[r[\"api_path\"]])\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_journal_git.py": {
+      "sha256": "4c52b1725bdd4b5933bea118a62c03fe92414b1bd08358bcc46c225e00f884e5",
+      "base_sha256": "534b8f47d320d95b82964188afa58c093dd506106b93fc8383d76645b478be74",
+      "inverse": [
+        [
+          2973,
+          110,
+          "            re.fullmatch(r\"/git/commits/[0-9a-f]{40}|/git/trees/[0-9a-f]{40}\\?recursive=1\", suffix))) or\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_statistics.py": {
+      "sha256": "9c5f82c525c78318e94e3d3a888c4bc7c537fb34d1fc733b90f277e4568df9da",
+      "base_sha256": "debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea",
+      "inverse": [
+        [
+          833,
+          85,
+          "PUBLICATION_SHA = '126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_candidate_natural_p0_github.py": {
+      "sha256": "69eaf82cd174767707704dd654fae174a698452bab3cf6f7ff14cff6c84fd231",
+      "base_sha256": "32a81ae67c7d86f98fae3d704a65ac45420da543d4d77f9faf574f4a74408a20",
+      "inverse": [
+        [
+          2973,
+          1299,
+          ""
+        ],
+        [
+          4484,
+          55,
+          "        return deepcopy(self.responses[api_path])\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_candidate_natural_publication.py": {
+      "sha256": "9f4553fa7f12dbe40197e29719d66d7b828e9a7f84b61463dc2c7f1346c3f0d7",
+      "base_sha256": "1d5da82304350828b2061b034523d481ddc1ee2f7ee11eadeb02ddf846756ab1",
+      "inverse": [
+        [
+          2347,
+          71,
+          "        return m.gh.json_bytes(self.responses[path])\n"
+        ],
+        [
+          10944,
+          107,
+          "    assert len(result[\"original_source_bindings\"]) == 28 and result[\"bounded_request_cost\"] <= 40\n"
+        ],
+        [
+          20292,
+          79,
+          "    assert m.IMPORTER_SHA == m.gh.SELF_SHA and m.gh.MAX_API_CALLS == 50\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_workflow.py": {
+      "sha256": "de8747c15839db842579aef96a5a57a1563c6566720e8d2bed53d065467025bb",
+      "base_sha256": "b14df6e5074b06d1b85bfcd08ee67d0aa88ab2fc83771e0528aedc7cc123e4ef",
+      "inverse": [
+        [
+          1066,
+          82,
+          "IMPORTER_SHA = '9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/authenticated_git_paths.py": {
+      "sha256": "338483cbd421037debf0372e9848ff84a2127ae9120a08626a7f8478cdbcc42f",
+      "base_sha256": "1f827d7eaebb0de3f38cde68db9d6ca1e9a9ff989bb22c5bc0dfb25455338edf",
+      "inverse": [
+        [
+          575,
+          83,
+          "    def __init__(self, root_sha, read_tree, *, max_trees=256, max_entries=20000):\n"
+        ],
+        [
+          731,
+          90,
+          "        require(type(max_trees) is int and 0 < max_trees <= 256, 'TREE_BUDGET_REQUIRED')\n"
+        ],
+        [
+          2272,
+          205,
+          ""
+        ],
+        [
+          3675,
+          320,
+          ""
+        ],
+        [
+          4213,
+          1740,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_trigger_gate.py": {
+      "sha256": "5b607fff6a9c7501a2afc9ed10dd3a1bb3d3bd65ee559b9d8550e2e0c96f9e59",
+      "base_sha256": "e84b14a51cdaee1d15475ac133b39cdda5613e5e271a4fbb1d06cee207cb6100",
+      "inverse": [
+        [
+          5032,
+          61,
+          "    tree = gh.validate_tree(client.get_json(gh.API_PREFIX + \"/git/trees/\" + tree_sha + \"?recursive=1\"), tree_sha)\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence.py": {
+      "sha256": "ea96ce928a6f9da853608aa548a5a1e5bc656bc945175c0d13d835d9be974858",
+      "base_sha256": "75a6798ac3e0ac0083e76d7457f9160567942989f59e4d63b206b2227898c096",
+      "inverse": [
+        [
+          757,
+          85,
+          "PUBLICATION_SHA = '7d3fee9f7c360e1c131a1592a0ffb5e08a5e31a17cac9d2dc75c42697b364a2a'\n"
+        ],
+        [
+          1781,
+          16,
+          "MAX_FILES = 64\n"
+        ],
+        [
+          1826,
+          29,
+          "MAX_CONTINUATION_HTTP = 200\n"
+        ],
+        [
+          5377,
+          172,
+          ""
+        ],
+        [
+          5574,
+          558,
+          "    return (PRE_RANK_LEDGER_CAPTURE_CONTRACT, PRE_READINESS_CAPTURE_CONTRACT, PRE_PAGES_CAPTURE_CONTRACT, PRE_DETAIL_CAPTURE_CONTRACT, PRE_UI_CAPTURE_CONTRACT, D11_CAPTURE_CONTRACT, PRE_RELIABILITY_CAPTURE_CONTRACT, PRE_SUSPENSION_CAPTURE_CONTRACT, PRE_NEXT_DAY_CAPTURE_CONTRACT, PRE_HARDENING_CAPTURE_CONTRACT, PRE_CONTROLLED_CAPTURE_CONTRACT, LEGACY_CAPTURE_CONTRACT, PRE_ELIGIBLE_CAPTURE_CONTRACT, HISTORICAL_CAPTURE_CONTRACT, PRE_BOUNDARY_CAPTURE_CONTRACT, PRE_CONTINUATION_CAPTURE_CONTRACT, (SELF_SHA, PUBLICATION_SHA))\n"
+        ],
+        [
+          7119,
+          118,
+          "        r\"/git/(?:commits|blobs)/[0-9a-f]{40}\", r\"/git/trees/[0-9a-f]{40}\\?recursive=1\", r\"/git/ref/heads/main\",\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_settlement_workflow.py": {
+      "sha256": "28f39bd46778ad4b9011cf2d8777a68c2bab28f3826388eba55e858288da65c7",
+      "base_sha256": "ef71e37b2c9e89a7a67b1117aed1470b235e20a5a8ed42bf3bc50569f2e04e08",
+      "inverse": [
+        [
+          1376,
+          111,
+          " 'candidate_natural_evidence_publication': '126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7',\n"
+        ],
+        [
+          1585,
+          102,
+          " 'candidate_natural_journal_git': '534b8f47d320d95b82964188afa58c093dd506106b93fc8383d76645b478be74',\n"
+        ],
+        [
+          1793,
+          101,
+          " 'candidate_natural_statistics': 'debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea'}\n"
+        ],
+        [
+          9703,
+          910,
+          "    for path,node in tree.items():\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_legacy_workflow.py": {
+      "sha256": "6093ba3cff0f464d9339dd8db3abf811dbf878e412d293dcd7d1490128fe498a",
+      "base_sha256": "c0236443862d2743df66c72a279b2b3e14c72097f5200be6436d9a6edd31840e",
+      "inverse": [
+        [
+          1066,
+          82,
+          "IMPORTER_SHA = '9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_candidate_natural_evidence_publication.py": {
+      "sha256": "e88c3e2b9161fb4a9ca5084a93a47980979e2108ff23f4f9bcf88fb5d3989ebb",
+      "base_sha256": "71dbfba866348596bde532e3f24689129973dac9c4b9bd095a8f376149c01fa1",
+      "inverse": [
+        [
+          8465,
+          123,
+          "    assert result[\"original_p0_artifact_refetched\"] is False and result[\"bounded_request_cost\"] <= 25\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence_publication.py": {
+      "sha256": "378e894f4c07f6655022d2a3717d87c46990beef4bb31c8a38fc7a7a7d618eea",
+      "base_sha256": "126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7",
+      "inverse": [
+        [
+          630,
+          81,
+          "CAPTURE_SHA = '75a6798ac3e0ac0083e76d7457f9160567942989f59e4d63b206b2227898c096'\n"
+        ],
+        [
+          1010,
+          82,
+          "OBSERVER_SHA = '9bb2acfe1e58a7d850a05169a94162e640fac54859237d235c9ae994917c92bc'\n"
+        ],
+        [
+          46451,
+          2904,
+          ""
+        ],
+        [
+          49573,
+          215,
+          ""
+        ],
+        [
+          64117,
+          281,
+          "    # Tree SHA is independently recomputed by validate_tree; ZIP bytes match its\n    # Git blob SHA. No one-HTTP-request-per-body and no fake merged HTTP body.\n    leaves = lambda t: {p: (v[\"mode\"], v[\"type\"], v[\"sha\"]) for p, v in t.items() if v[\"type\"] != \"tree\"}\n    require(not any(p.startswith(prefix) for p in parent_tree)\n        and leaves(tree) == {**leaves(parent_tree), **{p: (\"100644\", \"blob\", gh.git_blob(b)) for p, b in files.items()}},\n        \"ONLY_FRESH_SINGLE_DAY_CAPSULE_ADDITIONS_ALLOWED\")\n    parents = {str(p) for name in files for p in PurePosixPath(name).parents if str(p) != \".\"}\n    require(set(tree) == set(parent_tree) | set(files) | parents\n        and all(tree[p][\"type\"] == \"tree\" and tree[p][\"mode\"] == \"040000\" for p in parents)\n        and all(tree[p] == v for p, v in parent_tree.items() if v[\"type\"] == \"tree\" and p not in parents),\n        \"UNRELATED_OBSERVER_TREE_CHANGE\")\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/test_authenticated_git_paths.py": {
+      "sha256": "0e1f1b84b6c56d52ae4d2350dadd4ca302df1466861ee56a051b5320b5061eb3",
+      "base_sha256": "87fe3fc4caa517bc44f453c4f084e3456d42d4eb338e7a6721aefb63c90263e0",
+      "inverse": [
+        [
+          2461,
+          1168,
+          ""
+        ]
+      ]
+    }
+  }
+}

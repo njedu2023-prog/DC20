@@ -38,7 +38,7 @@ class Opener:
                 identity = int(path.rsplit("/", 2)[1])
                 raise urllib.error.HTTPError(request.full_url, 302, "Found", {
                     "Location": f"https://artifact.actions.githubusercontent.com/{identity}?sig=DO_NOT_PERSIST"}, None)
-            return Response(m.gh.json_bytes(self.case["client"].responses[path]))
+            return Response(m.gh.json_bytes(fixture.p0.tree_response(self.case["client"].responses, path)))
         assert url.hostname == "artifact.actions.githubusercontent.com" and not request.has_header("Authorization")
         return Response(self.case["client"].archives[int(url.path.strip("/"))])
 
@@ -96,7 +96,7 @@ def test_complete_original_transport_preservation_test_only(case):
     assert m.verify_materials(raw, bodies, expected_manifest_sha256=m.sha(raw)) == manifest
     checked = m.verify_local_evidence(case["destination"], expected_manifest_sha256=m.sha(raw))
     assert checked["status"] == "LOCAL_BYTE_INTEGRITY_ONLY_NOT_PUBLICATION_ADMISSION"
-    assert len(manifest["http_observations"]) == len(case["opener"].requests) <= 50
+    assert len(manifest["http_observations"]) == len(case["opener"].requests) <= m.gh.MAX_API_CALLS
     assert len(manifest["original_source_bindings"]) == 28
     assert manifest["large_zip_bodies_persisted"] is False
     assert all(not v for k, v in result.items() if k.endswith("_issued") or k.endswith("_allowed"))
@@ -106,7 +106,7 @@ def test_complete_original_transport_preservation_test_only(case):
     assert b"artifact.actions.githubusercontent.com" not in joined
     for r in manifest["http_observations"]:
         if r["kind"] == "API_JSON":
-            expected = m.gh.json_bytes(case["client"].responses[r["api_path"]])
+            expected = m.gh.json_bytes(fixture.p0.tree_response(case["client"].responses, r["api_path"]))
             assert bodies[r["retained_body"]["path"]] == expected
         else: assert r["retained_body"] is None
     assert bodies[manifest["pages_revision"]["path"]] == m._revision(case["client"].archives[12345])

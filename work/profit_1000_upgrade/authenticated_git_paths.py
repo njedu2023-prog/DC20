@@ -19,10 +19,10 @@ def sha(value):
 
 class VerifiedPaths:
     """Point lookups only: this object must never impersonate a complete map."""
-    def __init__(self, root_sha, read_tree, *, max_trees=256, max_entries=20000):
+    def __init__(self, root_sha, read_tree, *, max_trees=1024, max_entries=20000):
         self.root_sha = sha(root_sha)
         self.read_tree = read_tree
-        require(type(max_trees) is int and 0 < max_trees <= 256, 'TREE_BUDGET_REQUIRED')
+        require(type(max_trees) is int and 0 < max_trees <= 1024, 'TREE_BUDGET_REQUIRED')
         require(type(max_entries) is int and 0 < max_entries <= 20000, 'ENTRY_BUDGET_REQUIRED')
         self.max_trees, self.max_entries = max_trees, max_entries
         self._cache = {}
@@ -49,6 +49,9 @@ class VerifiedPaths:
             require(item.get('type') in modes and item.get('mode') in modes[item['type']], 'INVALID_TREE_MODE')
             sha(item.get('sha'))
             entries[name] = {k: item[k] for k in ('path', 'mode', 'type', 'sha')}
+            if item['type'] == 'blob' and 'size' in item:
+                require(type(item['size']) is int and item['size'] >= 0, 'INVALID_BLOB_SIZE')
+                entries[name]['size'] = item['size']
         ordered = sorted(entries.values(), key=lambda x: (x['path'] + ('/' if x['type'] == 'tree' else '')).encode('utf-8'))
         body = b''.join(x['mode'].lstrip('0').encode() + b' ' + x['path'].encode('utf-8')
                         + b'\0' + bytes.fromhex(x['sha']) for x in ordered)
@@ -72,6 +75,14 @@ class VerifiedPaths:
             require(item['type'] == 'tree', 'PATH_PARENT_NOT_DIRECTORY')
             current = item['sha']
 
+    def children(self, path):
+        entry = self.get(path)
+        if entry is None:
+            return {}
+        require(entry['type'] == 'tree', 'INDEX_PREFIX_NOT_DIRECTORY')
+        return {path + '/' + name: {**node, 'path': path + '/' + name}
+                for name, node in self._tree(entry['sha']).items()}
+
     def __contains__(self, path):
         return self.get(path) is not None
 
@@ -80,3 +91,36 @@ class VerifiedPaths:
         if item is None:
             raise KeyError(path)
         return item
+
+
+def verify_only_additions(old, new, additions, *, allow_existing=False):
+    """Prove all unchanged sibling subtrees by hash; inspect changed ancestors."""
+    require(type(old) is VerifiedPaths and type(new) is VerifiedPaths and additions,
+            'AUTHENTICATED_ADDITION_PROOF_REQUIRED')
+    for path in additions:
+        require(allow_existing or path not in old, 'ADDITION_ALREADY_EXISTS')
+    parents = {''}
+    for path in additions:
+        parts = path.split('/')
+        parents.update('/'.join(parts[:i]) for i in range(1, len(parts)))
+    def visit(prefix, old_sha, new_sha):
+        a = old._tree(old_sha) if old_sha else {}
+        b = new._tree(new_sha)
+        for name in set(a) | set(b):
+            path = prefix + '/' + name if prefix else name
+            x, y = a.get(name), b.get(name)
+            identity = lambda v: None if v is None else (v['mode'], v['type'], v['sha'])
+            if path in additions:
+                require((x is None or (allow_existing and identity(x)[:2] == ('100644', 'blob')))
+                        and identity(y) == ('100644', 'blob', additions[path]),
+                        'ADDITION_BLOB_MISMATCH')
+            elif path in parents:
+                require(y is not None and y['type'] == 'tree' and y['mode'] == '040000'
+                        and (x is None or (x['type'] == 'tree' and x['mode'] == '040000')),
+                        'ADDITION_PARENT_INVALID')
+                visit(path, x['sha'] if x else None, y['sha'])
+            else:
+                require(identity(x) == identity(y), 'UNRELATED_GIT_ENTRY_CHANGED')
+    visit('', old.root_sha, new.root_sha)
+    for path, blob in additions.items():
+        require(new[path]['sha'] == blob, 'ADDITION_MISSING')

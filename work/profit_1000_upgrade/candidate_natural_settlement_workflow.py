@@ -31,11 +31,11 @@ SNAPSHOT_PREFIX = "work/profit_1000_upgrade/candidate_natural_forward/"
 EVIDENCE_PREFIX = "work/profit_1000_upgrade/candidate_natural_evidence/"
 JOURNAL_PREFIX = "work/profit_1000_upgrade/candidate_natural_journal/"
 PINS = {'candidate_natural_daily': 'b6a960c817709216171db24c7e7e1a915139222ef0219e27b4f903d75212486e',
- 'candidate_natural_evidence_publication': '126763cf181b2ec6f821c9649518fb74f1dd7850b1b2cee21ff42124c8a977f7',
+ 'candidate_natural_evidence_publication': '378e894f4c07f6655022d2a3717d87c46990beef4bb31c8a38fc7a7a7d618eea',
  'candidate_natural_journal': '2b8c18728ddbbebd42074f0d6c80ec43d8ec3bf24a5c79e022b0d50b48de9b1e',
- 'candidate_natural_journal_git': '534b8f47d320d95b82964188afa58c093dd506106b93fc8383d76645b478be74',
+ 'candidate_natural_journal_git': '4c52b1725bdd4b5933bea118a62c03fe92414b1bd08358bcc46c225e00f884e5',
  'candidate_natural_outcome_collect': '18c027f93ae692b50f2ec294327554555ecdb1ca376598ef75df46d5a23a4b65',
- 'candidate_natural_statistics': 'debbb99508c5516ef93ef246c29158335a5d2f041907c1f1ca58b3ad773b88ea'}
+ 'candidate_natural_statistics': '9c5f82c525c78318e94e3d3a888c4bc7c537fb34d1fc733b90f277e4568df9da'}
 FLAGS = {"research_only": True, "production_activation_allowed": False,
     "source_authority_issued": False, "natural_outcome_admission_issued": False,
     "actual_execution_claimed": False, "actual_capacity_verified": False,
@@ -179,7 +179,23 @@ def completed_asof(calendar_raw, *, statistics, now, scheduled_for=None):
 def discover(tree, *, asof, dates):
     """Index path identities only, never read a future or unknown body."""
     snapshots, contexts, journals, future = {},{}, {},[]
-    for path,node in tree.items():
+    from work.profit_1000_upgrade.authenticated_git_paths import VerifiedPaths
+    if type(tree) is VerifiedPaths:
+        selected = tree.children(SNAPSHOT_PREFIX.rstrip('/'))
+        for prefix, depth, filename in ((EVIDENCE_PREFIX, 1, 'context.json'), (JOURNAL_PREFIX, 2, 'manifest.json')):
+            def index(folder, remaining):
+                if remaining == 0:
+                    item = tree.get(folder + '/' + filename)
+                    if item is not None: selected[folder + '/' + filename] = item
+                    return
+                for path, node in tree.children(folder).items():
+                    if node['type'] == 'tree' and re.fullmatch(r'20[0-9]{6}', path.rsplit('/',1)[1]):
+                        index(path, remaining - 1)
+            index(prefix.rstrip('/'), depth)
+        indexed = selected.items()
+    else:
+        indexed = tree.items()
+    for path,node in indexed:
         if node["type"] == "tree": continue
         match = re.fullmatch(re.escape(SNAPSHOT_PREFIX)+r"day_(20[0-9]{6})\.json",path)
         role = "snapshot"
