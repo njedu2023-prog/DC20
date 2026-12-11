@@ -1,0 +1,354 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 10,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": -0.0016987113352668198,
+      "net_return": null,
+      "promotion_rank": 6,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000530.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.002040308412360986,
+      "net_return": null,
+      "promotion_rank": 4,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002696.SZ"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000888.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000030.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000812.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002696.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000978.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000530.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600658.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 8,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603370.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 9,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603191.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 10,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600797.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261214",
+  "exit_date": "20261215",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-14T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 10,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "旅游及景",
+      "name": "峨眉山Ａ",
+      "promotion_rank": 1,
+      "ts_code": "000888.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "富奥股份",
+      "promotion_rank": 2,
+      "ts_code": "000030.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "包装印刷",
+      "name": "陕西金叶",
+      "promotion_rank": 3,
+      "ts_code": "000812.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "饲料",
+      "name": "百洋股份",
+      "promotion_rank": 4,
+      "ts_code": "002696.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "旅游及景",
+      "name": "桂林旅游",
+      "promotion_rank": 5,
+      "ts_code": "000978.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "通用设备",
+      "name": "冰山冷热",
+      "promotion_rank": 6,
+      "ts_code": "000530.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "房地产开发",
+      "name": "电子城",
+      "promotion_rank": 7,
+      "ts_code": "600658.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "电机Ⅱ",
+      "name": "华新精科",
+      "promotion_rank": 8,
+      "ts_code": "603370.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "电网设备",
+      "name": "望变电气",
+      "promotion_rank": 9,
+      "ts_code": "603191.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "IT服务Ⅱ",
+      "name": "浙大网新",
+      "promotion_rank": 10,
+      "ts_code": "600797.SH"
+    }
+  ],
+  "p0_file_sha256": "466e975f29635a84b51b6d941bbf4f98f6ed8905bf14de8581963d618661398b",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261211.json",
+    "sha256": "466e975f29635a84b51b6d941bbf4f98f6ed8905bf14de8581963d618661398b"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-11T13:04:49.738850+00:00",
+  "prediction_generated_at_utc": "2026-12-11T13:04:49.720807+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-11T13:50:00.360334+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000888.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000030.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "803dccdf37f073803fc607ca1937731100755c99",
+    "evidence_manifest_sha256": "af42120f00204fa13fb5f9afa737144dfab42bbb1bb6d79ca1b4044989b22586",
+    "observer_run_id": 48788515006,
+    "publication_observation_sha256": "1f95eebdf0f2c9d155afa982691747a538e2f4f557a08b647de157345e75bcf4"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0016987113352668198,
+      "industry": "通用设备",
+      "name": "冰山冷热",
+      "promotion_rank": 6,
+      "ts_code": "000530.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.002040308412360986,
+      "industry": "饲料",
+      "name": "百洋股份",
+      "promotion_rank": 4,
+      "ts_code": "002696.SZ"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.004715535445425617,
+      "industry": "电网设备",
+      "name": "望变电气",
+      "promotion_rank": 9,
+      "ts_code": "603191.SH"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.005601128940953283,
+      "industry": "IT服务Ⅱ",
+      "name": "浙大网新",
+      "promotion_rank": 10,
+      "ts_code": "600797.SH"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.0065117787159091715,
+      "industry": "包装印刷",
+      "name": "陕西金叶",
+      "promotion_rank": 3,
+      "ts_code": "000812.SZ"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.007778388526133966,
+      "industry": "旅游及景",
+      "name": "桂林旅游",
+      "promotion_rank": 5,
+      "ts_code": "000978.SZ"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.009658217457126044,
+      "industry": "汽车零部件",
+      "name": "富奥股份",
+      "promotion_rank": 2,
+      "ts_code": "000030.SZ"
+    },
+    {
+      "candidate_rank": 8,
+      "candidate_score": -0.011033875558358934,
+      "industry": "电机Ⅱ",
+      "name": "华新精科",
+      "promotion_rank": 8,
+      "ts_code": "603370.SH"
+    },
+    {
+      "candidate_rank": 9,
+      "candidate_score": -0.012909885516838204,
+      "industry": "旅游及景",
+      "name": "峨眉山Ａ",
+      "promotion_rank": 1,
+      "ts_code": "000888.SZ"
+    },
+    {
+      "candidate_rank": 10,
+      "candidate_score": -0.015911850289050858,
+      "industry": "房地产开发",
+      "name": "电子城",
+      "promotion_rank": 7,
+      "ts_code": "600658.SH"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261211",
+  "snapshot_file_sha256": "f3c373e2d1423bddddb538e1a028ed33b007cdef46589fabf6bd7a40fd3a0dc7",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261211.json",
+    "sha256": "f3c373e2d1423bddddb538e1a028ed33b007cdef46589fabf6bd7a40fd3a0dc7"
+  },
+  "source_main_sha": "93623350b9955e1ab8bba19ba12705ac3d976ee3",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
