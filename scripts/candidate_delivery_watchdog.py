@@ -85,8 +85,11 @@ class GitHub:
                 'X-GitHub-Api-Version': ('2026-03-10' if body is not None or '/concurrency_groups' in path else '2022-11-28')})
         try:
             with urllib.request.urlopen(req, timeout=30) as response:
-                raw = response.read(8*1024*1024+1)
-            require(len(raw) <= 8*1024*1024, 'DISPATCH_OUTCOME_UNKNOWN_NO_BLIND_RETRY'
+                # Match candidate_runtime_preflight for complete recursive approval trees only.
+                tree = body is None and re.fullmatch(r'/git/trees/[a-f0-9]{40}\?recursive=1', path)
+                limit = (16 if tree else 8) * 1024**2
+                raw = response.read(limit+1)
+            require(len(raw) <= limit, 'DISPATCH_OUTCOME_UNKNOWN_NO_BLIND_RETRY'
                     if body is not None else 'RESPONSE_TOO_LARGE')
             try:
                 return json.loads(raw) if raw else None
@@ -684,6 +687,37 @@ def completion_wakeup(client, payload, now):
     return day
 
 
+def rc25_public_ready(client, public, entry, partial):
+    """Check the published RC25 order and page, including summary-isolated delivery."""
+    day, frozen = public['signal_date'], public['rc25']
+    try:
+        revision = document(client.public_file('revision.json'))
+        release = revision['rc25_release']
+        path = PUBLIC + 'rc25.json'
+        if (revision['signal_date'] != day or release['url'] != path or
+                digest(client.public_file('index.html')) != release['html_sha256']):
+            return False
+        raw = client.public_file(path)
+        doc = document(raw)
+        if digest(raw) != release['sha256'] or any(
+                release[k] != frozen[k] or doc[k] != frozen[k] for k in ('model_id', 'lock_sha256')):
+            return False
+        by_code = {r['ts_code']: r for r in public['rows']}
+        expected = [dict(ts_code=c, name=by_code[c]['name'], rank=i, ridge_rank=by_code[c]['candidate_rank'])
+                    for i, c in enumerate(frozen['final_codes'], 1)]
+        matches = [r for r in doc['days'] if r['signal_date'] == day]
+        if (len(matches) != 1 or matches[0]['sha256'] != entry['sha256'] or matches[0]['rows'] != expected
+                or matches[0]['decision'] != frozen['decision'] or matches[0]['reason'] != frozen['reason']):
+            return False
+        if partial:
+            return doc['monitor'] is None
+        ledger = [r for r in doc['monitor']['rows'] if r['signal_date'] == day]
+        slots = (frozen['final_codes'] + [None, None])[:2]
+        return len(ledger) == 1 and [s['ts_code'] for s in ledger[0]['slots']] == slots
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def inspect(client, now, *, wakeup_day=None):
     head = client.request('/git/ref/heads/main')['object']['sha']
     activation = document(client.file('models/decision_candidate_profit_activation_v1.json', head))
@@ -732,13 +766,32 @@ def inspect(client, now, *, wakeup_day=None):
                             and all(slot.get(k) is None for k in ('ts_code', 'candidate_rank', 'candidate_score',
                                 'promotion_rank', 'board_stage', 'proxy_fill', 'net_return', 'slot_net_return')),
                             'PROFIT_ABSENT_SLOT_MUST_NOT_CLAIM_CANDIDATE')
+            # Keep the original top2 for the independent Ridge summary below.
+            displayed, model = top2, {}
+            if __package__:
+                from .rc25 import policy
+            else:
+                from rc25 import policy
+            if 'rc25' in public:
+                policy.validate(public, digest(client.file(policy.LOCK, head)))
+                frozen = public['rc25']
+                by_code = {r['ts_code']: r for r in public['rows']}
+                displayed = [by_code[c] for c in frozen['final_codes'][:2]]
+                model = {'profit_model': policy.MODEL, 'rc25_decision': frozen['decision'],
+                         'rc25_reason': frozen['reason']}
+            elif day >= policy.START:
+                require(document(client.file(policy.CONFIG, head)).get('enabled') is False,
+                        'MISSING_FROZEN_RC25_NO_OVERWRITE')
             slots = [{'slot': n, 'status': 'RANKED', 'name': row.get('name'), 'ts_code': row['ts_code']}
-                     for n, row in enumerate(top2, 1)]
+                     for n, row in enumerate(displayed, 1)]
             slots.extend({'slot': n, 'status': 'MISSING_CANDIDATE', 'name': None, 'ts_code': None}
                          for n in range(len(slots) + 1, 3))
-            published_seats = {'top2': [r['ts_code'] for r in top2], 'profit_slots': slots}
+            published_seats = {'top2': [r['ts_code'] for r in displayed], 'profit_slots': slots, **model}
             core = client.public_core_status(day, p0_raw, index_raw, public_raw)
             if core is not None:
+                if model and not rc25_public_ready(client, public, entry, partial=True):
+                    return {**base, 'status': 'NEEDS_DEPLOYMENT', 'existing_formal': True,
+                            'workflow': PUBLISHER, 'inputs': {'dry_run': False}}
                 return {**base, **core, **published_seats}
             summary_raw = client.file(PUBLIC+'summary.json', head)
             summary = document(summary_raw)
@@ -751,7 +804,8 @@ def inspect(client, now, *, wakeup_day=None):
                     require(row.get('status') == 'MISSING_CANDIDATE'
                             and all(row.get(k) is None for k in ('candidate_rank', 'candidate_score', 'promotion_rank',
                                 'proxy_fill', 'slot_net_return')), 'FORMAL_MISSING_SLOT_CANNOT_CLAIM_ECONOMICS')
-            if not client.public_ready(day, digest(public_raw), digest(summary_raw), p0_raw):
+            if (not client.public_ready(day, digest(public_raw), digest(summary_raw), p0_raw)
+                    or model and not rc25_public_ready(client, public, entry, partial=False)):
                 return {**base, 'status': 'NEEDS_DEPLOYMENT', 'existing_formal': True,
                         'workflow': PUBLISHER, 'inputs': {'dry_run': False}}
             return {**base, 'status': 'FORMAL_TOP2_LEDGER_AND_PAGE_PRESENT' if len(top2) == 2 else 'FORMAL_AVAILABLE_SLOTS_LEDGER_AND_PAGE_PRESENT',
@@ -923,7 +977,12 @@ def write_delivery_summary(result, path):
     if path is None or result['status'] not in delivered or slots is None:
         return
     day = result['signal_date']
-    lines = [f'## {day} 固定 Ridge 正式盈利榜', '']
+    if result.get('rc25_decision'):
+        lines = [f'## {day} 猎锋一号 RC25 正式盈利榜', '']
+        if result['rc25_decision'] == 'FALLBACK_D':
+            lines.append('当日输入核验未通过，沿用 Ridge 排序。')
+    else:
+        lines = [f'## {day} 固定 Ridge 正式盈利榜', '']
     for slot in slots:
         if slot['status'] == 'MISSING_CANDIDATE':
             description = '合格候选不足，正式空席'

@@ -164,7 +164,22 @@ def before_rank_ledger(path, raw):
 PATH_QUERIES = ('models/decision_source_surface_review_20261211_path_queries.json', '9755fdab37ece2e60e58a160e280a82c14c1e8162b0217919f6d1edc902669da', '38bdf88238effb3ed2bbf039ce38326603bd5177', '7f7a32cea4f041545ad1f13603bcd0d05ea6eca5')
 
 
+RC25_RELEASE = (
+    'models/decision_source_surface_review_20261214_rc25.json',
+    '985ce5c007abb1440a5c32d2e9c88ac307f21162fed7254959b75442a9f9efad',
+    '5a5d719c0c06fd7d824428b212df6cae37d6d260',
+    '210957a7f34ba150e308e03a10ceca2c74238761',
+)
+
+
+def before_rc25(path, raw):
+    if path not in _paths(RC25_RELEASE):
+        return raw
+    return _restore(path, raw, _read(RC25_RELEASE), RC25_RELEASE)
+
+
 def before_path_queries(path, raw):
+    raw = before_rc25(path, raw)
     if path not in _paths(PATH_QUERIES):
         return raw
     return _restore(path, raw, _read(PATH_QUERIES), PATH_QUERIES)

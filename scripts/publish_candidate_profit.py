@@ -2,7 +2,8 @@
 """Publish the activated candidate's versioned public view, never place orders.
 
 Reads already-frozen natural selections and existing verified outcome journals.
-No market requests, training, re-ranking, historical edits or credentialed git.
+Attach the locked RC25 decision only at initial D publication. No market
+requests, training, historical edits or credentialed git.
 All GitHub writes are an allowlisted, non-forced REST compare-and-swap.
 """
 from __future__ import annotations
@@ -162,9 +163,11 @@ def build_package(*, repo_root, tree, source_head, read_factory, now):
     from top10decision.decision import candidate_profit_publication as projection
     from top10decision.decision import candidate_formal_shadow_summary as ledger
     from work.profit_1000_upgrade import candidate_natural_settlement_workflow as natural_run
+    from scripts.rc25 import policy as rc25
     modules = natural_run.dependencies()
     issuer = modules["evidence_publication"]
     checkout = natural_run.CheckoutReads(repo_root, tree, issuer.gh)
+    rc_enabled, rc_lock = rc25.release(checkout.read)
     activation = json.loads(checkout.read(CONFIG_PATH))
     projection.validate_activation(activation)
     calendar_path = str(modules["statistics"].labels.settlement.CALENDAR_PATH)
@@ -228,10 +231,17 @@ def build_package(*, repo_root, tree, source_head, read_factory, now):
         else:
             day = projection.project_verified_day(snapshot_raw=row["snapshot_raw"], publication_proof=proof,
                 current_p0_raw=p0_raw, activation=activation, source_main_sha=source_head)
+            if rc_enabled and day["signal_date"] >= rc25.START:
+                day = rc25.attach(day, row["snapshot_raw"], checkout.read, rc_lock)
+                proof.assert_unchanged()
+                info = day["rc25"]
+                print("RC25", day["signal_date"], info["decision"], info["final_codes"][:2], info["reason"])
             new_deadlines.append(datetime.fromisoformat(day["formal_publication_deadline_utc"].replace("Z", "+00:00")))
         manifest, bodies = natural_run.load_journal(row, checkout, modules)
         inputs.append(natural_run.stat_input(row, proof, manifest, bodies))
         projections.append(day)
+    for day in projections:
+        rc25.validate(day, rc_lock)
     summary = ledger.build_summary(activation_config=activation, projections=projections, day_inputs=inputs,
         as_of_date=asof, calendar_raw=calendar_raw, expected_calendar_sha256=calendar_sha,
         previous_summary=previous_summary, cached_terminal_days=cached_days)
@@ -278,7 +288,9 @@ def main():
     commit, tree = reads.tree(source_head)
     _, code_tree = reads.tree(code_head)
     local, state = natural_run.code_guard(modules)
-    for path in ("scripts/publish_candidate_profit.py", WORKFLOW_PATH, CONFIG_PATH,
+    from scripts.rc25 import policy as rc25
+    for path in (rc25.CONFIG, rc25.LOCK, *rc25.SCORER_FILES,
+                 "scripts/publish_candidate_profit.py", WORKFLOW_PATH, CONFIG_PATH,
                  "src/top10decision/decision/candidate_profit_publication.py",
                  "src/top10decision/decision/candidate_formal_shadow_summary.py"):
         raw, _ = issuer.gh.read(ROOT / path)

@@ -19,6 +19,8 @@ def verify_public(site_root, fetch_bytes):
     if fetch_bytes("revision.json") != revision_raw:
         raise ValueError("candidate Pages revision has not converged")
     revision = json.loads(revision_raw)
+    from scripts.rc25.pages import verify
+    verify(site, revision, safe_read, fetch_bytes)
     delivery = revision.get("candidate_profit_delivery")
     if delivery is not None:
         if (delivery.get("schema_version") != "dc20_candidate_delivery_isolation_v1"
@@ -134,6 +136,19 @@ def _write(site, relative, raw):
 
 
 def materialize_delivery(repo_root, site_root):
+    """Compose the verified Ridge archive and the independent live RC25 component."""
+    result = _materialize_ridge_delivery(repo_root, site_root)
+    from scripts.rc25.pages import stage
+    root, site = Path(repo_root).resolve(strict=True), Path(site_root).resolve(strict=True)
+    # A detached Ridge-only archive can be verified without a site template.
+    # The production checkout must always supply the template and model lock.
+    if root != Path(__file__).resolve().parents[1] and not (root / "decision.html").exists():
+        return result
+    result["rc25_release"] = stage(root, site, safe_read, _write, projection.encoded)
+    return result
+
+
+def _materialize_ridge_delivery(repo_root, site_root):
     """Isolate historical display failures without issuing new ranking authority.
 
     The healthy path keeps the original exact bytes. On failure, only existing

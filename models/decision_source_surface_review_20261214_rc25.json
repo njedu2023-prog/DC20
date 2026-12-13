@@ -1,0 +1,89 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "5a5d719c0c06fd7d824428b212df6cae37d6d260",
+  "base_tree": "210957a7f34ba150e308e03a10ceca2c74238761",
+  "files": {
+    "scripts/publish_candidate_profit.py": {
+      "sha256": "1bc0732d7e721424e062ef6960d1a5bea2d2b64afe738eb5e9120be62bb81c1e",
+      "base_sha256": "99c6c2a2dc47f5add0a4e677c1f152636841434dfe2720ed0af67fbfdbd2ebe8",
+      "inverse": [
+        [
+          184,
+          131,
+          "No market requests, training, re-ranking, historical edits or credentialed git.\n"
+        ],
+        [
+          8908,
+          44,
+          ""
+        ],
+        [
+          9107,
+          54,
+          ""
+        ],
+        [
+          13487,
+          333,
+          ""
+        ],
+        [
+          14124,
+          64,
+          ""
+        ],
+        [
+          17283,
+          189,
+          "    for path in (\"scripts/publish_candidate_profit.py\", WORKFLOW_PATH, CONFIG_PATH,\n"
+        ]
+      ]
+    },
+    "scripts/candidate_delivery_watchdog.py": {
+      "sha256": "9e2d9e009349f73cf86df9074e7b896653447b872977459ee72124901739b075",
+      "base_sha256": "e40f8a960f326bbf14af7298cbd433f1a63f503a6a77970ac8d8fd8388214d3f",
+      "inverse": [
+        [
+          3584,
+          376,
+          "                raw = response.read(8*1024*1024+1)\n            require(len(raw) <= 8*1024*1024, 'DISPATCH_OUTCOME_UNKNOWN_NO_BLIND_RETRY'\n"
+        ],
+        [
+          41423,
+          1689,
+          ""
+        ],
+        [
+          46606,
+          882,
+          ""
+        ],
+        [
+          47593,
+          60,
+          "                     for n, row in enumerate(top2, 1)]\n"
+        ],
+        [
+          47812,
+          106,
+          "            published_seats = {'top2': [r['ts_code'] for r in top2], 'profit_slots': slots}\n"
+        ],
+        [
+          48032,
+          261,
+          ""
+        ],
+        [
+          49287,
+          189,
+          "            if not client.public_ready(day, digest(public_raw), digest(summary_raw), p0_raw):\n"
+        ],
+        [
+          60767,
+          248,
+          "    lines = [f'## {day} 固定 Ridge 正式盈利榜', '']\n"
+        ]
+      ]
+    }
+  }
+}

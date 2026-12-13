@@ -1,0 +1,23 @@
+{
+  "allow_backfill": false,
+  "allow_retrain": false,
+  "base_model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "baseline": "Ridge",
+  "effective_from_signal_date": "20261214",
+  "enabled": true,
+  "model_id": "hunter1_rc25_v1",
+  "observation_only": [
+    "hunter2_T"
+  ],
+  "ranking_weights": [
+    0.75,
+    0.25
+  ],
+  "real_order_execution_allowed": false,
+  "require_strict_payoff_confirmation": true,
+  "review_after_signal_days": 60,
+  "round_trip_cost_rate": 0.0045,
+  "scope": "DAILY_SIGNALS_MANUAL_REVIEW",
+  "shadow_notional_per_slot_cny": 100000,
+  "training_label_cutoff": "20251231"
+}

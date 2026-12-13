@@ -11,20 +11,60 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 #gate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 0}#gate>.badge{grid-column:1 / -1;justify-self:start}.readiness-step{min-width:0;margin:0}.readiness-label{gap:4px;flex-wrap:wrap}.readiness-label>span{white-space:nowrap}.readiness-step+.readiness-step{border-left:1px solid var(--line);padding-left:14px}.readiness-step .progress{margin-top:7px}@media(max-width:420px){#gate{gap:8px}.readiness-step+.readiness-step{padding-left:8px}.readiness-label strong{font-size:18px}.readiness-label{font-size:11px;flex-direction:column;align-items:flex-start}.readiness-label small{font-size:10px}}
 .data-chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}.chain-item{min-width:0;padding:8px 10px;border-radius:7px;background:#f4f7f5}.chain-item small{display:block;font-size:10px}.chain-item strong{font-size:20px;line-height:1.4}.chain-item span{font-size:11px;color:var(--muted);margin-left:4px}.chain-item.admission{background:#fff7e7}.collection-meta{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.collection-meta p{font-size:11px;margin:4px 0}.quality-scope{font-size:10px;color:var(--muted)}.reason-list{margin:5px 0 0;padding:0;list-style:none;max-width:270px;white-space:normal;font-size:11px;color:var(--muted)}.reason-list li{margin:4px 0}.reason-list code{overflow-wrap:anywhere}.audit-note{max-width:420px;white-space:normal;margin:6px 0;font-size:11px;color:var(--muted)}.audit-note code{overflow-wrap:anywhere}.comparison-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}.comparison-meta .muted{font-size:11px}.comparison-warning{border-left:3px solid #e1c185;padding:7px 10px;background:#fff9ee;font-size:12px;margin:9px 0}.comparison-table{margin:10px 0}.comparison-table th:first-child{min-width:125px}.comparison-foot{font-size:11px;color:var(--muted)}@media(max-width:500px){.data-chain{gap:5px}.chain-item{padding:7px}.chain-item strong{font-size:18px}.chain-item small{font-size:10px}}
 .operation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:9px 0}.operation-item{min-width:0;background:#f4f7f5;border:1px solid var(--line);border-radius:7px;padding:9px 11px}.operation-item small{display:block;font-size:11px}.operation-item strong{font-size:21px;margin-right:4px}.operation-item p{font-size:10px;line-height:1.45;margin:4px 0 0;color:var(--muted)}.operation-item.attention{background:#fff9ee;border-color:#f1e5cd}.operations-note{margin:8px 0;font-size:11px;color:var(--muted);overflow-wrap:anywhere}.operations-retention{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;margin-top:9px;font-size:12px}.operations-retention .state{white-space:normal}#operationsSummary{color:#8a641d}@media(max-width:650px){.operation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.operation-item{padding:8px}.operation-item strong{font-size:19px}#operations>.fold>summary small{max-width:170px;font-size:10px}}
+#rc25{padding:16px 18px;margin:10px 0 14px;border-top:3px solid #29785d}
+#rc25 h2{margin:0;flex-wrap:wrap;font-size:17px}
+.rc-head,.rc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rc-head small{font-size:12px}.rc-head a{font-size:12px;text-decoration:none;font-weight:600}
+#rcState{font-size:12px;color:#205941;background:#e6f2eb;border-radius:5px;padding:3px 8px}
+#rc25 [data-tone="warn"]{color:#8b570e;background:#fff3d8}
+#rc25 [data-tone="bad"]{color:#a03c2d;background:#ffebe5}
+.rc-grid{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;margin:14px 0;gap:0}
+.rc-grid>div{padding:0 18px;min-width:0;border-left:1px solid var(--line)}
+.rc-grid>div:first-child{border:0;padding-left:0}
+.rc-grid dt,.rc-grid small,.rc-foot,#rcMore{font-size:12px;color:#5b736a}
+.rc-grid dd{font-size:18px;font-weight:680;margin:4px 0 2px;line-height:1.45;overflow-wrap:anywhere}
+#rc25 .rc-foot{border-top:1px solid var(--line);padding-top:10px}
+#rcNote{padding:6px 10px;border-radius:6px;font-size:12px;margin:4px 0 10px}
+#rcMore{margin:0}#rcMore summary{cursor:pointer;list-style-position:inside;color:#21614b}
+#rcMore code{overflow-wrap:anywhere;font-size:11px}#rcMore p{max-width:1000px}
+#rcDetails{margin-top:9px}#rcMore:not([open]){margin-left:auto}
+@media(max-width:850px){#rc25{padding:12px}.rc-grid{grid-template-columns:1fr 1fr;row-gap:14px}.rc-grid>div{padding:0 10px}.rc-grid>div:nth-child(odd){border:0;padding-left:0}.rc-grid dd{font-size:16px}#rcMore:not([open]){margin-left:0}.rc-grid small{font-size:11px}}
 </style></head><body>
 <header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><a class="home-link" href="../../../">← 正式每日名单</a></div></header>
-<main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#ranking">排名表现</a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
-<section class="filter-panel" aria-label="研究数据筛选"><div class="filter-heading"><span>研究区间 <small>仅筛选展示，不改变正式成绩</small></span><div class="quick-filters"><button id="latestMonth" title="查看最新有数据的月份">最新月</button><button id="reset" title="清除所有筛选，恢复全部区间">全部 / 重置</button></div></div><div class="controls"><label>年份<select id="year"><option value="">全部年份</option></select></label><label>月份<select id="month"><option value="">全部月份</option></select></label><details class="advanced-filter"><summary>精确筛选 <span id="advancedCount"></span></summary><div class="advanced-fields"><label>开始日期<input id="from" type="date"></label><label>结束日期<input id="to" type="date"></label><label>记录类别<select id="kind"><option value="">全部</option><option value="FORMAL_FROZEN_REFERENCE">正式冻结引用</option><option value="RETROSPECTIVE_UNVERIFIED">历史待核验／重建</option><option value="SOURCE_ERROR">来源异常</option></select></label></div></details><button id="export" title="导出所选区间完整研究数据">↓ 导出 JSON</button></div></section>
+<main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#rc25">RC25 状态</a><a href="#ranking">排名表现</a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
+<section id="rc25" aria-labelledby="rcTitle">
+  <div class="rc-head">
+    <h2 id="rcTitle">猎锋一号 RC25 <span id="rcState" role="status" data-tone="warn">正在核验版本</span></h2>
+    <small>每日盈利排序 · 2026-12-14 起　<a href="../../../#rc25Monitor">查看每日名单与对照 →</a></small>
+  </div>
+  <dl class="rc-grid">
+    <div><dt>最新名单</dt><dd id="rcDecision">—</dd><small id="rcDates">等待核验</small></div>
+    <div><dt>前向信号日</dt><dd id="rcDays">—</dd><small id="rcSettled">两席结果齐全后参与对照</small></div>
+    <div><dt>盈2 换股 / 数据回退</dt><dd id="rcSwitch">—</dd><small>盈1 沿用 Ridge 第一名</small></div>
+    <div><dt>相对 Ridge 的模拟盈亏差额</dt><dd id="rcDelta">—</dd><small id="rcPairs">等待共同结算</small></div>
+  </dl>
+  <div id="rcNote" hidden></div>
+  <div class="rc-foot"><span id="rcCheck">仅统计启用后的正式信号，独立于下方 Ridge 研究区间。</span>
+    <details id="rcMore"><summary>排序规则与版本核验</summary>
+      <div id="rcDetails">
+        <p>每日固定盈1。对其余股票，按标准化后的 Ridge 分数占 75%、胜负概率组合占 25% 重新比较。只有原第三名在剩余股票中得分最高，且收益预测高于原第二名，才换入盈2。候选不足三只或输入不全时保留原排序。</p>
+        <p>每席模拟 10 万元，按下一交易日竞价和 T+1 10:00 封板延持规则核算，费用合计 0.45%。未买入没有现金流，待核验不计盈亏。换入股票须匹配同股研究标签。差额只按两套排序均有结果的日期计算。累计 60 个新信号日后人工复核。</p>
+        <p id="rcProof"></p><code id="rcDigest"></code>
+      </div>
+    </details>
+  </div>
+</section>
+<section class="filter-panel" aria-label="研究数据筛选"><div class="filter-heading"><span>Ridge 对照 · 研究区间 <small>仅筛选展示，不改变正式成绩</small></span><div class="quick-filters"><button id="latestMonth" title="查看最新有数据的月份">最新月</button><button id="reset" title="清除所有筛选，恢复全部区间">全部 / 重置</button></div></div><div class="controls"><label>年份<select id="year"><option value="">全部年份</option></select></label><label>月份<select id="month"><option value="">全部月份</option></select></label><details class="advanced-filter"><summary>精确筛选 <span id="advancedCount"></span></summary><div class="advanced-fields"><label>开始日期<input id="from" type="date"></label><label>结束日期<input id="to" type="date"></label><label>记录类别<select id="kind"><option value="">全部</option><option value="FORMAL_FROZEN_REFERENCE">正式冻结引用</option><option value="RETROSPECTIVE_UNVERIFIED">历史待核验／重建</option><option value="SOURCE_ERROR">来源异常</option></select></label></div></details><button id="export" title="导出所选区间完整研究数据">↓ 导出 JSON</button></div></section>
 <div id="cards" class="cards"></div>
-<div class="overview" id="overview"><section><h2>训练准备度 <span class="badge">全历史口径</span></h2><div id="gate"></div><p class="muted">进度表示旧口径的成熟数据积累，不等于新特征已获训练准入。</p><details><summary>成熟日与评估口径</summary><p class="muted">成熟日要求该日全部盈利合格候选的冻结特征与同口径终态标签齐全。60天仅提示首次评估，120天提示进一步评估；250天为长期数据积累参考，不代表达到即具备训练或升级资格。不随筛选变化；没有自动训练、自动换模型或下单入口。</p></details></section><section><h2>数据质量与缺口</h2><div id="quality"></div></section></div>
+<div class="overview" id="overview"><section><h2>Ridge 研究训练准备度 <span class="badge">全历史口径</span></h2><div id="gate"></div><p class="muted">进度表示旧口径的成熟数据积累，不等于新特征已获训练准入。</p><details><summary>成熟日与评估口径</summary><p class="muted">成熟日要求该日全部盈利合格候选的冻结特征与同口径终态标签齐全。60天仅提示首次评估，120天提示进一步评估；250天为长期数据积累参考，不代表达到即具备训练或升级资格。不随筛选变化；没有自动训练、自动换模型或下单入口。</p></details></section><section><h2>数据质量与缺口</h2><div id="quality"></div></section></div>
 <section id="operations"><details class="fold"><summary>运行验收 <small id="operationsSummary">尚未登记</small></summary><div id="operationsContent"></div></details></section>
 <section><details class="fold"><summary>交易日数据日历 <small>展开选择日期</small></summary><p class="muted">点击日期仅筛选下方逐股证据，不改变区间统计；缺失不补零。</p><div id="calendar" class="calendar"></div></details></section>
-<section id="ranking"><h2>盈利排名研究表现 <span class="badge">所选区间</span></h2><p id="rankingStatus" class="muted" aria-label="研究数据版本">正在读取经过指纹校验的研究数据…</p><p class="muted">仅核验后的已结算成交代理参与统计；未买入不计收益。低排名标签未齐，不宣称完整排名比较；非账户净值。</p><div class="scroll"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算成交代理</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
+<section id="ranking"><h2>Ridge 对照 · 盈利排名研究表现 <span class="badge">所选区间</span></h2><p id="rankingStatus" class="muted" aria-label="研究数据版本">正在读取经过指纹校验的研究数据…</p><p class="muted">仅核验后的已结算成交代理参与统计；未买入不计收益。低排名标签未齐，不宣称完整排名比较；非账户净值。</p><div class="scroll"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算成交代理</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
 <section id="comparison"><details class="fold"><summary>同日排序比较 <small>探索性 · 全历史口径</small></summary><div id="comparisonContent"></div></details></section>
-<section id="evidence"><h2>逐日逐股证据</h2><div class="row-tools"><input id="stockSearch" aria-label="搜索股票" placeholder="搜索代码 / 名称"><select id="rowState" aria-label="证据状态"><option value="">全部状态</option><option value="settled">已结算</option><option value="no-fill">未买入</option><option value="pending">等待T / 退出</option><option value="missing">待补标签</option></select><span class="muted">仅筛选明细，不改变上方成绩</span></div><p id="selected" class="muted" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>D日期</th><th>股票</th><th>晋级排序</th><th aria-sort="ascending" title="默认按盈利排名从小到大排列">盈利排序 ↑</th><th>冻结分数</th><th>资格</th><th>记录类别</th><th>标签状态</th><th>扣费代理收益</th><th>明细</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><button id="prevPage" class="day-arrow" aria-label="查看较早D日期" title="查看较早D日期">‹</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" class="day-arrow" aria-label="查看较晚D日期" title="查看较晚D日期">›</button></div></section>
-<section id="extensions"><details class="fold"><summary>研究扩展特征与数据质量 <small>27项 · 点击展开</small></summary><p class="muted">覆盖率随日期区间变化；原来源时间与补采时间分开保存。补采值不属于原冻结输入，扩展尚未用于现役模型。</p><div id="extensionReadiness"></div><div class="scroll"><table><thead><tr><th>特征 / 定义</th><th>单位</th><th>有效覆盖</th><th>开始积累D日</th><th>缺失 / 异常</th><th>观测变化</th><th>现役盈利模型使用</th></tr></thead><tbody id="extensionQuality"></tbody></table></div><p class="muted">竞价数据属于T日观察，退出结果属于后续标签；二者与D日特征分开保存。历史补采不会被标记为当时已知。</p></details></section>
+<section id="evidence"><h2>Ridge 对照 · 逐日逐股证据</h2><div class="row-tools"><input id="stockSearch" aria-label="搜索股票" placeholder="搜索代码 / 名称"><select id="rowState" aria-label="证据状态"><option value="">全部状态</option><option value="settled">已结算</option><option value="no-fill">未买入</option><option value="pending">等待T / 退出</option><option value="missing">待补标签</option></select><span class="muted">仅筛选明细，不改变上方成绩</span></div><p id="selected" class="muted" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>D日期</th><th>股票</th><th>晋级排序</th><th aria-sort="ascending" title="默认按盈利排名从小到大排列">盈利排序 ↑</th><th>冻结分数</th><th>资格</th><th>记录类别</th><th>标签状态</th><th>扣费代理收益</th><th>明细</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><button id="prevPage" class="day-arrow" aria-label="查看较早D日期" title="查看较早D日期">‹</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" class="day-arrow" aria-label="查看较晚D日期" title="查看较晚D日期">›</button></div></section>
+<section id="extensions"><details class="fold"><summary>研究扩展特征与数据质量 <small>27项 · 点击展开</small></summary><p class="muted">覆盖率随日期区间变化；原来源时间与补采时间分开保存。补采值不属于原冻结输入，RC25 使用经单独校验的日线和封板数据。</p><div id="extensionReadiness"></div><div class="scroll"><table><thead><tr><th>特征 / 定义</th><th>单位</th><th>有效覆盖</th><th>开始积累D日</th><th>缺失 / 异常</th><th>观测变化</th><th>现役盈利模型使用</th></tr></thead><tbody id="extensionQuality"></tbody></table></div><p class="muted">竞价数据属于T日观察，退出结果属于后续标签；二者与D日特征分开保存。历史补采不会被标记为当时已知。</p></details></section>
 <section id="modelArchive"><details class="fold"><summary>模型透明档案与输入覆盖 <small>29维 · 固定 Ridge</small></summary><p class="muted">权重不随每日结果变化；标准化输入系数不是因果影响或特征重要性。</p><div id="model"></div><h2>原模型输入数据覆盖</h2><div class="scroll"><table><thead><tr><th>原输入字段</th><th>有效覆盖</th><th>缺失</th><th>观测变化</th></tr></thead><tbody id="modelCoverage"></tbody></table></div></details></section>
-<section><h2>训练与升级档案</h2><p>尚未启动研究线训练。后续每次训练须登记数据版本、时间切分、参数、基准、测试结果和人工决定。正式模型保持不变。</p><p class="muted">比较门槛须在查看测试结果前确定；已经参与调参的数据不再充当独立测试。</p></section>
+<section><h2>训练与升级档案</h2><p>猎锋一号 RC25 的启用日期为 2026-12-14。上方披露每日状态和前向结果。29 维 Ridge 继续生成基础排序和对照业绩。研究台不会自动训练或替换模型。</p><p class="muted">比较门槛须在查看测试结果前确定；已经参与调参的数据不再充当独立测试。</p></section>
 <footer id="foot"></footer></main>
 <script>
 'use strict';let data, selectedDay='';const $=id=>document.getElementById(id), esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +102,7 @@ function renderOperations(){const o=data.operations_summary,head=$('operationsSu
  html+='<div class="operations-retention"><strong>私有云原文留存</strong>'+badge(storageLabel,'pending')+'<span class="muted">'+esc(storageNote)+'</span></div>';
  if(Number.isInteger(storage.expected_hashes)&&Number.isInteger(storage.covered_hashes)&&storage.expected_hashes>=0&&storage.covered_hashes>=0)html+='<p class="operations-note">来源声明覆盖 '+storage.covered_hashes+' / '+storage.expected_hashes+' 个哈希，仅为报告值，尚未独立核验。</p>';
  const errors=Array.isArray(o.errors)?o.errors:[];if(errors.length)html+='<details><summary>验收异常 '+errors.length+' 项</summary><ul class="reason-list">'+errors.map(code=>'<li><code>'+esc(code)+'</code></li>').join('')+'</ul></details>';
- html+='<p class="operations-note">运行验收不等于独立时点核验，也不授予训练权限。训练准入仍为 '+countText(o.training_admitted_days)+' 日；正式模型保持不变。</p>';content.innerHTML=html;
+ html+='<p class="operations-note">运行验收不等于独立时点核验，也不授予训练权限。训练准入仍为 '+countText(o.training_admitted_days)+' 日。采集结果不触发模型替换。</p>';content.innerHTML=html;
 }
 function enrichmentNote(record){const e=record.research_enrichment,p=e?.payload||e;if(!p)return '';
  const sources=Object.values(p.field_sources||{}),kinds=new Set(sources.map(s=>s?.collection_kind)),backfill=kinds.has('HISTORICAL_BACKFILL')||p.collection_kind==='HISTORICAL_BACKFILL';
@@ -121,4 +161,88 @@ async function init(){try{const p=await fetch('latest.json',{cache:'no-store'}).
  $('foot').textContent='来源版本 '+data.source_revision+' · 研究数据版本 '+p.sha256+' · 本页面无训练、模型替换或交易权限。';render();
  }catch(e){showResearchStatus('研究数据暂不可用：'+e.message+'。不影响正式名单。',true);}}
 init();
-</script></body></html>
+</script><script id="rc25-status">
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const set = (id, text) => { el(id).textContent = text; };
+  const date = d => d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);
+  const ymd = d => typeof d === 'string' && /^20\d{6}$/.test(d);
+  const key = 'hunter1_rc25_v1', start = '20261214';
+  const labels = {KEEP_SECOND:'盈2 保留原第二名', CONFIRMED_THIRD:'盈2 换入原第三名',
+    FALLBACK_D:'数据回退 · 沿用 Ridge', INSUFFICIENT_POOL:'不足三只 · 保留原排序'};
+  function check(valid) { if (!valid) throw Error('RC25 binding'); }
+  function show(rev, doc) {
+    const rel=rev.rc25_release, d=rev.signal_date, days=doc.days, m=doc.monitor;
+    check(ymd(d) && d===doc.primary_signal_date && doc.model_id===key && doc.lock_sha256===rel.lock_sha256
+      && doc.effective_from_signal_date===start && doc.enabled===rel.enabled && typeof doc.enabled==='boolean'
+      && doc.actual_execution_claimed===false && Array.isArray(days) && days.length===rel.signal_days
+      && days.every((v,i)=>ymd(v.signal_date) && v.signal_date>=start && v.signal_date<=d
+        && (!i || days[i-1].signal_date<v.signal_date) && Object.hasOwn(labels,v.decision))
+      && (m===null || (m.model_id===key && m.signal_days===days.length && m.actual_execution_claimed===false
+        && m.complete_days<=days.length && m.paired_days<=m.complete_days)));
+    const last=days.at(-1), current=last?.signal_date===d?last:null;
+    const notices=[], sessions=doc.open_sessions, end=sessions.at(-1), finalD=sessions.at(-3);
+    const now=new Date(Date.now()+8*3600000).toISOString();
+    const today=now.slice(0,10).replaceAll('-',''), clock=now.slice(11,16);
+    const due=sessions.filter((s,i)=>sessions[i+1] && (sessions[i+1]<today ||
+      (sessions[i+1]===today && clock>='09:20'))).at(-1);
+    const incomplete=due && (!last || last.signal_date<due);
+    let action=current?labels[current.decision]:(d<start?'等待首个信号':'等待同日冻结');
+    let dates='晋级榜 D '+date(d);
+    if (current) {
+      check(ymd(current.exec_date) && ymd(current.exit_date) && Array.isArray(current.rows));
+      dates='D '+date(d)+' · T '+date(current.exec_date).slice(5)+' · T+1 '+date(current.exit_date).slice(5);
+      if (current.decision==='FALLBACK_D') notices.push('当日输入未通过核验，已保留 Ridge。原因 '+current.reason);
+    } else if (last) dates+=' · 上次冻结 '+date(last.signal_date);
+    if (!doc.enabled) {action='暂停新增 · 保留历史';notices.push('新信号沿用 Ridge。');}
+    else if (incomplete) {action='到期信号待核验';notices.push(date(due)+' 已到冻结截止时间，未见该日或后续 RC25 记录。');}
+    if (rev.candidate_profit_delivery) notices.push('基础账本交付不完整，请检查当日冻结与历史数据。');
+    if (doc.rejected_days.length) notices.push('已隔离核验异常的信号日 '+doc.rejected_days.map(date).join('、'));
+    if (!m) notices.push('账本暂不可核验，暂停展示模拟收益。');
+    if (m?.invalid_labels) notices.push('换股标签异常 '+m.invalid_labels+' 条，未计入收益。');
+    if (!finalD || !ymd(end)) notices.push('交易日历待核验。');
+    else if (sessions.filter(s=>s>=today).length<=5) notices.push('日历仅支持至 D '+date(finalD)+' 的完整买入与退出日期，请核对后续交易日。');
+    const pick=current?.rows.slice(0,2).map((r,i)=>'盈'+(i+1)+' '+(r.name||r.ts_code)).join('　');
+    const delta=m?.paired_days?m.paired_delta_cny:null;
+    set('rcState',doc.enabled?'已启用 · 版本已锁定':'已暂停');
+    el('rcState').dataset.tone=doc.enabled?'ok':'warn';
+    set('rcDecision',action);
+    set('rcDates',dates);
+    set('rcDays',days.length+' / 60 日');
+    set('rcSettled',m?'两席结果齐全 '+m.complete_days+' 日':'账本待核验');
+    set('rcSwitch',days.filter(v=>v.decision==='CONFIRMED_THIRD').length+' 日 / '+days.filter(v=>v.decision==='FALLBACK_D').length+' 日');
+    set('rcDelta',Number.isFinite(delta)?(delta>0?'+':'')+delta.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})+' 元':'—');
+    set('rcPairs',m?'共同结算 '+m.paired_days+' 日 · 每席 10 万元':'等待共同结算');
+    set('rcCheck',(pick?pick+'　·　':'')+'发布指纹已核验'+(finalD?'　·　日历覆盖至 '+date(end)+'，完整信号日可排至 '+date(finalD):''));
+    set('rcProof','训练标签截至 2025-12-31。线上仅推理。当前发布版本 '+rev.head_sha.slice(0,12)+'，以下为模型锁 SHA-256。');
+    set('rcDigest',doc.lock_sha256);
+    if (notices.length) {
+      el('rcNote').hidden=false;
+      el('rcNote').dataset.tone=incomplete || doc.rejected_days.length?'bad':'warn';
+      set('rcNote',notices.join(' '));
+    }
+  }
+  async function load() {
+    const options={cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)};
+    const r=await fetch('../../../revision.json',options);
+    check(r.ok);
+    const rev=await r.json(), rel=rev.rc25_release;
+    check(rev.repository==='njedu2023-prog/DC20' && rev.branch==='main' && /^[0-9a-f]{40}$/.test(rev.head_sha)
+      && rel?.model_id===key && rel.effective_from_signal_date===start
+      && rel.url==='outputs/decision/candidate_profit_v1/rc25.json' && /^[0-9a-f]{64}$/.test(rel.lock_sha256));
+    const b=await fetch('../../../'+rel.url+'?v='+rel.sha256,options);
+    check(b.ok);
+    const bytes=await b.arrayBuffer();
+    check(Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+      v=>v.toString(16).padStart(2,'0')).join('')===rel.sha256);
+    show(rev, JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  load().catch(()=>{
+    set('rcState','状态未通过核验');
+    el('rcState').dataset.tone='bad';
+    set('rcCheck','请刷新后重试。下方为独立的 Ridge 研究记录。');
+  });
+})();
+</script>
+</body></html>
