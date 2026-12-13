@@ -1,0 +1,506 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "fbf9a5375c772741e4fea1c4becc55898333a6c5",
+  "base_tree": "f980351312c619c9b8e0af6f4e232006a0917169",
+  "files": {
+    ".github/workflows/deploy_dc20_pages.yml": {
+      "sha256": "689d60f933adcd920922e8c0bc6e0deba7f576332d6edfe0200c3ea15798632e",
+      "base_sha256": "b78a267ec351dbeddf6f43663e4f0f3fb78af90d563754e241ccc77faf19e48e",
+      "inverse": [
+        [
+          111428,
+          122,
+          "            const active = new Set(['deployment_in_progress', 'syncing_files', 'finished_file_sync',\n"
+        ]
+      ]
+    },
+    "forward/model_inventory.json": {
+      "sha256": "474092a522374fabefc379ef53cc75ae4bc8c763d790a76212e3f7ce5a5e5747",
+      "base_sha256": "6fa8bce37e4ebd436927051cea81e5173f36b9ca639a8d866668a3dcc9c03a2b",
+      "inverse": [
+        [
+          4921,
+          84,
+          "      \"sha256\": \"b552256dfc3802f2114902b9d83026216cd7d3d571dcbcc873da9fc95f7b18c4\",\n"
+        ]
+      ]
+    },
+    "models/decision_model_freeze.json": {
+      "sha256": "90eb3063ba031fd982d3885fb0ddaf5a3abc45bbb37b80d487df4cc6657c2a23",
+      "base_sha256": "b552256dfc3802f2114902b9d83026216cd7d3d571dcbcc873da9fc95f7b18c4",
+      "inverse": [
+        [
+          24680,
+          115,
+          "    \".github/workflows/deploy_dc20_pages.yml\": \"b78a267ec351dbeddf6f43663e4f0f3fb78af90d563754e241ccc77faf19e48e\",\n"
+        ]
+      ]
+    },
+    "scripts/research_pages_handoff.py": {
+      "sha256": "3522e147b52c068fbe106716b1fcd5fd84ef355544794c43b2d26b145f2b6ae1",
+      "base_sha256": "1814ef8a04f58982d9a392dd7ca3a617c44ea80e55562257133bd0995fbaab66",
+      "inverse": [
+        [
+          948,
+          96,
+          "ACTIVE = {'deployment_in_progress', 'syncing_files', 'finished_file_sync',\n"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_formal_shadow_summary.py": {
+      "sha256": "825f466c089945de03399708649c65ff19f7c6dd2f8e1e19240127eb5c7a350d",
+      "base_sha256": "1d26dfb3ff5778c84c46917f5f1a34c20027683d6622f2d1a71ad70456bc4aa4",
+      "inverse": [
+        [
+          1042,
+          84,
+          "STATISTICS_SHA = 'ea878d65d1b267582e63b6e5facf814ac16970c4412d436ea50b80511a684654'\n"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_profit_publication.py": {
+      "sha256": "11afec59a3147b2a66d988b11673a02ae47eb6df239ff19ad00c6e58f1b41b7e",
+      "base_sha256": "03588753b2f4b4feb1c5310badd6ff51476af9f632281e5263bbcf771ea2a736",
+      "inverse": [
+        [
+          5328,
+          220,
+          "    pins = {'candidate_natural_outcomes': '51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4', 'candidate_natural_evidence_publication': '83869a4085a8989d54a356ebe6ed79b2049f15c20775d442ba00e975fde21b51'}\n"
+        ]
+      ]
+    },
+    "tests/test_compact_statistics_window_frontend.py": {
+      "sha256": "16e775cda96f4ce3d456a4865b8ad90feee82a498dc04db7a1015f7917152280",
+      "base_sha256": "99622dab2772139c6cc526dc23be1796a8c6453db8510b88213d8e74dc065e35",
+      "inverse": [
+        [
+          127,
+          12,
+          ""
+        ],
+        [
+          1010,
+          684,
+          ""
+        ],
+        [
+          1996,
+          647,
+          "    # UI-only compatibility fixture. Validate both real sections at their\n    # own dates, keeping the old profit cut-off and all source fingerprints.\n    # Production returns only the live promotion section after P1 retirement.\n    from scripts.build_compact_statistics_window import canonical_sha256, validate_window\n    current = json.loads((ROOT / \"outputs/decision/primary_d_runtime_index.json\").read_bytes())[\"latest_signal_date\"]\n    with patch(\"scripts.build_compact_statistics_window.legacy_archived\", return_value=False):\n        archive = build_window(ROOT, signal_date=index[\"latest_signal_date\"], now=now)\n    window = build_window(ROOT, signal_date=current, now=now)\n    assert window[\"profit\"] == {\"status\":\"UNAVAILABLE\", \"reason\":\"LEGACY_P1_SHADOW_ARCHIVED\"}\n    assert archive[\"profit\"][\"status\"] == \"READY\", archive[\"profit\"]\n    assert archive[\"profit\"][\"as_of_date\"] <= index[\"latest_signal_date\"] <= current\n    window[\"profit\"] = archive[\"profit\"]\n    bindings = {}\n    for item in window[\"source_files\"] + archive[\"source_files\"]:\n        assert bindings.setdefault(item[\"path\"], item) == item\n    window[\"source_files\"] = [bindings[k] for k in sorted(bindings)]\n    window[\"snapshot_sha256\"] = canonical_sha256({k:v for k,v in window.items() if k != \"snapshot_sha256\"})\n    validate_window(window)\n"
+        ],
+        [
+          3765,
+          154,
+          "                history_root=str(history_archive))\n"
+        ],
+        [
+          5310,
+          412,
+          ""
+        ],
+        [
+          8394,
+          60,
+          "    summary = json.loads((ROOT / \"outputs/decision/primary_observation/summary.json\").read_text())\n"
+        ]
+      ]
+    },
+    "tests/test_late_research_ui_source_profiles.py": {
+      "sha256": "069d1e35d9809cd08ae8c57b3e272d57fef7a50920c1df9d64b90e220e663be4",
+      "base_sha256": "a7a498263fd6f143dcbe50190a022de72790cd14ab106244c67a4a9702124fed",
+      "inverse": [
+        [
+          1044,
+          56,
+          "    assert len(continuation.RELIABILITY_PROFILES) == 13\n"
+        ],
+        [
+          1186,
+          371,
+          "        day = '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (continuation.PAGES_TRANSPORT_P0_CODE_PROFILE, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261120' if profile in (new, continuation.LIST_DETAIL_UI_P0_CODE_PROFILE) else '20261118'\n"
+        ]
+      ]
+    },
+    "tests/test_list_detail_source_profiles.py": {
+      "sha256": "1d1a4c3f7137daa775af703ac7bd8b53f665fff065f40f7a3a96acab7d450938",
+      "base_sha256": "0bb97b7090a24e160d0b8f1b89d494b84e45197ba2ba3d3930b9b1d56124eb5e",
+      "inverse": [
+        [
+          1032,
+          56,
+          "    assert len(continuation.RELIABILITY_PROFILES) == 13\n"
+        ],
+        [
+          1174,
+          377,
+          "        day = '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (continuation.PAGES_TRANSPORT_P0_CODE_PROFILE, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261120' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261119'\n"
+        ]
+      ]
+    },
+    "tests/test_pages_transport_continuation.py": {
+      "sha256": "7a56ea113b144e8ef98f28adbf2b0054b3aaf7cb655a958971190d7f742c99cc",
+      "base_sha256": "c98573462cbb29d39a8face7935bfb98ad09b054d6439d88b81a7d6462817386",
+      "inverse": [
+        [
+          135,
+          113,
+          "from tests.top1_paper_source_delta import before_pages, before_readiness, before_rank_ledger\n"
+        ],
+        [
+          916,
+          1357,
+          ""
+        ]
+      ]
+    },
+    "tests/test_pages_transport_source_profiles.py": {
+      "sha256": "2f95981ca55463e02f5c62b740e8fbe49126a554a7678b507f13a7b7c0a7d0e3",
+      "base_sha256": "f68abed7e16b29c7ada934546fff5d800fc2089f0f353d7928b11b59c5579ab4",
+      "inverse": [
+        [
+          1168,
+          339,
+          "    assert continuation.RANK_LEDGER_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())\n    assert len(continuation.RELIABILITY_PROFILES) == 13\n"
+        ],
+        [
+          1593,
+          254,
+          "        day = '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261123'\n"
+        ],
+        [
+          9649,
+          4159,
+          ""
+        ]
+      ]
+    },
+    "tests/test_pages_upload_receipt.cjs": {
+      "sha256": "445c028a26e9df890dffad6de419140f9dcda7f35ede06322e9297bd321786e1",
+      "base_sha256": "2cb0ea687f80226279cbd90f94502ce21e4caa83e61600b20ff30524aeef0378",
+      "inverse": [
+        [
+          3200,
+          154,
+          "  const {requests, outputs, promise} = simulate({statuses: [Object.assign(new Error(), {status: 503}), 'syncing_files', 'succeed']})\n"
+        ],
+        [
+          3370,
+          105,
+          "  assert.deepEqual(requests.map(([route]) => route.split(' ')[0]), ['POST', 'GET', 'GET', 'GET'])\n"
+        ],
+        [
+          4735,
+          154,
+          "  for (const status of ['deployment_failed', 'unrecognized', Object.assign(new Error(), {status: 403}), 'deployment_in_progress']) {\n"
+        ]
+      ]
+    },
+    "tests/test_reliability_runtime_profiles.py": {
+      "sha256": "1feb7825cb0fce96f7378263a090b6bd8bf006655bdbee2fe472dcbe018c50a4",
+      "base_sha256": "15080df8ff4402e062ef01b078e2f0be5c7c17b790975d5eeee1bea621f916b6",
+      "inverse": [
+        [
+          3737,
+          55,
+          "    profile = continuation.RANK_LEDGER_P0_CODE_PROFILE\n"
+        ],
+        [
+          4653,
+          298,
+          "@pytest.mark.parametrize(\"profile\", continuation.RELIABILITY_PROFILES, ids=[\"original\", \"top1-paper\", \"top1-count\", \"top1-rate\", \"top1-month\", \"top1-fill-note\", \"top1-start-date\", \"top1-curve\", \"late-research-ui\", \"list-detail-ui\", \"pages-transport\",\"pages-readiness\",\"rank-ledger\"])\n"
+        ],
+        [
+          5032,
+          653,
+          "    day = \"20261125\" if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else \"20261124\" if profile in (continuation.PAGES_TRANSPORT_P0_CODE_PROFILE, continuation.PAGES_READINESS_P0_CODE_PROFILE) else \"20261120\" if profile in (continuation.LATE_RESEARCH_UI_P0_CODE_PROFILE, continuation.LIST_DETAIL_UI_P0_CODE_PROFILE) else \"20261112\" if profile in (continuation.TOP1_RATE_P0_CODE_PROFILE, continuation.TOP1_MONTH_P0_CODE_PROFILE, continuation.TOP1_FILL_NOTE_P0_CODE_PROFILE, continuation.TOP1_START_DATE_P0_CODE_PROFILE, continuation.TOP1_CURVE_P0_CODE_PROFILE) else \"20261111\"\n"
+        ],
+        [
+          7896,
+          247,
+          ""
+        ],
+        [
+          8200,
+          98,
+          "                continuation.validate_code_profiles(gh, None, *mixed, {\"signal_date\": \"20261125\"})\n"
+        ],
+        [
+          11619,
+          82,
+          ""
+        ],
+        [
+          12295,
+          271,
+          ""
+        ]
+      ]
+    },
+    "tests/test_top1_paper_release_source_review.py": {
+      "sha256": "8fde883940b7f75d59c7eb72659d08e40c501ea6ed0cdb330e3711a5dff9378e",
+      "base_sha256": "7b2228c1329432d0e99aaad7ea6fc3003134365fe376697abd9153d5f5695d8f",
+      "inverse": [
+        [
+          13879,
+          101,
+          "    assert pins[deploy]==sha((ROOT/deploy).read_bytes())\n"
+        ],
+        [
+          15376,
+          113,
+          "    now = json.loads(current_manifest)\n"
+        ],
+        [
+          16057,
+          164,
+          "    entry.update(sha256=sha(current_manifest), bytes=len(current_manifest))\n    assert json.loads(current_inventory) == expected\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_legacy_workflow.py": {
+      "sha256": "a374e44fc9ca81da1906256ebc71c8bb0fb8f4ae38618c525caae1cd41ada085",
+      "base_sha256": "6093ba3cff0f464d9339dd8db3abf811dbf878e412d293dcd7d1490128fe498a",
+      "inverse": [
+        [
+          1066,
+          82,
+          "IMPORTER_SHA = 'ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence.py": {
+      "sha256": "d42883d09c19face5be3c9530922a3f57d961224b68c2a8d5bc44e078596224e",
+      "base_sha256": "ea96ce928a6f9da853608aa548a5a1e5bc656bc945175c0d13d835d9be974858",
+      "inverse": [
+        [
+          757,
+          85,
+          "PUBLICATION_SHA = 'bf314d9a75e621d5328a7b5969b84e25f426cf2ed3a54efec8e044e913f48d4c'\n"
+        ],
+        [
+          5549,
+          173,
+          ""
+        ],
+        [
+          5747,
+          592,
+          "    return (PRE_PATH_QUERY_CAPTURE_CONTRACT, PRE_RANK_LEDGER_CAPTURE_CONTRACT, PRE_READINESS_CAPTURE_CONTRACT, PRE_PAGES_CAPTURE_CONTRACT, PRE_DETAIL_CAPTURE_CONTRACT, PRE_UI_CAPTURE_CONTRACT, D11_CAPTURE_CONTRACT, PRE_RELIABILITY_CAPTURE_CONTRACT, PRE_SUSPENSION_CAPTURE_CONTRACT, PRE_NEXT_DAY_CAPTURE_CONTRACT, PRE_HARDENING_CAPTURE_CONTRACT, PRE_CONTROLLED_CAPTURE_CONTRACT, LEGACY_CAPTURE_CONTRACT, PRE_ELIGIBLE_CAPTURE_CONTRACT, HISTORICAL_CAPTURE_CONTRACT, PRE_BOUNDARY_CAPTURE_CONTRACT, PRE_CONTINUATION_CAPTURE_CONTRACT, (SELF_SHA, PUBLICATION_SHA))\n"
+        ],
+        [
+          24152,
+          370,
+          ""
+        ],
+        [
+          27396,
+          453,
+          "        in ((SELF_SHA, PUBLICATION_SHA), PRE_RANK_LEDGER_CAPTURE_CONTRACT, PRE_READINESS_CAPTURE_CONTRACT, PRE_PAGES_CAPTURE_CONTRACT, PRE_DETAIL_CAPTURE_CONTRACT, PRE_UI_CAPTURE_CONTRACT, PRE_RELIABILITY_CAPTURE_CONTRACT, PRE_SUSPENSION_CAPTURE_CONTRACT, PRE_NEXT_DAY_CAPTURE_CONTRACT, PRE_HARDENING_CAPTURE_CONTRACT, PRE_BOUNDARY_CAPTURE_CONTRACT, PRE_CONTINUATION_CAPTURE_CONTRACT, PRE_CONTROLLED_CAPTURE_CONTRACT),\n"
+        ],
+        [
+          39289,
+          130,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence_publication.py": {
+      "sha256": "ef8bfbe7e44cf2cec9233e29d5063089280c10a9c9c52869af52e0cad8ecb686",
+      "base_sha256": "83869a4085a8989d54a356ebe6ed79b2049f15c20775d442ba00e975fde21b51",
+      "inverse": [
+        [
+          630,
+          81,
+          "CAPTURE_SHA = 'ea96ce928a6f9da853608aa548a5a1e5bc656bc945175c0d13d835d9be974858'\n"
+        ],
+        [
+          1010,
+          82,
+          "OBSERVER_SHA = '7392a02498421f24cf5503262427833f862e348f170d85c6bd569fc4f79dec2d'\n"
+        ],
+        [
+          49355,
+          2960,
+          ""
+        ],
+        [
+          52533,
+          218,
+          ""
+        ],
+        [
+          52811,
+          122,
+          "        require(gh.date(manifest.get(\"signal_date\")) <= \"20261210\", \"PRE_PATH_QUERY_OBSERVER_DATE_CHANGED\")\n"
+        ],
+        [
+          56763,
+          339,
+          "    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):\n"
+        ],
+        [
+          58755,
+          736,
+          "    if overrides and (manifest.get(\"capture_code_sha256\"), manifest.get(\"publication_verifier_sha256\")) not in (capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT, capture.D11_CAPTURE_CONTRACT, capture.PRE_RELIABILITY_CAPTURE_CONTRACT, capture.PRE_SUSPENSION_CAPTURE_CONTRACT, capture.PRE_NEXT_DAY_CAPTURE_CONTRACT, capture.PRE_HARDENING_CAPTURE_CONTRACT, capture.HISTORICAL_CAPTURE_CONTRACT, capture.PRE_BOUNDARY_CAPTURE_CONTRACT, capture.PRE_CONTINUATION_CAPTURE_CONTRACT, capture.PRE_CONTROLLED_CAPTURE_CONTRACT):\n"
+        ],
+        [
+          60055,
+          219,
+          "    expected_importer = (PRE_PATH_QUERY_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]\n"
+        ],
+        [
+          65514,
+          248,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_observer.py": {
+      "sha256": "4cfbc8fb9d3e5d0b8b5d0f929a9591d02028e3f4905932bf604d7e4faec60123",
+      "base_sha256": "7392a02498421f24cf5503262427833f862e348f170d85c6bd569fc4f79dec2d",
+      "inverse": [
+        [
+          550,
+          81,
+          "CAPTURE_SHA = 'ea96ce928a6f9da853608aa548a5a1e5bc656bc945175c0d13d835d9be974858'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_p0_continuation.py": {
+      "sha256": "972b8fcb3366f99ed91794d23bc22d8d8451d041deac95e60a6fc8d2d3f4f4d4",
+      "base_sha256": "5822dde47b789226aba20db384a6ae65ba1d141b798563933f749b08a60c01ef",
+      "inverse": [
+        [
+          29227,
+          3285,
+          "RELIABILITY_PROFILES = (RELIABILITY_P0_CODE_PROFILE, TOP1_PAPER_P0_CODE_PROFILE, TOP1_COUNT_P0_CODE_PROFILE, TOP1_RATE_P0_CODE_PROFILE, TOP1_MONTH_P0_CODE_PROFILE, TOP1_FILL_NOTE_P0_CODE_PROFILE, TOP1_START_DATE_P0_CODE_PROFILE, TOP1_CURVE_P0_CODE_PROFILE, LATE_RESEARCH_UI_P0_CODE_PROFILE, LIST_DETAIL_UI_P0_CODE_PROFILE, PAGES_TRANSPORT_P0_CODE_PROFILE, PAGES_READINESS_P0_CODE_PROFILE, RANK_LEDGER_P0_CODE_PROFILE)\n"
+        ],
+        [
+          41479,
+          293,
+          "        require(gh.date(identity.get(\"signal_date\")) >= \"20261125\", \"RANK_LEDGER_PROFILE_ACTIVATION_DATE_REQUIRED\")\n"
+        ],
+        [
+          55375,
+          192,
+          "PAGES_WORKFLOW_SHA256 = \"b78a267ec351dbeddf6f43663e4f0f3fb78af90d563754e241ccc77faf19e48e\"\n"
+        ],
+        [
+          67050,
+          237,
+          "        require(pinned.get(PAGES_WORKFLOW_PATH) == gh.sha256(workflow_bytes) == PAGES_WORKFLOW_SHA256,\n"
+        ],
+        [
+          73428,
+          498,
+          ""
+        ],
+        [
+          75868,
+          2887,
+          "    require(all(imported.get(k) == proof.get(v) for k, v in pairs.items())\n        and imported.get(\"continuation_dependency_sha256\") == (PRE_RANK_LEDGER_CONTINUATION_PINS if prior_rank_ledger else PRE_READINESS_CONTINUATION_PINS if prior_readiness else PRE_PAGES_CONTINUATION_PINS if prior_pages else PRE_DETAIL_CONTINUATION_PINS if prior_detail else PRE_UI_CONTINUATION_PINS if prior_ui else PRE_RELIABILITY_CONTINUATION_PINS if prior_reliability else PRE_NEXT_DAY_CONTINUATION_PINS if previous else PRE_SUSPENSION_CONTINUATION_PINS if prior_suspension else gh.CONTINUATION_PINS)\n        and imported.get(\"importer_sha256\") == (PRE_RANK_LEDGER_IMPORT_PROFILE[\"importer_sha256\"] if prior_rank_ledger else PRE_READINESS_IMPORT_PROFILE[\"importer_sha256\"] if prior_readiness else PRE_PAGES_IMPORT_PROFILE[\"importer_sha256\"] if prior_pages else PRE_DETAIL_IMPORT_PROFILE[\"importer_sha256\"] if prior_detail else PRE_UI_IMPORT_PROFILE[\"importer_sha256\"] if prior_ui else PRE_RELIABILITY_IMPORT_PROFILE[\"importer_sha256\"] if prior_reliability else PRE_NEXT_DAY_IMPORTER_SHA if previous else PRE_SUSPENSION_IMPORTER_SHA if prior_suspension else gh.SELF_SHA)\n        and imported.get(\"source_adapter_sha256\") == (PRE_RANK_LEDGER_IMPORT_PROFILE[\"source_adapter_sha256\"] if prior_rank_ledger else PRE_READINESS_IMPORT_PROFILE[\"source_adapter_sha256\"] if prior_readiness else PRE_PAGES_IMPORT_PROFILE[\"source_adapter_sha256\"] if prior_pages else PRE_DETAIL_IMPORT_PROFILE[\"source_adapter_sha256\"] if prior_detail else PRE_UI_IMPORT_PROFILE[\"source_adapter_sha256\"] if prior_ui else PRE_RELIABILITY_IMPORT_PROFILE[\"source_adapter_sha256\"] if (prior_reliability or prior_suspension or previous) else gh.ADAPTER_SHA)\n        and imported.get(\"source_adapter_dependency_sha256\") == (PRE_RANK_LEDGER_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if prior_rank_ledger else PRE_READINESS_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if prior_readiness else PRE_PAGES_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if prior_pages else PRE_DETAIL_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if prior_detail else PRE_UI_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if prior_ui else PRE_RELIABILITY_IMPORT_PROFILE[\"source_adapter_dependency_sha256\"] if (prior_reliability or prior_suspension or previous) else gh.adapter.CODE_PINS),\n        \"CONTINUATION_IMPORT_PROOF_OR_CURRENT_CODE_MISMATCH\")\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_p0_github.py": {
+      "sha256": "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3",
+      "base_sha256": "ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd",
+      "inverse": [
+        [
+          1454,
+          154,
+          "CONTINUATION_PINS = {'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '5822dde47b789226aba20db384a6ae65ba1d141b798563933f749b08a60c01ef',\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_publication.py": {
+      "sha256": "c972d25aafca2d1a329e20b5ca91c6b738d467bcd7c44c52be660d882c4788a5",
+      "base_sha256": "bf314d9a75e621d5328a7b5969b84e25f426cf2ed3a54efec8e044e913f48d4c",
+      "inverse": [
+        [
+          604,
+          82,
+          "IMPORTER_SHA = 'ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd'\n"
+        ],
+        [
+          1085,
+          276,
+          "FIXED_FILES = {'work/profit_1000_upgrade/candidate_natural_p0_github.py': 'ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd',\n 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '5822dde47b789226aba20db384a6ae65ba1d141b798563933f749b08a60c01ef',\n"
+        ],
+        [
+          1494,
+          127,
+          " 'work/profit_1000_upgrade/candidate_natural_workflow.py': 'de8747c15839db842579aef96a5a57a1563c6566720e8d2bed53d065467025bb',\n"
+        ],
+        [
+          2769,
+          126,
+          " 'work/profit_1000_upgrade/candidate_legacy_workflow.py': '6093ba3cff0f464d9339dd8db3abf811dbf878e412d293dcd7d1490128fe498a',\n"
+        ],
+        [
+          83323,
+          6308,
+          ""
+        ],
+        [
+          89791,
+          772,
+          ""
+        ],
+        [
+          127416,
+          205,
+          ""
+        ],
+        [
+          128441,
+          421,
+          "        require(code_profile[IMPORTER_PATH] == IMPORTER_SHA or (prior_rank_ledger and day == \"20261124\") or (prior_readiness and day == \"20261124\") or (prior_pages and day <= \"20261123\") or (prior_detail and day <= \"20261119\") or (prior_ui and day <= \"20261118\") or (prior_next_day and day <= \"20261106\")\n"
+        ],
+        [
+          133365,
+          219,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_settlement_workflow.py": {
+      "sha256": "89005fbd9c265091dcda7c3d2007961b4ac5b8075b6c946017fbc1390d8f9788",
+      "base_sha256": "f94470719d119743191c47fac6e1bce26705941747b3c681992c059d316352a7",
+      "inverse": [
+        [
+          1376,
+          111,
+          " 'candidate_natural_evidence_publication': '83869a4085a8989d54a356ebe6ed79b2049f15c20775d442ba00e975fde21b51',\n"
+        ],
+        [
+          1793,
+          101,
+          " 'candidate_natural_statistics': 'ea878d65d1b267582e63b6e5facf814ac16970c4412d436ea50b80511a684654'}\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_statistics.py": {
+      "sha256": "8e445361942099162d02c24f5eecff19f0e92d94af946a32504df66ef747ce5d",
+      "base_sha256": "ea878d65d1b267582e63b6e5facf814ac16970c4412d436ea50b80511a684654",
+      "inverse": [
+        [
+          833,
+          85,
+          "PUBLICATION_SHA = '83869a4085a8989d54a356ebe6ed79b2049f15c20775d442ba00e975fde21b51'\n"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_workflow.py": {
+      "sha256": "c617153ac4472937c55b55936d649d6e50dd4d4fe467012699fb8296eaa1a35c",
+      "base_sha256": "de8747c15839db842579aef96a5a57a1563c6566720e8d2bed53d065467025bb",
+      "inverse": [
+        [
+          1066,
+          82,
+          "IMPORTER_SHA = 'ce632c7cec2afa663fbe776417914b426e05bc93793af14df74e770c46bfcabd'\n"
+        ]
+      ]
+    }
+  }
+}

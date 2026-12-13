@@ -55,9 +55,9 @@ function simulate({id = '14916075787', createError, statuses = ['succeed'], firs
 test('creates once with the actual upload receipt and original build SHA, then polls its returned deployment ID', async () => {
   assert.match(step, /PAGES_ARTIFACT_ID: \$\{\{ steps\.pages_upload\.outputs\.artifact_id \}\}/)
   assert.match(step, /retries: 0/)
-  const {requests, outputs, promise} = simulate({statuses: [Object.assign(new Error(), {status: 503}), 'syncing_files', 'succeed']})
+  const {requests, outputs, promise} = simulate({statuses: [Object.assign(new Error(), {status: 503}), 'deployment_queued', 'syncing_files', 'succeed']})
   await promise
-  assert.deepEqual(requests.map(([route]) => route.split(' ')[0]), ['POST', 'GET', 'GET', 'GET'])
+  assert.deepEqual(requests.map(([route]) => route.split(' ')[0]), ['POST', 'GET', 'GET', 'GET', 'GET'])
   assert.equal(requests[0][1].artifact_id, 14916075787)
   assert.equal(requests[0][1].pages_build_version, sha)
   assert.equal(requests[0][1].oidc_token, 'test-oidc')
@@ -87,7 +87,7 @@ test('never resubmits a POST on conflict or lost response', async () => {
 })
 
 test('terminal, unknown, permission and timeout outcomes cannot publish', async () => {
-  for (const status of ['deployment_failed', 'unrecognized', Object.assign(new Error(), {status: 403}), 'deployment_in_progress']) {
+  for (const status of ['deployment_failed', 'unrecognized', Object.assign(new Error(), {status: 403}), 'deployment_queued', 'deployment_in_progress']) {
     const {promise, requests, outputs} = simulate({statuses: [status]})
     await assert.rejects(promise)
     assert.equal(requests.filter(([route]) => route.startsWith('POST')).length, 1)

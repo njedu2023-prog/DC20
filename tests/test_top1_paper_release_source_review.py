@@ -275,7 +275,7 @@ def test_readiness_sources_restore_the_committed_transport_bytes():
     assert now==old and pins.keys()==prior.keys()
     deploy='.github/workflows/deploy_dc20_pages.yml'
     assert {p for p in pins if pins[p]!=prior[p]} == {deploy}
-    assert pins[deploy]==sha((ROOT/deploy).read_bytes())
+    assert pins[deploy] == sha(count_delta.before_pages_queue(deploy, (ROOT / deploy).read_bytes()))
 
 
 def test_candidate_pages_handoff_changes_only_reviewed_sources():
@@ -303,7 +303,8 @@ def test_rank_ledger_sources_restore_committed_base_and_only_repin_the_rendered_
         with pytest.raises(AssertionError):
             count_delta.before_rank_ledger(path, current + b'\n')
     current_manifest = (ROOT / MANIFEST).read_bytes()
-    now = json.loads(current_manifest)
+    current_rank = count_delta.before_pages_queue(MANIFEST, current_manifest)
+    now = json.loads(current_rank)
     old = json.loads(count_delta.before_rank_ledger(MANIFEST, current_manifest))
     pins, prior = now.pop('pinned_files'), old.pop('pinned_files')
     assert now == old and pins.keys() == prior.keys()
@@ -312,5 +313,5 @@ def test_rank_ledger_sources_restore_committed_base_and_only_repin_the_rendered_
     current_inventory = (ROOT / INVENTORY).read_bytes()
     expected = json.loads(count_delta.before_rank_ledger(INVENTORY, current_inventory))
     entry, = (a for a in expected['assets'] if a['path'] == MANIFEST)
-    entry.update(sha256=sha(current_manifest), bytes=len(current_manifest))
-    assert json.loads(current_inventory) == expected
+    entry.update(sha256=sha(current_rank), bytes=len(current_rank))
+    assert json.loads(count_delta.before_pages_queue(INVENTORY, current_inventory)) == expected

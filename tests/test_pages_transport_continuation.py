@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from tests.top1_paper_source_delta import before_pages, before_readiness, before_rank_ledger
+from tests.top1_paper_source_delta import before_pages, before_readiness, before_rank_ledger, before_pages_queue
 from work.profit_1000_upgrade import candidate_natural_p0_continuation as m
 from work.profit_1000_upgrade import candidate_natural_p0_github as gh
 from work.profit_1000_upgrade.test_candidate_natural_p0_continuation import call, fixture, pages_zip
@@ -14,6 +14,28 @@ ORIGIN = dict(signal_date='20261124', original_run_id='45384357456',
               original_cas='bce6a4231a3d0406274be45ed805d6d684ed3606')
 # The successor in this fixture is synthetic. Real deployments are verified via verify_pair.
 SUCCESSOR = dict(reuse_run_id='22222', deployed_head='1' * 40)
+
+
+def test_pages_queue_changes_only_the_deployment_wait_state_and_its_manifest_pin():
+    workflow = (gh.CODE_ROOT / DEPLOY).read_bytes()
+    manifest = (gh.CODE_ROOT / m.MANIFEST_PATH).read_bytes()
+    prior_workflow = before_pages_queue(DEPLOY, workflow)
+    prior_manifest = before_pages_queue(m.MANIFEST_PATH, manifest)
+    assert gh.git_blob(prior_manifest) == m.RANK_LEDGER_P0_CODE_PROFILE[m.MANIFEST_PATH]
+    assert gh.git_blob(manifest) == m.PAGES_QUEUE_P0_CODE_PROFILE[m.MANIFEST_PATH]
+    active = b"const active = new Set(['deployment_in_progress',"
+    assert prior_workflow.count(active) == 1
+    assert prior_workflow.replace(active, b"const active = new Set(['deployment_queued', 'deployment_in_progress',") == workflow
+    old_pin, new_pin = gh.sha256(prior_workflow), gh.sha256(workflow)
+    assert old_pin == m.PRE_PAGES_QUEUE_WORKFLOW_SHA256
+    assert new_pin == m.PAGES_WORKFLOW_SHA256
+    assert gh.parse_json(prior_manifest)['pinned_files'][DEPLOY] == old_pin
+    assert gh.parse_json(manifest)['pinned_files'][DEPLOY] == new_pin
+    assert prior_manifest.count(old_pin.encode()) == 1
+    assert prior_manifest.replace(old_pin.encode(), new_pin.encode()) == manifest
+    for path, raw in ((DEPLOY, workflow), (m.MANIFEST_PATH, manifest)):
+        with pytest.raises(AssertionError):
+            before_pages_queue(path, raw + b'\n')
 
 
 def evidence(prior=False):

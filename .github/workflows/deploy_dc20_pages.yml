@@ -2116,7 +2116,7 @@ jobs:
                 pageUrl.username || pageUrl.password || pageUrl.search || pageUrl.hash) {
               throw new Error('Unexpected public URL for DC20 Pages')
             }
-            const active = new Set(['deployment_in_progress', 'syncing_files', 'finished_file_sync',
+            const active = new Set(['deployment_queued', 'deployment_in_progress', 'syncing_files', 'finished_file_sync',
               'updating_pages', 'purging_cdn', 'deployment_attempt_error', 'unknown_status', 'not_found'])
             const deadline = Date.now() + 600000
             while (Date.now() < deadline) {

@@ -27,7 +27,7 @@ PARENTS = {
     '.github/workflows/publish_candidate_profit.yml': 'DC20 · Publish active candidate profit',
 }
 # Official pages-deployment-status schema and pinned deploy-pages implementation.
-ACTIVE = {'deployment_in_progress', 'syncing_files', 'finished_file_sync',
+ACTIVE = {'deployment_queued', 'deployment_in_progress', 'syncing_files', 'finished_file_sync',
           'updating_pages', 'purging_cdn', 'deployment_attempt_error'}
 FAILED = {'deployment_cancelled', 'deployment_failed', 'deployment_content_failed',
           'deployment_perms_error', 'deployment_lost'}

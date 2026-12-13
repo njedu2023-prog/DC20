@@ -24,11 +24,12 @@ def test_pages_successor_preserves_all_previous_profiles():
     assert old[continuation.MANIFEST_PATH] == '9e4576a75ece8a4f74022641a7cdf7660088fe8d'
     assert new[continuation.MANIFEST_PATH] == '60867ebc3aad5b3512ab3b9d53f7035ba2b9c366'
     assert continuation.PAGES_READINESS_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == '50ebe85f96e6a8673327bc3e0c24208e3064ed04'
-    assert continuation.RANK_LEDGER_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())
-    assert len(continuation.RELIABILITY_PROFILES) == 13
+    assert continuation.RANK_LEDGER_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == 'a27cc12720debc53e69129d92f51fdd8ce13b543'
+    assert continuation.PAGES_QUEUE_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())
+    assert len(continuation.RELIABILITY_PROFILES) == 14
     for profile in continuation.RELIABILITY_PROFILES:
         entries = tree(profile)
-        day = '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261123'
+        day = '20261214' if profile is continuation.PAGES_QUEUE_P0_CODE_PROFILE else '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261123'
         matched, transition = continuation.validate_code_profiles(gh, None, entries, entries, entries,
             {'signal_date': day})
         assert matched == profile and transition is None
@@ -148,3 +149,69 @@ def test_rank_ledger_preserves_d24_and_requires_new_d_for_new_profile():
     assert observer._observer_profile(manifest) == observer.PRE_RANK_LEDGER_OBSERVER_PROFILE
     with pytest.raises(ValueError, match='PRE_RANK_LEDGER_OBSERVER_DATE_CHANGED'):
         observer._observer_profile({**manifest, 'signal_date':'20261125'})
+
+
+def test_pages_queue_activation_does_not_reopen_rank_ledger_days():
+    old, new = continuation.RANK_LEDGER_P0_CODE_PROFILE, continuation.PAGES_QUEUE_P0_CODE_PROFILE
+    assert continuation.RELIABILITY_PROFILES[-2:] == (old, new)
+    assert set(old) == set(new)
+    assert {p for p in old if old[p] != new[p]} == {continuation.MANIFEST_PATH}
+    for profile, valid, invalid, error in (
+        (old, ('20261125', '20261211'), ('20261124', '20261212', '20261214'),
+         'RANK_LEDGER_PROFILE_ACTIVATION_DATE_REQUIRED'),
+        (new, ('20261214', '20261215'), ('20261211', '20261213'),
+         'PAGES_QUEUE_PROFILE_ACTIVATION_DATE_REQUIRED'),
+    ):
+        entries = tree(profile)
+        for day in valid:
+            assert continuation.validate_code_profiles(
+                gh, None, entries, entries, entries, {'signal_date': day}) == (profile, None)
+        for day in invalid:
+            with pytest.raises(ValueError, match=error):
+                continuation.validate_code_profiles(gh, None, entries, entries, entries, {'signal_date': day})
+
+
+def test_pre_queue_import_requires_the_dec11_version_and_date_together():
+    proof = {'schema_version': continuation.SCHEMA, 'signal_date': '20261211',
+        'original_generation_run': {'id': 1, 'conclusion': 'failure'},
+        'successful_reuse_run': {'id': 2, 'conclusion': 'success'},
+        'source_generation_and_republication_are_distinct': True}
+    imported = {'schema_version': continuation.IMPORT_SCHEMA, 'continuation': proof,
+        'signal_date': '20261211', 'run': proof['original_generation_run'],
+        **deepcopy(continuation.PRE_PAGES_QUEUE_IMPORT_PROFILE),
+        'continuation_dependency_sha256': deepcopy(continuation.PRE_PAGES_QUEUE_CONTINUATION_PINS)}
+    assert continuation.validate_import_receipt(gh, imported) == proof
+    with pytest.raises(ValueError, match='CONTINUATION_IMPORT_PROOF_OR_CURRENT_CODE_MISMATCH'):
+        continuation.validate_import_receipt(gh, {**imported, 'continuation_dependency_sha256': gh.CONTINUATION_PINS})
+    for day in ('20261210', '20261214'):
+        with pytest.raises(ValueError, match='PRE_PAGES_QUEUE_CONTINUATION_IMPORT_DATE_CHANGED'):
+            continuation.validate_import_receipt(gh, {**imported, 'signal_date': day,
+                                                       'continuation': {**proof, 'signal_date': day}})
+
+
+def test_pre_queue_publication_and_observer_do_not_admit_mixed_versions():
+    bindings = publication.PRE_PAGES_QUEUE_CODE_BINDINGS
+    prior = tree({b['path']: b['git_blob_sha1'] for b in bindings})
+    files, _ = publication.code_guard()
+    assert len(prior) == len(files) == 24
+    assert publication.match_publication_code(prior, prior, files, day='20261211') == bindings
+    capture_sha, verifier_sha = observer.capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT
+    manifest = {'capture_code_sha256': capture_sha, 'publication_verifier_sha256': verifier_sha,
+                'signal_date': '20261211'}
+    assert observer._observer_profile(manifest) == observer.PRE_PAGES_QUEUE_OBSERVER_PROFILE
+    for day in ('20261210', '20261214'):
+        with pytest.raises(ValueError, match='PRE_PAGES_QUEUE_PUBLICATION_DATE_OR_SET_CHANGED'):
+            publication.match_publication_code(prior, prior, files, day=day)
+        with pytest.raises(ValueError, match='PRE_PAGES_QUEUE_OBSERVER_DATE_CHANGED'):
+            observer._observer_profile({**manifest, 'signal_date': day})
+    changed = deepcopy(prior)
+    changed[publication.IMPORTER_PATH]['sha'] = gh.git_blob(files[publication.IMPORTER_PATH])
+    with pytest.raises(ValueError, match='PRE_PAGES_QUEUE_PUBLICATION_BYTES_CHANGED'):
+        publication.match_publication_code(prior, changed, files, day='20261211')
+    local, _ = observer.code_guard()
+    entries = tree(observer.PRE_PAGES_QUEUE_OBSERVER_PROFILE[1])
+    observer.match_observer_code(entries, entries, local, manifest)
+    mixed = deepcopy(entries)
+    mixed[observer.CAPTURE_PATH]['sha'] = gh.git_blob(local[observer.CAPTURE_PATH])
+    with pytest.raises(ValueError, match='REVIEWED_OBSERVER_CODE_VERSION_CHANGED'):
+        observer.match_observer_code(entries, mixed, local, manifest)

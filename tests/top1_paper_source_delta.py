@@ -180,7 +180,22 @@ COMPACT_DATES = (
 )
 
 
+PAGES_QUEUE = (
+    'models/decision_source_surface_review_20261214_pages_queue.json',
+    '98b28febe401497afb4e921ae670a47a15fa99bbd0b39f2d5f1560ff8e524418',
+    'fbf9a5375c772741e4fea1c4becc55898333a6c5',
+    'f980351312c619c9b8e0af6f4e232006a0917169',
+)
+
+
+def before_pages_queue(path, raw):
+    if path not in _paths(PAGES_QUEUE):
+        return raw
+    return _restore(path, raw, _read(PAGES_QUEUE), PAGES_QUEUE)
+
+
 def before_compact_dates(path, raw):
+    raw = before_pages_queue(path, raw)
     if path not in _paths(COMPACT_DATES):
         return raw
     return _restore(path, raw, _read(COMPACT_DATES), COMPACT_DATES)

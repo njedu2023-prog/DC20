@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import gzip
 import hashlib
 import json
 import re
@@ -31,6 +32,23 @@ def history_archive(tmp_path_factory):
     return output
 
 
+# Read-only copies from the repository's last common P0/P1 baseline
+# 943e62b27102c671cd440c45a160054a3bb092f9. The live window is exercised
+# separately in test_compact_statistics_window.py. Do not re-date archived P1.
+ARCHIVE = ROOT / "tests/fixtures/compact_20261106"
+OBS = "outputs/decision/primary_observation/"
+OBS_HASHES = {
+    "summary.json": "d1b6c6f5e3fedbb9d0945487e3c1a7558fa6339e8acf2389f0ebb6a21a6ccd7a",
+    "rows.csv": "c300fd227d3d56e25760e7105fc7e56973abba4e4babd5b7f44398ad994bb86f",
+}
+
+
+def observation_bytes(name):
+    raw = gzip.decompress((ARCHIVE / (name + ".gz")).read_bytes())
+    assert hashlib.sha256(raw).hexdigest() == OBS_HASHES[name]
+    return raw
+
+
 @pytest.fixture(scope="module")
 def window_data(history_archive):
     from scripts.build_compact_statistics_window import build_window
@@ -38,24 +56,18 @@ def window_data(history_archive):
     base = ROOT / "outputs/decision/executable_profit_research"
     index = json.loads((base / "shadow_index.json").read_text())
     now = datetime.now(timezone.utc)
-    # UI-only compatibility fixture. Validate both real sections at their
-    # own dates, keeping the old profit cut-off and all source fingerprints.
-    # Production returns only the live promotion section after P1 retirement.
-    from scripts.build_compact_statistics_window import canonical_sha256, validate_window
-    current = json.loads((ROOT / "outputs/decision/primary_d_runtime_index.json").read_bytes())["latest_signal_date"]
-    with patch("scripts.build_compact_statistics_window.legacy_archived", return_value=False):
-        archive = build_window(ROOT, signal_date=index["latest_signal_date"], now=now)
-    window = build_window(ROOT, signal_date=current, now=now)
-    assert window["profit"] == {"status":"UNAVAILABLE", "reason":"LEGACY_P1_SHADOW_ARCHIVED"}
-    assert archive["profit"]["status"] == "READY", archive["profit"]
-    assert archive["profit"]["as_of_date"] <= index["latest_signal_date"] <= current
-    window["profit"] = archive["profit"]
-    bindings = {}
-    for item in window["source_files"] + archive["source_files"]:
-        assert bindings.setdefault(item["path"], item) == item
-    window["source_files"] = [bindings[k] for k in sorted(bindings)]
-    window["snapshot_sha256"] = canonical_sha256({k:v for k,v in window.items() if k != "snapshot_sha256"})
-    validate_window(window)
+    assert index["latest_signal_date"] == "20261106"
+    files = {ROOT / OBS / name: observation_bytes(name) for name in OBS_HASHES}
+    original = Path.read_bytes
+
+    def fixture_bytes(path):
+        return files[path] if path in files else original(path)
+
+    # Read only the two archived inputs from this fixture. Recheck the
+    # production hashes, dates, selections and all other paths as usual.
+    with patch("scripts.build_compact_statistics_window.legacy_archived", return_value=False), \
+            patch.object(Path, "read_bytes", fixture_bytes):
+        window = build_window(ROOT, signal_date=index["latest_signal_date"], now=now)
     assert window["profit"]["status"] == "READY", window["profit"]
     assert window["promotion"]["status"] == "READY", window["promotion"]
     raw = json.dumps(window, ensure_ascii=False, indent=2).encode()
@@ -73,7 +85,8 @@ def window_data(history_archive):
         primary_mixed_daily_top2_recorded_slots=daily["recorded_slots"],
     )
     return dict(window=window, raw=raw.decode(), revision=revision, now=now.isoformat(),
-                history_root=str(history_archive))
+                history_root=str(history_archive), archive_root=str(ARCHIVE),
+                observation_hashes={OBS+k:v for k,v in OBS_HASHES.items()})
 
 
 def run(window_data, body):
@@ -97,6 +110,12 @@ const calls=[],revision=input.revision,windowPayload=input.window;
 let windowBytes=new TextEncoder().encode(input.raw),readHook=async()=>{};
 fetchPagesOnlyPath=async(path,kind='json')=>{
   calls.push(path);await readHook(path);
+  if(Object.hasOwn(input.observation_hashes,path)){
+    const file=input.archive_root+'/'+path.split('/').at(-1)+'.gz';
+    const bytes=require('node:zlib').gunzipSync(fs.readFileSync(file));
+    if(await sha256Hex(bytes)!==input.observation_hashes[path])throw new Error('Archive SHA256 mismatch');
+    return kind==='bytes'?new Uint8Array(bytes):kind==='text'?bytes.toString():JSON.parse(bytes.toString());
+  }
   const historyPrefix='outputs/decision/three_rank_history/';
   const file=path.startsWith(historyPrefix)?input.history_root+'/'+path.slice(historyPrefix.length):root+'/'+path;
   const bytes=path===COMPACT_STATISTICS_WINDOW_PATH?windowBytes:new Uint8Array(fs.readFileSync(file));
@@ -140,7 +159,7 @@ def test_real_window_excludes_0909_and_includes_0910_in_actual_counts(window_dat
     selections = [source["path"] for source in window["source_files"] if "/selections/shadow_" in source["path"] and source["path"].endswith(".json")]
     assert "data/decision_executable_profit/forward/selections/shadow_20260910.json" in selections
     assert "data/decision_executable_profit/forward/selections/shadow_20260909.json" not in selections
-    summary = json.loads((ROOT / "outputs/decision/primary_observation/summary.json").read_text())
+    summary = json.loads(observation_bytes("summary.json"))
     assert any(day["signal_date"] == "20260909" for day in summary["daily_summaries"])
     for rank in window["promotion"]["ranks"]:
         dates = [day["signal_date"] for day in summary["daily_summaries"] if day["rows"] >= rank["rank"] and "20260910" <= day["signal_date"] <= window["promotion"]["as_of_date"]]
