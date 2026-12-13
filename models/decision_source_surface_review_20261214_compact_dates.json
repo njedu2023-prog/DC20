@@ -1,0 +1,39 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "a334df1bb82044e3f1207b64e9830d682e0432d2",
+  "base_tree": "10e87f9210f34d537d4182dfb58f7679dee22ef7",
+  "files": {
+    "tests/test_compact_statistics_window.py": {
+      "sha256": "f14ae0bd08544fed6087fd7fb91403fb2da18c42df382ebf4b3547d0c9b25133",
+      "base_sha256": "3e406dcbbbbca3220daf8bc88ae81ced879bd87b6045455f043e48d995ff73db",
+      "inverse": [
+        [
+          14093,
+          975,
+          "        payload = window.build_window(ROOT, signal_date=signal, now=clock)\n    assert payload[\"profit\"][\"status\"] == \"READY\", payload[\"profit\"]\n    assert payload[\"promotion\"][\"status\"] == \"READY\", payload[\"promotion\"]\n"
+        ],
+        [
+          15141,
+          565,
+          "    assert window.SHADOW_INDEX not in {item[\"path\"] for item in payload[\"source_files\"]}\n    assert all(item[\"sha256\"] == hashlib.sha256((ROOT/item[\"path\"]).read_bytes()).hexdigest() for item in payload[\"source_files\"])\n    assert [row[\"rank\"] for row in payload[\"promotion\"][\"ranks\"]] == [1,2,3]\n    assert all(row[\"hit_rate\"] is None if not row[\"verified\"] else row[\"hit_rate\"] == row[\"hits\"]/row[\"verified\"] for row in payload[\"promotion\"][\"ranks\"])\n    window.validate_window(payload)\n"
+        ]
+      ]
+    },
+    "tests/test_compact_statistics_window_frontend.py": {
+      "sha256": "99622dab2772139c6cc526dc23be1796a8c6453db8510b88213d8e74dc065e35",
+      "base_sha256": "7f7581f2510f533dce9c9275c2e6903afc028a08880e6b8d8cfc2a01d44dc632",
+      "inverse": [
+        [
+          1300,
+          437,
+          "    # Archive compatibility remains validated with the original source contract.\n"
+        ],
+        [
+          1832,
+          790,
+          "        window = build_window(ROOT, signal_date=index[\"latest_signal_date\"], now=now)\n"
+        ]
+      ]
+    }
+  }
+}

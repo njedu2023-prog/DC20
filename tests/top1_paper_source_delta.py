@@ -172,7 +172,22 @@ RC25_RELEASE = (
 )
 
 
+COMPACT_DATES = (
+    'models/decision_source_surface_review_20261214_compact_dates.json',
+    '5b1290f1732a0e1f12c2e7c1d281fd3bcfdc923f7a7fbb60b72c030f9cec7b78',
+    'a334df1bb82044e3f1207b64e9830d682e0432d2',
+    '10e87f9210f34d537d4182dfb58f7679dee22ef7',
+)
+
+
+def before_compact_dates(path, raw):
+    if path not in _paths(COMPACT_DATES):
+        return raw
+    return _restore(path, raw, _read(COMPACT_DATES), COMPACT_DATES)
+
+
 def before_rc25(path, raw):
+    raw = before_compact_dates(path, raw)
     if path not in _paths(RC25_RELEASE):
         return raw
     return _restore(path, raw, _read(RC25_RELEASE), RC25_RELEASE)

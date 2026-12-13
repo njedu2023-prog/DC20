@@ -38,9 +38,24 @@ def window_data(history_archive):
     base = ROOT / "outputs/decision/executable_profit_research"
     index = json.loads((base / "shadow_index.json").read_text())
     now = datetime.now(timezone.utc)
-    # Archive compatibility remains validated with the original source contract.
+    # UI-only compatibility fixture. Validate both real sections at their
+    # own dates, keeping the old profit cut-off and all source fingerprints.
+    # Production returns only the live promotion section after P1 retirement.
+    from scripts.build_compact_statistics_window import canonical_sha256, validate_window
+    current = json.loads((ROOT / "outputs/decision/primary_d_runtime_index.json").read_bytes())["latest_signal_date"]
     with patch("scripts.build_compact_statistics_window.legacy_archived", return_value=False):
-        window = build_window(ROOT, signal_date=index["latest_signal_date"], now=now)
+        archive = build_window(ROOT, signal_date=index["latest_signal_date"], now=now)
+    window = build_window(ROOT, signal_date=current, now=now)
+    assert window["profit"] == {"status":"UNAVAILABLE", "reason":"LEGACY_P1_SHADOW_ARCHIVED"}
+    assert archive["profit"]["status"] == "READY", archive["profit"]
+    assert archive["profit"]["as_of_date"] <= index["latest_signal_date"] <= current
+    window["profit"] = archive["profit"]
+    bindings = {}
+    for item in window["source_files"] + archive["source_files"]:
+        assert bindings.setdefault(item["path"], item) == item
+    window["source_files"] = [bindings[k] for k in sorted(bindings)]
+    window["snapshot_sha256"] = canonical_sha256({k:v for k,v in window.items() if k != "snapshot_sha256"})
+    validate_window(window)
     assert window["profit"]["status"] == "READY", window["profit"]
     assert window["promotion"]["status"] == "READY", window["promotion"]
     raw = json.dumps(window, ensure_ascii=False, indent=2).encode()

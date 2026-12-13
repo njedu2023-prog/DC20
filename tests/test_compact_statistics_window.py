@@ -268,15 +268,27 @@ def test_real_bound_sources_read_only_and_exact_daily_cutover():
     clock = datetime.strptime(signal, "%Y%m%d").replace(tzinfo=timezone.utc) + timedelta(days=2)
     from unittest.mock import patch
     with patch("scripts.build_compact_statistics_window.legacy_archived", return_value=False):
-        payload = window.build_window(ROOT, signal_date=signal, now=clock)
-    assert payload["profit"]["status"] == "READY", payload["profit"]
-    assert payload["promotion"]["status"] == "READY", payload["promotion"]
+        archive = window.build_window(ROOT, signal_date=signal, now=clock)
+    # The retired shadow stops in November. P0 has an independent latest D.
+    current = json.loads((ROOT / "outputs/decision/primary_d_runtime_index.json").read_bytes())["latest_signal_date"]
+    live = window.build_window(ROOT, signal_date=current, now=datetime.now(timezone.utc))
+    assert archive["profit"]["status"] == "READY", archive["profit"]
+    assert archive["profit"]["as_of_date"] <= signal <= current
+    assert live["profit"] == {"status":"UNAVAILABLE", "reason":"LEGACY_P1_SHADOW_ARCHIVED"}
+    assert live["promotion"]["status"] == "READY", live["promotion"]
+    assert live["promotion"]["as_of_date"] <= current
+    if json.loads(before[ROOT/window.PRIMARY_SUMMARY])["latest_signal_date"] > signal:
+        assert archive["promotion"]["status"] == "UNAVAILABLE"
+        assert archive["promotion"]["reason"] in {"as-of is not a closed pinned SSE session", "future observation D"}
     assert all(path.read_bytes() == raw for path, raw in before.items())
-    assert window.SHADOW_INDEX not in {item["path"] for item in payload["source_files"]}
-    assert all(item["sha256"] == hashlib.sha256((ROOT/item["path"]).read_bytes()).hexdigest() for item in payload["source_files"])
-    assert [row["rank"] for row in payload["promotion"]["ranks"]] == [1,2,3]
-    assert all(row["hit_rate"] is None if not row["verified"] else row["hit_rate"] == row["hits"]/row["verified"] for row in payload["promotion"]["ranks"])
-    window.validate_window(payload)
+    for payload in (archive, live):
+        assert window.SHADOW_INDEX not in {item["path"] for item in payload["source_files"]}
+        assert all(item["sha256"] == hashlib.sha256((ROOT/item["path"]).read_bytes()).hexdigest()
+                   for item in payload["source_files"])
+        window.validate_window(payload)
+    assert [row["rank"] for row in live["promotion"]["ranks"]] == [1,2,3]
+    assert all(row["hit_rate"] is None if not row["verified"] else row["hit_rate"] == row["hits"]/row["verified"]
+               for row in live["promotion"]["ranks"])
 
 
 @pytest.fixture
