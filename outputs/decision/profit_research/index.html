@@ -30,8 +30,9 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 #rcDetails{margin-top:9px}#rcMore:not([open]){margin-left:auto}
 @media(max-width:850px){#rc25{padding:12px}.rc-grid{grid-template-columns:1fr 1fr;row-gap:14px}.rc-grid>div{padding:0 10px}.rc-grid>div:nth-child(odd){border:0;padding-left:0}.rc-grid dd{font-size:16px}#rcMore:not([open]){margin-left:0}.rc-grid small{font-size:11px}}
 </style></head><body>
-<header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><a class="home-link" href="../../../">← 正式每日名单</a></div></header>
+<header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="home-link" href="../../../">← 正式每日名单</a><a class="home-link" href="../../../daily.html">名单备用入口</a></div></div></header>
 <main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#rc25">RC25 状态</a><a href="#ranking">排名表现</a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
+<p id="researchRecovery" class="muted" hidden>可通过 <a href="./lab.html">研究台备用入口</a> 重新核验研究数据。</p>
 <section id="rc25" aria-labelledby="rcTitle">
   <div class="rc-head">
     <h2 id="rcTitle">猎锋一号 RC25 <span id="rcState" role="status" data-tone="warn">正在核验版本</span></h2>
@@ -44,6 +45,7 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
     <div><dt>相对 Ridge 的模拟盈亏差额</dt><dd id="rcDelta">—</dd><small id="rcPairs">等待共同结算</small></div>
   </dl>
   <div id="rcNote" hidden></div>
+  <p id="rcRecovery" class="muted" hidden><a href="./lab.html#rc25">通过研究台备用入口重试 RC25 核验</a></p>
   <div class="rc-foot"><span id="rcCheck">仅统计启用后的正式信号，独立于下方 Ridge 研究区间。</span>
     <details id="rcMore"><summary>排序规则与版本核验</summary>
       <div id="rcDetails">
@@ -152,14 +154,58 @@ function renderRows(ds){ensureDay(ds);const days=ds.map(d=>d.date).sort(),index=
 function showResearchStatus(message, failed = false){
  for(const id of ['status','rankingStatus']){const node=$(id);node.textContent=message;node.classList.toggle('error',failed);}
 }
-async function init(){try{const p=await fetch('latest.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('索引不可用');return r.json();});if(!/^versions\/[0-9a-f]{64}\.json$/.test(p.path))throw Error('索引路径不合法');const res=await fetch(p.path);if(!res.ok)throw Error('数据版本不可用');const bytes=await res.arrayBuffer();const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==p.sha256)throw Error('数据指纹不一致');data=JSON.parse(new TextDecoder().decode(bytes));if(data.schema_version!=='dc20_profit_research_v1'||data.source_revision!==p.source_revision)throw Error('数据版本不一致');showResearchStatus('D '+fmt(data.start_date)+' 起 · 数据截至 '+fmt(data.as_of_date)+' · 指纹校验通过');
+async function readResearchFile(path, parse, timeout) {
+ const backup='./recovery/'+path;
+ const paths=globalThis.location?.pathname?.endsWith('/lab.html')?[backup,path]:[path,backup];
+ paths.push(path+'?retry='+Date.now());
+ let failure;
+ for(const url of paths){
+  try{
+   const res=await fetch(url,{cache:'no-store',redirect:'error',mode:'same-origin',
+    signal:globalThis.AbortSignal?.timeout?.(timeout)});
+   if(!res.ok)throw Error('研究文件读取失败');
+   return await parse(res);
+  }catch(error){failure=error;}
+ }
+ throw failure;
+}
+async function loadResearchData(){
+ const p=await readResearchFile('latest.json',async res=>{
+  const pointer=await res.json();
+  if(pointer?.schema_version!=='dc20_profit_research_pointer_v1' ||
+      !/^versions\/[0-9a-f]{64}\.json$/.test(pointer.path) ||
+      pointer.path!=='versions/'+pointer.sha256+'.json' ||
+      !/^[0-9a-f]{40}$/.test(pointer.source_revision) || !/^20\d{6}$/.test(pointer.as_of_date))
+   throw Error('研究索引版本或路径不合法');
+  return pointer;
+ },8000);
+ // A retry may change the URL, never the verified index or requested data version.
+ const dataset=await readResearchFile(p.path,async res=>{
+  const bytes=await res.arrayBuffer();
+  if(!bytes.byteLength)throw Error('研究文件为空');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  if(digest!==p.sha256)throw Error('数据指纹不一致');
+  const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(result.schema_version!=='dc20_profit_research_v1'||result.source_revision!==p.source_revision||
+      result.as_of_date!==p.as_of_date)throw Error('数据版本不一致');
+  return result;
+ },30000);
+ return {pointer:p,dataset};
+}
+async function init(){try{
+ const {pointer:p,dataset}=await loadResearchData();
+ data=dataset;
+ showResearchStatus('D '+fmt(data.start_date)+' 起 · 数据截至 '+fmt(data.as_of_date)+' · 指纹校验通过');
  $('year').innerHTML+=[...new Set(data.days.map(d=>d.date.slice(0,4)))].map(y=>`<option>${y}</option>`).join('');$('month').innerHTML+=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}月</option>`).join('');
  $('latestMonth').onclick=selectLatestMonth;
  ['year','month','from','to','kind'].forEach(id=>$(id).onchange=()=>{selectedDay='';render();});$('reset').onclick=()=>{['year','month','from','to','kind','stockSearch','rowState'].forEach(id=>$(id).value='');selectedDay='';render();};$('export').onclick=()=>{const b=new Blob([JSON.stringify({source_revision:data.source_revision,as_of_date:data.as_of_date,days:choose(),model:data.model},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dc20-research-'+data.as_of_date+'.json';a.click();URL.revokeObjectURL(a.href);};
  ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.jump a').forEach(link=>{link.classList.toggle('active',link===a);if(link===a)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});const fold=document.querySelector(a.getAttribute('href')+' > .fold');if(fold)fold.open=true;}));
  const m=data.model;$('model').innerHTML=`<p>模型指纹 <code>${esc(m.sha256)}</code></p><p>训练D区间 ${fmt(m.fit_signal_date_min)} ～ ${fmt(m.fit_signal_date_max)} · 固定费用 ${pct(m.round_trip_cost_rate)}</p><pre>${esc(m.formula)}</pre><details><summary>查看29维权重、填充值与标准化参数</summary><div class="scroll"><table><thead><tr><th>特征</th><th>旧模型使用状态</th><th>权重</th><th>训练中位数</th><th>均值</th><th>尺度</th></tr></thead><tbody>${m.features.map((f,i)=>`<tr><td>${esc(f)}</td><td>${esc(data.research_data_quality?.model_fields?.find(x=>x.key===f)?.currently_informative===false?'历史缺失／贡献为零':'原模型输入')}</td><td>${m.coefficients[i]}</td><td>${m.imputation_train_medians[i]}</td><td>${m.scaling_train_means[i]}</td><td>${m.scaling_train_scales[i]}</td></tr>`).join('')}</tbody></table></div></details><p class="muted">晋级概率、路径变化及路径标签按原模型缺失契约保留，不将网页说明倒灌为历史输入。</p>`;
  $('foot').textContent='来源版本 '+data.source_revision+' · 研究数据版本 '+p.sha256+' · 本页面无训练、模型替换或交易权限。';render();
- }catch(e){showResearchStatus('研究数据暂不可用：'+e.message+'。不影响正式名单。',true);}}
+ }catch(e){
+  showResearchStatus('研究数据暂不可用。'+e.message+'。不影响正式名单。',true);
+  $('researchRecovery').hidden=false;
+ }}
 init();
 </script><script id="rc25-status">
 (() => {
@@ -223,25 +269,44 @@ init();
       set('rcNote',notices.join(' '));
     }
   }
+  async function readStatus(primary, backup, parse) {
+    const paths=globalThis.location?.pathname?.endsWith('/lab.html')?[backup,primary]:[primary,backup];
+    paths.push(primary+(primary.includes('?')?'&':'?')+'retry='+Date.now());
+    for(const path of paths) {
+      try {
+        const response=await fetch(path,{cache:'no-store',redirect:'error',mode:'same-origin',
+          signal:globalThis.AbortSignal?.timeout?.(8000)});
+        check(response.ok);
+        return await parse(response);
+      } catch(error) {
+        if(path===paths.at(-1)) throw error;
+      }
+    }
+  }
   async function load() {
-    const options={cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)};
-    const r=await fetch('../../../revision.json',options);
-    check(r.ok);
-    const rev=await r.json(), rel=rev.rc25_release;
-    check(rev.repository==='njedu2023-prog/DC20' && rev.branch==='main' && /^[0-9a-f]{40}$/.test(rev.head_sha)
-      && rel?.model_id===key && rel.effective_from_signal_date===start
-      && rel.url==='outputs/decision/candidate_profit_v1/rc25.json' && /^[0-9a-f]{64}$/.test(rel.lock_sha256));
-    const b=await fetch('../../../'+rel.url+'?v='+rel.sha256,options);
-    check(b.ok);
-    const bytes=await b.arrayBuffer();
-    check(Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
-      v=>v.toString(16).padStart(2,'0')).join('')===rel.sha256);
-    show(rev, JSON.parse(new TextDecoder().decode(bytes)));
+    const rev=await readStatus('../../../revision.json','../../../revision-backup.json',async r=>{
+      const revision=await r.json(), rel=revision.rc25_release;
+      check(revision.repository==='njedu2023-prog/DC20' && revision.branch==='main' && /^[0-9a-f]{40}$/.test(revision.head_sha)
+        && ymd(revision.signal_date) && rel?.model_id===key && rel.effective_from_signal_date===start
+        && rel.url==='outputs/decision/candidate_profit_v1/rc25.json' && /^[0-9a-f]{64}$/.test(rel.lock_sha256)
+        && /^[0-9a-f]{64}$/.test(rel.sha256));
+      return revision;
+    });
+    const rel=rev.rc25_release;
+    const doc=await readStatus('../../../'+rel.url+'?v='+rel.sha256,
+      '../../../recovery/rc25.json',async b=>{
+        const bytes=await b.arrayBuffer();
+        check(bytes.byteLength>0 && Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+          v=>v.toString(16).padStart(2,'0')).join('')===rel.sha256);
+        return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      });
+    show(rev,doc);
   }
   load().catch(()=>{
     set('rcState','状态未通过核验');
     el('rcState').dataset.tone='bad';
-    set('rcCheck','请刷新后重试。下方为独立的 Ridge 研究记录。');
+    set('rcCheck','本次未能核验 RC25。下方 Ridge 研究记录单独加载。');
+    el('rcRecovery').hidden=false;
   });
 })();
 </script>

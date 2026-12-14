@@ -9,7 +9,7 @@ from io import StringIO
 import json
 import re
 
-from . import policy
+from . import policy, pages_recovery
 from .rc25_ledger import build_ledger, SETTLED, NO_FILL
 
 PATH = "outputs/decision/candidate_profit_v1/rc25.json"
@@ -197,14 +197,17 @@ def stage(root, site, read, write, encode):
     source = read(root, "decision.html")
     stripped = re.sub(rb'<aside id="dc20-truthfulness-banner" [^>]+>[^<]*</aside>', b'', template, count=1)
     policy.require(stripped == source and policy.digest(source) == BASE_HTML, "HTML_VERSION")
-    html = render(template.decode(), doc).encode()
+    files = pages_recovery.ranking_bytes(site, revision, rejected, read)
+    html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files).encode()
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)
     write(site, PATH, raw)
     for filename in ("index.html","decision.html"):
         write(site, filename, html)
-    write(site, "revision.json", encode(revision))
+    core = encode(revision)
+    write(site, "revision.json", core)
+    pages_recovery.mirrors(site, read, write, core, html, raw)
     return revision["rc25_release"]
 
 
