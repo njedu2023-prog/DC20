@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261215",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.995782370307875,
+      "five_year_board_stage_delta": -0.016898939494454368,
+      "five_year_pre_streak_1d_return": -0.004573170731707266,
+      "five_year_recent_20d_rate": 0.5582184788671801,
+      "five_year_recent_60d_rate": 0.4514978943627888,
+      "five_year_stock_prior_rate": 0.5625,
+      "five_year_streak_runup": 0.3312914752424705,
+      "focus_pool_size": 12.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 8,
+      "ret_10d": 0.3491981376099327,
+      "ret_2d": 0.2102088167053362,
+      "ret_5d": 0.4577976523197316,
+      "stage2_pool_size": 9.0,
+      "stage3_pool_size": 3.0,
+      "stage_pool_share": 0.25,
+      "volatility_20d": 0.05249402534812319,
+      "volatility_5d": 0.04185904081662266,
+      "volume_ratio": 2.031031478647888
+    },
+    "frozen_at": "2026-12-14T11:33:54.042073+00:00",
+    "industry": "饮料乳品",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "一鸣食品",
+    "profit_eligible": true,
+    "profit_rank": 7,
+    "promotion_rank": 8,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261216",
+    "score": -0.01191337608736898,
+    "signal_date": "20261214",
+    "ts_code": "605179.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261214.json",
+      "sha256": "5e68a036ab0ff3f998b4a4050c8a587f68a6a3941c819d2b1e7a9f634a809469"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261214.json",
+      "sha256": "fc039cd6a48cfcb5046bd574cc26506b29260c192e9dc38f9580e4e9b4fe2a88"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261214.json",
+      "sha256": "3b76a8fb4a4a5e0c59c8e4567845490a8b316d91cfb798b55831490ad8d9dc05"
+    }
+  ]
+}
