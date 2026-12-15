@@ -1,0 +1,344 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 6,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": -0.0007904775692199485,
+      "net_return": null,
+      "promotion_rank": 6,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002364.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.008192595428081354,
+      "net_return": null,
+      "promotion_rank": 5,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "001212.SZ"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600719.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "001259.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000572.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600376.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "001212.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002364.SZ"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261216",
+  "exit_date": "20261217",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-16T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 6,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "电力",
+      "name": "大连热电",
+      "promotion_rank": 1,
+      "ts_code": "600719.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "小家电",
+      "name": "利仁科技",
+      "promotion_rank": 2,
+      "ts_code": "001259.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "乘用车",
+      "name": "海马汽车",
+      "promotion_rank": 3,
+      "ts_code": "000572.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "房地产开发",
+      "name": "首开股份",
+      "promotion_rank": 4,
+      "ts_code": "600376.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "装修建材",
+      "name": "中旗新材",
+      "promotion_rank": 5,
+      "ts_code": "001212.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "其他电源",
+      "name": "中恒电气",
+      "promotion_rank": 6,
+      "ts_code": "002364.SZ"
+    }
+  ],
+  "p0_file_sha256": "ecd493826c98198614666b508c09f65be59a3efba76704883ecce9f9efaf1efd",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261215.json",
+    "sha256": "ecd493826c98198614666b508c09f65be59a3efba76704883ecce9f9efaf1efd"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-15T11:31:43.588896+00:00",
+  "prediction_generated_at_utc": "2026-12-15T11:31:43.570925+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-15T12:04:55.573520+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "600719.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "001259.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "bc66c8a2563f1eb76196de71a6ecad0e72a27951",
+    "evidence_manifest_sha256": "603ff919d8b388116d5e9439917c8ea901c12ae74c5b2b5f706264e8cc0c1a14",
+    "observer_run_id": 49530194445,
+    "publication_observation_sha256": "7c3c53a8b8f6e8f29ba6f325234baf732d778877943db479e084518f913abc1d"
+  },
+  "rc25": {
+    "confirmation": false,
+    "decision": "KEEP_SECOND",
+    "final_codes": [
+      "002364.SZ",
+      "001212.SZ",
+      "600376.SH",
+      "600719.SH",
+      "001259.SZ",
+      "000572.SZ"
+    ],
+    "frozen_at_utc": "2026-12-15T12:04:57.102707+00:00",
+    "inputs": {
+      "data/market/raw/2026/20261211/_sync_meta.json": "eba89b5804a0abadd7c34aa9bf1b10f58f6194b22fbea172184399d5ea615dae",
+      "data/market/raw/2026/20261211/limit_list_d.csv": "cee7d7967c222d09ea07979d1b3c243a9db839895c59f60d071e28f47180e995",
+      "data/market/raw/2026/20261214/_sync_meta.json": "2b48e70126df60ce5648965c0f9b75c45b8ccf2a79a5acaceee59a19cdccbb4c",
+      "data/market/raw/2026/20261214/limit_list_d.csv": "53cb309790a22af19603d26b5a27a0f1dee4fe6dd2e9eb08535f40bf9983db7f",
+      "data/market/raw/2026/20261215/_sync_meta.json": "cae2b1fdfda6680ea696193b60180d38b81e3ab9088d53e5f977eba79ac487d5",
+      "data/market/raw/2026/20261215/daily.csv": "f66672c109c9c7d9ff56b28dd99dba462e1fd0f8896d5f2793bf0e935677942f",
+      "data/market/raw/2026/20261215/limit_list_d.csv": "a84d56769ecb8fa6591006f426f753d9ceae97c7b3fe614dda469f8da99a91fa",
+      "data/market/trade_cal_sse.csv": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+    },
+    "leader": "001212.SZ",
+    "lock_sha256": "981bdfb5e3fa9d3f9b6d05bba35e07328bb8bdc0fbc22d9fefd56d49e3461177",
+    "model_id": "hunter1_rc25_v1",
+    "observation_T": [
+      "002364.SZ",
+      "001212.SZ"
+    ],
+    "predictions": {
+      "000572.SZ": {
+        "edge": -0.009486340764409804,
+        "fill": 0.8339893754418529,
+        "forest": -0.007228234338414063,
+        "pay": -0.010478603719945105,
+        "risk": 0.20842617461351495,
+        "tail": -0.03954040831253833,
+        "win": 0.3709308368109631
+      },
+      "001212.SZ": {
+        "edge": -0.008122744372910924,
+        "fill": 0.9653510551058718,
+        "forest": 0.0018639752865448893,
+        "pay": -0.009205825666114963,
+        "risk": 0.1592885423825943,
+        "tail": -0.03896514585968831,
+        "win": 0.3929133664913073
+      },
+      "001259.SZ": {
+        "edge": -0.014534800990251243,
+        "fill": 0.6829001468571315,
+        "forest": -0.023620293444053024,
+        "pay": -0.043907533753362996,
+        "risk": 0.29737841062199144,
+        "tail": -0.04067396849785973,
+        "win": 0.3557554276612408
+      },
+      "002364.SZ": {
+        "edge": -0.008067508590927409,
+        "fill": 0.9550811640827338,
+        "forest": -0.002239146574092173,
+        "pay": -0.0019099537943310443,
+        "risk": 0.1575441740038639,
+        "tail": -0.03532397205041261,
+        "win": 0.4326590081551366
+      },
+      "600376.SH": {
+        "edge": -0.021243350109817406,
+        "fill": 0.5345809844553993,
+        "forest": -0.030735468843215916,
+        "pay": -0.044218349989652767,
+        "risk": 0.40429486058913217,
+        "tail": -0.04054374574636981,
+        "win": 0.3078355538716248
+      },
+      "600719.SH": {
+        "edge": -0.014589431794253881,
+        "fill": 0.5507549995544564,
+        "forest": -0.01738813395097729,
+        "pay": -0.02064663987286425,
+        "risk": 0.4520636946675447,
+        "tail": -0.04709171707556367,
+        "win": 0.33237838538921266
+      }
+    },
+    "reason": null,
+    "ridge_snapshot_sha256": "c6d80bb8ea5ddf7b07a763e7232692284caff7c01837ec5a2d1573213f793103",
+    "signal_date": "20261215",
+    "weights_sha256": "a9f92584c0954d183c928deaa50011b01ca163ee88d77c25bd0e801fc33f5bec"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0007904775692199485,
+      "industry": "其他电源",
+      "name": "中恒电气",
+      "promotion_rank": 6,
+      "ts_code": "002364.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.008192595428081354,
+      "industry": "装修建材",
+      "name": "中旗新材",
+      "promotion_rank": 5,
+      "ts_code": "001212.SZ"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.012012697339580311,
+      "industry": "房地产开发",
+      "name": "首开股份",
+      "promotion_rank": 4,
+      "ts_code": "600376.SH"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.012542936290941258,
+      "industry": "电力",
+      "name": "大连热电",
+      "promotion_rank": 1,
+      "ts_code": "600719.SH"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.013343560131154043,
+      "industry": "小家电",
+      "name": "利仁科技",
+      "promotion_rank": 2,
+      "ts_code": "001259.SZ"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.015345392579406968,
+      "industry": "乘用车",
+      "name": "海马汽车",
+      "promotion_rank": 3,
+      "ts_code": "000572.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261215",
+  "snapshot_file_sha256": "c6d80bb8ea5ddf7b07a763e7232692284caff7c01837ec5a2d1573213f793103",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261215.json",
+    "sha256": "c6d80bb8ea5ddf7b07a763e7232692284caff7c01837ec5a2d1573213f793103"
+  },
+  "source_main_sha": "b4db26142121acb7809713d4b8fefab049d75d2d",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
