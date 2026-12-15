@@ -10,6 +10,7 @@ import json
 import re
 
 from . import policy, pages_recovery
+from .daily_ranking import daily_ranking
 from .rc25_ledger import build_ledger, SETTLED, NO_FILL
 
 PATH = "outputs/decision/candidate_profit_v1/rc25.json"
@@ -81,6 +82,63 @@ def replace_once(text, source, target):
     return text.replace(source, target, 1)
 
 
+def _paper_rank10(text):
+    """Extend the published Ridge viewer without changing its frozen input loaders."""
+    second = '<button type="button" id="paperRank2" aria-pressed="false" aria-controls="profitPaperAccountContent">盈2</button>'
+    for old, new in [
+        (second, second + second.replace("paperRank2", "paperRank10").replace("盈2", "盈10")),
+        ('for (const rank of [1, 2]) {\n        document.getElementById(`paperRank${rank}`)',
+         'for (const rank of [1, 2, 10]) {\n        document.getElementById(`paperRank${rank}`)'),
+        ('for (const choice of [1, 2]) {', 'for (const choice of [1, 2, 10]) {'),
+        ('const schema = rank === 2 ? "dc20_top2_realized_paper_account_v1" : "dc20_top1_realized_paper_account_v1";',
+         'const schema = `dc20_top${rank}_realized_paper_account_v1`;'),
+        ('(rank === 2 || result.last_exit_date ===', '(rank !== 1 || result.last_exit_date ==='),
+        ('''        if (result.rank2_status === "READY" && result.rank2) {
+          try {
+            view.rank2 = validatePublishedPaperRank(result.rank2, 2, loadedSummary, loadedWindow, active.revision);
+          } catch (error) {
+            view.rank2Error = String(error?.message || error);
+          }
+        }''', '''        for (const rank of [2, 10]) {
+          const key = `rank${rank}`;
+          if (result[key + "_status"] !== "READY" || !result[key]) continue;
+          try {
+            let account = result[key];
+            if (rank === 10) {
+              const binding = account.data_bindings;
+              executableProfitExpect(!Object.hasOwn(account, "publication") && !Object.hasOwn(binding, "window_sha256")
+                && isSha256(binding.research_sha256)
+                && binding.research_sha256 === result.research_budget?.dataset_sha256
+                && binding.engine_sha256 === result.data_bindings.engine_sha256,
+                "盈10研究数据或结算版本不一致");
+              // Only the enclosing verified artifact owns the publication and market window.
+              account = {...account, publication:result.publication, data_bindings:{
+                ...binding, window_sha256:result.data_bindings.window_sha256}};
+            }
+            view[key] = validatePublishedPaperRank(account, rank, loadedSummary, loadedWindow, active.revision);
+          } catch (error) {
+            view[key + "Error"] = String(error?.message || error);
+          }
+        }'''),
+        ('''      const result = rank === 1 ? view.result : view.rank2;
+      if (!result) {
+        node.innerHTML = `<div class="empty">${view.rank2Error
+          ? `盈2账本校验失败。${escapeHtml(view.rank2Error)}` : "本次发布暂无可核验的盈2账本。"}</div>`;''',
+         '''      const result = rank === 1 ? view.result : view[`rank${rank}`];
+      if (!result) {
+        const error = view[`rank${rank}Error`];
+        node.innerHTML = `<div class="empty">${error
+          ? `盈${rank}账本校验失败。${escapeHtml(error)}` : `本次发布暂无可核验的盈${rank}账本。`}</div>`;'''),
+        ("MISSING_CANDIDATE:`无盈${rank}候选`,", "NO_RANK:'当日无盈10', PENDING_T:'等待买入日', PENDING_T1:'等待退出日',\n"
+         "        MISSING_CANDIDATE:`无盈${rank}候选`,"),
+        (' · ${exit}</p>\n        <dl class="paper-cards">',
+         ' · ${exit}</p>\n        ${rank === 10 ? \'<p class="paper-intro">盈10按 Ridge 每日冻结的第十名做研究模拟。'
+         '当日不足十名则空缺，未买入和待核验记录不计盈亏。</p>\' : ""}\n        <dl class="paper-cards">'),
+    ]:
+        text = replace_once(text, old, new)
+    return text
+
+
 def render(text, doc):
     # The gated projection is applied only after the base day SHA, contract,
     # full eligible set, original scores, dates and top slots have passed.
@@ -136,7 +194,7 @@ def render(text, doc):
         ('${profitView.researchOnly ? "晋级名单 CSV" : "下载 CSV"}', '${profitView.researchOnly || profitView.rc25 ? "晋级名单 CSV" : "下载 CSV"}'),
     ]:
         text = replace_once(text, original, rendered)
-    return text
+    return daily_ranking(_paper_rank10(text))
 
 
 def stage(root, site, read, write, encode):

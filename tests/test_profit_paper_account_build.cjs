@@ -15,7 +15,7 @@ const canonical = value => {
   if (value && typeof value === 'object') return '{'+Object.keys(value).sort().map(key=>canonical(key)+':'+canonical(value[key])).join(',')+'}';
   return JSON.stringify(value).replace(/[\u007f-\uffff]/g, c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
 };
-async function fixture(t, asOf = '20261021') {
+async function fixture(t, asOf = '20261021', includeTenth = false) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'dc20-account-build-test-')));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));
   const write = async (relative,bytes) => {const target=path.join(root,relative);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,bytes);return hash(bytes);};
@@ -37,6 +37,7 @@ async function fixture(t, asOf = '20261021') {
     const day={schema_version:'dc20_candidate_formal_profit_day_v1',signal_date:date,exec_date:entry,exit_date:exit,
       activation_id:activation,model_canonical_sha256:model,snapshot_file_sha256:'b'.repeat(64),candidate_slots:slots,
       rows:slots.map(slot=>({...slot,name:slot.slot===1?'平安银行':'万科A'}))};
+    if (includeTenth && !position) day.rows.push({candidate_rank:10,ts_code:"000010.SZ",name:"第十名"});
     const relative=`outputs/decision/candidate_profit_v1/day_${date}.json`;
     const daySha=await writeJson(relative,day);
     index.days.push({signal_date:date,path:relative,sha256:daySha,snapshot_file_sha256:day.snapshot_file_sha256});
@@ -47,7 +48,7 @@ async function fixture(t, asOf = '20261021') {
       actual_exit_date:filled?exit:null,actual_exit_time:filled?`${exit.slice(0,4)}-${exit.slice(4,6)}-${exit.slice(6)}T10:00:00+08:00`:null,
       slot_net_return:filled?0.1-0.0045:0});
     const dailyPath=`data/market/raw/2026/${date}/daily.csv`;
-    sourceFiles.push({path:dailyPath,sha256:await write(dailyPath,Buffer.from(`ts_code,trade_date,close,pre_close\n000001.SZ,${date},10,10\n000002.SZ,${date},10,10\n`))});
+    sourceFiles.push({path:dailyPath,sha256:await write(dailyPath,Buffer.from(`ts_code,trade_date,open,close,pre_close\n000001.SZ,${date},10,10,10\n000002.SZ,${date},10,10,10\n000010.SZ,${date},36.30,36.30,36.30\n`))});
   }
   const window={report_signal_date:asOf,source_files:sourceFiles};
   const revision={repository:'njedu2023-prog/DC20',branch:'main',head_sha:'c'.repeat(40),run_id:123,
@@ -165,9 +166,10 @@ test('path traversal, encodings, URLs and duplicate CLI options are refused',()=
 });
 test('source and output symlinks are refused without modifying destination',async t=>{
   const f=await fixture(t);const daily=path.join(f.root,'data/market/raw/2026/20261020/daily.csv');
+  const original=await fs.readFile(daily);
   await fs.unlink(daily);await fs.symlink(path.join(f.root,'revision.json'),daily);
   await assert.rejects(f.build(),/symlink/);
-  await fs.unlink(daily);await f.write('data/market/raw/2026/20261020/daily.csv',Buffer.from('ts_code,trade_date,close,pre_close\n000001.SZ,20261020,10,10\n000002.SZ,20261020,10,10\n'));
+  await fs.unlink(daily);await fs.writeFile(daily,original);
   await fs.mkdir(path.dirname(path.join(f.root,ACCOUNT_PATH)),{recursive:true});
   await fs.symlink(path.join(f.root,'revision.json'),path.join(f.root,ACCOUNT_PATH));
   const revision=await fs.readFile(path.join(f.root,'revision.json'));await assert.rejects(f.build(),/symlink/);
@@ -237,4 +239,76 @@ test('bad second frozen identity clears a previously ready second ledger and ret
   assert.equal(account.rank2, null);
   assert.equal(account.metrics.cumulative_pnl, 18909);
   assert.equal(account.closed_trades, 2);
+});
+
+async function withResearch(t) {
+  const f = await fixture(t,dates[2],true), model = f.summary.model_canonical_sha256;
+  const provenance = 'FORMAL_FROZEN_REFERENCE', prefix = 'outputs/decision/profit_research/';
+  const source_binding = {path:prefix+'labels/20260914/000010.SZ.json',sha256:'a'.repeat(64)};
+  const days = f.summary.signal_dates.map((date,i) => ({date,provenance,records:[1,2].map(rank=>{
+    const r = f.summary.groups[`candidate_top${rank}`].daily_sequence[i];
+    return {signal_date:date,ts_code:r.ts_code,profit_rank:rank,model_sha256:model,profit_eligible:true,
+      provenance,exec_date:r.exec_date,scheduled_exit_date:r.exit_date,training_pair_ready:true,
+      outcome:{status:r.status,basis:'FORMAL_SELECTED_PROXY',net_return:r.slot_net_return,
+        proxy_fill:r.proxy_fill,actual_exit_date:r.actual_exit_date}};
+  })}));
+  const tenth = {...days[0].records[0],profit_rank:10,ts_code:'000010.SZ',
+    entry_observation:{status:'CAPTURED',source_binding,values:{entry_price:36.30,
+      entry_price_source:'TUSHARE_STK_AUCTION',daily_open_cent_match:true}},
+    outcome:{...days[0].records[0].outcome,basis:'COUNTERFACTUAL_NATIVE_POLICY',source_binding,
+      label_available_date:dates[2],net_return:44.33/36.30-1-.0045}};
+  days[0].records.push(tenth);
+  const doc={schema_version:'dc20_profit_research_v1',start_date:dates[0],as_of_date:dates[2],
+    source_revision:'e'.repeat(40),model:{sha256:model,round_trip_cost_rate:.0045},days,
+    source_bindings:[{path:SUMMARY_PATH,sha256:f.revision.candidate_profit_summary_sha256},
+      {path:f.revision.candidate_profit_index_url,sha256:f.revision.candidate_profit_index_sha256}]};
+  async function publish(){
+    const raw=rawJson(doc),sha=hash(raw),version='versions/'+sha+'.json';
+    await f.write(prefix+version,raw);
+    await f.writeJson(prefix+'latest.json',{schema_version:'dc20_profit_research_pointer_v1',
+      path:version,sha256:sha,source_revision:doc.source_revision,as_of_date:doc.as_of_date});
+    await f.build();
+    return f.account();
+  }
+  return {f,tenth,publish};
+}
+
+test('ten uses the frozen tenth stock, shares the fee engine and never fills an absent rank',async t=>{
+  const {f,tenth,publish}=await withResearch(t);
+  const a=await publish();
+  assert.equal(a.rank10_status,'READY');
+  assert.deepEqual(a.rank10.metrics,{cumulative_pnl:21239.95,max_profit:21239.95,max_loss:null});
+  assert.equal(a.rank10.closed_trades,1);
+  assert.equal(a.rank10.trades[0].shares,2700);
+  assert.equal(a.rank10.trades[0].name,'第十名');
+  assert.equal(a.rank10.trades[0].exit_price,44.33);
+  assert.deepEqual(a.rank10.trades.map(r=>r.status),['CLOSED','NO_RANK','NO_RANK']);
+  assert.deepEqual(a.research_budget.trades.map(r=>r.net_fen),[945450,945450,2123995]);
+  const fetchImpl=async url=>({ok:true,arrayBuffer:()=>fs.readFile(path.join(f.root,url.pathname))});
+  assert.equal((await verifyPublic({siteRoot:f.root,baseUrl:'https://example.test/',fetchImpl})).status,'verified');
+  tenth.outcome.net_return+=0.00001;
+  const b=await publish();
+  assert.equal(b.rank10.closed_trades,0);
+  assert.equal(b.research_budget.trades.at(-1).net_fen,null);
+  assert.equal(b.rank10.trades[0].status,'UNVERIFIED_RESEARCH_LABEL');
+  tenth.ts_code='000001.SZ';
+  const c=await publish();
+  assert.equal(c.rank10_status,'UNAVAILABLE');
+  assert.equal(c.rank10,null);
+  assert.equal(c.research_budget,undefined);
+  assert.deepEqual(c.metrics,a.metrics);
+  assert.deepEqual(c.rank2.metrics,a.rank2.metrics);
+});
+
+test('an unresolved entry or no-fill cannot become cash by using the daily open alone',async t=>{
+  const {tenth,publish}=await withResearch(t);
+  tenth.entry_observation.values.entry_price=36.31;
+  const a=await publish();
+  assert.equal(a.rank10.trades[0].status,'UNVERIFIED_AUCTION');
+  assert.equal(a.rank10.closed_trades,0);
+  Object.assign(tenth.outcome,{status:'NO_FILL_CAPACITY',proxy_fill:0,net_return:null,actual_exit_date:null});
+  const b=await publish();
+  assert.equal(b.rank10.trades[0].status,'NO_FILL');
+  assert.equal(b.rank10.closed_trades,0);
+  assert.equal(b.research_budget.trades.length,2);
 });

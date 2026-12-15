@@ -86,3 +86,14 @@ test('contradictory source evidence fails verification before publishing amounts
   summary.groups.candidate_top1.daily_sequence.push(settled(0,11));
   assert.throws(()=>buildTop1RealizedAccount(summary,quotes),/Repeated/);
 });
+
+test('a half-fen round-trip cost rounds up once on whole lots', () => {
+  const {summary,quotes} = fixture([settled(0,44.33,{entry_price:36.30,slot_net_return:44.33/36.30-1-fee})]);
+  const ledger = buildTop1RealizedAccount(summary,quotes);
+  const t = ledger.trades[0];
+  assert.equal(t.shares,2700);
+  assert.equal(t.notional,98010);
+  assert.equal(t.costs,441.05);
+  assert.equal(t.net_pnl,21239.95);
+  assert.equal(ledger.metrics.cumulative_pnl,21239.95);
+});

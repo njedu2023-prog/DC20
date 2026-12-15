@@ -196,7 +196,22 @@ PUBLISHER_REBUILD = (
 )
 
 
+RANK_BUDGET = (
+    'models/decision_source_surface_review_20261216_rank_budget.json',
+    '85508064496a5f09b0bbda3cccc9113882c44041aa98382a5835b9e038d29a61',
+    'd5310fda40c89b64d9846ae2005adb202ead2901',
+    'b29928e89d9ea60a859707dbdf71df479f62027d',
+)
+
+
+def before_rank_budget(path, raw):
+    if path not in _paths(RANK_BUDGET):
+        return raw
+    return _restore(path, raw, _read(RANK_BUDGET), RANK_BUDGET)
+
+
 def before_publisher_rebuild(path, raw):
+    raw = before_rank_budget(path, raw)
     if path not in _paths(PUBLISHER_REBUILD):
         return raw
     return _restore(path, raw, _read(PUBLISHER_REBUILD), PUBLISHER_REBUILD)

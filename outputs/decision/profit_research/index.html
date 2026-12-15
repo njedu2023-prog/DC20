@@ -74,7 +74,8 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 <section id="operations"><details class="fold"><summary>运行验收 <small id="operationsSummary">尚未登记</small></summary><div id="operationsContent"></div></details></section>
 <section><details class="fold"><summary>交易日数据日历 <small>展开选择日期</small></summary><p class="muted">点击日期仅筛选下方逐股证据，不改变区间统计；缺失不补零。</p><div id="calendar" class="calendar"></div></details></section>
 <section id="ranking"><h2>Ridge 对照 · 盈利排名研究表现 <span class="badge">所选区间</span></h2><p id="rankingStatus" class="muted" aria-label="研究数据版本">正在读取经过指纹校验的研究数据…</p>
-<p class="muted">各名次按每注 10 万元累计所选区间的扣费收益，不复利。仅计已核验并结算的模拟成交，未买入和待结算不计。部分低排名记录缺少结果，累计金额仅供研究，不代表账户净值。</p>
+<p class="muted">金额按模拟账本逐笔相加，每注预算 10 万元，预留 0.45% 费用后按 100 股整手买入，扣费后不复利。收益率按已结算的成交代理统计。未买入和待结算不计。部分低排名记录缺少结果，累计金额仅供研究，不代表账户净值。</p>
+<p id="rankBudgetStatus" role="status" class="muted"></p>
 <div class="scroll"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算成交代理</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>10 万/注累计收益（元）</th><th>最差单笔</th><th>最强单笔</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
 <section id="comparison"><details class="fold"><summary>同日排序比较 <small>探索性 · 全历史口径</small></summary><div id="comparisonContent"></div></details></section>
 <section id="evidence"><h2>Ridge 对照 · 逐日逐股证据</h2><div class="row-tools"><input id="stockSearch" aria-label="搜索股票" placeholder="搜索代码 / 名称"><select id="rowState" aria-label="证据状态"><option value="">全部状态</option><option value="settled">已结算</option><option value="no-fill">未买入</option><option value="pending">等待T / 退出</option><option value="missing">待补标签</option></select><span class="muted">仅筛选明细，不改变上方成绩</span></div><p id="selected" class="muted" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>D日期</th><th>股票</th><th>晋级排序</th><th aria-sort="ascending" title="默认按盈利排名从小到大排列">盈利排序 ↑</th><th>冻结分数</th><th>资格</th><th>记录类别</th><th>标签状态</th><th>扣费代理收益</th><th>明细</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><button id="prevPage" class="day-arrow" aria-label="查看较早D日期" title="查看较早D日期">‹</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" class="day-arrow" aria-label="查看较晚D日期" title="查看较晚D日期">›</button></div></section>
@@ -144,24 +145,62 @@ function renderExtensionQuality(rs){
 }
 function selectLatestMonth(){const last=data.days.map(d=>d.date).sort().at(-1);if(!last)return;['from','to'].forEach(id=>$(id).value='');$('year').value=last.slice(0,4);$('month').value=last.slice(4,6);selectedDay='';render();}
 function choose(){return data.days.filter(d=>(!$('year').value||d.date.startsWith($('year').value))&&(!$('month').value||d.date.slice(4,6)===$('month').value)&&(!$('from').value||fmt(d.date)>=$('from').value)&&(!$('to').value||fmt(d.date)<=$('to').value)&&(!$('kind').value||d.provenance===$('kind').value));}
-const rankStakeCny=100000;
 const rankMoney=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
-function rankPnl(totalReturn){
- const yuan=rankStakeCny*totalReturn;
- const color=yuan>=0.005?'pos':yuan<=-0.005?'neg':'';
- return `<span class="${color}">${rankMoney.format(yuan)}</span>`;
+let rankBudget=null, rankBudgetFailed=false;
+const settledFill=r=>r.training_pair_ready&&r.outcome.proxy_fill===1&&Number.isFinite(r.outcome.net_return);
+const tradeKey=(r,rank)=>[r.signal_date,r.ts_code,rank].join('/');
+function bindRankBudget(dataset,sha,budget){
+ if(budget?.schema_version!=='dc20_ridge_budget_v1'||budget.dataset_sha256!==sha||
+    budget.as_of_date!==dataset.as_of_date||budget.per_trade_budget!==100000||
+    budget.cost_rate!==0.0045||!Array.isArray(budget.trades))throw Error('预算账本与研究数据不匹配');
+ const expected=new Set(), byKey=new Map();
+ for(const day of dataset.days){
+  for(const r of day.records.filter(settledFill)){
+   if(!Number.isInteger(r.profit_rank)||r.profit_rank<1||r.profit_rank>10)continue;
+   const key=tradeKey(r,r.profit_rank);
+   if(r.signal_date!==day.date||expected.has(key))throw Error('研究记录日期或唯一性异常');
+   expected.add(key);
+  }
+ }
+ for(const t of budget.trades){
+  const key=tradeKey(t,t.rank);
+  if(!Number.isInteger(t.rank)||!expected.delete(key))throw Error('账本记录重复或未匹配');
+  if(t.status==='CLOSED'?!Number.isSafeInteger(t.net_fen):
+     (!t.status||typeof t.status!=='string'||t.net_fen!=null))throw Error('账本结算状态或金额异常');
+  byKey.set(key,t);
+ }
+ if(expected.size)throw Error('账本缺少结算记录');
+ return byKey;
+}
+function rankPnl(fills,notes){
+ if(!rankBudget||!fills.length)return '—';
+ let fen=0, count=0;
+ for(const r of fills){
+  const t=rankBudget.get(tradeKey(r,r.profit_rank));
+  if(t.status==='CLOSED'){fen+=t.net_fen;count++;continue;}
+  const reason=t.status==='CORPORATE_ACTION_UNVERIFIED'?'持仓期间价格不连续':'金额待核验';
+  notes.push('盈'+t.rank+' · D '+fmt(t.signal_date)+' '+(r.name?r.name+' ':'')+t.ts_code+' '+reason+'，未计入累计金额。');
+ }
+ const color=fen>0?'pos':fen<0?'neg':'';
+ const amount=count?`<span class="${color}">${rankMoney.format(fen/100)}</span>`:'—';
+ return amount+(count<fills.length?`<br><small>已计 ${count}/${fills.length} 笔</small>`:'');
 }
 function renderRanks(records){
+ const notes=[];
  $('ranks').innerHTML=Array.from({length:10},(_,i)=>{
   const candidates=records.filter(r=>r.profit_rank===i+1);
-  const returns=candidates.filter(r=>r.training_pair_ready&&r.outcome.proxy_fill===1)
-   .map(r=>r.outcome.net_return).filter(Number.isFinite).sort((a,b)=>a-b);
+  const fills=candidates.filter(settledFill);
+  const returns=fills.map(r=>r.outcome.net_return).sort((a,b)=>a-b);
   const n=returns.length, sum=returns.reduce((s,x)=>s+x,0);
   const median=n?(returns[Math.floor((n-1)/2)]+returns[Math.floor(n/2)])/2:null;
   return `<tr><td><strong>盈${i+1}</strong></td><td>${candidates.length}</td><td>${n}</td>
    <td>${n?pct(returns.filter(x=>x>0).length/n):'—'}</td><td>${n?signed(sum/n):'—'}</td><td>${signed(median)}</td>
-   <td>${n?rankPnl(sum):'—'}</td><td>${signed(returns[0])}</td><td>${signed(returns.at(-1))}</td></tr>`;
+   <td>${rankPnl(fills,notes)}</td><td>${signed(returns[0])}</td><td>${signed(returns.at(-1))}</td></tr>`;
  }).join('');
+ const status=$('rankBudgetStatus');
+ status.className=rankBudgetFailed?'error':notes.length?'warn':'muted';
+ status.textContent=rankBudgetFailed?'模拟账本未通过核验，累计金额暂不可用。请刷新重试。':
+  !rankBudget?'正在核验模拟账本…':notes.length?notes.join(' '):'模拟账本与研究数据已核对。';
 }
 function render(){const ds=choose(), rs=ds.flatMap(d=>d.records), mature=data.training_gate.mature_days;
  ensureDay(ds);const precise=['from','to','kind'].filter(id=>$(id).value).length;$('advancedCount').textContent=precise?'· '+precise+'项':'';const latest=data.days.map(d=>d.date).sort().at(-1);$('latestMonth').setAttribute('aria-pressed',String(Boolean(latest&&$('year').value===latest.slice(0,4)&&$('month').value===latest.slice(4,6)&&!$('from').value&&!$('to').value)));renderExtensionQuality(rs);
@@ -187,10 +226,9 @@ function renderRows(ds){ensureDay(ds);const days=ds.map(d=>d.date).sort(),index=
 function showResearchStatus(message, failed = false){
  for(const id of ['status','rankingStatus']){const node=$(id);node.textContent=message;node.classList.toggle('error',failed);}
 }
-async function readResearchFile(path, parse, timeout) {
- const backup='./recovery/'+path;
- const paths=globalThis.location?.pathname?.endsWith('/lab.html')?[backup,path]:[path,backup];
- paths.push(path+'?retry='+Date.now());
+async function readResearchFile(path, parse, timeout, backup='./recovery/'+path) {
+ const paths=!backup?[path]:globalThis.location?.pathname?.endsWith('/lab.html')?[backup,path]:[path,backup];
+ paths.push(path+(path.includes('?')?'&':'?')+'retry='+Date.now());
  let failure;
  for(const url of paths){
   try{
@@ -201,6 +239,39 @@ async function readResearchFile(path, parse, timeout) {
   }catch(error){failure=error;}
  }
  throw failure;
+}
+async function verifiedJson(res,sha){
+ const bytes=await res.arrayBuffer();
+ if(!bytes.byteLength)throw Error('研究文件为空');
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ if(digest!==sha)throw Error('数据指纹不一致');
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+async function loadRankBudget(pointer){
+ try{
+  const rev=await readResearchFile('../../../revision.json',async res=>{
+   const r=await res.json();
+   if(r.repository!=='njedu2023-prog/DC20'||r.branch!=='main'||!/^[0-9a-f]{40}$/.test(r.head_sha)||
+      r.profit_paper_account_url!=='outputs/decision/profit_paper_account/account.json'||
+      !/^[0-9a-f]{64}$/.test(r.profit_paper_account_sha256)||r.profit_paper_account_as_of_date!==pointer.as_of_date||
+      !r.run_id||String(r.profit_paper_account_producer_run_id)!==String(r.run_id))throw Error('账本发布版本不匹配');
+   return r;
+  },8000,null);
+  const sha=rev.profit_paper_account_sha256;
+  const account=await readResearchFile('../../../'+rev.profit_paper_account_url+'?v='+sha,
+   res=>verifiedJson(res,sha),15000,null);
+  const pub=account.publication;
+  if(account.schema_version!=='dc20_top1_realized_paper_account_v1'||account.as_of_date!==pointer.as_of_date||
+     account.start_signal_date!==data.start_date||account.per_trade_budget!==100000||account.cost_rate!==0.0045||
+     pub?.mode!=='main_pipeline'||pub.source_head_sha!==rev.head_sha||String(pub.run_id)!==String(rev.run_id)||
+     pub.published_at_utc!==rev.profit_paper_account_updated_at)throw Error('模拟账本与发布索引不匹配');
+  rankBudget=bindRankBudget(data,pointer.sha256,account.research_budget);
+  rankBudgetFailed=false;
+ }catch(error){
+  rankBudget=null;
+  rankBudgetFailed=true;
+ }
+ renderRanks(choose().flatMap(day=>day.records));
 }
 async function loadResearchData(){
  const p=await readResearchFile('latest.json',async res=>{
@@ -214,11 +285,7 @@ async function loadResearchData(){
  },8000);
  // A retry may change the URL, never the verified index or requested data version.
  const dataset=await readResearchFile(p.path,async res=>{
-  const bytes=await res.arrayBuffer();
-  if(!bytes.byteLength)throw Error('研究文件为空');
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-  if(digest!==p.sha256)throw Error('数据指纹不一致');
-  const result=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const result=await verifiedJson(res,p.sha256);
   if(result.schema_version!=='dc20_profit_research_v1'||result.source_revision!==p.source_revision||
       result.as_of_date!==p.as_of_date)throw Error('数据版本不一致');
   return result;
@@ -235,6 +302,7 @@ async function init(){try{
  ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.jump a').forEach(link=>{link.classList.toggle('active',link===a);if(link===a)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});const fold=document.querySelector(a.getAttribute('href')+' > .fold');if(fold)fold.open=true;}));
  const m=data.model;$('model').innerHTML=`<p>模型指纹 <code>${esc(m.sha256)}</code></p><p>训练D区间 ${fmt(m.fit_signal_date_min)} ～ ${fmt(m.fit_signal_date_max)} · 固定费用 ${pct(m.round_trip_cost_rate)}</p><pre>${esc(m.formula)}</pre><details><summary>查看29维权重、填充值与标准化参数</summary><div class="scroll"><table><thead><tr><th>特征</th><th>旧模型使用状态</th><th>权重</th><th>训练中位数</th><th>均值</th><th>尺度</th></tr></thead><tbody>${m.features.map((f,i)=>`<tr><td>${esc(f)}</td><td>${esc(data.research_data_quality?.model_fields?.find(x=>x.key===f)?.currently_informative===false?'历史缺失／贡献为零':'原模型输入')}</td><td>${m.coefficients[i]}</td><td>${m.imputation_train_medians[i]}</td><td>${m.scaling_train_means[i]}</td><td>${m.scaling_train_scales[i]}</td></tr>`).join('')}</tbody></table></div></details><p class="muted">晋级概率、路径变化及路径标签按原模型缺失契约保留，不将网页说明倒灌为历史输入。</p>`;
  $('foot').textContent='来源版本 '+data.source_revision+' · 研究数据版本 '+p.sha256+' · 本页面无训练、模型替换或交易权限。';render();
+ void loadRankBudget(p);
  }catch(e){
   showResearchStatus('研究数据暂不可用。'+e.message+'。不影响正式名单。',true);
   $('researchRecovery').hidden=false;

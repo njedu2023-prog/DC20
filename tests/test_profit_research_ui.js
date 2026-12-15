@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {test} = require('node:test');
+const {createHash,webcrypto} = require('node:crypto');
 const html = fs.readFileSync(path.join(__dirname, '../outputs/decision/profit_research/index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\binit\(\);\s*$/, '');
 
@@ -70,24 +71,37 @@ function rankCells(p) {
   return [...p.get('ranks').innerHTML.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
     .map(row=>[...row[1].matchAll(/<td>(.*?)<\/td>/g)].map(cell=>cell[1]));
 }
-test('Ridge ranks sum unrounded fee-adjusted returns at fixed stakes and show both extremes', () => {
+function budgetFor(f,fen){
+  f.start_date='20260914';f.as_of_date=f.days.at(-1).date;
+  return {schema_version:'dc20_ridge_budget_v1',dataset_sha256:'a'.repeat(64),as_of_date:f.as_of_date,
+    per_trade_budget:100000,cost_rate:0.0045,trades:f.days.flatMap(day=>day.records)
+      .filter(r=>Object.hasOwn(fen,r.ts_code)).map(r=>({
+        signal_date:r.signal_date,ts_code:r.ts_code,rank:r.profit_rank,net_fen:fen[r.ts_code],
+        status:fen[r.ts_code]===null?'CORPORATE_ACTION_UNVERIFIED':'CLOSED'}))};
+}
+function budgetPage(f,fen){
+  const p=page(f);p.context.budget=budgetFor(f,fen);
+  p.run("rankBudget=bindRankBudget(data,'a'.repeat(64),budget);render()");
+  return p;
+}
+test('Ridge ranks sum verified ledger fen and retain proxy percentages and both extremes', () => {
   assert.match(html,/<th>中位收益<\/th><th>10 万\/注累计收益（元）<\/th><th>最差单笔<\/th><th>最强单笔<\/th>/);
   const f=fixture();
   f.days[0].records[0].outcome.net_return=0.023456789;
   f.days[1].records[1].outcome.net_return=-0.01;
   f.days[1].records[0].outcome.net_return=-0.03456789;
   f.days[0].records.push(record('20260929','tenth',10));
-  const p=page(f);p.run('render()');
+  const p=budgetPage(f,{older:229513,'profit-first':-98765,'profit-second':-337924,tenth:194005});
   const rows=rankCells(p);
   assert.equal(rows.length,10);
   assert.ok(rows.every(cells=>cells.length===9));
-  assert.deepEqual(rows[0].slice(6),['<span class="pos">+1,345.68</span>',
+  assert.deepEqual(rows[0].slice(6),['<span class="pos">+1,307.48</span>',
     '<span class="neg">-1.00%</span>','<span class="pos">+2.35%</span>']);
-  assert.deepEqual(rows[1].slice(6),['<span class="neg">-3,456.79</span>',
+  assert.deepEqual(rows[1].slice(6),['<span class="neg">-3,379.24</span>',
     '<span class="neg">-3.46%</span>','<span class="neg">-3.46%</span>']);
-  assert.equal(rows[9][6],'<span class="pos">+2,000.00</span>');
+  assert.equal(rows[9][6],'<span class="pos">+1,940.05</span>');
   p.get('from').value='2026-09-30';p.run('render()');
-  assert.equal(rankCells(p)[0][6],'<span class="neg">-1,000.00</span>');
+  assert.equal(rankCells(p)[0][6],'<span class="neg">-987.65</span>');
   assert.equal(rankCells(p)[0][8],'<span class="neg">-1.00%</span>');
   assert.deepEqual(rankCells(p)[9].slice(6),['—','—','—']);
 });
@@ -100,11 +114,79 @@ test('unfilled, pending and missing returns are excluded while a settled zero st
   const missing=record('20260929','missing',3);
   missing.outcome.net_return=null;
   f.days[0].records.push(missing);
-  const p=page(f);p.run('render()');
+  const p=budgetPage(f,{'profit-second':0});
   const rows=rankCells(p);
   assert.deepEqual(rows[0].slice(1),['2','0','—','—','—','—','—','—']);
   assert.equal(rows[1][6],'<span class="">0.00</span>');
   assert.deepEqual(rows[2].slice(6),['—','—','—']);
+});
+test('partial settlement is visible only for the affected selection, never treated as a zero', () => {
+  const f=fixture(), fen={'002929.SZ':null};
+  f.days=Array.from({length:26},(_,i)=>{
+    const date='202610'+String(i+1).padStart(2,'0'), code=i===19?'002929.SZ':'stock'+i;
+    if(i!==19)fen[code]=-12345;
+    return {date,records:[record(date,code,8)]};
+  });
+  const p=budgetPage(f,fen);
+  assert.equal(rankCells(p)[7][2],'26');
+  assert.match(rankCells(p)[7][6],/-3,086\.25.*25\/26/);
+  assert.match(p.get('rankBudgetStatus').textContent,/盈8.*2026-10-20.*002929\.SZ.*价格不连续/);
+  p.get('to').value='2026-10-19';p.run('render()');
+  assert.doesNotMatch(p.get('rankBudgetStatus').textContent,/002929/);
+  p.get('from').value=p.get('to').value='2026-10-20';p.run('render()');
+  assert.match(rankCells(p)[7][6],/^—.*0\/1/);
+  assert.match(rankCells(p)[7][4],/2\.00%/);
+});
+test('budget must account for every settled observation once with matching identity and valid fen', () => {
+  const f=fixture(),p=page(f);
+  for(const change of [
+    b=>b.trades.pop(),b=>b.trades.push(b.trades[0]),b=>b.trades[0].rank=3,
+    b=>b.trades[0].ts_code='different',b=>b.trades[0].signal_date='20260915',
+    b=>b.trades[0].net_fen=0.1,b=>b.trades[0].net_fen=null,b=>b.trades[0].status='CORPORATE_ACTION_UNVERIFIED',
+    b=>b.per_trade_budget=90000,b=>b.cost_rate=0,b=>b.as_of_date='20260929',b=>b.schema_version='new'
+  ]){
+    const b=budgetFor(f,{older:125,'profit-first':-44,'profit-second':68});
+    change(b);p.context.budget=b;
+    assert.throws(()=>p.run("bindRankBudget(data,'a'.repeat(64),budget)"));
+  }
+});
+test('only a SHA-bound current publication supplies amounts, even if date filtering changes while loading', async () => {
+  const f=fixture(),p=page(f);
+  const budget=budgetFor(f,{older:125,'profit-first':-44,'profit-second':68});
+  const pointer={sha256:budget.dataset_sha256,as_of_date:f.as_of_date};
+  const pub={mode:'main_pipeline',source_head_sha:'b'.repeat(40),run_id:42,published_at_utc:'2026-09-30T13:00:00Z'};
+  const account={schema_version:'dc20_top1_realized_paper_account_v1',start_signal_date:f.start_date,
+    as_of_date:f.as_of_date,per_trade_budget:100000,cost_rate:0.0045,publication:pub,research_budget:budget};
+  const path='outputs/decision/profit_paper_account/account.json';
+  const rev={repository:'njedu2023-prog/DC20',branch:'main',head_sha:pub.source_head_sha,run_id:42,
+    profit_paper_account_producer_run_id:42,profit_paper_account_updated_at:pub.published_at_utc,
+    profit_paper_account_url:path,profit_paper_account_as_of_date:f.as_of_date};
+  let body;
+  const publish=()=>{
+    body=new TextEncoder().encode(JSON.stringify(account));
+    rev.profit_paper_account_sha256=createHash('sha256').update(body).digest('hex');
+  };
+  publish();
+  Object.assign(p.context,{pointer,crypto:webcrypto,TextDecoder,fetch:async url=>
+    url.startsWith('../../../revision')?{ok:true,json:async()=>rev}:
+    {ok:url.startsWith('../../../'+path+'?v='+rev.profit_paper_account_sha256),arrayBuffer:async()=>body.buffer}});
+  p.run('render()');
+  assert.equal(rankCells(p)[0][6],'—');
+  const loading=p.run('loadRankBudget(pointer)');
+  p.get('to').value='2026-09-29';
+  await loading;
+  assert.equal(rankCells(p)[0][6],'<span class="pos">+1.25</span>');
+  for(const tamper of [
+    ()=>{rev.profit_paper_account_sha256='c'.repeat(64);},
+    ()=>{rev.profit_paper_account_producer_run_id=43;},
+    ()=>{budget.dataset_sha256='d'.repeat(64);publish();}
+  ]){
+    publish();rev.profit_paper_account_producer_run_id=42;tamper();
+    await p.run('loadRankBudget(pointer)');
+    assert.match(p.get('rankBudgetStatus').textContent,/累计金额暂不可用/);
+    assert.equal(rankCells(p)[0][6],'—');
+    assert.match(rankCells(p)[0][4],/2\.00%/);
+  }
 });
 test('all three milestones remain horizontal and have progress semantics', () => {
   const p=page(fixture());p.run('render()');const gate=p.get('gate').innerHTML;

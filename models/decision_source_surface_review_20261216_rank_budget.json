@@ -1,0 +1,131 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "d5310fda40c89b64d9846ae2005adb202ead2901",
+  "base_tree": "b29928e89d9ea60a859707dbdf71df479f62027d",
+  "files": {
+    "scripts/build_profit_paper_account.cjs": {
+      "sha256": "cbbcdb1894b47e87577b48f469b9c5fda90a395c5ffd982dc41dda0df15fccde",
+      "base_sha256": "18cc7b61a015279d2dc69eabdd77333aad87c33debd1a9c51f8809d9ff1e94f6",
+      "inverse": [
+        [
+          438,
+          127,
+          "const {buildRankRealizedAccount} = require(enginePath);\n"
+        ],
+        [
+          7537,
+          10078,
+          ""
+        ],
+        [
+          21745,
+          28,
+          ""
+        ],
+        [
+          21991,
+          70,
+          ""
+        ],
+        [
+          22953,
+          448,
+          ""
+        ],
+        [
+          26700,
+          1405,
+          ""
+        ]
+      ]
+    },
+    "scripts/top1_realized_paper_account.cjs": {
+      "sha256": "cce568cdefc1733b1f0124f5f0a1cb9b847b4ba78ad559cf5b3c50b73a4dc923",
+      "base_sha256": "58ae959e3f59d2d3578fa73f69a67e4b72a16941e42374f05ad0c2acb0a8bee6",
+      "inverse": [
+        [
+          1542,
+          1023,
+          ""
+        ],
+        [
+          3590,
+          0,
+          "  let shares = Math.floor(BUDGET / (row.entry_price * LOT * (1 + fee))) * LOT;\n  let notional = cents(shares * row.entry_price);\n  let costs = cents(notional / 100 * fee);\n  while (shares > 0 && notional + costs > BUDGET * 100) {\n    shares -= LOT;\n    notional = cents(shares * row.entry_price);\n    costs = cents(notional / 100 * fee);\n  }\n  if (!shares) return {status:'BUDGET_BELOW_ONE_LOT'};\n"
+        ],
+        [
+          3729,
+          225,
+          "  const net = cents(shares * row.exit_price) - notional - costs;\n  return {status:'CLOSED', entry_date:row.exec_date, exit_date:row.actual_exit_date,\n    actual_exit_time:row.actual_exit_time, entry_price:row.entry_price, exit_price:row.exit_price,\n    shares, notional:notional / 100, costs:costs / 100, net_pnl:net / 100};\n"
+        ],
+        [
+          5560,
+          0,
+          "  let total = 0, best = null, worst = null, lastExit = null, count = 0;\n"
+        ],
+        [
+          6536,
+          0,
+          "      if (trade.status === 'CLOSED') {\n        const net = cents(trade.net_pnl);\n        total += net;\n        if (net > 0 && (best === null || net > best)) best = net;\n        if (net < 0 && (worst === null || net < worst)) worst = net;\n        if (!lastExit || trade.exit_date > lastExit) lastExit = trade.exit_date;\n        count++;\n      }\n"
+        ],
+        [
+          6894,
+          550,
+          ""
+        ],
+        [
+          7977,
+          144,
+          "module.exports = {buildTop1RealizedAccount, buildRankRealizedAccount};\n"
+        ]
+      ]
+    },
+    "tests/test_profit_paper_account_build.cjs": {
+      "sha256": "aed7da3135c04278599032006dd9e0e2290a2967ae4e9e2dca965c15a1a5f68f",
+      "base_sha256": "d7f3f94d5e00f0c2b46a37927ccef796d498ec544b7fc9b133f08164ed47200b",
+      "inverse": [
+        [
+          1266,
+          69,
+          "async function fixture(t, asOf = '20261021') {\n"
+        ],
+        [
+          3349,
+          102,
+          ""
+        ],
+        [
+          4371,
+          220,
+          "    sourceFiles.push({path:dailyPath,sha256:await write(dailyPath,Buffer.from(`ts_code,trade_date,close,pre_close\\n000001.SZ,${date},10,10\\n000002.SZ,${date},10,10\\n`))});\n"
+        ],
+        [
+          13509,
+          43,
+          ""
+        ],
+        [
+          13681,
+          61,
+          "  await fs.unlink(daily);await f.write('data/market/raw/2026/20261020/daily.csv',Buffer.from('ts_code,trade_date,close,pre_close\\n000001.SZ,20261020,10,10\\n000002.SZ,20261020,10,10\\n'));\n"
+        ],
+        [
+          18285,
+          4110,
+          ""
+        ]
+      ]
+    },
+    "tests/test_profit_paper_account_top1.cjs": {
+      "sha256": "ae98ab9732bd3e7653952741da45fba9cc6e8275981ea654ba34809e4e3998b3",
+      "base_sha256": "1bbd2232ebe22c82df32169daa96222157a021c9c0ab7bf9653c3379c80c0439",
+      "inverse": [
+        [
+          5088,
+          465,
+          ""
+        ]
+      ]
+    }
+  }
+}

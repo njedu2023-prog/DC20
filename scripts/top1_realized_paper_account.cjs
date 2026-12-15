@@ -45,6 +45,22 @@ function quoteLookup(dailyQuotes) {
   };
 }
 
+// All amounts are integer fen, the fee is in basis points. Round one fee
+// half-up on the actual lot notional (e.g. 98,010 * 45 bp = 441.045).
+function budgetTrade(entry, exit, fee) {
+  const buy = cents(entry), sell = cents(exit), bp = Math.round(fee * 10000);
+  requireEvidence(positive(entry) && positive(exit) && Math.abs(buy/100-entry) < 1e-8
+    && Math.abs(sell/100-exit) < 1e-8 && buy > 0 && sell > 0
+    && bp >= 0 && bp <= 1000 && Math.abs(bp/10000-fee) < 1e-12, 'Invalid budget prices or fee');
+  const shares = Math.floor(BUDGET * 100 * 10000 / (buy * LOT * (10000 + bp))) * LOT;
+  if (!shares) return {status:'BUDGET_BELOW_ONE_LOT'};
+  const notional = buy * shares;
+  const costs = Math.floor((notional * bp + 5000) / 10000);
+  requireEvidence(notional + costs <= BUDGET * 100 && Number.isSafeInteger(sell * shares), 'Invalid lot amount');
+  return {status:'CLOSED', entry_price:entry, exit_price:exit, shares, notional:notional/100,
+    costs:costs/100, net_pnl:(sell * shares - notional - costs)/100};
+}
+
 function settlement(row, dates, index, quoteFor, fee, rank) {
   const i = index.get(row.signal_date);
   const exit = index.get(row.actual_exit_date);
@@ -59,21 +75,11 @@ function settlement(row, dates, index, quoteFor, fee, rank) {
   requireEvidence(Math.abs(row.exit_price / row.entry_price - 1 - fee - row.slot_net_return) <= 1e-8,
     `Settled top${rank} prices and net return disagree: ${row.signal_date}`);
 
-  let shares = Math.floor(BUDGET / (row.entry_price * LOT * (1 + fee))) * LOT;
-  let notional = cents(shares * row.entry_price);
-  let costs = cents(notional / 100 * fee);
-  while (shares > 0 && notional + costs > BUDGET * 100) {
-    shares -= LOT;
-    notional = cents(shares * row.entry_price);
-    costs = cents(notional / 100 * fee);
-  }
-  if (!shares) return {status:'BUDGET_BELOW_ONE_LOT'};
   const priceIssue = holdingPriceCheck(dates.slice(i + 1, exit + 1), row.ts_code, quoteFor);
   if (priceIssue) return {status:priceIssue};
-  const net = cents(shares * row.exit_price) - notional - costs;
-  return {status:'CLOSED', entry_date:row.exec_date, exit_date:row.actual_exit_date,
-    actual_exit_time:row.actual_exit_time, entry_price:row.entry_price, exit_price:row.exit_price,
-    shares, notional:notional / 100, costs:costs / 100, net_pnl:net / 100};
+  const trade = budgetTrade(row.entry_price, row.exit_price, fee);
+  return trade.status !== 'CLOSED' ? trade : {...trade, entry_date:row.exec_date,
+    exit_date:row.actual_exit_date, actual_exit_time:row.actual_exit_time};
 }
 
 // Inputs are the revision-bound formal summary, strict trading calendar/quotes
@@ -102,7 +108,6 @@ function buildRankRealizedAccount(rank, summary, dailyQuotes, identities = new M
   const trades = [];
   const missing = [];
   const declaredMissing = new Set(summary.missing_signal_dates || []);
-  let total = 0, best = null, worst = null, lastExit = null, count = 0;
   for (const date of dates) {
     const row = rows.get(date);
     if (rank === 2 && !row) requireEvidence(declaredMissing.has(date), `Missing top2 frozen slot: ${date}`);
@@ -116,14 +121,6 @@ function buildRankRealizedAccount(rank, summary, dailyQuotes, identities = new M
     else requireEvidence(!declaredMissing.has(date), `Conflicting top${rank} publication coverage: ${date}`);
     if (sourceStatus === SETTLED) {
       Object.assign(trade, settlement(row, dates, index, quoteFor, fee, rank));
-      if (trade.status === 'CLOSED') {
-        const net = cents(trade.net_pnl);
-        total += net;
-        if (net > 0 && (best === null || net > best)) best = net;
-        if (net < 0 && (worst === null || net < worst)) worst = net;
-        if (!lastExit || trade.exit_date > lastExit) lastExit = trade.exit_date;
-        count++;
-      }
     } else if (sourceStatus.startsWith('NO_FILL_')) {
       requireEvidence(row.proxy_fill === 0 && [null,0].includes(row.slot_net_return), `Conflicting top${rank} no-fill evidence`);
       trade.status = 'NO_FILL';
@@ -131,6 +128,20 @@ function buildRankRealizedAccount(rank, summary, dailyQuotes, identities = new M
       requireEvidence(!sourceStatus.startsWith('SETTLED_'), `Unsupported top${rank} exit policy`);
     }
     trades.push(trade);
+  }
+  return realizedAccount(rank, asOf, fee, trades, missing);
+}
+
+function realizedAccount(rank, asOf, fee, trades, missing) {
+  let total = 0, best = null, worst = null, lastExit = null, count = 0;
+  for (const trade of trades) {
+    if (trade.status !== 'CLOSED') continue;
+    const net = cents(trade.net_pnl);
+    total += net;
+    if (net > 0 && (best === null || net > best)) best = net;
+    if (net < 0 && (worst === null || net < worst)) worst = net;
+    if (!lastExit || trade.exit_date > lastExit) lastExit = trade.exit_date;
+    count++;
   }
   return {schema_version:`dc20_top${rank}_realized_paper_account_v1`, start_signal_date:START, as_of_date:asOf,
     per_trade_budget:BUDGET, cost_rate:fee, last_exit_date:lastExit, closed_trades:count,
@@ -142,4 +153,5 @@ function buildTop1RealizedAccount(summary, dailyQuotes, identities) {
   return buildRankRealizedAccount(1, summary, dailyQuotes, identities);
 }
 
-module.exports = {buildTop1RealizedAccount, buildRankRealizedAccount};
+module.exports = {buildTop1RealizedAccount, buildRankRealizedAccount, budgetTrade, realizedAccount,
+  holdingPriceCheck, quoteLookup, SETTLED};
