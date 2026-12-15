@@ -268,21 +268,46 @@ def build_package(*, repo_root, tree, source_head, read_factory, now):
     return files, {"as_of_date": asof, "verified_days": len(projections), "waiting": waiting}, guard
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", action="store_true", help="publish allowlisted public view through REST")
-    parser.add_argument("--output-root", required=True)
-    args = parser.parse_args()
+def rebuild_before_write(attempt):
+    """Retry only a confirmed pre-write stale base; never retry uncertain CAS."""
+    for number in range(1, 4):
+        try:
+            return attempt(number)
+        except ValueError as exc:
+            if str(exc) != "MAIN_MOVED_REBUILD_WITH_NEW_INPUTS" or number == 3:
+                raise
+            print(json.dumps({"status": "REBUILD_BEFORE_WRITE", "next_attempt": number + 1}), flush=True)
+    raise AssertionError("unreachable")
+
+
+def preserve_frozen_days(files, original):
+    # Rebuilding may refresh journal totals and publication provenance, but may
+    # not change the original model, cohort, rankings, proof or time boundary.
+    days = {}
+    for path, raw in files.items():
+        if re.fullmatch(re.escape(PUBLIC_ROOT) + r"day_20[0-9]{6}\.json", path):
+            day = json.loads(raw)
+            for key in ("source_main_sha", "projection_generated_at_utc"):
+                day.pop(key, None)
+            days[path] = encoded(day)
+    if original:
+        require(days == original[0], "REBUILD_FROZEN_DAYS_CHANGED")
+    else:
+        original.append(days)
+
+
+def publication_attempt(args, *, expected_code_head, event_raw, original_days):
     from work.profit_1000_upgrade import candidate_natural_settlement_workflow as natural_run
     from work.profit_1000_upgrade import candidate_natural_journal_git as git_api
     modules = natural_run.dependencies(); issuer = modules["evidence_publication"]
     token = os.environ.get(issuer.gh.TOKEN_ENV, "")
     read_factory = lambda: issuer.gh.GitHubReadClient(token)
     reads = issuer.publication._Reads(read_factory())
-    event_raw = Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes()
+    require(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes() == event_raw, "ACTION_EVENT_CHANGED")
     code_head = validate_workflow_context(os.environ, json.loads(event_raw),
         reads.json("/actions/runs/" + os.environ["GITHUB_RUN_ID"]),
         reads.json("/actions/workflows/publish_candidate_profit.yml"))
+    require(code_head == expected_code_head, "PUBLICATION_CODE_HEAD_CHANGED")
     ref = reads.json("/git/ref/heads/main", immutable=False)
     source_head = issuer.gh.exact_sha(ref["object"]["sha"], 40)
     commit, tree = reads.tree(source_head)
@@ -301,6 +326,7 @@ def main():
     now = datetime.now(timezone.utc)
     files, report, source_guard = build_package(repo_root=ROOT, tree=tree, source_head=source_head,
         read_factory=read_factory, now=now)
+    preserve_frozen_days(files, original_days)
     def guard():
         source_guard()
         for path, raw in local.items():
@@ -327,6 +353,31 @@ def main():
             handle.write("published=" + str(args.publish).lower() + "\n")
     print(json.dumps(result, ensure_ascii=False))
     return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish", action="store_true", help="publish allowlisted public view through REST")
+    parser.add_argument("--output-root", required=True)
+    args = parser.parse_args()
+    output = Path(args.output_root).resolve()
+    require(output != ROOT and ROOT not in output.parents and output not in ROOT.parents
+            and not output.exists(), "NEW_ISOLATED_OUTPUT_REQUIRED")
+    output.mkdir(parents=True)
+    event_raw = Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes()
+    code_head = os.environ.get("GITHUB_SHA", "")
+    original_days = []
+    def attempt(number):
+        attempt_args = argparse.Namespace(publish=args.publish, output_root=str(output / f"attempt-{number}"))
+        result = publication_attempt(attempt_args, expected_code_head=code_head,
+                                     event_raw=event_raw, original_days=original_days)
+        # Keep the established successful artifact paths at the root. Failed
+        # pre-write attempts remain separately inspectable beneath attempt-N.
+        attempt_root = Path(attempt_args.output_root)
+        (attempt_root / "outputs").rename(output / "outputs")
+        (attempt_root / "publication.json").rename(output / "publication.json")
+        return result
+    return rebuild_before_write(attempt)
 
 
 if __name__ == "__main__":
