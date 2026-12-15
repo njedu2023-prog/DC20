@@ -66,6 +66,46 @@ test('global filters and evidence search keep their existing scopes', () => {
   p.get('to').value='2026-09-29';p.run('render()');
   assert.match(p.get('selected').textContent,/D 2026-09-29/);
 });
+function rankCells(p) {
+  return [...p.get('ranks').innerHTML.matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
+    .map(row=>[...row[1].matchAll(/<td>(.*?)<\/td>/g)].map(cell=>cell[1]));
+}
+test('Ridge ranks sum unrounded fee-adjusted returns at fixed stakes and show both extremes', () => {
+  assert.match(html,/<th>中位收益<\/th><th>10 万\/注累计收益（元）<\/th><th>最差单笔<\/th><th>最强单笔<\/th>/);
+  const f=fixture();
+  f.days[0].records[0].outcome.net_return=0.023456789;
+  f.days[1].records[1].outcome.net_return=-0.01;
+  f.days[1].records[0].outcome.net_return=-0.03456789;
+  f.days[0].records.push(record('20260929','tenth',10));
+  const p=page(f);p.run('render()');
+  const rows=rankCells(p);
+  assert.equal(rows.length,10);
+  assert.ok(rows.every(cells=>cells.length===9));
+  assert.deepEqual(rows[0].slice(6),['<span class="pos">+1,345.68</span>',
+    '<span class="neg">-1.00%</span>','<span class="pos">+2.35%</span>']);
+  assert.deepEqual(rows[1].slice(6),['<span class="neg">-3,456.79</span>',
+    '<span class="neg">-3.46%</span>','<span class="neg">-3.46%</span>']);
+  assert.equal(rows[9][6],'<span class="pos">+2,000.00</span>');
+  p.get('from').value='2026-09-30';p.run('render()');
+  assert.equal(rankCells(p)[0][6],'<span class="neg">-1,000.00</span>');
+  assert.equal(rankCells(p)[0][8],'<span class="neg">-1.00%</span>');
+  assert.deepEqual(rankCells(p)[9].slice(6),['—','—','—']);
+});
+test('unfilled, pending and missing returns are excluded while a settled zero stays neutral', () => {
+  const f=fixture();
+  f.days[0].records[0].outcome={status:'NO_FILL_CAPACITY',proxy_fill:0,net_return:0};
+  f.days[1].records[1].training_pair_ready=false;
+  f.days[1].records[1].outcome.status='PENDING_T1';
+  f.days[1].records[0].outcome.net_return=0;
+  const missing=record('20260929','missing',3);
+  missing.outcome.net_return=null;
+  f.days[0].records.push(missing);
+  const p=page(f);p.run('render()');
+  const rows=rankCells(p);
+  assert.deepEqual(rows[0].slice(1),['2','0','—','—','—','—','—','—']);
+  assert.equal(rows[1][6],'<span class="">0.00</span>');
+  assert.deepEqual(rows[2].slice(6),['—','—','—']);
+});
 test('all three milestones remain horizontal and have progress semantics', () => {
   const p=page(fixture());p.run('render()');const gate=p.get('gate').innerHTML;
   assert.equal((gate.match(/role="progressbar"/g)||[]).length,3);
