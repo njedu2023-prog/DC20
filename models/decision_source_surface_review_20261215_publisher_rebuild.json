@@ -1,0 +1,49 @@
+{
+  "base_commit": "cbb6df2b076b0322f3566405be59668989eeabec",
+  "base_tree": "ab9b2d8309c525b6c01aea01dfc98a92433cc368",
+  "files": {
+    "scripts/publish_candidate_profit.py": {
+      "base_sha256": "1bc0732d7e721424e062ef6960d1a5bea2d2b64afe738eb5e9120be62bb81c1e",
+      "inverse": [
+        [
+          8580,
+          91,
+          "def build_package(*, repo_root, tree, source_head, read_factory, now):\n"
+        ],
+        [
+          14144,
+          345,
+          ""
+        ],
+        [
+          16411,
+          1596,
+          "def main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--publish\", action=\"store_true\", help=\"publish allowlisted public view through REST\")\n    parser.add_argument(\"--output-root\", required=True)\n    args = parser.parse_args()\n"
+        ],
+        [
+          18433,
+          101,
+          "    event_raw = Path(os.environ[\"GITHUB_EVENT_PATH\"]).read_bytes()\n"
+        ],
+        [
+          18750,
+          78,
+          ""
+        ],
+        [
+          19804,
+          73,
+          "        read_factory=read_factory, now=now)\n"
+        ],
+        [
+          21244,
+          1362,
+          ""
+        ]
+      ],
+      "sha256": "06ba3ef4bce356da1646f099d0d06ead9abe8159c2132943f938afa9cac6492c"
+    }
+  },
+  "review_scope": "Bounded complete rebuild only after a confirmed pre-write main movement; preserve frozen days, original run and code context, deadline and all CAS guards. Restore this change before the existing RC25 audit.",
+  "schema_version": "dc20_reviewed_source_delta_v1"
+}
