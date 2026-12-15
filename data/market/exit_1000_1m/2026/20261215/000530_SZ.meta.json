@@ -1,0 +1,24 @@
+{
+  "adapter": "tushare_stk_mins_continuous_bar_end_v2",
+  "auction_point_0930_excluded": false,
+  "complete_session": true,
+  "continuous_rows": 240,
+  "credential_persisted": false,
+  "fetched_at_utc": "2026-12-15T11:30:22.408223+00:00",
+  "immutable": true,
+  "interval_seconds": 60,
+  "request": {
+    "end_date": "2026-12-15 15:00:00",
+    "freq": "1min",
+    "start_date": "2026-12-15 09:31:00",
+    "ts_code": "000530.SZ"
+  },
+  "schema_version": "dc20_exit_1000_minute_source_v2",
+  "sha256": "6c88f2c5fd85dbca9ed8e5ac1c3cb32c060803db55f04eb8a4fc109ff15cfdea",
+  "source": "tushare:stk_mins",
+  "source_rows": 240,
+  "timestamp_semantics": "BAR_END",
+  "timezone": "Asia/Shanghai",
+  "trade_date": "20261215",
+  "ts_code": "000530.SZ"
+}
