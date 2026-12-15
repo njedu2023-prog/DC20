@@ -76,7 +76,7 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r requirements-dev.lock
       - name: Validate new ranking, versioned ledger and public-view boundaries
         run: |
-          python -m pytest -q -p no:cacheprovider tests/test_candidate_profit_publication.py tests/test_candidate_formal_shadow_summary.py tests/test_candidate_profit_workflow.py tests/test_candidate_profit_pages.py tests/test_candidate_profit_activation_frontend.py tests/test_rc25_*.py
+          python -m pytest -q -p no:cacheprovider tests/test_candidate_profit_publication.py tests/test_candidate_formal_shadow_summary.py tests/test_candidate_profit_workflow.py tests/test_candidate_profit_rebuild.py tests/test_candidate_profit_pages.py tests/test_candidate_profit_activation_frontend.py tests/test_rc25_*.py
           python scripts/validate_decision_model_freeze.py --root .
           test -z "$(git status --porcelain=v1)"
   publish:
