@@ -188,7 +188,22 @@ PAGES_QUEUE = (
 )
 
 
+PUBLISHER_REBUILD = (
+    'models/decision_source_surface_review_20261215_publisher_rebuild.json',
+    '825ac46441909e1627943db858c417288b294788e20e079cec26a802d7f01400',
+    'cbb6df2b076b0322f3566405be59668989eeabec',
+    'ab9b2d8309c525b6c01aea01dfc98a92433cc368',
+)
+
+
+def before_publisher_rebuild(path, raw):
+    if path not in _paths(PUBLISHER_REBUILD):
+        return raw
+    return _restore(path, raw, _read(PUBLISHER_REBUILD), PUBLISHER_REBUILD)
+
+
 def before_pages_queue(path, raw):
+    raw = before_publisher_rebuild(path, raw)
     if path not in _paths(PAGES_QUEUE):
         return raw
     return _restore(path, raw, _read(PAGES_QUEUE), PAGES_QUEUE)
