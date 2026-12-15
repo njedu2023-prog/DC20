@@ -32,6 +32,15 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 #ranking th:first-child{left:0;z-index:3}
 #ranks td:first-child{position:sticky;left:0;background:inherit}
 #ranks tr:nth-child(odd):nth-child(n+3):not(:hover){background:white}
+@media(max-width:440px){
+ #ranking h2{flex-wrap:wrap}
+ #ranking .scroll{container-type:inline-size}
+ #ranking th,#ranking td{padding-inline:4px}
+ /* Keep the rank and the three rightmost columns together at the end of a swipe. */
+ #ranking th:first-child{min-width:54px}
+ #ranking th:nth-child(7){min-width:calc(100cqi - 182px);white-space:normal;text-wrap:balance}
+ #ranking th:nth-child(n+8){min-width:64px}
+}
 </style></head><body>
 <header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="home-link" href="../../../">← 正式每日名单</a><a class="home-link" href="../../../daily.html">名单备用入口</a></div></div></header>
 <main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#rc25">RC25 状态</a><a href="#ranking">排名表现</a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
