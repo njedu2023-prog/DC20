@@ -159,7 +159,7 @@ def publish_files(files, *, source_head, source_tree_sha, source_tree, client, g
     return {"status": "PUBLISHED", "commit_sha": head, "files_changed": len(changes)}
 
 
-def build_package(*, repo_root, tree, source_head, read_factory, now):
+def build_package(*, repo_root, tree, source_head, read_factory, now, original_days=None):
     from top10decision.decision import candidate_profit_publication as projection
     from top10decision.decision import candidate_formal_shadow_summary as ledger
     from work.profit_1000_upgrade import candidate_natural_settlement_workflow as natural_run
@@ -240,6 +240,11 @@ def build_package(*, repo_root, tree, source_head, read_factory, now):
         manifest, bodies = natural_run.load_journal(row, checkout, modules)
         inputs.append(natural_run.stat_input(row, proof, manifest, bodies))
         projections.append(day)
+    if original_days is not None:
+        day_files = {PUBLIC_ROOT + "day_" + day["signal_date"] + ".json": encoded(day) for day in projections}
+        preserve_frozen_days(day_files, original_days)
+        projections = [json.loads(day_files[PUBLIC_ROOT + "day_" + day["signal_date"] + ".json"])
+                       for day in projections]
     for day in projections:
         rc25.validate(day, rc_lock)
     summary = ledger.build_summary(activation_config=activation, projections=projections, day_inputs=inputs,
@@ -281,17 +286,23 @@ def rebuild_before_write(attempt):
 
 
 def preserve_frozen_days(files, original):
-    # Rebuilding may refresh journal totals and publication provenance, but may
-    # not change the original model, cohort, rankings, proof or time boundary.
-    days = {}
-    for path, raw in files.items():
-        if re.fullmatch(re.escape(PUBLIC_ROOT) + r"day_20[0-9]{6}\.json", path):
-            day = json.loads(raw)
-            for key in ("source_main_sha", "projection_generated_at_utc"):
-                day.pop(key, None)
-            days[path] = encoded(day)
+    # The fresh package has already reverified the current inputs and observer
+    # proof. Compare all semantic fields, then retain the FIRST complete day
+    # bytes, including both projection and RC25 freeze times. Index and summary
+    # must be built only after this restoration; rc25.validate rechecks its window.
+    days = {path: raw for path, raw in files.items()
+            if re.fullmatch(re.escape(PUBLIC_ROOT) + r"day_20[0-9]{6}\.json", path)}
+    def semantic(raw):
+        day = json.loads(raw)
+        for key in ("source_main_sha", "projection_generated_at_utc"):
+            day.pop(key, None)
+        if type(day.get("rc25")) is dict:
+            day["rc25"].pop("frozen_at_utc", None)
+        return encoded(day)
     if original:
-        require(days == original[0], "REBUILD_FROZEN_DAYS_CHANGED")
+        require({p: semantic(raw) for p, raw in days.items()} ==
+                {p: semantic(raw) for p, raw in original[0].items()}, "REBUILD_FROZEN_DAYS_CHANGED")
+        files.update(original[0])
     else:
         original.append(days)
 
@@ -325,8 +336,7 @@ def publication_attempt(args, *, expected_code_head, event_raw, original_days):
         issuer.publication._blob_matches(code_tree, path, raw)
     now = datetime.now(timezone.utc)
     files, report, source_guard = build_package(repo_root=ROOT, tree=tree, source_head=source_head,
-        read_factory=read_factory, now=now)
-    preserve_frozen_days(files, original_days)
+        read_factory=read_factory, now=now, original_days=original_days)
     def guard():
         source_guard()
         for path, raw in local.items():
