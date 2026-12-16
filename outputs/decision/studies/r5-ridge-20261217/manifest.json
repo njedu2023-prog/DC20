@@ -1,0 +1,63 @@
+{
+  "report": "DC20 Ridge × 猎锋防守 R5（核心版）",
+  "date": "2026-12-17",
+  "period": [
+    "20260914",
+    "20261216"
+  ],
+  "grade_order": [
+    "低风险",
+    "一般风险",
+    "较高风险",
+    "高风险",
+    "极高风险"
+  ],
+  "variant": "roll_core",
+  "replay": true,
+  "rank": "frozen Ridge within the original list, no substitution",
+  "budget_cny": 100000,
+  "fee_rate": 0.0045,
+  "lot": 100,
+  "sources": {
+    "prior": {
+      "ledger_source_sha": "8803eee362a61a79b7b19d409fd353a7315ccacc",
+      "sha": "9592e62fcbb8873553552ba1398f0680ff80ce37",
+      "pages_utc": "2026-12-16T20:18:49.354921Z",
+      "profit_sha256": "3a73a9b9b5a5b387c555f2601a5c396a5c0eac4641872ee5f5d576634b28e16e",
+      "ledger_sha256": "5bca6bbb2cec6bf92eb5bc34a3c073dd62df2df11dc1bc77a38289b880354f02",
+      "levels_sha256": "28a6313cf918ced931350e3a4fef556b3f2a1fcca33ce913605648041f6db281",
+      "r5_engine": "9af9086adc8bd2af3e6bcd65025a72b40336c406d97c95945fdcdc23ff9a132f",
+      "ridge_model": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+      "days": 62,
+      "candidates": 519,
+      "missing": [
+        "20260921",
+        "20261022",
+        "20261102",
+        "20261120"
+      ]
+    },
+    "verified": {
+      "ledger_source_sha": "0dc9b4b5c65e65336a83af80ef49e6b862c367c9",
+      "sha": "0dc9b4b5c65e65336a83af80ef49e6b862c367c9",
+      "pages_utc": "2026-12-16T20:58:10.574580Z",
+      "profit_sha256": "d37e0a989923cab14de3b6d8bfb0549da16a31ab52d9fd7a91fb6f887c1228fb",
+      "ledger_sha256": "d12700836f59f8ed9b355079baffcec95bbab6b14228c618a3b3df688b525adf",
+      "levels_sha256": "cfc25e4a51d701b74fd8234cafa14e8245c3f56f97ccf2af630a55592840aa35",
+      "r5_engine": "9af9086adc8bd2af3e6bcd65025a72b40336c406d97c95945fdcdc23ff9a132f",
+      "ridge_model": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+      "days": 62,
+      "candidates": 519,
+      "missing": [
+        "20260921",
+        "20261022",
+        "20261102",
+        "20261120"
+      ]
+    }
+  },
+  "evidence_sha256": "7eb03a1e852a00e8bc665dff8301eece450a3802941379a4fd4def1cbad4ab1b",
+  "net_fen": "integer cents, blank if unavailable, prior_ denotes the discussion snapshot",
+  "known": "outcome label availability date, not publication timestamp",
+  "method": "sum verified net_fen; statistics use only closed return proxies; result cash in yuan; fixed sample, no forward claim"
+}
