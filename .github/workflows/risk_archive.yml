@@ -1,0 +1,41 @@
+name: DC20 · Archive independent risk observations
+
+on:
+  schedule:
+    # Beijing 22:47 and 07:27 the next morning. No dependency on the Pages job.
+    - cron: "47 14 * * *"
+    - cron: "27 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: risk
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.1.0
+        with:
+          python-version: "3.12.13"
+      - name: Download and validate the public snapshot
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            --connect-timeout 10 --max-time 45 --max-filesize 104857600 \
+            --output state.json \
+            "https://njedu2023-prog.github.io/DC20/risk/state.json?archive=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          python3 risk/build.py --check-state state.json
+          sha256sum state.json
+      - name: Keep the verified snapshot for 90 days
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dc20-risk-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: state.json
+          if-no-files-found: error
+          retention-days: 90

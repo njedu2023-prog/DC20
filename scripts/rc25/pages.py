@@ -7,7 +7,12 @@ import csv
 from html import escape
 from io import StringIO
 import json
+import os
+from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 
 from . import policy, pages_recovery
 from .daily_ranking import daily_ranking
@@ -197,6 +202,58 @@ def render(text, doc):
     return daily_ranking(_paper_rank10(text))
 
 
+def _risk_link(html, signal_date):
+    # Keep the selected D on historical pages, including the daily.html mirror.
+    query = f"?d={signal_date}" if re.fullmatch("[0-9]{8}", str(signal_date)) else ""
+    link = (f'<a id="riskObserverLink" href="risk/{query}" target="_blank" '
+            'rel="noopener noreferrer">全榜风险观察 ↗</a>')
+    anchor = "名单与两项排序</a>"
+    script = """<script id="risk-observer-date">
+    (() => {
+      const d = new URLSearchParams(location.search).get("d");
+      const link = document.getElementById("riskObserverLink");
+      if (link && /^[0-9]{8}$/.test(d)) link.href = "risk/?d=" + d;
+    })();
+  </script>"""
+    return html.replace(anchor, anchor + link, 1).replace("</body>", script + "\n</body>", 1)
+
+
+def _risk_live(root, site):
+    # Never inherit live history in a test, local preview or other CI job.
+    env = os.environ
+    return (env.get("GITHUB_ACTIONS") == "true"
+            and env.get("GITHUB_REPOSITORY", "").lower() == "njedu2023-prog/dc20"
+            and env.get("GITHUB_REF") == "refs/heads/main"
+            and env.get("GITHUB_JOB", "").split("/")[-1].strip() == "deploy"
+            and env.get("GITHUB_WORKSPACE") == str(root)
+            and site == root / "_site" and "PYTEST_CURRENT_TEST" not in env)
+
+
+def _stage_risk(root, site, write):
+    """Publish the observer only after the primary site and both mirrors are complete."""
+    try:
+        with tempfile.TemporaryDirectory(dir=site, prefix=".risk-") as temp:
+            out = Path(temp)
+            cmd = [sys.executable, "risk/build.py", "--site", str(out)]
+            if _risk_live(root, site):
+                cmd.append("--live")
+            subprocess.run(cmd, cwd=root, check=True, timeout=90)
+            if any(p.is_symlink() for p in out.rglob("*")) or not (out / "index.html").read_bytes().strip():
+                raise ValueError("invalid risk site")
+            out.rename(site / "risk")
+    except Exception as exc:
+        print("::warning::Independent risk projection unavailable:", type(exc).__name__)
+        try:
+            write(site, "risk/index.html", (
+                '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                '<title>DC20 · 全榜风险观察</title><h1>本次风险观察未生成</h1>'
+                '<p>晋级与盈利排序不受影响。暂无风险数据，请勿解读为低风险。</p>'
+                '<a href="../">← 返回每日名单</a></html>').encode())
+        except Exception as failure:
+            print("::warning::Risk fallback unavailable:", type(failure).__name__)
+
+
 def stage(root, site, read, write, encode):
     enabled, lock = policy.release(lambda name: read(root, name))
     revision = json.loads(read(site, "revision.json"))
@@ -256,7 +313,8 @@ def stage(root, site, read, write, encode):
     stripped = re.sub(rb'<aside id="dc20-truthfulness-banner" [^>]+>[^<]*</aside>', b'', template, count=1)
     policy.require(stripped == source and policy.digest(source) == BASE_HTML, "HTML_VERSION")
     files = pages_recovery.ranking_bytes(site, revision, rejected, read)
-    html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files).encode()
+    html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files)
+    html = _risk_link(html, revision["signal_date"]).encode()
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)
@@ -266,6 +324,7 @@ def stage(root, site, read, write, encode):
     core = encode(revision)
     write(site, "revision.json", core)
     pages_recovery.mirrors(site, read, write, core, html, raw)
+    _stage_risk(root, site, write)
     return revision["rc25_release"]
 
 

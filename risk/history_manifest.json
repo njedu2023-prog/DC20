@@ -1,0 +1,62 @@
+{
+  "version": "dc20-risk-1.0",
+  "as_of": "20261215",
+  "history_sha256": "0117937c14e2f86e44373da193cb39e39268e1127cf5cab7cf3502c0be6b4974",
+  "n": 11280,
+  "days": 1440,
+  "source_counts": {
+    "历史归档": 6753,
+    "早期重建": 3843,
+    "正式名单": 514,
+    "过渡回放": 170
+  },
+  "coverage": [
+    {
+      "id": "R1",
+      "n": 10830,
+      "labeled": 10932,
+      "official_n": 450,
+      "official_events": 126
+    },
+    {
+      "id": "R2",
+      "n": 11170,
+      "labeled": 11188,
+      "official_n": 508,
+      "official_events": 117
+    },
+    {
+      "id": "R3",
+      "n": 8014,
+      "labeled": 8109,
+      "official_n": 323,
+      "official_events": 93
+    },
+    {
+      "id": "R4",
+      "n": 7988,
+      "labeled": 8002,
+      "official_n": 323,
+      "official_events": 94
+    }
+  ],
+  "sources": {
+    "research/dc20_1213/panel.csv.gz": "8b60cbfb3148a1441fb90f6002b870964a0c55879316eddb29b3c440626b2689",
+    "research/dc20_1213/ridge.json": "a61e7a2cef96f24cf9df3b56b4935d2198057ae70491a6457c409c6bba7fd9db",
+    "research/dc20_1213/audit/early.csv": "9837ef2abe402577fb6d43dde18453f96d0990de90dbdfe83745aa847911fe43",
+    "repo-forward-fix-20260830/data/decision_three_engines/five_year_supervised_ledger.csv.gz": "7cabe48da6375106b22b2c08c17a7b11780861fed319496ee26761d20fa20a46",
+    "research/dc20_1213/archives/bridge.csv": "5dbdee481f3504c6a19e1f56f4ea72ff0ef0102c51d40fc06f6dbce33fc8834f",
+    "risk_top10_1216/recent.csv": "5ebc1a743e9f23c08e1effd306a49bdddc46ba2cb3381c28d289393d4f19c539",
+    "repo-forward-fix-20260830/data/market/trade_cal_sse.csv": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748",
+    "risk_review_1216/stages.csv.gz": "a003a653f6805bd6a1c77238efb4463e797828d260f5ba1c9435fa6417c04a43",
+    "investigation_1215/market/20261215/limit_list_d.csv": "a84d56769ecb8fa6591006f426f753d9ceae97c7b3fe614dda469f8da99a91fa",
+    "risk_review_1216/loss_agent/decomposition.csv": "15ac84a23a0e2705e099c4f13706856b0db3f2961eaf9c9d40bfdc95e3ea16cc"
+  },
+  "files": {
+    "annual_scores.csv.gz": "cd9b0f4dc49563dbd22b2dd9daa19c06faeac88afc29c8ea07519884f3e86592",
+    "history.sqlite": "fb8791e0bfdaed9b7874e57d8f8b99754b5a5ec0f8c977698fadf236d1ac357e",
+    "risk/model.json": "d5ad51e5fbd4aee1c8aae781129cb520849ad83fbb27352fe3ffef1b59513b7d",
+    "risk/validation.json": "9a85a3a5412c7258fb2889f2403316862ff71f9a85f94fbab78cda953fbb93b0",
+    "risk/replay.json": "cb0470c88a6875c2a2eddc640860ab8b2c0ed18d425f6e7946872747963bfbe1"
+  }
+}
