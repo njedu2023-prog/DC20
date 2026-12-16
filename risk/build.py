@@ -15,19 +15,19 @@ if __package__:
     from .archive import TZ,START,sha,encode,require,capture,pack,restore,unpack,date_at
     from .score import score
     from .outcomes import Outcomes
-    from .levels import SCHEMA as LEVELS_SCHEMA, daily_levels
+    from .levels import SCHEMA as LEVELS_SCHEMA, daily_levels, MODEL as R5_MODEL, VARIANT, ENGINE
 else:
     from archive import TZ,START,sha,encode,require,capture,pack,restore,unpack,date_at
     from score import score
     from outcomes import Outcomes
-    from levels import SCHEMA as LEVELS_SCHEMA, daily_levels
+    from levels import SCHEMA as LEVELS_SCHEMA, daily_levels, MODEL as R5_MODEL, VARIANT, ENGINE
 
 HERE=Path(__file__).resolve().parent
 FIRST='20260914'
-MODEL_SHA='d5ad51e5fbd4aee1c8aae781129cb520849ad83fbb27352fe3ffef1b59513b7d'
+MODEL_SHA='2cdec930a899a8e909e22a2d918f3d2080a31bffe866df73512ffc842f0c4120'
 SEED_SHA='cb0470c88a6875c2a2eddc640860ab8b2c0ed18d425f6e7946872747963bfbe1'
-RATE_BASE_SHA='59443b2813aa51a59b402f6235eea08225d989e6895dcd0dafbf4a2a6f945a72'
-TARGETS=['R1','R2','R3','R4']
+RATE_BASE_SHA='a3130b45888025c2393aebff727a727ed99311640c18f6752547fbd8c53fbcc3'
+TARGETS=['R1','R2','R4']
 ERRORS=(OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError,csv.Error)
 
 def checked(path,digest):
@@ -116,8 +116,8 @@ def project(doc,p0,features,ridge,profit,model,outcomes,book,now,live):
         stage=int(stock['stage_transition'][0])
         f=features.get(code,{})
         x=dict(f,stage=stage,promotion_rank=stock['promotion_rank'],focus_pool_size=day['pool'])
-        # Outcome lookup is deliberately after all three D-only calls.
-        results=[score(model,x,r) for r in TARGETS[:3]]
+        # Outcome lookup is deliberately after both auxiliary D-only calls.
+        results=[score(model,x,r) for r in TARGETS[:2]]
         predictions[code]=[v.get('alert') for v in results]
         observed=outcomes.get(d,t,u,code)
         h=score(model,dict(stage=stage,**{k:v for k,v in observed.items() if k.startswith('t_')}),'R4')
@@ -143,7 +143,7 @@ def project(doc,p0,features,ridge,profit,model,outcomes,book,now,live):
                        first=clock_label(orig['first_time']),last=clock_label(orig['last_time']))
     for r in rows:
         code=r['code']
-        r['r1'],r['r2'],r['r3']=frozen.get(code,[None]*3)
+        r['r1'],r['r2']=frozen.get(code,[None]*2)
         r['r4']=held.get(code) if r['fill'] is True else None
         r['heldAt']=(held_at or '历史复算') if r['r4'] is not None else None
         if r['seal'] is not None:
@@ -160,10 +160,10 @@ def events(r):
     fill=r['fill']
     return [not fill if fill is False or (fill is True and r['exit']) else None]+[
         r[k]<=threshold+1e-12 if r[k] is not None else None
-        for k,threshold in (('oc',-.05),('net',-.08),('after',-.05))]
+        for k,threshold in (('oc',-.05),('after',-.05))]
 
 def metrics(days):
-    stats=[dict(id=k,n=0,hits=0,events=0,alerts=0,missed=0,falseAlerts=0,saved=0,foregone=0) for k in TARGETS]
+    stats=[dict(id=k,n=0,hits=0,events=0,alerts=0,missed=0,falseAlerts=0) for k in TARGETS]
     settled=0
     for day in days:
         complete=True
@@ -181,14 +181,7 @@ def metrics(days):
                 item['hits']+=int(alarm and y)
                 item['missed']+=int(not alarm and y)
                 item['falseAlerts']+=int(alarm and not y)
-                if item['id']=='R3' and alarm:
-                    cents=round(r['pnl']*100)
-                    item['saved']+=max(-cents,0)
-                    item['foregone']+=max(cents,0)
         settled+=int(complete)
-    for item in stats:
-        item['saved']/=100
-        item['foregone']/=100
     return dict(n=len(days),settledDays=settled,stats=stats)
 
 def progress(days):
@@ -204,9 +197,10 @@ def progress(days):
 def write_db(path,rawdata):
     # Derived signals and audited outcomes only. No account state or raw quote files.
     with sqlite3.connect(path) as db:
-        db.execute('CREATE TABLE IF NOT EXISTS risk_daily (d TEXT, code TEXT, kind TEXT, '
+        db.execute('DROP TABLE IF EXISTS risk_daily')
+        db.execute('CREATE TABLE risk_daily (d TEXT, code TEXT, kind TEXT, '
                    'prom INTEGER, profit INTEGER, ridge INTEGER, r1 INTEGER, r2 INTEGER, '
-                   'r3 INTEGER, r4 INTEGER, y1 INTEGER, y2 INTEGER, y3 INTEGER, y4 INTEGER, '
+                   'r5_level INTEGER, r4 INTEGER, y1 INTEGER, y2 INTEGER, r5_score REAL, y4 INTEGER, '
                    'pnl_fen INTEGER, detail TEXT, PRIMARY KEY(d,code))')
         db.execute('CREATE TABLE IF NOT EXISTS risk_days (d TEXT PRIMARY KEY, t TEXT, u TEXT, '
                    'stamp TEXT, model TEXT, kind TEXT, issue TEXT)')
@@ -214,11 +208,11 @@ def write_db(path,rawdata):
         db.execute('DELETE FROM risk_days')
         for day in rawdata['days']:
             db.execute('INSERT INTO risk_days VALUES(?,?,?,?,?,?,?)',
-                       (day['d'],day['t'],day['u'],day['stamp'],MODEL_SHA,day['kind'],day['issue']))
+                       (day['d'],day['t'],day['u'],day.get('r5_stamp'),R5_MODEL,day.get('r5_kind','partial'),day['issue']))
             for r in day['rows']:
                 db.execute('INSERT INTO risk_daily VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                           (day['d'],r['code'],day['kind'],r['prom'],r['profit'],r['ridge'],
-                            r['r1'],r['r2'],r['r3'],r['r4'],*events(r),
+                           (day['d'],r['code'],day.get('r5_kind','partial'),r['prom'],r['profit'],r['ridge'],
+                            r['r1'],r['r2'],r['r5_level'],r['r4'],*events(r)[:2],r['r5_score'],events(r)[2],
                             None if r['pnl'] is None else round(r['pnl']*100),encode(r).decode()))
 
 
@@ -238,6 +232,11 @@ def build(root,site,live=False):
     issues=[]
     days=[]
     bands={}
+    try:
+        base=checked(HERE/'rate_base.json',RATE_BASE_SHA)
+    except ERRORS:
+        base={}
+        issues.append('猎锋防守 R5 历史版本校验失败，历史标识暂不可用。')
     book=restore(root,MODEL_SHA,asof,issues) if live else {}
     outcomes=Outcomes(root,asof,cal)
     # Register all members before the first quote lookup, including names without profit labels.
@@ -288,19 +287,30 @@ def build(root,site,live=False):
             if prev and None not in prev:
                 day.update(prev=mean(prev),weak=mean(x<=-.05+1e-12 for x in prev))
         days.append(day)
-        # Grading has its own error boundary and cannot invalidate the frozen signals.
+        day['r5_kind']='partial'
+        for row in day['rows']:
+            row.update(r5_level=None,r5_score=None)
+        # Lazy import keeps all labels and pre-cutover audits independent of numeric libraries.
+        def infer():
+            if __package__:
+                from .r5core import forecast, MODEL_SHA as engine_sha, CUTS as model_cuts
+                from .levels import CUTS
+            else:
+                from r5core import forecast, MODEL_SHA as engine_sha, CUTS as model_cuts
+                from levels import CUTS
+            require(engine_sha==ENGINE and tuple(model_cuts)==CUTS,'R5 parameter mismatch')
+            require(outcomes.research_sha and not day.get('input_conflict'),'unconfirmed R5 inputs')
+            require(not any(x['kind']=='partial' and not x['t'] for x in days[-62:]),'missing prior list')
+            return forecast(root,day,days,cal)
         try:
-            entry=daily_levels(model,MODEL_SHA,day,doc,p0,seed,book)
+            entry=daily_levels(day,doc,p0,base,book,now,infer if live and d==asof else None)
             if entry is not None:
                 bands[d]=entry
-        except ERRORS:
-            issues.append(d+' 风险等级暂不可用，原始风险观察保留。')
-        # The board and the review page share the exact same grade, even without a profit rank.
-        grades=bands.get(d,{}).get('rows',{})
-        for r in day['rows']:
-            r['r3_level']=grades[r['code']][0] if r['code'] in grades else None
-        if len(grades)!=len(day['rows']):
-            issues.append(f"{d} 风险等级已核验 {len(grades)}/{len(day['rows'])} 条，缺项显示证据不足。")
+        except Exception as exc:
+            print('::warning::R5 unavailable',d,type(exc).__name__,str(exc)[:140])
+        n=len(bands.get(d,{}).get('rows',{}))
+        if n!=len(day['rows']):
+            issues.append(f"{d} 猎锋防守 R5 已核验 {n}/{len(day['rows'])} 条，缺项显示证据不足。")
     issues.extend(outcomes.issues)
     gaps=[day['d'] for day in days if day['d']>=START and day['kind']!='forward' and day['rows']]
     if gaps:
@@ -308,16 +318,15 @@ def build(root,site,live=False):
     issues.append('公告和题材未参与评分。历史回看用当前模型复算，含事后补录。逐年验证只用检验年份之前已知的结果。')
     rawdata=dict(asof=asof,version=model['version'],generated=now.strftime('%Y-%m-%d %H:%M:%S 北京时间'),
                  days=days,progress=progress(days),validation=validation['annual'],official=validation['official'],
-                 issues=list(dict.fromkeys(issues)),modelSha=MODEL_SHA,changesRankings=False)
+                 issues=list(dict.fromkeys(issues)),modelSha=MODEL_SHA,r5Model=R5_MODEL,r5Variant=VARIANT,changesRankings=False)
     try:
         if __package__:
             from .rates import performance
         else:
             from rates import performance
-        base=checked(HERE/'rate_base.json',RATE_BASE_SHA)
-        rawdata['rates']=performance(model,base,days,seed,book,asof)
+        rawdata['rates']=performance(base,days,asof)
     except (ImportError, *ERRORS) as exc:
-        print('::warning::R3 performance unavailable:',type(exc).__name__)
+        print('::warning::R5 performance unavailable:',type(exc).__name__)
         rawdata['issues'].append('分档盈利率资料不完整，保留原始风险观察。')
     state=pack(book,MODEL_SHA)
     unpack(state,MODEL_SHA)
@@ -332,7 +341,10 @@ def build(root,site,live=False):
     write_db(site/'observations.sqlite',rawdata)
     (site/'index.html').write_text(html,encoding='utf-8')
     try:
-        (site/'levels.json').write_bytes(encode(dict(schema=LEVELS_SCHEMA,model=MODEL_SHA,days=bands)))
+        file=encode(dict(schema=LEVELS_SCHEMA,model=R5_MODEL,variant=VARIANT,engine=ENGINE,
+                         asof=asof,research_sha256=outcomes.research_sha,days=bands))
+        (site/'levels.json').write_bytes(file)
+        (site/'levels.sha256').write_text(sha(file)+'\n',encoding='ascii')
     except OSError:
         print('::warning::Risk column data unavailable')
     print('independent-risk',asof,len(days),sum(len(d['rows']) for d in days),'rows,',

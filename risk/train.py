@@ -59,9 +59,9 @@ def train(path,out):
     assert a.d.max()==CUTOFF and a.d.lt(a.t).all() and a.t.lt(a.t1).all()
     assert not a.duplicated(['d','code']).any() and not a.duplicated(['d','promotion_rank']).any()
     assert a.promotion_rank.between(1,10).all()
-    assert not a.loc[a.excluded.eq(1),['R3','R4']].notna().any().any()
+    assert not a.loc[a.excluded.eq(1),['R4']].notna().any().any()
     records = a.to_dict(orient='records')
-    meta = dict(as_of=str(CUTOFF),version='dc20-risk-1.0',quantile=QUANTILE,
+    meta = dict(as_of=str(CUTOFF),version='dc20-risk-2.0',quantile=QUANTILE,
                 training_start=str(AUCTION),history_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     model = dict(meta,models={})
     report = dict(meta,n=len(a),days=a.d.nunique(),annual=[],official=[],enhanced=[],coverage=[],
@@ -73,7 +73,7 @@ def train(path,out):
         y = a[target].to_numpy()
         ready = a.t if target=='R2' else a.label_available_date
         assert ready[y==y].le(CUTOFF).all() and ready[y==y].ge(a.t[y==y]).all()
-        if target in ('R3','R4'):
+        if target=='R4':
             assert ready[y==y].ge(a.actual_exit_date[y==y]).all()
             assert a.actual_exit_date[y==y].ge(a.t1[y==y]).all()
         valid = np.isfinite(x).all(axis=1)&np.isfinite(y)&a.quote_ok.eq(1)

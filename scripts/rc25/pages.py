@@ -17,6 +17,7 @@ import tempfile
 from . import policy, pages_recovery
 from .daily_ranking import daily_ranking
 from .risk_column import add_risk_column
+from .risk_detail import add_detail_risk, annotate_supplements
 from .rc25_ledger import build_ledger, SETTLED, NO_FILL
 
 PATH = "outputs/decision/candidate_profit_v1/rc25.json"
@@ -33,12 +34,14 @@ def _money(x):
     return "—" if x is None else f"{x:+,.2f}"
 
 
-def _slot(s):
+def _slot(s, signal_date):
     result = ("未买入" if s["status"] in NO_FILL else
               _pct(s["net_return"]) if s["status"] == SETTLED else
               "缺席" if s["ts_code"] is None else "待核验")
     name = escape(s["name"] or s["ts_code"] or "—")
-    return f'{name}　{result}'
+    grade = (f'<span class="dc20-risk-detail" data-d="{escape(signal_date)}" '
+             f'data-code="{escape(s["ts_code"])}">证据不足</span>') if s["ts_code"] else ""
+    return f'{name}{grade}　{result}'
 
 
 def _table(headings, rows):
@@ -75,7 +78,8 @@ def panel(doc):
                         f'两组均可结算 {ledger["paired_days"]} 日 · 相对 Ridge 盈亏差额 '
                         f'{_money(ledger["paired_delta_cny"])} 元</summary>')
         sections.append(_table(["信号日", "盈1", "盈2", "Ridge 第二名", "策略差额（元）", "盈2处理"],
-            [[r["signal_date"], _slot(r["slots"][0]), _slot(r["slots"][1]), _slot(r["ridge_second"]),
+            [[r["signal_date"], _slot(r["slots"][0], r["signal_date"]), _slot(r["slots"][1], r["signal_date"]),
+              _slot(r["ridge_second"], r["signal_date"]),
               _money(r["paired_delta_cny"]), LABELS[r["decision"]]] for r in reversed(ledger["rows"])]))
         sections.append('<p class="stats-note">按单席预算乘扣费收益估算。未买入不计胜率，待核验不计盈亏。'
                         '换入股票按同股竞价与退出研究标签核验。仅供人工复核。</p></details>')
@@ -315,7 +319,7 @@ def stage(root, site, read, write, encode):
     policy.require(stripped == source and policy.digest(source) == BASE_HTML, "HTML_VERSION")
     files = pages_recovery.ranking_bytes(site, revision, rejected, read)
     html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files)
-    html = add_risk_column(_risk_link(html, revision["signal_date"])).encode()
+    html = add_detail_risk(add_risk_column(_risk_link(html, revision["signal_date"]))).encode()
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)
@@ -326,6 +330,7 @@ def stage(root, site, read, write, encode):
     write(site, "revision.json", core)
     pages_recovery.mirrors(site, read, write, core, html, raw)
     _stage_risk(root, site, write)
+    annotate_supplements(site, read, write)
     return revision["rc25_release"]
 
 

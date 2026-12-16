@@ -1,6 +1,6 @@
 {
   "as_of": "20261215",
-  "version": "dc20-risk-1.0",
+  "version": "dc20-risk-2.0",
   "quantile": 0.8,
   "training_start": "20250115",
   "history_sha256": "0117937c14e2f86e44373da193cb39e39268e1127cf5cab7cf3502c0be6b4974",
@@ -56,35 +56,6 @@
         "span_min",
         "log_breaks",
         "log_seal"
-      ],
-      "last_label": "20261215"
-    },
-    "R3": {
-      "weights": [
-        0.18242459794731072,
-        0.033890369403908924,
-        -0.04223309045087676,
-        -0.0004050589609389944,
-        -0.0003074420058781117,
-        -0.11221737981755203,
-        0.33885784967569105,
-        0.23287997903567387,
-        -0.2802953387066771
-      ],
-      "intercept": 3.4983444440336884,
-      "threshold": 0.2902976066439401,
-      "n": 2789,
-      "events": 680,
-      "features": [
-        "stage",
-        "promotion_rank",
-        "log_pool",
-        "first_min",
-        "span_min",
-        "log_breaks",
-        "log_seal",
-        "log_turnover",
-        "log_amount"
       ],
       "last_label": "20261215"
     },

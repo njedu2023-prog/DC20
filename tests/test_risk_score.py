@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from risk.score import score
+from risk.score import FEATURES, score
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'risk'
@@ -15,7 +15,9 @@ CLOSE = dict(stage=2, t_preclose=10.0, t_open=10.5, t_close=9.0, t_down_limit=9.
 
 class RiskScoreTest(unittest.TestCase):
     def test_no_cross_window_features_or_announcement_weight(self):
-        for target in ('R1','R2','R3'):
+        self.assertEqual(set(MODEL['models']), {'R1', 'R2', 'R4'})
+        self.assertEqual(set(FEATURES), set(MODEL['models']))
+        for target in ('R1','R2'):
             result = score(MODEL, ROW, target)
             self.assertEqual(result['status'], 'ok')
             extra = dict(**CLOSE, announcement='风险提示', slot_net_return=-.55, profit_rank=1)
@@ -30,14 +32,16 @@ class RiskScoreTest(unittest.TestCase):
         for changes in (dict(first_time='156000'),dict(amount=float('nan')),
                         dict(open_times=-1),dict(seal=None),dict(promotion_rank=7),
                         dict(focus_pool_size=0),dict(last_time=92500),dict(turnover_ratio=True)):
-            self.assertEqual(score(MODEL, ROW | changes, 'R3')['status'],'missing')
+            self.assertEqual(score(MODEL, ROW | changes, 'R1')['status'],'missing')
         self.assertEqual(score(MODEL,CLOSE | dict(t_close=8.99),'R4')['status'],'missing')
         self.assertEqual(score(MODEL,ROW | dict(amount=None),'R2')['status'],'ok')
 
     def test_yearly_disjointness_and_event_denominators(self):
         report = json.loads((ROOT / 'validation.json').read_text(encoding='utf-8'))
         self.assertEqual(report['history_sha256'], MODEL['history_sha256'])
-        self.assertEqual(len(report['annual']),20)
+        self.assertCountEqual(((m['id'], m['year']) for m in report['annual']),
+                              ((k, y) for k in FEATURES for y in range(2022, 2027)))
+        self.assertCountEqual((m['id'] for m in report['official']), FEATURES.keys())
         for m in report['annual']:
             self.assertLess(m['train_last_label'], m['year']*10000+101)
             self.assertEqual(m['tp']+m['fn'],m['events'])

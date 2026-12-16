@@ -5,7 +5,6 @@ BASE = ('stage','promotion_rank','log_pool','first_min','span_min','log_breaks',
 FEATURES = {
     'R1': BASE + ('log_turnover','log_amount'),
     'R2': BASE,
-    'R3': BASE + ('log_turnover','log_amount'),
     'R4': ('stage','t_open_gap','t_intra','t_limit_down'),
 }
 
@@ -61,7 +60,7 @@ def inputs(row, target):
         missing.append('last_time')
     vals = [stage,rank,math.log1p(pool),first,last-first,
             math.log1p(number('open_times', integer=True)),math.log1p(number('seal'))]
-    if target in ('R1','R3'):
+    if target=='R1':
         vals.extend((math.log1p(number('turnover_ratio')),math.log(number('amount', True))))
     return vals, missing
 

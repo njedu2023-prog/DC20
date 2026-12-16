@@ -24,6 +24,9 @@ jobs:
             /risk/
             /data/market/trade_cal_sse.csv
             /outputs/decision/three_rank_top10_????????.json
+            /outputs/decision/candidate_profit_v1/index.json
+            /outputs/decision/candidate_profit_v1/day_????????.json
+            /outputs/decision/profit_research/latest.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.1.0
         with:
           python-version: "3.12.13"
@@ -46,7 +49,7 @@ jobs:
       - name: Check published risk grades against every original D list
         run: |
           set -euo pipefail
-          for path in index.html revision.json risk/observations.json risk/levels.json; do
+          for path in index.html revision.json risk/observations.json risk/levels.json risk/levels.sha256; do
             curl --fail --silent --show-error --retry 3 --retry-all-errors \
               --connect-timeout 10 --max-time 45 --max-filesize 104857600 \
               --output "${path##*/}" \

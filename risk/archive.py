@@ -11,7 +11,7 @@ from pathlib import Path
 TZ=timezone(timedelta(hours=8))
 START='20261216'
 URL='https://njedu2023-prog.github.io/DC20/risk/state.json'
-SCHEMA='dc20-independent-observation-v1'
+SCHEMA='dc20-independent-observation-v2'
 CAP=32*1024*1024
 
 def require(ok, msg):
@@ -44,8 +44,14 @@ def unpack(data,model_sha):
         require(sha(encode(day['evidence']))==day['factors'] and
                 day['evidence'].keys()==day['scores'].keys(),'D evidence mismatch')
         for key,values in day['scores'].items():
-            require(re.fullmatch(r'\d{6}\.(SH|SZ|BJ)',key) and len(values)==3 and
+            require(re.fullmatch(r'\d{6}\.(SH|SZ|BJ)',key) and len(values)==2 and
                     all(type(v) is bool for v in values),'invalid signals')
+        if 'r5' in day:
+            if __package__:
+                from .levels import validate_snapshot
+            else:
+                from levels import validate_snapshot
+            validate_snapshot(day['r5'],day,d)
         if 'hold' in day:
             hold=day['hold']
             require(timely(datetime.fromisoformat(hold['stamp']),day['t'],day['u']),'late T')
@@ -65,12 +71,18 @@ def restore(root,model_sha,asof,issues):
             with urllib.request.urlopen(url,timeout=6) as res:
                 raw=res.read(CAP+1)
                 require(len(raw)<=CAP,'excessive archive length')
+            # First deployment: recovery.json already contains only the two retained
+            # D signals from the exact pre-cutover snapshot. Never re-import old alerts.
+            if sha(raw)=='3b92767a7a0103b2c705fcd4639637ac765699b84365866d9f76937e31af37dc':
+                return recovered
             prior=unpack(json.loads(raw),model_sha)
             for d,snapshot in prior.items():
                 existing=recovered.get(d,{})
-                require(all(snapshot.get(k)==v for k,v in existing.items() if k!='hold'),'archive conflict')
+                require(all(snapshot.get(k)==v for k,v in existing.items() if k not in ('hold','r5')),'archive conflict')
                 if 'hold' in existing:
                     require(snapshot.get('hold',existing['hold'])==existing['hold'],'T archive conflict')
+                if 'r5' in existing:
+                    require(snapshot.get('r5',existing['r5'])==existing['r5'],'R5 archive conflict')
                 recovered[d]={**existing,**snapshot}
             return recovered
         except (OSError,TimeoutError):
@@ -95,6 +107,7 @@ def capture(book,day,source,predictions,t_predictions,clock,live):
         day.update(kind='partial',stamp='原榜指纹冲突',issue='榜单或交易日发生变化，原记录保留，暂停当日核验。')
         return {},{},None
     if source['factors']!=record['factors'] or predictions!=record['scores']:
+        day['input_conflict']=True
         day['issue']='D 日原始资料变化，继续采用首次风险快照，最新因子不替代原输入。'
     day.update(kind='forward',stamp=record['stamp'])
     if live and 'hold' not in record and timely(clock,t,u) and any(v is not None for v in t_predictions.values()):

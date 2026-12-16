@@ -1,5 +1,5 @@
 {
-  "version": "dc20-risk-1.0",
+  "version": "dc20-risk-2.0",
   "as_of": "20261215",
   "history_sha256": "0117937c14e2f86e44373da193cb39e39268e1127cf5cab7cf3502c0be6b4974",
   "n": 11280,
@@ -26,13 +26,6 @@
       "official_events": 117
     },
     {
-      "id": "R3",
-      "n": 8014,
-      "labeled": 8109,
-      "official_n": 323,
-      "official_events": 93
-    },
-    {
       "id": "R4",
       "n": 7988,
       "labeled": 8002,
@@ -55,8 +48,30 @@
   "files": {
     "annual_scores.csv.gz": "cd9b0f4dc49563dbd22b2dd9daa19c06faeac88afc29c8ea07519884f3e86592",
     "history.sqlite": "fb8791e0bfdaed9b7874e57d8f8b99754b5a5ec0f8c977698fadf236d1ac357e",
-    "risk/model.json": "d5ad51e5fbd4aee1c8aae781129cb520849ad83fbb27352fe3ffef1b59513b7d",
-    "risk/validation.json": "9a85a3a5412c7258fb2889f2403316862ff71f9a85f94fbab78cda953fbb93b0",
-    "risk/replay.json": "cb0470c88a6875c2a2eddc640860ab8b2c0ed18d425f6e7946872747963bfbe1"
+    "risk/model.json": "2cdec930a899a8e909e22a2d918f3d2080a31bffe866df73512ffc842f0c4120",
+    "risk/validation.json": "3b9d23a4a3462fc7132b2ea2a932dfffe92e2b2c76d49eb1049c227bc9ab4446",
+    "risk/replay.json": "cb0470c88a6875c2a2eddc640860ab8b2c0ed18d425f6e7946872747963bfbe1",
+    "risk/rate_base.json": "a3130b45888025c2393aebff727a727ed99311640c18f6752547fbd8c53fbcc3",
+    "risk/r5core/__init__.py": "502c75bcbb9618dfdf320aafb664208d245b6327d2c59edf94005fe8afc28237",
+    "risk/r5core/core.00.bin": "e765af8eb9175eb59b19da507a66e6b794ecf25cddd1eddd3e6bc8c7657c4ebe",
+    "risk/r5core/core.01.bin": "c79ff7baae356819b80d7c3f870acda04097a08162b354f52862dee84fcf206a",
+    "risk/r5core/core.02.bin": "9847f36cad32fcda609726b0c2293da20e0d1f1cd7bcf1fd3ca757694ef33800",
+    "risk/r5core/core.03.bin": "9a569d2049b46aecb4a45ff0fd29995f1294707056df67977f952c8cc2ac63ee",
+    "risk/r5core/core.04.bin": "75fa1f05615309f4fd65c90a278610c5076365570e835ec12f45e245040a7ca1",
+    "risk/r5core/formulas.py": "cd5b4d20b3e0dfcd215d34084061d54d6ac0579fc63e8580535024d2f577c781",
+    "risk/r5core/predict.py": "25d56cc43a702cab9dcca96228209731002cd1d898d497c0f43b76d0b071e7de",
+    "risk/r5core/seed.json": "a3bce6aa2783142be0d3cf8f23b04c98e57e75cf704db0a074f9fbbba2c7b98f"
+  },
+  "r5": {
+    "model": "f6d10dc27c0e4c376bc926dc9d33f08b0e75ffd41c59857ce61d00ee8af81e05",
+    "engine": "9af9086adc8bd2af3e6bcd65025a72b40336c406d97c95945fdcdc23ff9a132f",
+    "variant": "roll_core",
+    "through": "20261216",
+    "inputs": {
+      "panel.csv.gz": "6325d43f1aa7cddef2ac3c440a8ce9a3792cb31f783438646414c778dfb443eb",
+      "stability/core_scores.csv.gz": "3e77f7f43a92af7a59df70e3af8ee035f36126fac4d8e363fc5a837a13123320",
+      "stability/roll_core2026.json": "f6d10dc27c0e4c376bc926dc9d33f08b0e75ffd41c59857ce61d00ee8af81e05"
+    },
+    "forward_from": "20261217"
   }
 }

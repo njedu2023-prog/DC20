@@ -1,12 +1,14 @@
 {
-  "schema_version": "dc20_risk_observer_entry_v1",
-  "title": "DC20 · 全榜风险观察",
+  "schema_version": "dc20_risk_observer_entry_v2",
+  "title": "DC20 · 猎锋防守 R5（核心版） · 全榜风险观察",
   "site_path": "risk/",
   "independent": true,
   "changes_rankings": false,
   "daily_column": "风险等级",
-  "basis": "R3",
+  "basis": "roll_core",
   "levels_path": "risk/levels.json",
   "levels_from": "20260914",
-  "rates_path": "risk/?view=rates"
+  "rates_path": "risk/?view=rates",
+  "model": "猎锋防守 R5（核心版）",
+  "forward_from": "20261217"
 }

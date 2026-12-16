@@ -66,6 +66,7 @@ class Outcomes:
         self.calendar = list(calendar)
         self.index = {d:i for i,d in enumerate(self.calendar)}
         self.issues = []
+        self.research_sha = None
         self.records, self.formal, self.cache = {}, {}, {}
         _check(self.calendar == sorted(self.index) and asof in self.index
                and all(re.fullmatch(r'\d{8}', d) for d in self.calendar), '开市日历无效')
@@ -110,6 +111,7 @@ class Outcomes:
                 _check(key not in formal,'正式统计名次重复')
                 formal[key] = row
         self.records,self.formal = records,formal
+        self.research_sha = sha
 
     def _market(self, date, kind, code):
         """Cache date/code projections. Only legacy entry prices require archived auction receipts."""
@@ -219,7 +221,7 @@ class Outcomes:
             iso = f'{exit_date[:4]}-{exit_date[4:6]}-{exit_date[6:]}'
             _check(re.fullmatch(iso+r'T\d\d:\d\d:\d\d(?:\.\d+)?\+08:00',stamp)
                    and '09:30:00'<=stamp[11:19]<='15:00:00','模拟退出时点待核')
-        result.update(fill=True,status='已模拟退出',exit=exit_date,net=net,
+        result.update(fill=True,status='已模拟退出',exit=exit_date,net=net,known=known,
                       after=sale/result['t_close']-1,pnl=_pnl(entry,sale))
 
     def get(self, d, t, u, code):
