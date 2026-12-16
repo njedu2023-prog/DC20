@@ -15,10 +15,12 @@ if __package__:
     from .archive import TZ,START,sha,encode,require,capture,pack,restore,unpack,date_at
     from .score import score
     from .outcomes import Outcomes
+    from .levels import SCHEMA as LEVELS_SCHEMA, daily_levels
 else:
     from archive import TZ,START,sha,encode,require,capture,pack,restore,unpack,date_at
     from score import score
     from outcomes import Outcomes
+    from levels import SCHEMA as LEVELS_SCHEMA, daily_levels
 
 HERE=Path(__file__).resolve().parent
 FIRST='20260914'
@@ -234,6 +236,7 @@ def build(root,site,live=False):
     require(cal==sorted(set(cal)) and asof in cal and FIRST in cal,'invalid sessions')
     issues=[]
     days=[]
+    bands={}
     book=restore(root,MODEL_SHA,asof,issues) if live else {}
     outcomes=Outcomes(root,asof,cal)
     # Register all members before the first quote lookup, including names without profit labels.
@@ -284,6 +287,13 @@ def build(root,site,live=False):
             if prev and None not in prev:
                 day.update(prev=mean(prev),weak=mean(x<=-.05+1e-12 for x in prev))
         days.append(day)
+        # Grading has its own error boundary and cannot invalidate the frozen signals.
+        try:
+            entry=daily_levels(model,MODEL_SHA,day,doc,p0,seed,book)
+            if entry is not None:
+                bands[d]=entry
+        except ERRORS:
+            issues.append(d+' 风险等级暂不可用，原始风险观察保留。')
     issues.extend(outcomes.issues)
     gaps=[day['d'] for day in days if day['d']>=START and day['kind']!='forward' and day['rows']]
     if gaps:
@@ -304,6 +314,10 @@ def build(root,site,live=False):
     (site/'observations.json').write_bytes(data)
     write_db(site/'observations.sqlite',rawdata)
     (site/'index.html').write_text(html,encoding='utf-8')
+    try:
+        (site/'levels.json').write_bytes(encode(dict(schema=LEVELS_SCHEMA,model=MODEL_SHA,days=bands)))
+    except OSError:
+        print('::warning::Risk column data unavailable')
     print('independent-risk',asof,len(days),sum(len(d['rows']) for d in days),'rows,',
           rawdata['progress']['n'],'forward',len(issues)-1,'issues')
     return rawdata

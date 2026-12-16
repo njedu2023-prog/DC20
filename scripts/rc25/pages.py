@@ -16,6 +16,7 @@ import tempfile
 
 from . import policy, pages_recovery
 from .daily_ranking import daily_ranking
+from .risk_column import add_risk_column
 from .rc25_ledger import build_ledger, SETTLED, NO_FILL
 
 PATH = "outputs/decision/candidate_profit_v1/rc25.json"
@@ -314,7 +315,7 @@ def stage(root, site, read, write, encode):
     policy.require(stripped == source and policy.digest(source) == BASE_HTML, "HTML_VERSION")
     files = pages_recovery.ranking_bytes(site, revision, rejected, read)
     html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files)
-    html = _risk_link(html, revision["signal_date"]).encode()
+    html = add_risk_column(_risk_link(html, revision["signal_date"])).encode()
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)
