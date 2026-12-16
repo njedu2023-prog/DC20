@@ -26,6 +26,7 @@ HERE=Path(__file__).resolve().parent
 FIRST='20260914'
 MODEL_SHA='d5ad51e5fbd4aee1c8aae781129cb520849ad83fbb27352fe3ffef1b59513b7d'
 SEED_SHA='cb0470c88a6875c2a2eddc640860ab8b2c0ed18d425f6e7946872747963bfbe1'
+RATE_BASE_SHA='59443b2813aa51a59b402f6235eea08225d989e6895dcd0dafbf4a2a6f945a72'
 TARGETS=['R1','R2','R3','R4']
 ERRORS=(OSError,ValueError,TypeError,KeyError,AttributeError,IndexError,OverflowError,csv.Error)
 
@@ -294,6 +295,12 @@ def build(root,site,live=False):
                 bands[d]=entry
         except ERRORS:
             issues.append(d+' 风险等级暂不可用，原始风险观察保留。')
+        # The board and the review page share the exact same grade, even without a profit rank.
+        grades=bands.get(d,{}).get('rows',{})
+        for r in day['rows']:
+            r['r3_level']=grades[r['code']][0] if r['code'] in grades else None
+        if len(grades)!=len(day['rows']):
+            issues.append(f"{d} 风险等级已核验 {len(grades)}/{len(day['rows'])} 条，缺项显示证据不足。")
     issues.extend(outcomes.issues)
     gaps=[day['d'] for day in days if day['d']>=START and day['kind']!='forward' and day['rows']]
     if gaps:
@@ -302,6 +309,16 @@ def build(root,site,live=False):
     rawdata=dict(asof=asof,version=model['version'],generated=now.strftime('%Y-%m-%d %H:%M:%S 北京时间'),
                  days=days,progress=progress(days),validation=validation['annual'],official=validation['official'],
                  issues=list(dict.fromkeys(issues)),modelSha=MODEL_SHA,changesRankings=False)
+    try:
+        if __package__:
+            from .rates import performance
+        else:
+            from rates import performance
+        base=checked(HERE/'rate_base.json',RATE_BASE_SHA)
+        rawdata['rates']=performance(model,base,days,seed,book,asof)
+    except (ImportError, *ERRORS) as exc:
+        print('::warning::R3 performance unavailable:',type(exc).__name__)
+        rawdata['issues'].append('分档盈利率资料不完整，保留原始风险观察。')
     state=pack(book,MODEL_SHA)
     unpack(state,MODEL_SHA)
     template=(HERE/'dashboard.html').read_text(encoding='utf-8')

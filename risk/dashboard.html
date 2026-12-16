@@ -54,6 +54,27 @@ button[aria-pressed="true"]{background:var(--mint);color:var(--teal);font-weight
 .inset{padding:15px 17px}
 .caption{padding:10px 16px;background:#fbfcfb;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:620;border-radius:5px;font-size:12px;padding:2px 7px;white-space:nowrap}
+.level{min-width:62px;line-height:1.45;background:#edf0f2;color:#505c62}
+.lv1{background:#146449;color:white}
+.lv2{background:#dff4e4;color:#185d3a}
+.lv3{background:#fff0b5;color:#694d00}
+.lv4{background:#ffd8b3;color:#853800}
+.lv5{background:#b62726;color:white}
+.stock .level{margin-left:4px}
+.rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.rate-grid .panel{display:flex;flex-direction:column;height:100%}
+.rate-grid .caption{flex:1}
+.rate-mode .notice{margin-top:6px}
+.rate-mode .orders{flex-wrap:wrap}
+.rates .scroll table td,.rates .scroll table th{padding:10px 8px}
+.rates .scroll td:first-child,.rates .scroll th:first-child{padding-left:14px}
+.rates .scroll td:last-child,.rates .scroll th:last-child{padding-right:14px}
+.rates td:nth-child(2){color:var(--teal);font-weight:700;font-size:15px}
+.rates tbody tr:last-child{background:var(--soft);font-weight:600}
+.rates .ratebar{display:inline-block;width:56px;height:6px;margin:0 8px 2px 0;background:#e1ebe7;overflow:hidden;border-radius:4px}
+.ratebar i{display:block;height:100%;background:#388672;border-radius:4px}
+@media(max-width:1300px){.rate-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:690px){.ratebar,.rates .ratebar{display:none}.rates .scroll table td,.rates .scroll table th{padding:9px 7px}.stock .level{margin-left:0}}
 .mint{background:var(--mint);color:var(--teal)}
 .sand{background:var(--sand);color:var(--amber)}
 .sky{background:var(--sky);color:var(--blue)}
@@ -165,7 +186,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
   .top .wrap{min-height:48px;padding-block:9px}
   h1{font-size:16px}
   .controls nav{width:100%;justify-content:space-between;gap:2px}
-  .controls nav button{flex:1;font-size:14px;padding:6px 4px}
+  .controls nav button{flex:1;font-size:13px;padding:6px 2px;white-space:nowrap}
   .choices,.datebox,.datebox select{flex:1;min-width:0}
   .datebox select{text-align:center}
   #views{padding-top:10px;gap:10px}
@@ -230,6 +251,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     <nav aria-label="风险观察页面">
       <button type="button" data-mode="day" aria-pressed="true">D 日全榜</button>
       <button type="button" data-mode="review" aria-pressed="false">事后核验</button>
+      <button type="button" data-mode="rates" aria-pressed="false">分档盈利率</button>
       <button type="button" data-mode="validation" aria-pressed="false">模型验证</button>
     </nav>
     <div class="flex choices" id="choices">
@@ -289,7 +311,8 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
   };
   const tier = day => tiers[day.kind] || ['待核','slate','快照状态待核'];
   const params = new URL(location.href).searchParams;
-  let mode = ['review','validation'].includes(params.get('view')) ? params.get('view') : 'day';
+  let mode = ['review','rates','validation'].includes(params.get('view')) ? params.get('view') : 'day';
+  let basis = params.get('basis')==='prior' ? 'prior' : 'current';
   let index = params.has('d') ? days.findIndex(day=>String(day.d)===params.get('d')) : days.length-1;
   let sort = 'profit';
   const open = new Set();
@@ -394,6 +417,11 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     return '<div class="expand">'+heading+'<div class="fields">'+(review?reviewFields:dayFields)+'</div>'+
       (!review && why.length?'<p style="margin-top:10px">原始记录　'+why.map(esc).join(' · ')+'</p>':'')+'</div>';
   }
+  function level(n) {
+    const names = ['证据不足','低风险','一般风险','较高风险','高风险','极高风险'];
+    const i = Number.isInteger(n) && n>=1 && n<=5 ? n : 0;
+    return '<span class="pill level lv'+i+'" title="R3 模拟成交后扣费亏损至少 8% 的相对风险">'+names[i]+'</span>';
+  }
   function board(day,review) {
     const columns = ['股票 · 展开明细','原榜名次',...(review?[
       'T 相对前收','T 开盘至收盘',['模拟状态','center'],['R4 持仓再跌','center'],'扣费收益','T 收盘至退出',['模拟盈亏（元）','desktop-extra']
@@ -407,7 +435,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
       const isOpen = open.has(i);
       const who = '<td class="stock"><button type="button" class="who" data-stock="'+i+'" aria-expanded="'+isOpen+'" aria-controls="detail-'+i+'">'+
         '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 8 6 4 10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'+
-        '<span><b>'+esc(r.name || dash)+'</b><small>'+esc(r.code)+'</small></span></button></td>';
+        '<span><b>'+esc(r.name || dash)+'</b><small>'+esc(r.code)+'</small></span>'+level(r.r3_level)+'</button></td>';
       const cells = review ?
         cell('T 相对前收',signed(r.change))+cell('T 开盘至收盘',signed(r.oc))+
         cell('模拟状态',esc(r.status || '待核'),'center status')+cell('R4 持仓再跌',held(r),'center')+
@@ -448,6 +476,47 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
       headers(columns)+'<tbody>'+rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
     return '<section class="panel"><div class="bar titlebar"><h2>'+title+'</h2><span class="muted">'+sub+'</span></div>'+
       (rows.length?table:'<div class="empty">暂无可核验数据</div>')+'<div class="caption">'+note+'</div></section>';
+  }
+  function ratePanel(title,range,window) {
+    const groups = window.groups;
+    const summarize = items => items.reduce((a,b)=>({
+      rows:a.rows+b.rows, closed:a.closed+b.closed, wins:a.wins+b.wins, severe:a.severe+b.severe, net_sum:a.net_sum+b.net_sum
+    }));
+    const visible = summarize(groups.slice(1));
+    const rows = [...groups.slice(1),summarize(groups.slice(4))].map((g,i)=>{
+      const win = g.closed ? g.wins/g.closed : null;
+      const rate = win===null ? dash : '<span class="ratebar" aria-hidden="true"><i style="width:'+100*win+'%"></i></span>'+pct(win);
+      return [i===5?'高及以上':level(i+1),rate,fmt(g.wins)+' / '+fmt(g.closed),
+        g.closed ? pct(g.severe/g.closed) : dash,fmt(g.severe),g.closed ? signed(g.net_sum/g.closed) : dash,fmt(g.rows)];
+    });
+    const gaps = groups[0];
+    const note = '共 '+fmt(visible.rows+gaps.rows)+' 股次，计入 '+fmt(visible.closed)+' 笔已结算交易。'+
+      (gaps.rows?'证据不足的 '+fmt(gaps.rows)+' 股次中，已退出 '+fmt(gaps.closed)+' 笔，均未纳入分档。':'')+
+      '高及以上合并高风险和极高风险。';
+    return '<div class="rates">'+statTable(title,range+' · '+fmt(window.days)+' 日',
+      ['R3 等级','盈利率','盈利 / 退出','重亏率','重亏笔数','平均扣费收益','上榜股次'],rows,note)+'</div>';
+  }
+  function rates() {
+    const stats = data.rates;
+    if (!stats || stats.asof!==data.asof) return message('本次分档盈利率待核验。')+issues();
+    const end = date(stats.asof);
+    const prior = basis==='prior';
+    const group = stats[basis];
+    const buttons = [['current','按榜单等级'],['prior','仅用 2025 年训练']].map(([v,txt])=>
+      '<button type="button" data-basis="'+v+'" aria-pressed="'+(v===basis)+'">'+txt+'</button>').join('');
+    const intro = '<section class="panel rate-mode inset"><div class="bar"><h2>各风险等级的扣费盈利率</h2>'+
+      '<div class="orders" role="group" aria-label="选择回测模型">'+buttons+'</div></div><p class="notice">'+
+      (prior?'时间外对照使用 2025 年的 1,416 笔已成熟交易训练并固定分界，重新对 2026 年起的名单分档。仅供比较，原榜等级不变。':
+      '按每日名单的 R3 等级统计。2026-12-16 前为历史复算，包含训练样本。可切换至仅用 2025 年训练的模型，查看样本外表现。')+
+      '</p><p class="notice">盈利率按扣费后盈利笔数除以已核验退出笔数计算。重亏指扣费亏损达到 8%。未买入、待结算、缺标签和核验未通过均不计入分母。</p></section>';
+    const yearEnd = stats.asof > '20261231' ? '2026-12-31' : end;
+    const pair = '<div class="rate-grid">'+ratePanel('2026 年',date(stats.start)+' 至 '+yearEnd,group.year)+
+      ratePanel('正式名单',date(stats.official_start)+' 至 '+end,group.official)+'</div>';
+    const fwd = stats.forward;
+    const count = fwd.groups.slice(1).reduce((s,g)=>s+g.closed,0);
+    const live = prior ? '' : '<details class="panel inset"><summary>仅看上线后的前向冻结记录 · '+fmt(fwd.days)+' 日 · 已退出 '+fmt(count)+' 笔</summary>'+
+      (count?ratePanel('前向观察','2026-12-16 至 '+end,fwd):'<p class="notice">尚无已核验的退出记录，暂不计算盈利率。</p>')+'</details>';
+    return intro+pair+live+'<div class="panel inset notice">按 D 信号日划分区间。2026 年初至 8 月 14 日采用历史归档，8 月 17 日至 9 月 11 日为过渡回放，使用 10:00 模拟退出。9 月 14 日起按正式名单及封板延持规则核验。两个区间有重叠。R3 评估重亏风险，低风险仍可能亏损。</div>'+issues();
   }
   function testsTable(records,official) {
     const tests = [...records].sort((a,b)=>b.year-a.year || String(a.id).localeCompare(String(b.id)));
@@ -502,18 +571,19 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     const day = days[index];
     const review = mode==='review';
     const validating = mode==='validation';
-    const title = validating ? '模型验证' : (review?'事后核验':'D 日全榜')+' · '+date(day?.d);
+    const title = mode==='rates' ? '分档盈利率' : validating ? '模型验证' : (review?'事后核验':'D 日全榜')+' · '+date(day?.d);
     document.title = title+' · DC20 全榜风险观察';
     el('live').textContent = title;
     document.querySelectorAll('nav [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    el('choices').hidden = validating;
+    el('choices').hidden = validating || mode==='rates';
     el('prev').disabled = index<=0;
     el('next').disabled = index<0 || index>=days.length-1;
     el('latest').disabled = !days.length || index===days.length-1;
     picker.disabled = !days.length;
     picker.value = day?.d ?? '';
     el('return').href = day ? '../?d='+encodeURIComponent(day.d) : '../';
-    if (validating) root.innerHTML = validation();
+    if (mode==='rates') root.innerHTML = rates();
+    else if (validating) root.innerHTML = validation();
     else if (day) root.innerHTML = context(day,review)+board(day,review)+issues();
     else root.innerHTML = message(days.length?'所选 D 日暂无风险快照。请选择其他信号日或点击「最新」。':'尚无风险快照，可在模型验证中查看进度。')+issues();
     if (changeURL && location.protocol!=='file:') {
@@ -521,6 +591,8 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
       if (day) url.searchParams.set('d',day.d);
       if (mode==='day') url.searchParams.delete('view');
       else url.searchParams.set('view',mode);
+      if (mode==='rates' && basis==='prior') url.searchParams.set('basis','prior');
+      else url.searchParams.delete('basis');
       history.replaceState(null,'',url);
     }
   }
@@ -542,6 +614,10 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
       mode = action.mode;
       render();
       document.querySelector('nav [aria-pressed="true"]').focus({preventScroll:true});
+    } else if (action.basis) {
+      basis = action.basis;
+      render();
+      root.querySelector('[data-basis][aria-pressed="true"]').focus({preventScroll:true});
     } else if (action.sort) {
       sort = action.sort;
       render(false);

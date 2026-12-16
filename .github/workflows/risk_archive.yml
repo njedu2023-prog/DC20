@@ -19,7 +19,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-          sparse-checkout: risk
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /risk/
+            /data/market/trade_cal_sse.csv
+            /outputs/decision/three_rank_top10_????????.json
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.1.0
         with:
           python-version: "3.12.13"
@@ -39,3 +43,13 @@ jobs:
           path: state.json
           if-no-files-found: error
           retention-days: 90
+      - name: Check published risk grades against every original D list
+        run: |
+          set -euo pipefail
+          for path in index.html revision.json risk/observations.json risk/levels.json; do
+            curl --fail --silent --show-error --retry 3 --retry-all-errors \
+              --connect-timeout 10 --max-time 45 --max-filesize 104857600 \
+              --output "${path##*/}" \
+              "https://njedu2023-prog.github.io/DC20/$path?audit=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          done
+          python3 risk/check_levels.py
