@@ -5,7 +5,7 @@
   "actual_account_drawdown_claimed": false,
   "actual_capacity_verified": false,
   "actual_execution_claimed": false,
-  "as_of_date": "20261215",
+  "as_of_date": "20261216",
   "calendar_sha256": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748",
   "capital_nav_claimed": false,
   "coverage_complete": false,
@@ -15,8 +15,8 @@
   "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
   "evidence_kind": "VERIFIED_PREBUY_SELECTION_WITH_POSTHOC_PRICE_PROXY_OUTCOMES_NOT_BROKER_FILLS",
   "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
-  "expected_day_count": 61,
-  "expected_slot_count": 122,
+  "expected_day_count": 62,
+  "expected_slot_count": 124,
   "fees_subtracted_again": false,
   "groups": {
     "candidate_top1": {
@@ -1764,10 +1764,34 @@
           "status": "PENDING_T",
           "terminal_economic_source_sha256": null,
           "ts_code": "002364.SZ"
+        },
+        {
+          "actual_exit_date": null,
+          "actual_exit_time": null,
+          "candidate_rank": 1,
+          "candidate_score": -0.0023272124696098245,
+          "entry_price": null,
+          "entry_price_source": null,
+          "exec_date": "20261217",
+          "exit_date": "20261218",
+          "exit_price": null,
+          "formal_projection_sha256": "817867904cb314ce084b143d7fe0b8dfee0807bee0496671921cd0240d6a97a5",
+          "held_limit_up_sessions": null,
+          "label_available_date": null,
+          "ledger_as_of_date": null,
+          "promotion_rank": 5,
+          "proxy_fill": null,
+          "signal_date": "20261216",
+          "slot": 1,
+          "slot_net_return": null,
+          "snapshot_file_sha256": "856fe43354d77addc9a0546e56fb469395c91f79e728897fa8871c635c95ffe4",
+          "status": "PENDING_T_NOT_DUE",
+          "terminal_economic_source_sha256": null,
+          "ts_code": "003021.SZ"
         }
       ],
       "entire_window_settled": false,
-      "expected_selection_days": 61,
+      "expected_selection_days": 62,
       "filled_proxy_win_rate": 0.6222222222222222,
       "filled_settled_slots": 45,
       "known_no_fill_slots": 10,
@@ -1778,8 +1802,8 @@
       "missing_ledger_slots": 0,
       "missing_publication_slots": 4,
       "negative_filled_slots": 17,
-      "not_due_slots": 2,
-      "pending_slots": 2,
+      "not_due_slots": 3,
+      "pending_slots": 3,
       "positive_filled_slots": 28,
       "status_counts": {
         "MISSING_D_PUBLICATION": 4,
@@ -1787,13 +1811,14 @@
         "NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED": 9,
         "PENDING_T": 1,
         "PENDING_T1": 1,
+        "PENDING_T_NOT_DUE": 1,
         "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 45
       },
       "synthetic_cumulative_net_return": null,
       "synthetic_drawdown_interpretation": "SETTLED_SLOT_PRODUCT_ONLY_NOT_CAPITAL_ACCOUNT_DRAWDOWN",
       "synthetic_max_drawdown": null,
       "terminal_slots": 55,
-      "verified_selection_days": 57,
+      "verified_selection_days": 58,
       "zero_filled_slots": 0
     },
     "candidate_top2": {
@@ -3546,10 +3571,34 @@
           "status": "PENDING_T",
           "terminal_economic_source_sha256": null,
           "ts_code": "001212.SZ"
+        },
+        {
+          "actual_exit_date": null,
+          "actual_exit_time": null,
+          "candidate_rank": 2,
+          "candidate_score": -0.004422384686916805,
+          "entry_price": null,
+          "entry_price_source": null,
+          "exec_date": "20261217",
+          "exit_date": "20261218",
+          "exit_price": null,
+          "formal_projection_sha256": "817867904cb314ce084b143d7fe0b8dfee0807bee0496671921cd0240d6a97a5",
+          "held_limit_up_sessions": null,
+          "label_available_date": null,
+          "ledger_as_of_date": null,
+          "promotion_rank": 4,
+          "proxy_fill": null,
+          "signal_date": "20261216",
+          "slot": 2,
+          "slot_net_return": null,
+          "snapshot_file_sha256": "856fe43354d77addc9a0546e56fb469395c91f79e728897fa8871c635c95ffe4",
+          "status": "PENDING_T_NOT_DUE",
+          "terminal_economic_source_sha256": null,
+          "ts_code": "603926.SH"
         }
       ],
       "entire_window_settled": false,
-      "expected_selection_days": 61,
+      "expected_selection_days": 62,
       "filled_proxy_win_rate": 0.3958333333333333,
       "filled_settled_slots": 48,
       "known_no_fill_slots": 8,
@@ -3560,20 +3609,21 @@
       "missing_ledger_slots": 0,
       "missing_publication_slots": 4,
       "negative_filled_slots": 29,
-      "not_due_slots": 1,
-      "pending_slots": 1,
+      "not_due_slots": 2,
+      "pending_slots": 2,
       "positive_filled_slots": 19,
       "status_counts": {
         "MISSING_D_PUBLICATION": 4,
         "NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED": 8,
         "PENDING_T": 1,
+        "PENDING_T_NOT_DUE": 1,
         "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 48
       },
       "synthetic_cumulative_net_return": null,
       "synthetic_drawdown_interpretation": "SETTLED_SLOT_PRODUCT_ONLY_NOT_CAPITAL_ACCOUNT_DRAWDOWN",
       "synthetic_max_drawdown": null,
       "terminal_slots": 56,
-      "verified_selection_days": 57,
+      "verified_selection_days": 58,
       "zero_filled_slots": 0
     }
   },
@@ -4261,6 +4311,18 @@
       "signal_date": "20261215",
       "snapshot_file_sha256": "c6d80bb8ea5ddf7b07a763e7232692284caff7c01837ec5a2d1573213f793103",
       "source_collection_receipt_sha256": "093eb811ba1d80ff4991a7b2b27218b799dcfa8505aad94846766dfea062fde9"
+    },
+    {
+      "evidence_commit": "29c15c3949fb7282a41761ad795a5a0b7e25be2b",
+      "evidence_manifest_sha256": "af4e059e412318228235109f10b066ff1a180952777bcd8aa42b78e305e009d1",
+      "ledger_as_of_date": null,
+      "ledger_file_sha256": null,
+      "ledger_version_count": 0,
+      "observer_run_id": 49786623323,
+      "publication_observation_sha256": "954358fdb4f0e133f047b38a71fd33587b26b5f0d859984ef8593aa19463132b",
+      "signal_date": "20261216",
+      "snapshot_file_sha256": "856fe43354d77addc9a0546e56fb469395c91f79e728897fa8871c635c95ffe4",
+      "source_collection_receipt_sha256": null
     }
   ],
   "missing_or_pending_is_zero": false,
@@ -4275,7 +4337,7 @@
   "old_model_results_consumed": false,
   "profitability_improvement_proven": false,
   "publication_paused": false,
-  "published_day_count": 57,
+  "published_day_count": 58,
   "published_signal_dates": [
     "20260914",
     "20260915",
@@ -4333,7 +4395,8 @@
     "20261210",
     "20261211",
     "20261214",
-    "20261215"
+    "20261215",
+    "20261216"
   ],
   "research_registration_changed": false,
   "round_trip_cost_rate": 0.0045,
@@ -4401,12 +4464,13 @@
     "20261210",
     "20261211",
     "20261214",
-    "20261215"
+    "20261215",
+    "20261216"
   ],
   "status": "FULL_ENUMERATED_WITH_MISSING_D",
-  "summary_sha256": "88650a2e8dedaba962a87aecc216445a5e91ce39c06e6cfd901e72cf88d137f0",
+  "summary_sha256": "cd187a35d39e69fce0b87f01c8efef31881e44c108f40b0bee6413b8addfa3f8",
   "test_only": false,
   "universe_scope": "EVERY_PINNED_CALENDAR_D_FROM_ACTIVATION_THROUGH_ASOF",
-  "verified_native_inputs_sha256": "d591324f5003c89509cdbdc62531b1a2ebd24f3e48e88d89fe7cd3f27ddfb2b4",
+  "verified_native_inputs_sha256": "012c2c6a50056c1daa4a2ab115daeae9302bd39e674445c5b386dee506f56832",
   "win_rate_denominator": "FILLED_SETTLED_SLOTS_ONLY_ZERO_NOT_WIN"
 }
