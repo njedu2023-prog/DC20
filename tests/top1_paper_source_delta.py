@@ -204,7 +204,17 @@ RANK_BUDGET = (
 )
 
 
+STUDY_REHEARSAL = (
+    'models/decision_source_surface_review_20261217_study_rehearsal.json',
+    'ed6b23b9d124ecce8ad392930feb52ce94eb4a88d706b11e2f949c79778b5e70',
+    '570c0df51c3703a571d1c4633cf6ba976443bca7',
+    '28fa577ba8d1998943b81b28d37ce5b850fc299c',
+)
+
+
 def before_rank_budget(path, raw):
+    if path in _paths(STUDY_REHEARSAL):
+        raw = _restore(path, raw, _read(STUDY_REHEARSAL), STUDY_REHEARSAL)
     if path not in _paths(RANK_BUDGET):
         return raw
     return _restore(path, raw, _read(RANK_BUDGET), RANK_BUDGET)

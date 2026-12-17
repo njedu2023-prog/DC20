@@ -127,11 +127,24 @@ def verify(files, previous=None):
             check(row.get(k)==projected[key].get(k),f'public row mismatch {key} {k}')
         if row.get('exit_date'):
             check(date8(row['exit_date'])==projected[key]['exit_date'],'exit mismatch')
-    for d in data['days'][62:]:
-        seal=archive[f"signals/{d['d']}.json"]
-        check(seal['digest']==digest(dump(seal['snapshot'])) and seal['snapshot']['day']==d, 'unverified frozen D')
-        for kind in ('signals','market'):
-            check(f"{kind}/{d['d']}.json" in archive,'missing daily seal')
+    # A successful run must prove both the market receipt and each frozen name.
+    for day in data['days'][62:]:
+        d=date8(day['d'])
+        seal=archive[f'signals/{d}.json']
+        snap=seal['snapshot']
+        check(seal['digest']==digest(dump(snap)) and snap['day']==day, 'unverified frozen D')
+        market=archive[f'market/{d}.json']
+        check(market['source_repository']==MARKET and market['trade_date']==d
+              and market['source_repo']['resolved_commit']==sha(market['source_commit']),'wrong market identity')
+        check(market['receipt_sha256']==digest(dump({k:v for k,v in market.items() if k!='receipt_sha256'})),
+              'bad market receipt')
+        source=f'DC20/full_pool_lab/incoming/{d[:4]}/{d}/_sync_meta.json'
+        check(snap['inputs'].get(source)==digest(dump(market)), 'signal not bound to market receipt')
+        frozen=index(snap)
+        check(len(frozen)==len(snap['rows']) and set(frozen)=={k for k in rows if k[0]==d},'signal roster changed')
+        for key,r in frozen.items():
+            for k in static+['anchor','t','scheduled_exit']:
+                check(r.get(k)==rows[key].get(k),f'published signal drift {key} {k}')
     if previous:
         old=json.loads(unpack(previous['state.json.gz']))
         prev=old['latest.json']
@@ -204,8 +217,8 @@ def publish(out):
     check((parent or 'NEW')==expected,'concurrent data change')
     files={k:(out/k).read_bytes() for k in FILES}
     previous=remote(parent) if parent else None
-    if previous: verify(previous)
-    _,audit=verify(files,previous)
+    prior=verify(previous)[0] if previous else None
+    next_state,audit=verify(files,previous)
     if previous==files:
         print('Verified unchanged',parent,audit)
     else:
@@ -225,6 +238,12 @@ def publish(out):
         check(head()==commit and remote(commit)==files,'published ref verification failed')
         print('Published',commit,audit)
     check(not audit['gaps'],'new signals preserved, missing minute evidence requires retry')
+    # Keep unresolved legacy exceptions separate from newly missing evidence.
+    if prior:
+        known={(str(r['d']),r['code']) for r in prior['latest.json']['rows'] if r['state']=='UNKNOWN'}
+        issues=[(str(r['d']),r['code'],r['reason']) for r in next_state['latest.json']['rows']
+                if r['state']=='UNKNOWN' and (str(r['d'])>BASE or (str(r['d']),r['code']) not in known)]
+        check(not issues, 'new signals preserved, verify unresolved outcomes '+str(issues[:12]))
 
 if __name__=='__main__':
     mode,work,folder=sys.argv[1:]

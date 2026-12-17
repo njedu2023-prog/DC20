@@ -102,6 +102,16 @@ def stage_business_inputs(root, source_root, expected_day, expected_source_head=
     # Read counterpart bytes only after all data trees and their ancestors have
     # been checked; do not follow a symlink hidden in the opposite checkout.
     for path, counterpart, relative in code_pairs:
+        # This exact non-executable study was archived after the historical D.
+        # It exists only in the disposable checkout and is removed with outputs
+        # below. Never accept a script supplied or replaced by the fixture.
+        if (expected_day == '20261110'
+                and source_head == '65d4e0c1d80c177645eff1d1bbd53fee71cffda9'
+                and relative.as_posix() == 'outputs/decision/studies/r5-ridge-20261217/reproduce.py'
+                and path == root / relative and not counterpart.exists()
+                and not path.stat().st_mode & 0o111
+                and digest(path) == 'c9a9eac29154053f420aaab95c39ab0dbd414834090d9720bcb416c12c6f88e0'):
+            continue
         if (not counterpart.is_file() or path.read_bytes() != counterpart.read_bytes()
                 or path.stat().st_mode & 0o111 != counterpart.stat().st_mode & 0o111):
             raise ValueError('Fixture must not replace code: '+str(relative))
