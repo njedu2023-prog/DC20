@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261218",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.040160642570282,
+      "five_year_board_stage_delta": -0.016898939494454368,
+      "five_year_pre_streak_1d_return": -0.020932445290199886,
+      "five_year_recent_20d_rate": 0.5582184788671801,
+      "five_year_recent_60d_rate": 0.4514978943627888,
+      "five_year_stock_prior_rate": 0.2857142857142857,
+      "five_year_streak_runup": 0.3313896987366376,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 1,
+      "ret_10d": 0.35509396636993085,
+      "ret_2d": 0.2102473498233215,
+      "ret_5d": 0.28277153558052426,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.16666666666666666,
+      "volatility_20d": 0.05149233774643603,
+      "volatility_5d": 0.058090714938156825,
+      "volume_ratio": 1.3581588165131084
+    },
+    "frozen_at": "2026-12-17T11:33:14.935532+00:00",
+    "industry": "半导体",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "电科芯片",
+    "profit_eligible": true,
+    "profit_rank": 5,
+    "promotion_rank": 1,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261221",
+    "score": -0.010573046140305525,
+    "signal_date": "20261217",
+    "ts_code": "600877.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261217.json",
+      "sha256": "d67822e36764c31c6daed839d6b73f4a8542dcf5065314f1ca5f4106f7f1fa7b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261217.json",
+      "sha256": "8b26b843dc58ba0726ff3ba0422d741955e1ac0c6fe2e4c7b0b55c556d65e438"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261217.json",
+      "sha256": "f31ce5d2ed086f6f89240cb7ad569bb619d18113735f2fad48b5f36522fb5d3c"
+    }
+  ]
+}

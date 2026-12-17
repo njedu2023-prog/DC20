@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261218",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.029498525073741,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.05841924398625431,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.2857142857142857,
+      "five_year_streak_runup": 0.21103896103896091,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.24540901502504164,
+      "ret_2d": 0.21103896103896091,
+      "ret_5d": 0.3019197207678883,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.8333333333333334,
+      "volatility_20d": 0.044168324590669494,
+      "volatility_5d": 0.04164126127631731,
+      "volume_ratio": 0.28939746570903624
+    },
+    "frozen_at": "2026-12-17T11:33:14.935532+00:00",
+    "industry": "乘用车",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "千里科技",
+    "profit_eligible": true,
+    "profit_rank": 2,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261221",
+    "score": -0.005058738441374276,
+    "signal_date": "20261217",
+    "ts_code": "601777.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261217.json",
+      "sha256": "d67822e36764c31c6daed839d6b73f4a8542dcf5065314f1ca5f4106f7f1fa7b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261217.json",
+      "sha256": "8b26b843dc58ba0726ff3ba0422d741955e1ac0c6fe2e4c7b0b55c556d65e438"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261217.json",
+      "sha256": "f31ce5d2ed086f6f89240cb7ad569bb619d18113735f2fad48b5f36522fb5d3c"
+    }
+  ]
+}

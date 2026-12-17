@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261218",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.008271298593876,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.0344503012048194,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.4444444444444444,
+      "five_year_streak_runup": 0.21019108280254772,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 6,
+      "ret_10d": 0.2585162755488266,
+      "ret_2d": 0.21019108280254772,
+      "ret_5d": 0.27029608404966576,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.8333333333333334,
+      "volatility_20d": 0.05822104686373455,
+      "volatility_5d": 0.04231679107915251,
+      "volume_ratio": 2.4786782163088126
+    },
+    "frozen_at": "2026-12-17T11:33:14.935532+00:00",
+    "industry": "电机Ⅱ",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "鸣志电器",
+    "profit_eligible": true,
+    "profit_rank": 1,
+    "promotion_rank": 6,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261221",
+    "score": -0.0001912360044075672,
+    "signal_date": "20261217",
+    "ts_code": "603728.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261217.json",
+      "sha256": "d67822e36764c31c6daed839d6b73f4a8542dcf5065314f1ca5f4106f7f1fa7b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261217.json",
+      "sha256": "8b26b843dc58ba0726ff3ba0422d741955e1ac0c6fe2e4c7b0b55c556d65e438"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261217.json",
+      "sha256": "f31ce5d2ed086f6f89240cb7ad569bb619d18113735f2fad48b5f36522fb5d3c"
+    }
+  ]
+}
