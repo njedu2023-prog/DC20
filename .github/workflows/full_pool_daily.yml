@@ -1,0 +1,101 @@
+name: DC20 · 全池独立运行
+on:
+  schedule:
+    - cron: '10 13 * * 1-5' # 21:10 Asia/Shanghai
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/full_pool_daily.yml'
+      - 'full-pool/**'
+
+permissions:
+  contents: read
+concurrency:
+  group: dc20-full-pool-data
+  cancel-in-progress: false
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  forecast:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: full-pool
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+      - name: Verify and unpack independent runtime
+        run: |
+          set -euo pipefail
+          cat full-pool/runtime/part-?? > runtime.tgz
+          sha256sum -c full-pool/runtime.sha256
+          mkdir work
+          tar -xzf runtime.tgz --no-same-owner -C work
+          cmp work/requirements.txt full-pool/requirements.txt
+          cp full-pool/calendar_extension.py work/
+          python -m pip install --only-binary=:all: -r work/requirements.txt
+      - name: Verify three sealed forecasts
+        run: python -B work/run.py --test-replay
+      - name: Restore only the full-pool account
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B full-pool/channel.py restore work delivery
+      - name: Launch or verify the last committed snapshot
+        if: github.event_name == 'push'
+        run: python -B work/run.py --render
+      - name: Pin market, freeze D and settle earlier signals
+        if: github.event_name != 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+          FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 }}
+          FULL_POOL_CALENDAR_PATH: ${{ vars.FULL_POOL_CALENDAR_PATH }}
+        run: |
+          set -euo pipefail
+          python -B work/calendar_extension.py --commit "$(cat delivery/source)" --fetch-minutes
+      - name: Validate every rank, date and cash record
+        run: python -B full-pool/channel.py stage work delivery
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: full-pool-data-${{ github.run_id }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+          path: |
+            delivery/parent
+            delivery/state.json.gz
+            delivery/latest.json
+            delivery/audit.json
+  publish:
+    needs: forecast
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /full-pool/channel.py
+            /full-pool/bundle.py
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: full-pool-data-${{ github.run_id }}
+          path: delivery
+      - name: Check lineage, publish data only and read back
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B full-pool/channel.py publish work delivery

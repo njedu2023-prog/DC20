@@ -135,6 +135,41 @@ def _write(site, relative, raw):
     target.write_bytes(raw)
 
 
+def _mount_full_pool(root, site):
+    """Copy only a checked static entry. No research imports, builds or network I/O."""
+    from tempfile import TemporaryDirectory
+
+    source = root / "full-pool"
+    target = site / "full-pool"
+    if source.is_symlink() or not source.is_dir() or target.is_symlink():
+        return
+
+    def read(name, limit):
+        path = source / name
+        if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= limit:
+            raise ValueError("invalid full-pool entry")
+        with path.open("rb") as stream:
+            return stream.read(limit + 1)
+
+    for name in ("index", "rescue"):
+        try:
+            raw = read(name + ".html", 1024 * 1024)
+            expected = read(name + ".sha256", 66)
+            digest = hashlib.sha256(raw).hexdigest().encode("ascii")
+            if len(raw) > 1024 * 1024 or expected not in (digest, digest + b"\n", digest + b"\r\n"):
+                continue
+        except (OSError, ValueError):
+            continue
+        target.mkdir(exist_ok=True)
+        # Stage outside the published tree. A failed write cannot expose partial bytes.
+        with TemporaryDirectory(dir=site.parent) as tmp:
+            ready = Path(tmp) / "index.html"
+            ready.write_bytes(raw)
+            ready.replace(target / "index.html")
+        return
+    print("::warning::Full-pool entry unavailable, publishing formal DC20 independently.")
+
+
 def materialize_delivery(repo_root, site_root):
     """Compose the verified Ridge archive and the independent live RC25 component."""
     result = _materialize_ridge_delivery(repo_root, site_root)
@@ -145,6 +180,11 @@ def materialize_delivery(repo_root, site_root):
     if root != Path(__file__).resolve().parents[1] and not (root / "decision.html").exists():
         return result
     result["rc25_release"] = stage(root, site, safe_read, _write, projection.encoded)
+    # The optional static mount must never gate the formal receipt or its publication.
+    try:
+        _mount_full_pool(root, site)
+    except Exception:
+        print("::warning::Full-pool mount failed, publishing formal DC20 independently.")
     return result
 
 
