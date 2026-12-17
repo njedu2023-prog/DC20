@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from top10decision.decision import candidate_profit_publication as projection
@@ -166,6 +167,7 @@ def _mount_full_pool(root, site):
             ready = Path(tmp) / "index.html"
             ready.write_bytes(raw)
             ready.replace(target / "index.html")
+        print(f"Mounted full-pool/{name}.html (SHA-256 {digest.decode('ascii')})", file=sys.stderr)
         return
     print("::warning::Full-pool entry unavailable, publishing formal DC20 independently.")
 

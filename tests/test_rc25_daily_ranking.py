@@ -26,7 +26,7 @@ def test_verified_profit_order_badges_and_clicks():
     const code = ['candidateUnifiedProfitView','unifiedProfitView','renderThreeRankWatchlist',
       'escapeHtml','finiteNumber','verifiedPathDisplay','beijingDateTimeText','pathClass',
       'truthClass','pct','number','valueTone','signedPct','continuationLabel','threeRankTruthStatusLabel',
-      'dateText'].map(name => extractFunction(html, name)).join('\n');
+      'dateText','canonicalYmd','threeRankTruthClock'].map(name => extractFunction(html, name)).join('\n');
     const fields = ['promotion_rank','mixed_profit_rank'];
     const controls = fields.map(field => ({
       dataset:{threeRankSort:field, rankField:field}, classList:{toggle(){}},
@@ -38,9 +38,10 @@ def test_verified_profit_order_badges_and_clicks():
     }};
     const config = {}, lock = 'c'.repeat(64);
     const state = {index:0, candidateProfitActivation:{config,revision:{rc25_release:{lock_sha256:lock}}}};
+    let verified = null;
     const render = new Function('state','els','candidateProfitApplies','candidatePublicOriginalRows',
       'INDEPENDENCE_CUTOVER_SIGNAL_DATE','threeRankRowTruth', code+'\nreturn renderThreeRankWatchlist;')(
-        state, els, ()=>true, (_,c)=>c.rows, '20260821', ()=>null);
+        state, els, ()=>true, (_,c)=>c.rows, '20260821', ()=>verified);
     function check(order, sort, badges) {
       const rows = [...body.innerHTML.matchAll(/<tr data-code="([^"]+)"[^>]*data-profit-rank="(\d*)"[\s\S]*?<\/tr>/g)];
       assert.deepEqual(rows.map(r=>r[1]),order);
@@ -90,6 +91,52 @@ def test_verified_profit_order_badges_and_clicks():
       check(profit,1,badges);
       controls[0].click(); // The next D or replacement bundle should still open in profit order.
       assert.equal(JSON.stringify({contract,projection}),before);
+    }
+    const c = {signal_date:'20261216',exec_date:'20261217',exit_date:'20261218',
+      models:{promotion:{status:'READY'}},rows:[{ts_code:'stock1',promotion_rank:1}]};
+    state.currentExecutableProfitResearch = null;
+    function cell(status,net,label) {
+      verified = {validation_status:status,actual_net_return:net,validation_status_label:label};
+      render({},c);
+      const raw = body.innerHTML.match(/<td data-field="net-return">([\s\S]*?)<\/td>/)[1];
+      return raw.replace(/<[^>]*>/g,'').trim();
+    }
+    for (const [net,text] of [[.056,'+5.60%'],[-.1148,'-11.48%'],[0,'0.00%']]) {
+      assert.equal(cell('FINAL_VERIFIED_PROXY',net,'退出 2026-12-21'),text);
+    }
+    assert.equal(cell('FINAL_NO_FILL_PROXY',null,'未买入'),'未买入');
+    assert.equal(cell('PENDING_EXIT_PROXY',null,'封板延持'),'封板延持');
+    assert.equal(cell('OBSERVATION_INVALID',null,'校验失败'),'校验失败');
+    for (const [when,text] of [['17T14:59','等待 T 2026-12-17'],['17T15:00','等待 T+1 2026-12-18'],
+                               ['18T15:00','到期数据待更新']]) {
+      Date.now=()=>Date.parse('2026-12-'+when+':00+08:00');
+      assert.equal(cell('PENDING_T1',null,'待验证'),text);
+    }
+    """
+    subprocess.run(["node", "-e", js], cwd=ROOT, check=True, input=html, text=True)
+
+
+def test_dated_list_keeps_all_daily_menu_links():
+    html = pages.render((ROOT / "decision.html").read_text(),
+                        {"enabled": True, "lock_sha256": "c"*64, "monitor": None})
+    js = r"""
+    const assert = require('node:assert/strict');
+    const {extractFunction} = require('./scripts/build_profit_paper_account.cjs');
+    const html = require('node:fs').readFileSync(0,'utf8');
+    const links = [...html.matchAll(/<a href="([^"]+)"[^>]* data-current-only>/g)].map(m=>({href:m[1]}));
+    assert.deepEqual(links.map(x=>x.href),['#rc25Monitor','#compactStatistics','?view=paper-account']);
+    const state = {index:0};
+    const els = {shadowWorkspace:{},reviewWorkspace:{}};
+    const document = {querySelectorAll:()=>links};
+    const stop = new Error('after navigation');
+    const render = new Function('state','els','document','validatedThreeRankContract',
+      extractFunction(html,'renderStatus')+';return renderStatus;')(state,els,document,()=>{throw stop});
+    for(const day of [null,'20261216','20260914']) {
+      state.dailyRequestedDate=day;
+      assert.throws(()=>render({}),e=>e===stop);
+      assert(links.every(a=>!a.hidden));
+      assert.equal(els.shadowWorkspace.hidden,!!day);
+      assert.equal(els.reviewWorkspace.hidden,!!day);
     }
     """
     subprocess.run(["node", "-e", js], cwd=ROOT, check=True, input=html, text=True)

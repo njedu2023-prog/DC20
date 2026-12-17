@@ -2,6 +2,38 @@
 from .policy import require
 
 
+def _daily_display(html: str) -> str:
+    """Only project the daily table. Keep the verified status and exit date for detail views."""
+    original = '''<td><strong class="${valueTone(row.actual_net_return)}">${signedPct(row.actual_net_return)}</strong><small class="row-meta"><span class="truth-badge ${truthClass(row.validation_status)}">${escapeHtml(row.validation_status_label || "待验证")}</span></small></td>'''
+    helper = '''      const netCell = row => {
+        const net = finiteNumber(row.actual_net_return);
+        const status = row.validation_status;
+        const cls = truthClass(status);
+        if (cls === "final" && net !== null) {
+          return `<strong class="${valueTone(net)}">${net > 0 ? "+" : ""}${pct(net)}</strong>`;
+        }
+        let label = cls === "final" ? "收益待核验" : row.validation_status_label;
+        if (["PENDING_T", "PENDING_T_CLOSE", "PENDING_T1", "PENDING_T1_CLOSE"].includes(status)) {
+          const clock = threeRankTruthClock(contract);
+          label = clock.t_status !== "MATURE" ? `等待 T ${dateText(contract.exec_date)}`
+            : clock.t1_status !== "MATURE" ? `等待 T+1 ${dateText(contract.exit_date)}`
+            : "到期数据待更新";
+        }
+        return `<span class="truth-badge ${cls}">${escapeHtml(label || "待验证")}</span>`;
+      };
+'''
+    anchor = '      const profitView = unifiedProfitView(contract);'
+    # A dated list still has the RC25 and promotion summaries and the account link.
+    for old, new in (
+        ('link.hidden = !currentPage;', 'link.hidden = !currentPage && !state.dailyRequestedDate;'),
+        (anchor, helper + anchor),
+        (original, '<td data-field="net-return">${netCell(row)}</td>'),
+    ):
+        require(html.count(old) == 1, "TEMPLATE_DAILY_DISPLAY_" + old[:32])
+        html = html.replace(old, new, 1)
+    return html
+
+
 def daily_ranking(html: str) -> str:
     # The promotion list can render before the same-day profit file arrives.
     # Remember clicks, never that temporary fallback or another automatic sort.
@@ -32,4 +64,4 @@ def daily_ranking(html: str) -> str:
     ):
         require(html.count(original) == 1, "TEMPLATE_DAILY_RANKING_" + original)
         html = html.replace(original, updated, 1)
-    return html
+    return _daily_display(html)

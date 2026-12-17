@@ -12,10 +12,30 @@ def packet(html):
     return json.dumps(dict(version=1, asof=data['asof'], sha256=hashlib.sha256(body).hexdigest(),
                     payload=base64.b64encode(gzip.compress(body, compresslevel=9, mtime=0)).decode()),separators=(',',':'))
 
+def daily_display(script):
+    """Change the list cell only. Keep exit dates in evidence, comparisons and CSV."""
+    original = '''<strong>${value(r.net_return)}</strong><small class="row-meta"><span class="truth-badge ${cls}">${esc(outcome(r))}</span></small>'''
+    anchor = 'function stock(r) {'
+    helper = '''function netCell(r, cls) {
+ if (r.state==='SETTLED' && Number.isFinite(r.net_return)) return `<strong>${value(r.net_return)}</strong>`;
+ let label = r.state==='SETTLED' ? '收益待核验' : outcome(r);
+ if (r.state==='PENDING' && (r.reason==='PENDING_T' || r.reason==='PENDING_T1')) {
+  const due = r.reason==='PENDING_T' ? r.t : r.scheduled_exit;
+  if (due<=asof || Date.now()>=Date.parse(fmt(due)+'T15:00:00+08:00')) label='到期数据待更新';
+ }
+ return `<span class="truth-badge ${cls}">${esc(label)}</span>`;
+}
+'''
+    if script.count(original) != 1 or script.count(anchor) != 1:
+        raise ValueError('unexpected full-pool daily table template')
+    return script.replace(anchor, helper + anchor, 1).replace(original, '${netCell(r, cls)}', 1)
+
+
 def build(html):
     payload=packet(html)
     start,end=html.split(MARKER,1)
     end=end.split('</script>',1)[1]
+    end=daily_display(end)
     start=start.replace("connect-src 'none'", "connect-src https://raw.githubusercontent.com/njedu2023-prog/DC20/ https://api.github.com/repos/njedu2023-prog/DC20/")
     start=start.replace('<main id="mainContent"', '<div id="streamStatus" hidden role="alert" style="background:#fff4dc;color:#784407;padding:8px 16px"></div><main id="mainContent"')
     j=end.index("(() => {\n'use strict';\nconst $ = id")

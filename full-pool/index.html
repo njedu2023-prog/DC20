@@ -1912,6 +1912,15 @@ const reason = r => ({
 })[r.reason]||r.reason||({PENDING:'待结算',NO_FILL:'未确认成交'})[r.state]||'待核验';
 const outcome = r => r.state==='SETTLED' ? (r.exit_date>r.scheduled_exit?'延持退出 ':'已退出 ')+fmt(r.exit_date) :
   (r.state==='NO_FILL'?'未买入 · ':'')+reason(r);
+function netCell(r, cls) {
+ if (r.state==='SETTLED' && Number.isFinite(r.net_return)) return `<strong>${value(r.net_return)}</strong>`;
+ let label = r.state==='SETTLED' ? '收益待核验' : outcome(r);
+ if (r.state==='PENDING' && (r.reason==='PENDING_T' || r.reason==='PENDING_T1')) {
+  const due = r.reason==='PENDING_T' ? r.t : r.scheduled_exit;
+  if (due<=asof || Date.now()>=Date.parse(fmt(due)+'T15:00:00+08:00')) label='到期数据待更新';
+ }
+ return `<span class="truth-badge ${cls}">${esc(label)}</span>`;
+}
 function stock(r) {
  const pm=r.promotion_rank,pr=r.rank;
  const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+([1,2,10].includes(pr)?mark('盈'+pr,'profit'):'');
@@ -1931,7 +1940,7 @@ function stock(r) {
  <td title="${esc(scoreNote)}">${Number.isFinite(r.score)?r.score.toFixed(5):'—'}</td>
  <td data-field="t-promotion" class="${r.promoted?'fp-up':''}">${r.promoted==null?wait:r.promoted?'晋级成功':'未晋级'}</td>
  <td data-field="t-close-change">${r.close_return==null?(r.t>asof?'待更新':'待核验'):value(r.close_return)}</td>
- <td title="竞价买入模拟，封板可延持，按实际模拟退出日计算"><strong>${value(r.net_return)}</strong><small class="row-meta"><span class="truth-badge ${cls}">${esc(outcome(r))}</span></small></td></tr>`;
+ <td title="竞价买入模拟，封板可延持，按实际模拟退出日计算">${netCell(r, cls)}</td></tr>`;
 }
 function download(){
  const fields=['d','code','name','risk','risk_note','industry','stage','path_label','strong','weak','promotion_rank','promotion_prob','rank','score','unrated','base_rank','t','scheduled_exit','promoted','close_return','state','exit_date','net_return','net_fen','capacity','mode'];
