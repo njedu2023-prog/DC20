@@ -39,23 +39,92 @@ function fixture(){
  run(script);run('data=dataset;rankBudget=bindRankBudget(data,sha,budget)');
  const get=document.getElementById;
  const rows=()=>[...get('ranks').innerHTML.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
-  .map(m=>[...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(cell=>cell[1].replace(/<[^>]*>/g,'')));
- return {source,ctx,run,get,rows,render:()=>run('rankRisk=bindRankRisk(data,sha,source);renderRanks(choose().flatMap(d=>d.records))')};
+  .map(m=>[...m[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(cell=>cell[1].replace(/<[^>]*>/g,'')));
+ function select(rank,...levels){
+  const selected=run('rankRiskSelections['+rank+']');
+  selected.clear();
+  for(const level of levels)selected.add(level);
+ }
+ return {source,ctx,run,get,rows,select,render:()=>run('rankRisk=bindRankRisk(data,sha,source);renderRanks(choose().flatMap(d=>d.records))')};
 }
+test('Each seat has four independent checkboxes with fixed, restorable defaults',()=>{
+ const p=fixture();
+ function checkDefaults(){
+  p.render();
+  const rows=[...p.get('ranks').innerHTML.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)];
+  assert.equal(rows.length,20);
+  for(const [i,n] of [4,1,1,1,3,1,2,1,1,4].entries()){
+   assert.doesNotMatch(rows[2*i][1],/<input/);
+   const inputs=rows[2*i+1][1].match(/<input\b[^>]*>/g)||[];
+   assert.equal(inputs.length,4);
+   for(const [j,input] of inputs.entries()){
+    assert.match(input,/type="checkbox"/);
+    assert.ok(input.includes('data-rank="'+(i+1)+'"'));
+    assert.ok(input.includes('value="'+(j+1)+'"'));
+    assert.equal(/\schecked\b/.test(input),j<n);
+    assert.doesNotMatch(input,/\sdisabled\b/);
+   }
+  }
+ }
+ checkDefaults();
+ for(let rank=1;rank<=10;rank++)p.select(rank,2,4);
+ p.run('resetRankRisk()');
+ checkDefaults();
+});
+test('Non-adjacent grades form a union within one seat, clearing selects no records',()=>{
+ const p=fixture();
+ p.source.days['20261217'].rows['600001.SH'][0]=2;
+ p.source.days['20261218'].rows['600001.SH'][0]=3;
+ p.render();const before=p.rows();
+ p.select(1,1,3);p.render();
+ assert.deepEqual(p.rows()[1].slice(1),['2','2','100.00%','+6.50%','+6.50%','+12,922.00','+3.00%','+10.00%']);
+ assert.deepEqual(p.rows().slice(2),before.slice(2));
+ p.select(1,2);p.render();
+ assert.deepEqual(p.rows()[1].slice(1),['1','1','0.00%','-8.00%','-8.00%','-7,878.00','-8.00%','-8.00%']);
+ p.select(1);p.render();
+ assert.deepEqual(p.rows()[1].slice(1),['0','0','—','—','—','—','—','—']);
+ assert.deepEqual(p.rows()[0],before[0]);
+ assert.deepEqual(p.rows().slice(2),before.slice(2));
+});
+test('Four checked grades still exclude extreme risk, unlike the original seat',()=>{
+ const p=fixture();
+ p.source.days['20261218'].rows['600001.SH'][0]=5;
+ p.render();
+ assert.deepEqual(p.rows()[0].slice(1,3),['3','3']);
+ assert.equal(p.rows()[0][6],'+5,044.00');
+ assert.deepEqual(p.rows()[1].slice(1),['2','2','50.00%','+1.00%','+1.00%','+2,045.00','-8.00%','+10.00%']);
+});
+test('Checkbox changes update only the metrics of the active row in the current date range',()=>{
+ const p=fixture();p.render();
+ function toggleHigh(checked){
+  const ranks=p.get('ranks'), initial=ranks.innerHTML;
+  const cells=Array.from({length:9},()=>({innerHTML:''}));
+  ranks.onchange({target:{type:'checkbox',dataset:{rank:'1'},value:'4',checked,closest:()=>({cells})}});
+  assert.equal(ranks.innerHTML,initial);
+  assert.equal(cells[0].innerHTML,'');
+  return cells.slice(1).map(c=>String(c.innerHTML).replace(/<[^>]*>/g,''));
+ }
+ assert.deepEqual(toggleHigh(false),['2','2','100.00%','+6.50%','+6.50%','+12,922.00','+3.00%','+10.00%']);
+ p.get('from').value='2026-12-17';p.render();
+ assert.equal(p.rows()[1][6],'+2,999.00');
+ assert.deepEqual(toggleHigh(true),['2','2','50.00%','-2.50%','-2.50%','-4,879.00','-8.00%','+3.00%']);
+ p.render();
+ assert.equal(p.rows()[1][6],'-4,879.00');
+});
 test('Ridge pairs keep the same seat and simulation ledger, filters and exclusions',()=>{
- const p=fixture();p.render();const r=p.rows();
+ const p=fixture();p.select(1,1);p.render();const r=p.rows();
  assert.equal(r.length,20);
- assert.deepEqual(r[1],['盈1【低风险】','2','2','100.00%','+6.50%','+6.50%','+12,922.00','+3.00%','+10.00%']);
+ assert.deepEqual(r[1].slice(1),['2','2','100.00%','+6.50%','+6.50%','+12,922.00','+3.00%','+10.00%']);
  assert.equal(r[0][6],'+5,044.00');assert.equal(r[3][6],'+2,045.00已计 2/3 笔');
  assert.equal((p.get('rankBudgetStatus').textContent.match(/价格不连续/g)||[]).length,1);
- assert.deepEqual(r[19].slice(0,5),['盈10【低风险】','3','0','—','—']);
+ assert.deepEqual(r[19].slice(1,5),['3','0','—','—']);
  p.get('from').value='2026-12-17';p.render();
  assert.equal(p.rows()[1][6],'+2,999.00');
 });
 test('Promotion, income, bundle, snapshot and model mixups cannot create low risk',()=>{
  for(const change of [d=>d.rows['600001.SH'][1]=7,d=>d.rows['600001.SH'][4]=4,d=>d.board_sha='5'.repeat(64),
   d=>d.kind='forward',d=>d.rows['600001.SH'][0]=null,d=>delete d.rows['600001.SH'],d=>d.bundle='']){
-  const p=fixture();change(p.source.days['20261216']);p.render();
+  const p=fixture();p.select(1,1);change(p.source.days['20261216']);p.render();
   assert.equal(p.rows()[0][6],'+5,044.00');assert.equal(p.rows()[1][6],'+2,999.00');assert.match(p.get('rankRiskStatus').textContent,/不完整/);
  }
  for(const edit of [{variant:'fit_wide'},{model:'x'.repeat(64)},{research_sha256:'d'.repeat(64)},{asof:'20261216'}]){
@@ -64,6 +133,7 @@ test('Promotion, income, bundle, snapshot and model mixups cannot create low ris
 });
 test('A corrupted levels document is rejected independently of Ridge data',async()=>{
  const p=fixture(),buf=Buffer.from(JSON.stringify(p.source));
+ p.select(1,1);
  const hash=createHash('sha256').update(buf).digest('hex');
  let payload=buf;
  p.ctx.fetch=async url=>url.startsWith('../../../risk/levels.sha256')?{ok:true,text:async()=>hash}:
@@ -73,6 +143,7 @@ test('A corrupted levels document is rejected independently of Ridge data',async
  payload=Buffer.concat([buf,Buffer.from(' ')]);
  await p.run('loadRankRisk({sha256:sha})');const rows=p.rows();
  assert.equal(rows[0][6],'+5,044.00');assert.equal(rows[1][1],'—');assert.match(p.get('rankRiskStatus').textContent,/未通过/);
+ assert.equal((p.get('ranks').innerHTML.match(/<input\b[^>]*\sdisabled\b/g)||[]).length,40);
 });
 test('Evidence and details include unranked names, while Ridge totals exclude them',()=>{
  const p=fixture(),d='20261218',day=p.ctx.dataset.days.at(-1),code='002666.SZ';

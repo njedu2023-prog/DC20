@@ -33,11 +33,22 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 #ranking th:first-child{left:0;z-index:3}
 #ranks td:first-child{position:sticky;left:0;background:inherit}
 #ranks tr:nth-child(odd):nth-child(n+5):not(:hover){background:white}
-#ranks tr.r5-low{background:#f7fbf9}
-#ranks tr.r5-low:hover{background:#eaf5ef}
-#ranks tr.r5-low td{border-bottom-color:#ccdfd6}
-.r5-tag{display:inline-block;white-space:nowrap;margin-left:5px;padding:0 4px;border-radius:4px;font-size:11px;font-weight:650;color:#146449;background:#dcf1e6}
-#rankRiskStatus{font-size:12px;margin:6px 0 9px}
+#ranks tr.r5-filter{background:#f7fbf9}
+#ranks tr.r5-filter:hover{background:#eaf5ef}
+#ranks tr.r5-filter td{border-bottom-color:#ccdfd6;padding-block:5px}
+.r5-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 9px}
+.r5-tools button{flex:none;padding:4px 9px;color:var(--green);font-size:12px;font-weight:600}
+#rankRiskStatus{font-size:12px;margin:6px 0}
+.r5-picks{display:inline-grid;grid-template-columns:repeat(4,auto);gap:5px;vertical-align:middle}
+.r5-filter strong{display:inline-block;min-width:36px}
+.r5-picks label{display:flex;align-items:center;gap:4px;padding:3px 6px;min-height:24px;border:1px solid #d4e1da;border-radius:5px;color:#536760;background:white;font-size:11px;cursor:pointer}
+.r5-picks input{margin:0;padding:0;width:13px;height:13px;cursor:inherit;accent-color:#19694d}
+.r5-picks label:has(:checked){font-weight:650;background:#dcf1e6;color:#105d42;border-color:#8fcab1}
+.r5-picks label:nth-child(2):has(:checked){background:#e9f6de;color:#345f2c;border-color:#b2d599}
+.r5-picks label:nth-child(3):has(:checked){background:#fff4c9;color:#6b4d00;border-color:#e5c34e}
+.r5-picks label:nth-child(4):has(:checked){background:#ffe4c8;color:#813b00;border-color:#eeab6d}
+.r5-picks label:is(:hover,:focus-within){outline:1px solid var(--green)}
+.r5-picks label:has(:disabled){opacity:.6;cursor:default}
 .risk-band{display:inline-block;vertical-align:middle;min-width:5.15em;margin:0 4px;padding:2px 6px;text-align:center;border-radius:5px;border:1px solid #cdd5d8;font-size:12px;font-weight:650;line-height:1.25;white-space:nowrap;background:#edf0f2;color:#505c62;text-decoration:none}
 .risk-band[data-level="1"]{background:#146449;border-color:#146449;color:white}
 .risk-band[data-level="2"]{background:#dff4e4;border-color:#a4d6b2;color:#185d3a}
@@ -45,15 +56,36 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 .risk-band[data-level="4"]{background:#ffd8b3;border-color:#f09a50;color:#853800}
 .risk-band[data-level="5"]{background:#b62726;border-color:#b62726;color:white}
 a.risk-band:is(:hover,:focus-visible){outline:2px solid #276a65;outline-offset:2px}
-@media(max-width:660px){.r5-tag{display:block;width:fit-content;margin:2px 0 0;font-size:10px;padding:0 2px}}
-@media(max-width:440px){
+@media(max-width:980px){
+ .r5-picks{grid-template-columns:repeat(2,auto);gap:4px}
+ .r5-picks label{padding:4px;min-height:28px}
+}
+@media(max-width:600px){
+ .r5-tools{align-items:flex-start}
+ .r5-filter strong{display:block;margin-bottom:4px}
+ .r5-picks label{gap:3px;padding:3px;font-size:10px}
+ #ranking th:nth-child(7){white-space:normal;min-width:102px;text-wrap:balance}
+}
+/* Keep the amount and both extremes visible at the end of a swipe. */
+@media(max-width:480px){
  #ranking h2{flex-wrap:wrap}
  #ranking .scroll{container-type:inline-size}
  #ranking th,#ranking td{padding-inline:4px}
- /* Keep the rank and the three rightmost columns together at the end of a swipe. */
- #ranking th:first-child{min-width:54px}
- #ranking th:nth-child(7){min-width:calc(100cqi - 196px);white-space:normal;text-wrap:balance}
- #ranking th:nth-child(n+8){min-width:64px}
+ #ranking :is(th,td):first-child{padding-inline:2px}
+ #ranking :is(th,td):nth-child(n+7){font-size:11px;padding-inline:3px}
+ #ranking th:nth-child(7){min-width:max(88px,calc(100cqi - 250px))}
+ #ranking th:nth-child(n+8){min-width:54px}
+}
+@media(max-width:389px){
+ .r5-picks .suffix{display:none}
+ .r5-picks label{font-size:11px}
+ #ranking th:nth-child(7){min-width:max(88px,calc(100cqi - 214px))}
+}
+@media(max-width:365px){
+ .r5-picks label{padding-inline:2px;font-size:10px}
+ #ranking :is(th,td):nth-child(n+7){font-size:10px;padding-inline:2px}
+ #ranking th:nth-child(7){min-width:max(76px,calc(100cqi - 194px))}
+ #ranking th:nth-child(n+8){min-width:46px}
 }
 </style></head><body>
 <header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="home-link" href="../../../">← 正式每日名单</a><a class="home-link" href="../../../daily.html">名单备用入口</a></div></div></header>
@@ -93,6 +125,7 @@ a.risk-band:is(:hover,:focus-visible){outline:2px solid #276a65;outline-offset:2
 <p class="muted">金额按模拟账本逐笔相加，每注预算 10 万元，预留 0.45% 费用后按 100 股整手买入，扣费后不复利。收益率按已结算的成交代理统计。未买入和待结算不计。部分低排名记录缺少结果，累计金额仅供研究，不代表账户净值。</p>
 <p id="rankBudgetStatus" role="status" class="muted"></p>
 <p id="rankRiskStatus" role="status" class="muted">正在核验猎锋防守 R5（核心版）风险标识…</p>
+<div class="r5-tools"><span class="muted">上行全买，含极高风险。下行按席位多选风险等级，只统计勾选的档位，不递补。默认组合取自上方归档研究。</span><button type="button" id="resetRankRisk" title="恢复十个席位的默认风险组合，保留所选区间">恢复默认组合</button></div>
 <div class="scroll"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算成交代理</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>10 万/注累计收益（元）</th><th>最差单笔</th><th>最强单笔</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
 <section id="comparison"><details class="fold"><summary>同日排序比较 <small>探索性 · 全历史口径</small></summary><div id="comparisonContent"></div></details></section>
 <section id="evidence"><h2>Ridge 对照 · 逐日逐股证据</h2><div class="row-tools"><input id="stockSearch" aria-label="搜索股票" placeholder="搜索代码 / 名称"><select id="rowState" aria-label="证据状态"><option value="">全部状态</option><option value="settled">已结算</option><option value="no-fill">未买入</option><option value="pending">等待T / 退出</option><option value="missing">待补标签</option></select><span class="muted">仅筛选明细，不改变上方成绩</span></div><p id="selected" class="muted" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>D日期</th><th>股票</th><th>晋级排序</th><th aria-sort="ascending" title="默认按盈利排名从小到大排列">盈利排序 ↑</th><th>冻结分数</th><th>资格</th><th>记录类别</th><th>标签状态</th><th>扣费代理收益</th><th>明细</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><button id="prevPage" class="day-arrow" aria-label="查看较早D日期" title="查看较早D日期">‹</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" class="day-arrow" aria-label="查看较晚D日期" title="查看较晚D日期">›</button></div></section>
@@ -238,11 +271,12 @@ function bindRankRisk(dataset,sha,levels){
  }
  return result;
 }
+const riskLabels=['','低风险','一般风险','较高风险','高风险','极高风险'];
 function riskBadge(r){
  const level=rankRisk?.get(r), d=r?.signal_date;
  const attrs=' class="risk-band" data-day="'+esc(d)+'" data-stock="'+esc(r?.ts_code)+'"';
  if(!level)return '<span'+attrs+' title="缺少经核验的同日 R5 风险标识">证据不足</span>';
- const label=['','低风险','一般风险','较高风险','高风险','极高风险'][level];
+ const label=riskLabels[level];
  const title='猎锋防守 R5（核心版） · '+(d<='20261216'?'历史复算':'D 日冻结')+' · 点击查看当日风险观察';
  return '<a'+attrs+' data-level="'+level+'" href="../../../risk/?d='+d+'" title="'+title+'">'+label+'</a>';
 }
@@ -283,40 +317,69 @@ async function loadRankRisk(pointer){
  }
  refreshRcNames?.();
 }
-function rankRow(rank,candidates,notes,low=false,missing=0){
- const label='<strong>盈'+rank+'</strong>'+(low?'<span class="r5-tag">【低风险】</span>':'');
- const start=low?'<tr class="r5-low">':'<tr>';
- const gap=missing?'<br><small>缺 '+missing+' 条评级</small>':'';
- if(candidates===null)return start+'<td>'+label+gap+'</td>'+'<td>—</td>'.repeat(8)+'</tr>';
+// Fixed at the 2026-12-17 study. Never optimize the defaults on the selected dates.
+const defaultRiskCounts=[4,1,1,1,3,1,2,1,1,4];
+const selectableLevels=[1,2,3,4];
+const rankRiskSelections={};
+function resetRankRisk(){
+ defaultRiskCounts.forEach((count,i)=>{rankRiskSelections[i+1]=new Set(selectableLevels.slice(0,count));});
+}
+resetRankRisk();
+function rankRiskControls(rank){
+ const choices=selectableLevels.map(level=>{
+  const checked=rankRiskSelections[rank].has(level)?' checked':'';
+  const name=riskLabels[level], text=name.replace('风险','<span class="suffix">风险</span>');
+  return `<label><input type="checkbox" data-rank="${rank}" value="${level}" aria-label="盈${rank} ${name}"${checked}${rankRisk?'':' disabled'}><span>${text}</span></label>`;
+ }).join('');
+ return `<span class="r5-picks" role="group" aria-label="盈${rank}风险筛选">${choices}</span>`;
+}
+function rankMetrics(candidates,notes){
+ if(candidates===null)return Array(8).fill('—');
  const fills=candidates.filter(settledFill);
  const returns=fills.map(r=>r.outcome.net_return).sort((a,b)=>a-b);
  const n=returns.length, sum=returns.reduce((s,x)=>s+x,0);
  const median=n?(returns[Math.floor((n-1)/2)]+returns[Math.floor(n/2)])/2:null;
- return start+'<td>'+label+gap+'</td><td>'+candidates.length+'</td><td>'+n+'</td>'+
-  '<td>'+(n?pct(returns.filter(x=>x>0).length/n):'—')+'</td><td>'+(n?signed(sum/n):'—')+'</td><td>'+signed(median)+'</td>'+
-  '<td>'+rankPnl(fills,notes)+'</td><td>'+signed(returns[0])+'</td><td>'+signed(returns.at(-1))+'</td></tr>';
+ return [candidates.length,n,n?pct(returns.filter(x=>x>0).length/n):'—',n?signed(sum/n):'—',
+         signed(median),rankPnl(fills,notes),signed(returns[0]),signed(returns.at(-1))];
+}
+function filteredMetrics(rank,rated){
+ // Ledger exclusions are disclosed once, on the unfiltered comparison.
+ return rankMetrics(rated===null?null:rated.filter(r=>rankRiskSelections[rank].has(rankRisk.get(r))),[]);
 }
 function renderRanks(records){
- const notes=[];
+ const notes=[], ratedByRank={};
+ const cells=metrics=>metrics.map(value=>'<td>'+value+'</td>').join('');
  let total=0,missing=0;
- $('ranks').innerHTML=Array.from({length:10},(_,i)=>{
-  const candidates=records.filter(r=>r.profit_rank===i+1);
-  const full=rankRow(i+1,candidates,notes);
-  if(!rankRisk)return full+rankRow(i+1,null,[],true);
-  const rated=candidates.filter(r=>rankRisk.has(r));
-  const gap=candidates.length-rated.length;
+ $('ranks').innerHTML=defaultRiskCounts.map((_,i)=>{
+  const rank=i+1, label='<strong>盈'+rank+'</strong>';
+  const candidates=records.filter(r=>r.profit_rank===rank);
+  const full='<tr><td>'+label+'</td>'+cells(rankMetrics(candidates,notes))+'</tr>';
+  const rated=candidates.filter(r=>rankRisk?.has(r));
+  const gap=rankRisk?candidates.length-rated.length:0;
   total+=candidates.length;missing+=gap;
-  const low=gap&&!rated.length?null:rated.filter(r=>rankRisk.get(r)===1);
-  // Any exclusions from the fixed-budget ledger already appear in the full row warning.
-  return full+rankRow(i+1,low,[],true,gap);
+  const warning=gap?'<br><small>缺 '+gap+' 条评级</small>':'';
+  ratedByRank[rank]=!rankRisk||(gap&&!rated.length)?null:rated;
+  return full+'<tr class="r5-filter"><td>'+label+rankRiskControls(rank)+warning+'</td>'+
+    cells(filteredMetrics(rank,ratedByRank[rank]))+'</tr>';
  }).join('');
+ // Update just the eight result cells. Keep the active checkbox and scroll position.
+ $('ranks').onchange=({target})=>{
+  if(!rankRisk||target.type!=='checkbox')return;
+  const rank=Number(target.dataset.rank), level=Number(target.value);
+  const selected=rankRiskSelections[rank];
+  if(!selected||!selectableLevels.includes(level))return;
+  if(target.checked)selected.add(level);
+  else selected.delete(level);
+  const row=target.closest('tr');
+  filteredMetrics(rank,ratedByRank[rank]).forEach((value,i)=>{row.cells[i+1].innerHTML=value;});
+ };
  const risk=$('rankRiskStatus');
  risk.className=rankRiskFailed||missing?'warn':'muted';
- risk.textContent=rankRiskFailed?'猎锋防守 R5（核心版）风险标识未通过核验，低风险行暂不可用。原席位统计不受影响。':
+ risk.textContent=rankRiskFailed?'猎锋防守 R5（核心版）风险标识未通过核验，风险筛选暂不可用。原席位统计不受影响。':
   !rankRisk?'正在核验猎锋防守 R5（核心版）风险标识…':
-  '猎锋防守 R5（核心版）· 每个席位下行只保留同日同股的低风险记录，不递补。2026-12-16 及以前为历史复算，分档仍在验证。'+
+  '猎锋防守 R5（核心版）· 2026-12-16 及以前为历史复算，分档仍在验证。'+
   (total?'所选区间已核验 '+(total-missing)+' / '+total+' 条有盈利名次的记录。':'所选区间无盈利名次记录。')+
-  (missing?'缺少有效评级的记录已排除，低风险统计不完整。':'');
+  (missing?'缺少有效评级的记录已排除，筛选统计不完整。':'');
  const status=$('rankBudgetStatus');
  status.className=rankBudgetFailed?'error':notes.length?'warn':'muted';
  status.textContent=rankBudgetFailed?'模拟账本未通过核验，累计金额暂不可用。请刷新重试。':
@@ -419,7 +482,8 @@ async function init(){try{
  showResearchStatus('D '+fmt(data.start_date)+' 起 · 数据截至 '+fmt(data.as_of_date)+' · 指纹校验通过');
  $('year').innerHTML+=[...new Set(data.days.map(d=>d.date.slice(0,4)))].map(y=>`<option>${y}</option>`).join('');$('month').innerHTML+=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}月</option>`).join('');
  $('latestMonth').onclick=selectLatestMonth;
- ['year','month','from','to','kind'].forEach(id=>$(id).onchange=()=>{selectedDay='';render();});$('reset').onclick=()=>{['year','month','from','to','kind','stockSearch','rowState'].forEach(id=>$(id).value='');selectedDay='';render();};$('export').onclick=()=>{const b=new Blob([JSON.stringify({source_revision:data.source_revision,as_of_date:data.as_of_date,days:choose(),model:data.model},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dc20-research-'+data.as_of_date+'.json';a.click();URL.revokeObjectURL(a.href);};
+ $('resetRankRisk').onclick=()=>{resetRankRisk();renderRanks(choose().flatMap(day=>day.records));};
+ ['year','month','from','to','kind'].forEach(id=>$(id).onchange=()=>{selectedDay='';render();});$('reset').onclick=()=>{resetRankRisk();['year','month','from','to','kind','stockSearch','rowState'].forEach(id=>$(id).value='');selectedDay='';render();};$('export').onclick=()=>{const b=new Blob([JSON.stringify({source_revision:data.source_revision,as_of_date:data.as_of_date,days:choose(),model:data.model},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dc20-research-'+data.as_of_date+'.json';a.click();URL.revokeObjectURL(a.href);};
  ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.jump a').forEach(link=>{link.classList.toggle('active',link===a);if(link===a)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});const fold=document.querySelector(a.getAttribute('href')+' > .fold');if(fold)fold.open=true;}));
  const m=data.model;$('model').innerHTML=`<p>模型指纹 <code>${esc(m.sha256)}</code></p><p>训练D区间 ${fmt(m.fit_signal_date_min)} ～ ${fmt(m.fit_signal_date_max)} · 固定费用 ${pct(m.round_trip_cost_rate)}</p><pre>${esc(m.formula)}</pre><details><summary>查看29维权重、填充值与标准化参数</summary><div class="scroll"><table><thead><tr><th>特征</th><th>旧模型使用状态</th><th>权重</th><th>训练中位数</th><th>均值</th><th>尺度</th></tr></thead><tbody>${m.features.map((f,i)=>`<tr><td>${esc(f)}</td><td>${esc(data.research_data_quality?.model_fields?.find(x=>x.key===f)?.currently_informative===false?'历史缺失／贡献为零':'原模型输入')}</td><td>${m.coefficients[i]}</td><td>${m.imputation_train_medians[i]}</td><td>${m.scaling_train_means[i]}</td><td>${m.scaling_train_scales[i]}</td></tr>`).join('')}</tbody></table></div></details><p class="muted">晋级概率、路径变化及路径标签按原模型缺失契约保留，不将网页说明倒灌为历史输入。</p>`;
  $('foot').textContent='来源版本 '+data.source_revision+' · 研究数据版本 '+p.sha256+' · 本页面无训练、模型替换或交易权限。';render();
