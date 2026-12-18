@@ -10,13 +10,13 @@ const dc20Exit = (() => {
   const pct = n => (n>0?'+':'') + (100*n).toFixed(2) + '%';
   const fen = n => Number.isSafeInteger(n) && n > 0;
   const times = slots.slice(0,3).map((s,i) => s + '–' + slots[i+1]);
-  const heading = '<span class="x3-header">三档退出价<small>' +
-    slots.slice(0,3).map(s=>'<span>'+s+'</span>').join('')+'</small></span>';
-  const titles = {ACTIVE:'模拟挂价',HOLD:'封板延持',BASE:'沿用原规则',NO_FILL:'未买入',
+  const heading = '<span class="x3-header">三档退出价</span>';
+  const titles = {ACTIVE:'模拟挂价',HOLD:'封板延持',BASE:'10 点退出规则',NO_FILL:'未买入',
     UNKNOWN:'容量待核',MISSING:'资料待补',MISMATCH:'计划待核'};
+  const tenRule = '10 点前封住涨停又开板，提前退出。10 点未封板就退出，仍封板则持有到开板再退出。';
   const summaries = {
-    BASE:'本次不启用三档挂价，按原开板退出与封板延持规则模拟。',
-    HOLD:'本次保护强势股，不提前挂价。封板时按原规则延持，开板后按原规则退出。',
+    BASE:'本次不挂三档。'+tenRule,
+    HOLD:'模型判断这只股票偏强，先不挂三档，以免过早卖出。能否封板要看次日走势。'+tenRule,
     NO_FILL:'未确认模拟买入，不生成可执行报价。',
     UNKNOWN:'买入容量尚未核实，三档挂价暂不启用。',
     MISSING:'所需行情尚未齐备，暂不提供挂价。',
@@ -53,7 +53,7 @@ const dc20Exit = (() => {
       const active = r.state==='ACTIVE';
       const show = active || (valid && ['BASE','HOLD'].includes(r.state));
       const title = r.state==='WAIT' ? wait : !active ? titles[r.state] :
-        r.check==='HIT' ? '第'+hit.leg+'档模拟成交' : r.check==='MISS' ? '未命中 · 沿用原规则' :
+        r.check==='HIT' ? '第'+hit.leg+'档模拟成交' : r.check==='MISS' ? '未命中 · '+titles.BASE :
         r.check==='REVIEW' || due ? '挂价待核' : ended ? '等待复核' : titles.ACTIVE;
       plans.set(code,{r,code,name,rank,base,baseState,active,show,title,
         canCopy: active && !ended && r.check==='PENDING'});
@@ -81,8 +81,8 @@ const dc20Exit = (() => {
       const title=esc(p.title);
       const inside=!p.active ? title :
         '<span class="x3-grid">'+r.prices_fen.map((v,i)=>
-          '<span'+(r.result?.leg===i+1?' class="x3-sold"':'')+'>'+price(v)+'</span>').join('')+'</span>';
-      const label=esc(p.name)+' · '+title+(p.active?' · '+r.prices_fen.map(price).join(' / '):'');
+          '<span'+(r.result?.leg===i+1?' class="x3-sold"':'')+'><small>'+times[i]+'</small><b>'+price(v)+'</b></span>').join('')+'</span>';
+      const label=esc(p.name)+' · '+title+(p.active?' · '+r.prices_fen.map((v,i)=>times[i]+' '+price(v)+' 元').join(' / '):'');
       return '<td data-field="exit-plan" data-x3-state="'+r.state+'">'+
           (r.state==='WAIT' ? '<span class="x3-wait">'+title+'</span>' :
             '<button class="x3-cell" type="button" data-x3="open" aria-haspopup="dialog" aria-label="'+label+
@@ -136,7 +136,7 @@ const dc20Exit = (() => {
         '</b><small>'+pct(px/r.close_fen-1)+'</small></div>';
     }).join('')+'</div>' : '';
     const details=active ? data : data ? '<details><summary>查看未启用的候选价</summary>'+data+'</details>':'';
-    const mode=active?'全仓只卖一次，不在竞价卖出。上一档未成交才撤换，10:00 停止挂价。若原开板退出先触发，按原规则退出。未命中时保留封板延持。':summaries[r.state];
+    const mode=active?'全仓只卖一次，不在竞价卖出。上一档未成交才撤换，10:00 停止挂价。挂单未成交时按「'+titles.BASE+'」执行。'+tenRule:summaries[r.state];
     const result=r.result;
     const baseline=Number.isFinite(p.base)?pct(p.base):esc(p.baseState || '待核验');
     const at=r.recovered_at || day.frozen_at;
