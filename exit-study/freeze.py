@@ -4,7 +4,7 @@ import base64,hashlib,json,os,re,sys
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from urllib import request,error
-import pricing,source,support
+import pricing,source,support,ceiling
 
 DIR=Path(__file__).resolve().parent
 TZ=timezone(timedelta(hours=8))
@@ -32,6 +32,8 @@ def assemble(batch,now):
     ensure(str(max(primary['cutoff'],fund['cutoff']))<batch['d'],'training boundary')
     stats=support.load()
     ensure(str(stats['cutoff'])<batch['d'],'support training boundary')
+    frontier=ceiling.load()
+    ensure(str(frontier['cutoff'])<batch['d'],'ceiling training boundary')
     output=[]
     for x in sorted(batch['rows'],key=lambda r:r['code']):
         ensure(x['d']==batch['d'] and x['t']==batch['t'],'mixed dates')
@@ -43,10 +45,11 @@ def assemble(batch,now):
         estimate=support.predict(x,stats,p)
         if estimate is not None:
             p['support']=estimate
+            p['ceiling']=ceiling.predict(x,frontier,estimate)
         output.append(p)
     ensure(len(set(p['code'] for p in output))==len(output),'duplicate code')
     return dict(d=batch['d'],t=batch['t'],u=batch['u'],market=batch['market'],signal=batch['signal'],
-        frozen=now.astimezone(TZ).isoformat(timespec='seconds'),models=[digest(primary),digest(fund),digest(stats)],
+        frozen=now.astimezone(TZ).isoformat(timespec='seconds'),models=[digest(primary),digest(fund),digest(stats),digest(frontier)],
         evidence=digest(batch['rows']),rows=output,unavailable=batch.get('unavailable',[]))
 def call(route,body=None,method=None):
     if body is None:
@@ -96,5 +99,6 @@ def main():
     entry=assemble(batch,datetime.now(TZ))
     print('Verified',publish(parent,book,entry),'D',entry['d'],'T',t,'exit',entry['u'],
           'prices',len(entry['rows']),'fund comparisons',sum('fund' in r for r in entry['rows']),
-          'support estimates',sum('support' in r for r in entry['rows']))
+          'support estimates',sum('support' in r for r in entry['rows']),
+          'ceiling estimates',sum('ceiling' in r for r in entry['rows']))
 if __name__=='__main__':main()

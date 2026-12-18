@@ -28,7 +28,7 @@ class SupportTest(unittest.TestCase):
     def test_independence(self):
         old = pricing.make(self.row,json.loads((freeze.DIR/'price.json').read_bytes()))
         rec = freeze.assemble(self.b,self.now)
-        self.assertEqual(len(rec['models']),3)
+        self.assertEqual(len(rec['models']),4)
         plan, = rec['rows']
         self.assertEqual(old,{k:plan[k] for k in old})
         self.assertEqual(plan['support']['source'],'flow')

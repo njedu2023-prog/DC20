@@ -38,6 +38,28 @@ def exit_display(script):
     helpers=r"""
 const planBook = new Map();
 const planTime = (s, hour) => Date.parse(fmt(s)+'T'+hour+':00+08:00');
+function ceilingCell(row,q,s,close) {
+ if(!q||!s)return '';
+ const price=x=>x===null?'<span class="ep-missing">无达标</span>':x.toFixed(2);
+ const line=(name,points,extra='')=>'<div role="row" class="ep-targets">'+
+  '<span role="rowheader">'+name+extra+'</span>'+
+  points.map(x=>'<span role="cell">'+price(x)+'</span>').join('')+'</div>';
+ const windows=s.legs.map(({start,end},i)=>line(['①','②','③'][i]+' '+esc(start)+'–'+esc(end),q.legs[i],
+  i===2&&!s.use3?'<small>未启用 · 仅观察</small>':'')).join('');
+ return '<details class="ep-ceiling"><summary>'+
+  '<span class="ep-estimate" title="目标命中率 70% 的最高可成交限价估计，不保证成交">'+
+  '<span>10点前估价 · 目标70%</span><b>'+price(q.early[1])+'</b></span>'+
+  '<span class="ep-expand">最高可成交价</span></summary>'+
+  '<div class="ep-ceiling-body">'+
+  '<div class="ep-pair"><strong>'+esc(row.name)+' · T+1</strong><span>T收盘 '+close.toFixed(2)+' 元</span></div>'+
+  '<div role="table" aria-label="按目标命中率估计的最高可成交限价（元）">'+
+  '<div role="row" class="ep-targets"><span role="columnheader">目标命中率</span>'+
+  '<span role="columnheader">50%</span><span role="columnheader">70%</span><span role="columnheader">80%</span></div>'+
+  line('10点前',q.early)+line('全天',q.day,'<small>仅供参考</small>')+windows+'</div>'+
+  '<div class="ep-rule">'+(q.source==='flow'?'量价与资金流':'仅量价')+' · 每笔 10 万元。至少一分钟的最高价须严格高于挂价，且整仓股数不超过该分钟成交量的 1%。</div>'+
+  '<div class="ep-rule">各时段单独估计，不含集合竞价。目标概率不保证成交。无达标表示没有候选价达到目标。原三档挂价与 10 点退出规则不变。</div>'+
+  '</div></details>';
+}
 function supportCell(row,s) {
  if(!s)return '';
  const leg=({start,end,price,level,minutes,prob,levelMinutes,levelProb},i)=>{
@@ -64,7 +86,7 @@ function supportCell(row,s) {
 // Keep an expanded card in view without moving the surrounding page.
 document.addEventListener('toggle',event=>{
  const d=event.target;
- if(!d.open||!d.matches?.('#ranks .ep-support'))return;
+ if(!d.open||!d.matches?.('#ranks :is(.ep-support,.ep-ceiling)'))return;
  const box=d.closest('.table-wrap');
  if(!box)return;
  const view=box.getBoundingClientRect(),r=d.getBoundingClientRect();
@@ -84,7 +106,7 @@ function planCell(row) {
     (q.c?'第三档未成从 '+q.end+' 起尝试退出':'第三档不启用')+' · 前档成交即止';
   return '<span class="ep-plan" title="'+esc(title)+'">'+line('①',q.a,q.p1)+line('②',q.b,q.p2)+last+'</span>';
  };
- return show(p,'价格模型')+supportCell(row,p.support)+
+ return show(p,'价格模型')+ceilingCell(row,p.ceiling,p.support,p.close)+supportCell(row,p.support)+
   (p.fund?'<details class="ep-fund"><summary>资金模型对照</summary>'+show(p.fund,'资金模型研究对照')+'</details>':'');
 }
 function planStatus(day) {
@@ -103,6 +125,23 @@ function acceptPlans(book) {
  const time=s=>typeof s==='string' && /^(?:09|10|11):[0-5][0-9]$/.test(s);
  const money=x=>Number.isFinite(x)&&x>0&&x<1000000&&Math.abs(100*x-Math.round(100*x))<0.000001;
  const inBand=(x,ref)=>money(x)&&Math.round(x*100)>=Math.round(ref*90/100)&&Math.round(x*100)<=Math.round(ref*110/100);
+ function cleanCeiling(q,close,support) {
+  if(!support||!q||!['flow','volume'].includes(q.source)||!Array.isArray(q.legs)||q.legs.length!==3)return null;
+  const ref=Math.round(close*100),low=Math.round(ref*90/100),high=Math.round(ref*110/100);
+  // At a higher probability threshold, the highest qualifying price cannot rise.
+  for(const points of [q.early,q.day,...q.legs]){
+   if(!Array.isArray(points)||points.length!==3)return null;
+   let previous=high-1;
+   for(const x of points){
+    if(x===null){previous=low;continue;}
+    if(!money(x))return null;
+    const cents=Math.round(x*100);
+    if(cents<=low||cents>previous)return null;
+    previous=cents;
+   }
+  }
+  return {source:q.source,early:q.early,day:q.day,legs:q.legs};
+ }
  function cleanSupport(q,close,base) {
   if(!q||!['flow','volume'].includes(q.source)||typeof q.use3!=='boolean'||!Array.isArray(q.legs)||q.legs.length!==3)return null;
   const ref=Math.round(close*100),legs=[];
@@ -154,7 +193,8 @@ function acceptPlans(book) {
    const base=cleanPlan(p,p.close);
    if(!base)continue;
    const fund=cleanPlan(p.fund,p.close);
-   byCode.set(p.code,{...base,close:p.close,fund,support:cleanSupport(p.support,p.close,base)});
+   const support=cleanSupport(p.support,p.close,base);
+   byCode.set(p.code,{...base,close:p.close,fund,support,ceiling:cleanCeiling(p.ceiling,p.close,support)});
   }
   if(byCode.size)result.set(rec.d,{byCode,frozen:rec.frozen});
  }
@@ -208,6 +248,24 @@ EXIT_STYLE="""<style>
 #ranks .ep-fund .ep-plan{margin-top:3px;border-top:1px solid var(--line);padding-top:3px}
 #ranks .ep-fund b{color:var(--blue)}
 #ranks td[data-field="exit-plan"]{max-width:none}
+#ranks .ep-ceiling{margin:3px 0 0;padding:0;border:0;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
+#ranks .ep-ceiling summary{display:block;cursor:pointer;text-align:right;font-size:11px;padding:0;color:var(--brand)}
+#ranks .ep-ceiling summary::-webkit-details-marker{display:none}
+#ranks .ep-estimate{display:inline-flex;white-space:nowrap;align-items:baseline;justify-content:space-between;gap:6px;font-weight:600;padding:2px 5px;background:var(--brand-soft);border-radius:4px}
+#ranks .ep-estimate b{font-size:12px}
+#ranks .ep-missing{color:var(--muted);font-size:11px;font-weight:400}
+#ranks .ep-expand{display:block;padding-top:2px}
+#ranks .ep-expand:before{content:"▸ ";font-size:12px}
+#ranks .ep-ceiling[open] .ep-expand:before{content:"▾ "}
+#ranks .ep-ceiling-body{width:266px;max-width:calc(100vw - 48px);padding:6px 8px;margin:5px 0 6px auto;white-space:normal;text-align:left;color:#43544e;background:#f5faf8;border:1px solid #c5dfd7;border-radius:6px}
+#ranks .ep-ceiling-body [role=table]{margin:4px 0}
+#ranks .ep-targets{display:grid;grid-template-columns:minmax(94px,1.7fr) repeat(3,minmax(0,1fr));align-items:stretch;text-align:right;border-top:1px solid #dcebe6}
+#ranks .ep-targets>span{padding:3px 2px;align-content:center;overflow-wrap:anywhere}
+#ranks .ep-targets>span:first-child{text-align:left}
+#ranks .ep-targets>span:nth-child(3){background:#e2f2ec;color:var(--brand);font-weight:700}
+#ranks .ep-targets [role=cell]{color:var(--ink);font-weight:600}
+#ranks .ep-targets small{display:block;color:var(--muted);font-size:10px}
+#ranks .ep-rule{padding-top:4px;line-height:1.55}
 #ranks .ep-support{margin:2px 0 0;padding:0;border:0;font-size:11px;line-height:1.35}
 #ranks .ep-support summary{cursor:pointer;color:var(--brand);font-size:11px;line-height:1.35;padding:0;text-align:right}
 #ranks .ep-body{width:236px;margin:4px 0 5px auto;padding:6px 8px;border-radius:6px;text-align:left;white-space:normal;background:var(--brand-soft);font-variant-numeric:tabular-nums;color:#43544e}
@@ -222,7 +280,11 @@ EXIT_STYLE="""<style>
 #ranks .ep-help summary{text-align:left}
 #ranks .ep-help p{margin:4px 0;line-height:1.45}
 @media(min-width:1200px){
- #ranks tr:has(.ep-support[open]) td{vertical-align:top;padding-top:10px}
+ #ranks tr:has(:is(.ep-support,.ep-ceiling)[open]) td{vertical-align:top;padding-top:10px}
+ #ranks .ep-ceiling[open]{width:max-content;margin-left:auto}
+ #ranks .ep-ceiling-body{width:460px;margin-left:-350px;font-size:12px;padding:8px 12px}
+ #ranks .ep-targets>span{padding:3px 8px}
+ #ranks .ep-targets small{display:inline;margin-left:5px;font-size:11px}
  #ranks .ep-support[open]{width:108px;margin-left:auto}
  #ranks .ep-body{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 12px;width:736px;margin:6px 0 4px -628px}
  #ranks .ep-body>.ep-pair{grid-column:1/-1;justify-content:start;gap:10px}
@@ -233,7 +295,7 @@ EXIT_STYLE="""<style>
  #ranks .ep-help[open]{grid-column:1/-1;grid-row:4}
  #ranks .ep-help[open] summary{text-align:left}
 }
-@media(max-width:600px){#ranks :is(.ep-support,.ep-fund) summary{padding:4px 0;font-size:12px}}
+@media(max-width:600px){#ranks :is(.ep-support,.ep-fund,.ep-ceiling) summary{padding:4px 0;font-size:12px}}
 #ep-status{color:var(--brand)}
 </style>"""
 
