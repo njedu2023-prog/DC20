@@ -87,9 +87,11 @@ a.risk-band:is(:hover,:focus-visible){outline:2px solid #276a65;outline-offset:2
  #ranking th:nth-child(7){min-width:max(76px,calc(100cqi - 194px))}
  #ranking th:nth-child(n+8){min-width:46px}
 }
+@media(max-width:390px){.jump{gap:2px}.jump a{padding-inline:7px}}
+@media(max-width:355px){.jump a{padding-inline:4px}.jump svg{display:none}}
 </style></head><body>
 <header><div class="masthead"><div><div class="eyebrow">DC20 / RESEARCH LAB</div><h1>盈利模型研究台 <span class="lab-tag">独立研究</span></h1><p>自动积累证据 · 手动训练 · 人工批准升级</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="home-link" href="../../../">← 正式每日名单</a><a class="home-link" href="../../../daily.html">名单备用入口</a></div></div></header>
-<main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#rc25">RC25 状态</a><a href="#ranking">排名表现</a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
+<main class="wrap"><nav class="jump" aria-label="研究台导航"><a href="#overview" class="active" aria-current="location">概览</a><a href="#rc25">RC25 状态</a><a href="#ranking">排名表现</a><a href="../studies/r5-ridge-20261217/" target="_blank" rel="noopener" title="在新标签页打开研究报告">席位与 R5 风险等级组合<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:4px"><path d="M4 12 12 4M5 4h7v7"/></svg></a><a href="#evidence">逐股证据</a><a href="#extensions">扩展特征</a><a href="#modelArchive">模型档案</a></nav><p id="status" role="status">正在读取经过指纹校验的研究数据…</p>
 <p id="researchRecovery" class="muted" hidden>可通过 <a href="./lab.html">研究台备用入口</a> 重新核验研究数据。</p>
 <section id="rc25" aria-labelledby="rcTitle">
   <div class="rc-head">
@@ -484,7 +486,13 @@ async function init(){try{
  $('latestMonth').onclick=selectLatestMonth;
  $('resetRankRisk').onclick=()=>{resetRankRisk();renderRanks(choose().flatMap(day=>day.records));};
  ['year','month','from','to','kind'].forEach(id=>$(id).onchange=()=>{selectedDay='';render();});$('reset').onclick=()=>{resetRankRisk();['year','month','from','to','kind','stockSearch','rowState'].forEach(id=>$(id).value='');selectedDay='';render();};$('export').onclick=()=>{const b=new Blob([JSON.stringify({source_revision:data.source_revision,as_of_date:data.as_of_date,days:choose(),model:data.model},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dc20-research-'+data.as_of_date+'.json';a.click();URL.revokeObjectURL(a.href);};
- ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.jump a').forEach(link=>{link.classList.toggle('active',link===a);if(link===a)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});const fold=document.querySelector(a.getAttribute('href')+' > .fold');if(fold)fold.open=true;}));
+ ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);
+ const sectionLinks=document.querySelectorAll('.jump a[href^="#"]');
+ sectionLinks.forEach(a=>a.addEventListener('click',()=>{
+   sectionLinks.forEach(link=>{link.classList.toggle('active',link===a);if(link===a)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+   const fold=document.querySelector(a.getAttribute('href')+' > .fold');
+   if(fold)fold.open=true;
+ }));
  const m=data.model;$('model').innerHTML=`<p>模型指纹 <code>${esc(m.sha256)}</code></p><p>训练D区间 ${fmt(m.fit_signal_date_min)} ～ ${fmt(m.fit_signal_date_max)} · 固定费用 ${pct(m.round_trip_cost_rate)}</p><pre>${esc(m.formula)}</pre><details><summary>查看29维权重、填充值与标准化参数</summary><div class="scroll"><table><thead><tr><th>特征</th><th>旧模型使用状态</th><th>权重</th><th>训练中位数</th><th>均值</th><th>尺度</th></tr></thead><tbody>${m.features.map((f,i)=>`<tr><td>${esc(f)}</td><td>${esc(data.research_data_quality?.model_fields?.find(x=>x.key===f)?.currently_informative===false?'历史缺失／贡献为零':'原模型输入')}</td><td>${m.coefficients[i]}</td><td>${m.imputation_train_medians[i]}</td><td>${m.scaling_train_means[i]}</td><td>${m.scaling_train_scales[i]}</td></tr>`).join('')}</tbody></table></div></details><p class="muted">晋级概率、路径变化及路径标签按原模型缺失契约保留，不将网页说明倒灌为历史输入。</p>`;
  $('foot').textContent='来源版本 '+data.source_revision+' · 研究数据版本 '+p.sha256+' · 本页面无训练、模型替换或交易权限。';render();
  void loadRankBudget(p);
