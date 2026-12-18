@@ -1,0 +1,98 @@
+name: DC20 · 三档退出＋封板延持
+on:
+  schedule:
+    - cron: '20 10 * * 1-5'  # 18:20 Shanghai, check T+1
+    - cron: '0,48 14 * * 1-5'  # 22:00 and retry at 22:48
+    - cron: '45 23 * * 0-5'  # 07:45 Shanghai, including Monday
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc20_three_exits.yml'
+      - 'scripts/dc20_exit/**'
+      - 'tests/test_dc20_exit*.py'
+      - 'exit-plans/**'
+permissions:
+  contents: read
+concurrency:
+  group: dc20-three-exits
+  cancel-in-progress: false
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  plan:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.save.outputs.commit }}
+      issues: ${{ steps.check.outputs.issues }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/dc20_exit/
+            /scripts/rc25/
+            /scripts/__init__.py
+            /tests/test_dc20_exit*.py
+            /outputs/decision/candidate_profit_v1/
+            /outputs/decision/three_rank_top10_*.json
+            /exit-plans/
+            /requirements.lock
+            /decision.html
+            /full-pool/index.html
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+      - name: Install only the pinned inference dependency
+        run: |
+          grep -A1 '^numpy==' requirements.lock > "$RUNNER_TEMP/exit.lock"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/exit.lock"
+      - name: Verify frozen model, price windows and historical bindings
+        run: python -B -m unittest discover -s tests -p 'test_dc20_exit*.py' -v
+      - name: Read independent full-pool list without changing that branch
+        if: github.event_name != 'push'
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: full-pool-data
+          path: pool-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /latest.json
+      - name: Freeze T-only outputs and check earlier simulated exits
+        if: github.event_name != 'push'
+        id: check
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+        run: python -B -m scripts.dc20_exit.nightly
+      - name: Commit only changed plans and minute evidence on main
+        if: steps.check.outputs.changed == 'true'
+        id: save
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.dc20_exit.publish
+  pages:
+    needs: plan
+    if: needs.plan.outputs.commit != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy_dc20_pages.yml
+    with:
+      expected_head: ${{ needs.plan.outputs.commit }}
+  watch:
+    needs: plan
+    if: needs.plan.outputs.issues != '' && needs.plan.outputs.issues != '0'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::Three-price input or settlement requires review. See the plan step for the affected edition."
+          exit 1

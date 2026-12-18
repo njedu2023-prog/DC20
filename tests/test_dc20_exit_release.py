@@ -1,0 +1,105 @@
+"""Offline release tests using the dated public plan and synthetic T+1 candles."""
+import copy
+from datetime import timedelta
+from pathlib import Path
+import unittest
+
+from scripts.dc20_exit import core, nightly
+from scripts.dc20_exit.inference import MODEL_SHA256
+
+ROOT=Path(__file__).resolve().parents[1]
+D,T,U='20261217','20261218','20261221'
+
+
+class ExitTests(unittest.TestCase):
+    def setUp(self):
+        self.doc=core.load(ROOT)
+        self.day=copy.deepcopy(self.doc['formal'][D])
+        self.active=copy.deepcopy(self.day['rows']['601777.SH'])
+        self.active.update(check='PENDING',result=None)
+        self.day['rows']['601777.SH']=self.active
+        self.session=dict(code='601777.SH',date=U,bars=[[720,725,718,722,2500000] for _ in range(240)],
+                          pre_close=724,up=796,down=652)
+
+    def test_rank_identity(self):
+        src=core.formal(ROOT,D)
+        self.assertEqual(self.day['roster_sha256'],core.digest(core.encode(src)))
+        for side in core.SIDES:
+            day=self.doc[side][D]
+            self.assertEqual(day['model_sha256'],MODEL_SHA256)
+            self.assertEqual(day['rows']['601777.SH']['prices_fen'],[795,794,793])
+            self.assertEqual(sum(x['active'] for x in day['rows'].values()),1)
+            self.assertEqual(day['rows']['000586.SZ']['state'],'HOLD')
+            self.assertEqual(day['rows']['600877.SH']['state'],'UNKNOWN')
+            self.assertEqual(day['rows']['002045.SZ']['state'],'NO_FILL')
+        html=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full')
+        self.assertIn(b'dc20-exit-style',html)
+        self.assertIn('三档退出＋封板延持'.encode(),html)
+
+    def test_quote_identity(self):
+        self.active['prices_fen'][1]=792
+        with self.assertRaises(ValueError):core.check_day(self.day)
+
+    def test_windows(self):
+        for i,k in [(0,1),(7,1),(8,2),(19,2),(20,3),(29,3),(30,None)]:
+            with self.subTest(i=i):
+                s=copy.deepcopy(self.session)
+                s['bars'][i]=[725,796,718,725,1240000]
+                res=core.fill(self.active,s)
+                if k is None:
+                    self.assertIsNone(res)
+                    continue
+                self.assertEqual((res['leg'],res['minute'],res['sell_fen']),(k,'09:'+str(30+i),796-k))
+                self.assertEqual(res['net_fen'],(796-k-self.active['entry_fen'])*12400-
+                                 (self.active['entry_fen']*12400*45+5000)//10000)
+
+    def test_one_fill_only(self):
+        self.session['bars'][0]=[720,795,720,725,1240000]
+        self.session['bars'][1]=[720,796,720,725,1239999]
+        self.assertIsNone(core.fill(self.active,self.session))
+        for i in [7,9,25]:
+            self.session['bars'][i]=[720,796,720,725,1240000]
+        self.assertEqual(core.fill(self.active,self.session)['minute'],'09:37')
+        self.active['active']=False
+        self.assertIsNone(core.fill(self.active,self.session))
+
+    def test_prior_open_break_cancels(self):
+        self.session['bars'][0]=[796]*4+[100]
+        self.session['bars'][4]=[720,796,720,725,2500000]
+        self.assertIsNone(core.fill(self.active,self.session))
+        self.session['pre_close']=713
+        with self.assertRaises(ValueError):core.fill(self.active,self.session)
+
+    def test_pending_and_missing_data(self):
+        class Fake:
+            def session(inner, day, code):
+                return self.session
+        client=Fake()
+        self.session['bars'][11]=[720,796,720,725,2500000]
+        nightly.settle(self.day,client,core.at(U,14))
+        self.assertEqual(self.active['check'],'PENDING')
+        self.session['date']=T
+        nightly.settle(self.day,client,core.at(U,17))
+        self.assertEqual(self.active['check'],'REVIEW')
+        self.assertIsNone(self.active['result'])
+        self.session['date']=U
+        nightly.settle(self.day,client,core.at(U,18))
+        self.assertEqual(self.active['check'],'HIT')
+        self.assertEqual(self.active['result']['leg'],2)
+        self.session['bars']=[]
+        nightly.settle(self.day,client,core.at(U,19))
+        self.assertEqual(self.active['check'],'HIT')
+        self.assertEqual(self.day['plan_sha256'],core.lock_hash(self.day))
+
+    def test_cutoff_and_holidays(self):
+        class Fake:
+            def calendar(self,*args):return [D,T,U,'20261222']
+        market=Fake()
+        for hour in [core.at(T,22),core.at(U,8),core.at(U,9)-timedelta(seconds=1)]:
+            self.assertEqual(nightly.slot(market,hour),(D,T,U))
+        for hour in [core.at(T,21),core.at(U,9),core.at(U,18)]:
+            self.assertIsNone(nightly.slot(market,hour))
+        doc=dict(self.doc,formal={D:self.doc['formal'][D]},full={D:self.doc['full'][D]})
+        out,issues=nightly.update(doc,market,None,clock=lambda:core.at(T,23))
+        self.assertEqual(issues,[])
+        self.assertEqual(out,doc)

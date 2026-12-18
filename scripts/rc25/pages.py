@@ -320,6 +320,8 @@ def stage(root, site, read, write, encode):
     files = pages_recovery.ranking_bytes(site, revision, rejected, read)
     html = pages_recovery.harden(render(template.decode(), doc), replace_once, revision, files)
     html = add_detail_risk(add_risk_column(_risk_link(html, revision["signal_date"]))).encode()
+    from scripts.dc20_exit.core import overlay
+    html = overlay(root, html, 'formal')
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)

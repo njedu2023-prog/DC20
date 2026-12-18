@@ -161,6 +161,9 @@ def _mount_full_pool(root, site):
                 continue
         except (OSError, ValueError):
             continue
+        from scripts.dc20_exit.core import overlay
+        raw = overlay(root, raw, "full")
+        digest = hashlib.sha256(raw).hexdigest().encode("ascii")
         target.mkdir(exist_ok=True)
         # Stage outside the published tree. A failed write cannot expose partial bytes.
         with TemporaryDirectory(dir=site.parent) as tmp:
