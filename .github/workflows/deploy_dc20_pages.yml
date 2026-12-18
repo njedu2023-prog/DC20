@@ -5,10 +5,6 @@ on:
     branches: [main]
     paths:
       - decision.html
-      - full-pool/index.html
-      - full-pool/index.sha256
-      - full-pool/rescue.html
-      - full-pool/rescue.sha256
       - models/decision_daily_delivery_policy_v1.json
       - scripts/daily_delivery_policy.py
       - outputs/decision/**
