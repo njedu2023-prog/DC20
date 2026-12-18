@@ -84,8 +84,8 @@ function budgetPage(f,fen){
   p.run("rankBudget=bindRankBudget(data,'a'.repeat(64),budget);render()");
   return p;
 }
-test('Ridge ranks sum verified ledger fen and retain proxy percentages and both extremes', () => {
-  assert.match(html,/<th>中位收益<\/th><th>10 万\/注累计收益（元）<\/th><th>最差单笔<\/th><th>最强单笔<\/th>/);
+test('Ridge ranks use verified net fen for totals and both extremes, keeping proxy rates', () => {
+  assert.match(html,/<th>中位收益<\/th><th>10 万\/注累计收益（元）<\/th><th>最差单笔（元）<\/th><th>最强单笔（元）<\/th>/);
   const f=fixture();
   f.days[0].records[0].outcome.net_return=0.023456789;
   f.days[1].records[1].outcome.net_return=-0.01;
@@ -96,14 +96,22 @@ test('Ridge ranks sum verified ledger fen and retain proxy percentages and both 
   assert.equal(rows.length,10);
   assert.ok(rows.every(cells=>cells.length===9));
   assert.deepEqual(rows[0].slice(6),['<span class="pos">+1,307.48</span>',
-    '<span class="neg">-1.00%</span>','<span class="pos">+2.35%</span>']);
+    '<span class="neg">-987.65</span>','<span class="pos">+2,295.13</span>']);
   assert.deepEqual(rows[1].slice(6),['<span class="neg">-3,379.24</span>',
-    '<span class="neg">-3.46%</span>','<span class="neg">-3.46%</span>']);
+    '<span class="neg">-3,379.24</span>','<span class="neg">-3,379.24</span>']);
   assert.equal(rows[9][6],'<span class="pos">+1,940.05</span>');
   p.get('from').value='2026-09-30';p.run('render()');
   assert.equal(rankCells(p)[0][6],'<span class="neg">-987.65</span>');
-  assert.equal(rankCells(p)[0][8],'<span class="neg">-1.00%</span>');
+  assert.equal(rankCells(p)[0][8],'<span class="neg">-987.65</span>');
   assert.deepEqual(rankCells(p)[9].slice(6),['—','—','—']);
+});
+test('Cash extremes follow ledger amounts even when return order differs', () => {
+  const f=fixture();
+  f.days[0].records[0].outcome.net_return=0.021;
+  f.days[1].records[1].outcome.net_return=0.020;
+  const p=budgetPage(f,{older:195300,'profit-first':199200,'profit-second':100});
+  assert.deepEqual(rankCells(p)[0].slice(6),['<span class="pos">+3,945.00</span>',
+    '<span class="pos">+1,953.00</span>','<span class="pos">+1,992.00</span>']);
 });
 test('unfilled, pending and missing returns are excluded while a settled zero stays neutral', () => {
   const f=fixture();
@@ -117,10 +125,10 @@ test('unfilled, pending and missing returns are excluded while a settled zero st
   const p=budgetPage(f,{'profit-second':0});
   const rows=rankCells(p);
   assert.deepEqual(rows[0].slice(1),['2','0','—','—','—','—','—','—']);
-  assert.equal(rows[1][6],'<span class="">0.00</span>');
+  assert.deepEqual(rows[1].slice(6),Array(3).fill('<span class="">0.00</span>'));
   assert.deepEqual(rows[2].slice(6),['—','—','—']);
 });
-test('partial settlement is visible only for the affected selection, never treated as a zero', () => {
+test('partial settlement has no count subtitle and missing money is never treated as zero', () => {
   const f=fixture(), fen={'002929.SZ':null};
   f.days=Array.from({length:26},(_,i)=>{
     const date='202610'+String(i+1).padStart(2,'0'), code=i===19?'002929.SZ':'stock'+i;
@@ -129,14 +137,16 @@ test('partial settlement is visible only for the affected selection, never treat
   });
   const p=budgetPage(f,fen);
   assert.equal(rankCells(p)[7][2],'26');
-  assert.match(rankCells(p)[7][6],/-3,086\.25.*25\/26/);
+  assert.deepEqual(rankCells(p)[7].slice(6),['<span class="neg">-3,086.25</span>',
+    '<span class="neg">-123.45</span>','<span class="neg">-123.45</span>']);
+  assert.doesNotMatch(p.get('ranks').innerHTML,/已计/);
   assert.equal(p.get('rankBudgetStatus').textContent,'');
   assert.equal(p.get('rankBudgetStatus').innerHTML,'');
   p.get('to').value='2026-10-19';p.run('render()');
   assert.equal(p.get('rankBudgetStatus').textContent,'');
   assert.doesNotMatch(rankCells(p)[7][6],/已计/);
   p.get('from').value=p.get('to').value='2026-10-20';p.run('render()');
-  assert.match(rankCells(p)[7][6],/^—.*0\/1/);
+  assert.deepEqual(rankCells(p)[7].slice(6),['—','—','—']);
   assert.match(rankCells(p)[7][4],/2\.00%/);
 });
 test('unverified amounts stay out of totals without showing per-stock notices',()=>{
@@ -145,7 +155,7 @@ test('unverified amounts stay out of totals without showing per-stock notices',(
   b.trades[0].status='PENDING_CHECK';
   p.context.budget=b;
   p.run("rankBudget=bindRankBudget(data,'a'.repeat(64),budget);render()");
-  assert.match(rankCells(p)[0][6],/\+150\.00.*已计 1\/2 笔/);
+  assert.deepEqual(rankCells(p)[0].slice(6),Array(3).fill('<span class="pos">+150.00</span>'));
   assert.equal(p.get('rankBudgetStatus').textContent,'');
   assert.equal(p.get('rankBudgetStatus').innerHTML,'');
 });
@@ -183,7 +193,7 @@ test('only a SHA-bound current publication supplies amounts, even if date filter
     url.startsWith('../../../revision')?{ok:true,json:async()=>rev}:
     {ok:url.startsWith('../../../'+path+'?v='+rev.profit_paper_account_sha256),arrayBuffer:async()=>body.buffer}});
   p.run('render()');
-  assert.equal(rankCells(p)[0][6],'—');
+  assert.deepEqual(rankCells(p)[0].slice(6),['—','—','—']);
   const loading=p.run('loadRankBudget(pointer)');
   p.get('to').value='2026-09-29';
   await loading;
@@ -195,8 +205,8 @@ test('only a SHA-bound current publication supplies amounts, even if date filter
   ]){
     publish();rev.profit_paper_account_producer_run_id=42;tamper();
     await p.run('loadRankBudget(pointer)');
-    assert.match(p.get('rankBudgetStatus').textContent,/累计金额暂不可用/);
-    assert.equal(rankCells(p)[0][6],'—');
+    assert.match(p.get('rankBudgetStatus').textContent,/累计和单笔金额暂不可用/);
+    assert.deepEqual(rankCells(p)[0].slice(6),['—','—','—']);
     assert.match(rankCells(p)[0][4],/2\.00%/);
   }
 });
