@@ -1,0 +1,42 @@
+name: DC20 · T 收盘三档退出研究
+on:
+  schedule:
+    - cron: '0,38 14 * * 1-5' # 22:00 Shanghai and 22:38 catch-up
+    - cron: '45 23 * * 1-5' # next morning 07:45 Shanghai
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['exit-study/**', '.github/workflows/exit_study.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dc20-research-exit-plans
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          sparse-checkout: exit-study
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s exit-study -p 'test_*.py' -v
+  freeze:
+    needs: verify
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          sparse-checkout: exit-study
+          persist-credentials: false
+      - name: Freeze the research plan only on exit-plan-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+        run: python3 -B exit-study/freeze.py
