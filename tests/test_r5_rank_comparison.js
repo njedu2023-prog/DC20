@@ -47,6 +47,24 @@ function fixture(){
  }
  return {source,ctx,run,get,rows,select,render:()=>run('rankRisk=bindRankRisk(data,sha,source);renderRanks(choose().flatMap(d=>d.records))')};
 }
+test('Disclosure starts closed and preserves choices and the selected dates across renders',()=>{
+ const p=fixture();p.select(1,1,3);p.get('from').value='2026-12-17';p.render();
+ assert.match(html,/id="toggleRankRisk" aria-expanded="false" aria-controls="ranks [^"]+">显示席位风险组合</);
+ const btn=p.get('toggleRankRisk'), classes=new Set();
+ p.get('ranking').classList={toggle(key){if(classes.delete(key))return false;classes.add(key);return true;}};
+ btn.setAttribute=(key,value)=>{btn[key]=value;};
+ const rows=p.rows();
+ for(const open of [true,false,true]){
+  p.run('toggleRankRisk()');
+  assert.equal(classes.has('risk-open'),open);
+  assert.equal(btn['aria-expanded'],String(open));
+  assert.equal(btn.textContent,open?'关掉席位风险组合':'显示席位风险组合');
+  p.render();
+  assert.deepEqual(p.rows(),rows);
+  assert.equal(p.get('from').value,'2026-12-17');
+  assert.equal(p.run("Array.from(rankRiskSelections[1]).join(',')"),'1,3');
+ }
+});
 test('Each seat has four independent checkboxes with fixed, restorable defaults',()=>{
  const p=fixture();
  function checkDefaults(){
@@ -116,7 +134,8 @@ test('Ridge pairs keep the same seat and simulation ledger, filters and exclusio
  assert.equal(r.length,20);
  assert.deepEqual(r[1].slice(1),['2','2','100.00%','+6.50%','+6.50%','+12,922.00','+3.00%','+10.00%']);
  assert.equal(r[0][6],'+5,044.00');assert.equal(r[3][6],'+2,045.00已计 2/3 笔');
- assert.equal((p.get('rankBudgetStatus').textContent.match(/价格不连续/g)||[]).length,1);
+ assert.equal(p.get('rankBudgetStatus').textContent,'');
+ assert.equal(r[2][6],'+2,045.00已计 2/3 笔');
  assert.deepEqual(r[19].slice(1,5),['3','0','—','—']);
  p.get('from').value='2026-12-17';p.render();
  assert.equal(p.rows()[1][6],'+2,999.00');
@@ -157,7 +176,8 @@ test('Evidence and details include unranked names, while Ridge totals exclude th
  const row=p.get('rows').innerHTML;
  assert.match(row,/无排名<\/strong><a class="risk-band" data-day="20261218" data-stock="002666.SZ" data-level="5"/);
  assert.equal((row.match(/极高风险/g)||[]).length,2);
- assert.match(p.get('rankBudgetStatus').innerHTML,/600002.SH<a class="risk-band".*低风险/);
+ assert.equal(p.get('rankBudgetStatus').innerHTML,'');
+ assert.match(row,/data-stock="600002.SH" data-level="1"/);
  p.source.days[d].rows[code][1]=8;
  p.render();p.run('renderRows(choose())');
  assert.match(p.get('rows').innerHTML,/无排名<\/strong><span class="risk-band".*证据不足/);

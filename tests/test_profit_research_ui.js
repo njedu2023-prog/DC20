@@ -130,12 +130,24 @@ test('partial settlement is visible only for the affected selection, never treat
   const p=budgetPage(f,fen);
   assert.equal(rankCells(p)[7][2],'26');
   assert.match(rankCells(p)[7][6],/-3,086\.25.*25\/26/);
-  assert.match(p.get('rankBudgetStatus').textContent,/盈8.*2026-10-20.*002929\.SZ.*价格不连续/);
+  assert.equal(p.get('rankBudgetStatus').textContent,'');
+  assert.equal(p.get('rankBudgetStatus').innerHTML,'');
   p.get('to').value='2026-10-19';p.run('render()');
-  assert.doesNotMatch(p.get('rankBudgetStatus').textContent,/002929/);
+  assert.equal(p.get('rankBudgetStatus').textContent,'');
+  assert.doesNotMatch(rankCells(p)[7][6],/已计/);
   p.get('from').value=p.get('to').value='2026-10-20';p.run('render()');
   assert.match(rankCells(p)[7][6],/^—.*0\/1/);
   assert.match(rankCells(p)[7][4],/2\.00%/);
+});
+test('unverified amounts stay out of totals without showing per-stock notices',()=>{
+  const f=fixture(),p=page(f);
+  const b=budgetFor(f,{older:null,'profit-first':15000,'profit-second':5000});
+  b.trades[0].status='PENDING_CHECK';
+  p.context.budget=b;
+  p.run("rankBudget=bindRankBudget(data,'a'.repeat(64),budget);render()");
+  assert.match(rankCells(p)[0][6],/\+150\.00.*已计 1\/2 笔/);
+  assert.equal(p.get('rankBudgetStatus').textContent,'');
+  assert.equal(p.get('rankBudgetStatus').innerHTML,'');
 });
 test('budget must account for every settled observation once with matching identity and valid fen', () => {
   const f=fixture(),p=page(f);

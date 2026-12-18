@@ -36,7 +36,14 @@ header{padding:16px max(20px,calc((100vw - 1400px)/2))}.masthead{display:flex;al
 #ranks tr.r5-filter{background:#f7fbf9}
 #ranks tr.r5-filter:hover{background:#eaf5ef}
 #ranks tr.r5-filter td{border-bottom-color:#ccdfd6;padding-block:5px}
-.r5-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 9px}
+#ranking:not(.risk-open) :is(.r5-filter,#resetRankRisk,#rankRiskHint,#rankRiskStatus:not(.warn)){display:none}
+#rankBudgetStatus:empty{display:none}
+.r5-tools{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:6px 0 9px}
+#rankRiskHint{flex:1 1 480px}
+#toggleRankRisk{display:inline-flex;align-items:center;gap:8px;background:#e7f3ec;border-color:#b7d7c6}
+#toggleRankRisk:hover{background:#dbede3}
+#toggleRankRisk::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#toggleRankRisk[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .r5-tools button{flex:none;padding:4px 9px;color:var(--green);font-size:12px;font-weight:600}
 #rankRiskStatus{font-size:12px;margin:6px 0}
 .r5-picks{display:inline-grid;grid-template-columns:repeat(4,auto);gap:5px;vertical-align:middle}
@@ -61,7 +68,7 @@ a.risk-band:is(:hover,:focus-visible){outline:2px solid #276a65;outline-offset:2
  .r5-picks label{padding:4px;min-height:28px}
 }
 @media(max-width:600px){
- .r5-tools{align-items:flex-start}
+ .r5-tools button{min-height:34px}
  .r5-filter strong{display:block;margin-bottom:4px}
  .r5-picks label{gap:3px;padding:3px;font-size:10px}
  #ranking th:nth-child(7){white-space:normal;min-width:102px;text-wrap:balance}
@@ -127,7 +134,11 @@ a.risk-band:is(:hover,:focus-visible){outline:2px solid #276a65;outline-offset:2
 <p class="muted">金额按模拟账本逐笔相加，每注预算 10 万元，预留 0.45% 费用后按 100 股整手买入，扣费后不复利。收益率按已结算的成交代理统计。未买入和待结算不计。部分低排名记录缺少结果，累计金额仅供研究，不代表账户净值。</p>
 <p id="rankBudgetStatus" role="status" class="muted"></p>
 <p id="rankRiskStatus" role="status" class="muted">正在核验猎锋防守 R5（核心版）风险标识…</p>
-<div class="r5-tools"><span class="muted">上行全买，含极高风险。下行按席位多选风险等级，只统计勾选的档位，不递补。默认组合取自上方归档研究。</span><button type="button" id="resetRankRisk" title="恢复十个席位的默认风险组合，保留所选区间">恢复默认组合</button></div>
+<div class="r5-tools">
+ <span id="rankRiskHint" class="muted">上行全买，含极高风险。下行按席位多选风险等级，只统计勾选的档位，不递补。默认组合取自上方归档研究。</span>
+ <button type="button" id="resetRankRisk" title="恢复十个席位的默认风险组合，保留所选区间">恢复默认组合</button>
+ <button type="button" id="toggleRankRisk" aria-expanded="false" aria-controls="ranks rankRiskHint rankRiskStatus resetRankRisk">显示席位风险组合</button>
+</div>
 <div class="scroll"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算成交代理</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>10 万/注累计收益（元）</th><th>最差单笔</th><th>最强单笔</th></tr></thead><tbody id="ranks"></tbody></table></div></section>
 <section id="comparison"><details class="fold"><summary>同日排序比较 <small>探索性 · 全历史口径</small></summary><div id="comparisonContent"></div></details></section>
 <section id="evidence"><h2>Ridge 对照 · 逐日逐股证据</h2><div class="row-tools"><input id="stockSearch" aria-label="搜索股票" placeholder="搜索代码 / 名称"><select id="rowState" aria-label="证据状态"><option value="">全部状态</option><option value="settled">已结算</option><option value="no-fill">未买入</option><option value="pending">等待T / 退出</option><option value="missing">待补标签</option></select><span class="muted">仅筛选明细，不改变上方成绩</span></div><p id="selected" class="muted" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>D日期</th><th>股票</th><th>晋级排序</th><th aria-sort="ascending" title="默认按盈利排名从小到大排列">盈利排序 ↑</th><th>冻结分数</th><th>资格</th><th>记录类别</th><th>标签状态</th><th>扣费代理收益</th><th>明细</th></tr></thead><tbody id="rows"></tbody></table></div><div class="pager"><button id="prevPage" class="day-arrow" aria-label="查看较早D日期" title="查看较早D日期">‹</button><span id="pageInfo" aria-live="polite"></span><button id="nextPage" class="day-arrow" aria-label="查看较晚D日期" title="查看较晚D日期">›</button></div></section>
@@ -224,15 +235,12 @@ function bindRankBudget(dataset,sha,budget){
  if(expected.size)throw Error('账本缺少结算记录');
  return byKey;
 }
-function rankPnl(fills,notes){
+function rankPnl(fills){
  if(!rankBudget||!fills.length)return '—';
  let fen=0, count=0;
  for(const r of fills){
   const t=rankBudget.get(tradeKey(r,r.profit_rank));
-  if(t.status==='CLOSED'){fen+=t.net_fen;count++;continue;}
-  const reason=t.status==='CORPORATE_ACTION_UNVERIFIED'?'持仓期间价格不连续':'金额待核验';
-  notes.push({r,head:'盈'+t.rank+' · D '+fmt(t.signal_date)+' '+(r.name||t.ts_code),
-              tail:(r.name?' '+t.ts_code:'')+' '+reason+'，未计入累计金额。'});
+  if(t.status==='CLOSED'){fen+=t.net_fen;count++;}
  }
  const color=fen>0?'pos':fen<0?'neg':'';
  const amount=count?`<span class="${color}">${rankMoney.format(fen/100)}</span>`:'—';
@@ -335,27 +343,32 @@ function rankRiskControls(rank){
  }).join('');
  return `<span class="r5-picks" role="group" aria-label="盈${rank}风险筛选">${choices}</span>`;
 }
-function rankMetrics(candidates,notes){
+function rankMetrics(candidates){
  if(candidates===null)return Array(8).fill('—');
  const fills=candidates.filter(settledFill);
  const returns=fills.map(r=>r.outcome.net_return).sort((a,b)=>a-b);
  const n=returns.length, sum=returns.reduce((s,x)=>s+x,0);
  const median=n?(returns[Math.floor((n-1)/2)]+returns[Math.floor(n/2)])/2:null;
  return [candidates.length,n,n?pct(returns.filter(x=>x>0).length/n):'—',n?signed(sum/n):'—',
-         signed(median),rankPnl(fills,notes),signed(returns[0]),signed(returns.at(-1))];
+         signed(median),rankPnl(fills),signed(returns[0]),signed(returns.at(-1))];
 }
 function filteredMetrics(rank,rated){
- // Ledger exclusions are disclosed once, on the unfiltered comparison.
- return rankMetrics(rated===null?null:rated.filter(r=>rankRiskSelections[rank].has(rankRisk.get(r))),[]);
+ return rankMetrics(rated===null?null:rated.filter(r=>rankRiskSelections[rank].has(rankRisk.get(r))));
+}
+function toggleRankRisk(){
+ const open=$('ranking').classList.toggle('risk-open');
+ const button=$('toggleRankRisk');
+ button.setAttribute('aria-expanded',String(open));
+ button.textContent=open?'关掉席位风险组合':'显示席位风险组合';
 }
 function renderRanks(records){
- const notes=[], ratedByRank={};
+ const ratedByRank={};
  const cells=metrics=>metrics.map(value=>'<td>'+value+'</td>').join('');
  let total=0,missing=0;
  $('ranks').innerHTML=defaultRiskCounts.map((_,i)=>{
   const rank=i+1, label='<strong>盈'+rank+'</strong>';
   const candidates=records.filter(r=>r.profit_rank===rank);
-  const full='<tr><td>'+label+'</td>'+cells(rankMetrics(candidates,notes))+'</tr>';
+  const full='<tr><td>'+label+'</td>'+cells(rankMetrics(candidates))+'</tr>';
   const rated=candidates.filter(r=>rankRisk?.has(r));
   const gap=rankRisk?candidates.length-rated.length:0;
   total+=candidates.length;missing+=gap;
@@ -383,10 +396,9 @@ function renderRanks(records){
   (total?'所选区间已核验 '+(total-missing)+' / '+total+' 条有盈利名次的记录。':'所选区间无盈利名次记录。')+
   (missing?'缺少有效评级的记录已排除，筛选统计不完整。':'');
  const status=$('rankBudgetStatus');
- status.className=rankBudgetFailed?'error':notes.length?'warn':'muted';
+ status.className=rankBudgetFailed?'error':'muted';
  status.textContent=rankBudgetFailed?'模拟账本未通过核验，累计金额暂不可用。请刷新重试。':
-  !rankBudget?'正在核验模拟账本…':notes.length?notes.map(n=>n.head+n.tail).join(' '):'模拟账本与研究数据已核对。';
- if(notes.length)status.innerHTML=notes.map(n=>esc(n.head)+riskBadge(n.r)+esc(n.tail)).join(' ');
+  !rankBudget?'正在核验模拟账本…':'';
 }
 function render(){const ds=choose(), rs=ds.flatMap(d=>d.records), mature=data.training_gate.mature_days;
  ensureDay(ds);const precise=['from','to','kind'].filter(id=>$(id).value).length;$('advancedCount').textContent=precise?'· '+precise+'项':'';const latest=data.days.map(d=>d.date).sort().at(-1);$('latestMonth').setAttribute('aria-pressed',String(Boolean(latest&&$('year').value===latest.slice(0,4)&&$('month').value===latest.slice(4,6)&&!$('from').value&&!$('to').value)));renderExtensionQuality(rs);
@@ -484,6 +496,7 @@ async function init(){try{
  showResearchStatus('D '+fmt(data.start_date)+' 起 · 数据截至 '+fmt(data.as_of_date)+' · 指纹校验通过');
  $('year').innerHTML+=[...new Set(data.days.map(d=>d.date.slice(0,4)))].map(y=>`<option>${y}</option>`).join('');$('month').innerHTML+=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}月</option>`).join('');
  $('latestMonth').onclick=selectLatestMonth;
+ $('toggleRankRisk').onclick=toggleRankRisk;
  $('resetRankRisk').onclick=()=>{resetRankRisk();renderRanks(choose().flatMap(day=>day.records));};
  ['year','month','from','to','kind'].forEach(id=>$(id).onchange=()=>{selectedDay='';render();});$('reset').onclick=()=>{resetRankRisk();['year','month','from','to','kind','stockSearch','rowState'].forEach(id=>$(id).value='');selectedDay='';render();};$('export').onclick=()=>{const b=new Blob([JSON.stringify({source_revision:data.source_revision,as_of_date:data.as_of_date,days:choose(),model:data.model},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dc20-research-'+data.as_of_date+'.json';a.click();URL.revokeObjectURL(a.href);};
  ['stockSearch','rowState'].forEach(id=>$(id).addEventListener(id==='stockSearch'?'input':'change',()=>renderRows(choose())));$('prevPage').onclick=()=>moveDay(-1);$('nextPage').onclick=()=>moveDay(1);
