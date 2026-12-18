@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261221",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.035523978685621,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": -0.011677282377919207,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.5714285714285714,
+      "five_year_streak_runup": 0.3308270676691729,
+      "focus_pool_size": 10.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 3,
+      "ret_10d": 0.369060773480663,
+      "ret_2d": 0.2099609375,
+      "ret_5d": 0.32513368983957225,
+      "stage2_pool_size": 8.0,
+      "stage3_pool_size": 2.0,
+      "stage_pool_share": 0.2,
+      "volatility_20d": 0.04905901364554327,
+      "volatility_5d": 0.05035950271673895,
+      "volume_ratio": 6.086124061345417
+    },
+    "frozen_at": "2026-12-18T11:33:44.805060+00:00",
+    "industry": "通信设备",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "汇源通信",
+    "profit_eligible": true,
+    "profit_rank": 5,
+    "promotion_rank": 3,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261222",
+    "score": -0.01012150653985841,
+    "signal_date": "20261218",
+    "ts_code": "000586.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261218.json",
+      "sha256": "b643471a4ea2f90e54081e5f5cd837e83834750c5468b5d257e44034ae8f5098"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261218.json",
+      "sha256": "30178471827bae312191cfcea641b616ee0b4db1802429356719ee52c5e0298d"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261218.json",
+      "sha256": "d49ec3b7a19d94722b820aa51424bfe1807e2e9955b117e196fa3c0e869e1a3b"
+    }
+  ]
+}
