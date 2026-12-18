@@ -1376,6 +1376,33 @@
 #ranks .ep-fund summary{cursor:pointer;color:var(--blue);font-size:11px;line-height:1.25;padding:0;text-align:right}
 #ranks .ep-fund .ep-plan{margin-top:3px;border-top:1px solid var(--line);padding-top:3px}
 #ranks .ep-fund b{color:var(--blue)}
+#ranks td[data-field="exit-plan"]{max-width:none}
+#ranks .ep-support{margin:2px 0 0;padding:0;border:0;font-size:11px;line-height:1.35}
+#ranks .ep-support summary{cursor:pointer;color:var(--brand);font-size:11px;line-height:1.35;padding:0;text-align:right}
+#ranks .ep-body{width:236px;margin:4px 0 5px auto;padding:6px 8px;border-radius:6px;text-align:left;white-space:normal;background:var(--brand-soft);font-variant-numeric:tabular-nums;color:#43544e}
+#ranks .ep-pair{display:flex;align-items:baseline;justify-content:space-between;gap:6px;line-height:1.55}
+#ranks .ep-pair strong{color:var(--brand)}
+#ranks .ep-quotes{display:grid;grid-template-columns:auto 1fr 1.35fr auto;column-gap:6px;text-align:right;line-height:1.6;align-items:baseline}
+#ranks .ep-quotes span:nth-child(4n+1){text-align:left}
+#ranks .ep-quotes b{color:var(--ink);font-size:12px;font-weight:650}
+#ranks .ep-quotes .ep-none{grid-column:2/-1}
+#ranks .ep-window{margin-top:4px;padding:4px 0 0;border-top:1px solid #c5dfd7}
+#ranks .ep-note{margin:5px 0;line-height:1.45}
+#ranks .ep-help summary{text-align:left}
+#ranks .ep-help p{margin:4px 0;line-height:1.45}
+@media(min-width:1200px){
+ #ranks tr:has(.ep-support[open]) td{vertical-align:top;padding-top:10px}
+ #ranks .ep-support[open]{width:108px;margin-left:auto}
+ #ranks .ep-body{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 12px;width:736px;margin:6px 0 4px -628px}
+ #ranks .ep-body>.ep-pair{grid-column:1/-1;justify-content:start;gap:10px}
+ #ranks .ep-window{margin:0}
+ #ranks .ep-note{grid-column:1/3;margin:1px 0}
+ #ranks .ep-help{grid-column:3;grid-row:3;padding-top:1px}
+ #ranks .ep-help summary{text-align:right}
+ #ranks .ep-help[open]{grid-column:1/-1;grid-row:4}
+ #ranks .ep-help[open] summary{text-align:left}
+}
+@media(max-width:600px){#ranks :is(.ep-support,.ep-fund) summary{padding:4px 0;font-size:12px}}
 #ep-status{color:var(--brand)}
 </style>
 </head>
@@ -1934,6 +1961,39 @@ function netCell(r, cls) {
 
 const planBook = new Map();
 const planTime = (s, hour) => Date.parse(fmt(s)+'T'+hour+':00+08:00');
+function supportCell(row,s) {
+ if(!s)return '';
+ const leg=({start,end,price,level,minutes,prob,levelMinutes,levelProb},i)=>{
+  const status=i===2?(s.use3?'第三档启用':'第三档仅观察'):'';
+  const quotes=(name,x,m,p)=>'<span>'+name+'</span>'+(x===null?
+   '<span class="ep-none">'+(start==='09:36'&&end==='09:38'?'时段不足 3 分钟':'未达标')+'</span>':
+   '<b>'+x.toFixed(2)+'</b><b>'+m.toFixed(1)+' 分钟</b><b>'+p.toFixed(1)+'%</b>');
+  return '<div class="ep-window"><div class="ep-pair"><strong>'+['①','②','③'][i]+' '+esc(start)+'–'+esc(end)+'</strong>'+
+   '<span>'+status+'</span></div>'+
+   '<div class="ep-quotes"><span></span><span>价格</span><span>预计持续</span><span>≥3 分钟概率</span>'+
+   quotes('承接参考',level,levelMinutes,levelProb)+
+   quotes(i===2&&!s.use3?'观察价':'原挂价',price,minutes,prob)+'</div></div>';
+ };
+ return '<details class="ep-support"><summary>承接价与时长</summary><div class="ep-body">'+
+  '<div class="ep-pair"><strong>'+esc(row.name)+'</strong><span>'+(s.source==='flow'?'量价与资金流':'仅量价')+' · 10 万元</span></div>'+
+  s.legs.map(leg).join('')+
+  '<div class="ep-note">各档独立估计。承接参考价不替代原挂价，也不保证成交。</div>'+
+  '<details class="ep-help"><summary>承接参考与时长怎么算</summary>'+
+  '<p>用 1 分钟行情估算。每分钟最低价须高于所测价格，且整仓股数不超过该分钟成交量的 1%。</p>'+
+  '<p>承接参考是连续承接至少 3 分钟的概率达到 50% 的最高候选价。无符合价格时显示未达标。</p>'+
+  '<p>预计持续为档内最长连续承接时长的均值，未达成计 0，最长计 10 分钟。各档均不含结束时刻。</p>'+
+  '</details></div></details>';
+}
+// Keep an expanded card in view without moving the surrounding page.
+document.addEventListener('toggle',event=>{
+ const d=event.target;
+ if(!d.open||!d.matches?.('#ranks .ep-support'))return;
+ const box=d.closest('.table-wrap');
+ if(!box)return;
+ const view=box.getBoundingClientRect(),r=d.getBoundingClientRect();
+ if(r.right>view.right)box.scrollLeft+=Math.ceil(r.right-view.right)+7;
+ else if(r.left<view.left)box.scrollLeft-=Math.ceil(view.left-r.left)+7;
+},true);
 function planCell(row) {
  const day=planBook.get(row.d), p=day?.byCode.get(row.code);
  if (!p) {
@@ -1947,13 +2007,16 @@ function planCell(row) {
     (q.c?'第三档未成从 '+q.end+' 起尝试退出':'第三档不启用')+' · 前档成交即止';
   return '<span class="ep-plan" title="'+esc(title)+'">'+line('①',q.a,q.p1)+line('②',q.b,q.p2)+last+'</span>';
  };
- return show(p,'价格模型')+(p.fund?'<details class="ep-fund"><summary>资金模型对照</summary>'+show(p.fund,'资金模型研究对照')+'</details>':'');
+ return show(p,'价格模型')+supportCell(row,p.support)+
+  (p.fund?'<details class="ep-fund"><summary>资金模型对照</summary>'+show(p.fund,'资金模型研究对照')+'</details>':'');
 }
 function planStatus(day) {
  const entry=planBook.get(day.d);
  if(!entry)return Date.now()<planTime(day.t,'22:00')?'三档研究 · T 日 22:00 后更新':'三档研究 · 暂无可核验预案';
  const contrast=[...entry.byCode.values()].some(p=>p.fund)?'，资金模型仅作研究对照':'';
- return '三档研究 · 冻结于 '+entry.frozen.slice(0,16).replace('T',' ')+' · '+entry.byCode.size+' 只 · 默认价格模型'+contrast+' · 前档成交即止';
+ const n=[...entry.byCode.values()].filter(p=>p.support).length;
+ return '三档研究 · 冻结于 '+entry.frozen.slice(0,16).replace('T',' ')+' · '+entry.byCode.size+' 只 · 默认价格模型'+contrast+
+  (n?' · '+n+' 只可展开承接预测':'')+' · 前档成交即止';
 }
 function acceptPlans(book) {
  if(!book || book.version!==1 || !Array.isArray(book.days))throw Error('invalid plan feed');
@@ -1962,12 +2025,35 @@ function acceptPlans(book) {
  const seen=new Set(), result=new Map();
  const time=s=>typeof s==='string' && /^(?:09|10|11):[0-5][0-9]$/.test(s);
  const money=x=>Number.isFinite(x)&&x>0&&x<1000000&&Math.abs(100*x-Math.round(100*x))<0.000001;
+ const inBand=(x,ref)=>money(x)&&Math.round(x*100)>=Math.round(ref*90/100)&&Math.round(x*100)<=Math.round(ref*110/100);
+ function cleanSupport(q,close,base) {
+  if(!q||!['flow','volume'].includes(q.source)||typeof q.use3!=='boolean'||!Array.isArray(q.legs)||q.legs.length!==3)return null;
+  const ref=Math.round(close*100),legs=[];
+  const minute=s=>60*Number(s.slice(0,2))+Number(s.slice(3));
+  for(const part of q.legs) {
+   if(!part||typeof part!=='object'||Array.isArray(part))return null;
+   const {start,end,price,level,minutes,prob,levelMinutes,levelProb}=part;
+   if(!time(start)||!time(end)||!inBand(price,ref))return null;
+   const span=minute(end)-minute(start);
+   const valid=(m,p)=>Number.isFinite(m)&&m>=0&&m<=Math.min(10,span)&&Number.isFinite(p)&&p>=0&&p<=100;
+   if(span<(legs.length?3:2)||!valid(minutes,prob)||(span===2&&(level!==null||prob!==0)))return null;
+   if(level===null?(levelMinutes!==null||levelProb!==null):
+       (!inBand(level,ref)||!valid(levelMinutes,levelProb)||levelProb<50))return null;
+   legs.push({start,end,price,level,minutes,prob,levelMinutes,levelProb});
+  }
+  const [a,b,c]=legs;
+  if(a.start<'09:30'||a.start>'09:36'||a.end!==b.start||b.start<'09:38'||b.start>'09:50'||
+     b.end!=='10:00'||c.start<'10:00'||c.end>'11:29')return null;
+  if(a.start!==base.a||b.start!==base.b||a.price!==base.p1||b.price!==base.p2||q.use3!==Boolean(base.c)||
+     (q.use3&&(c.start!==base.c||c.end!==base.end||c.price!==base.p3)))return null;
+  return {source:q.source,use3:q.use3,legs};
+ }
  function cleanPlan(q,close) {
   if(!q||typeof q!=='object'||Array.isArray(q))return null;
   const {a,b,c,end,p1,p2,p3}=q;
   if(!time(a)||!time(b)||a<'09:30'||a>=b||b>='10:00')return null;
   const ref=Math.round(close*100);
-  const valid=x=>money(x)&&Math.round(x*100)>=Math.round(ref*90/100)&&Math.round(x*100)<=Math.round(ref*110/100);
+  const valid=x=>inBand(x,ref);
   if(!valid(p1)||!valid(p2))return null;
   const skip=c===null&&end===null&&p3===null;
   if(!skip&&!(time(c)&&time(end)&&c>='10:00'&&c<end&&end<='11:30'&&valid(p3)))return null;
@@ -1991,7 +2077,7 @@ function acceptPlans(book) {
    const base=cleanPlan(p,p.close);
    if(!base)continue;
    const fund=cleanPlan(p.fund,p.close);
-   byCode.set(p.code,{...base,close:p.close,fund});
+   byCode.set(p.code,{...base,close:p.close,fund,support:cleanSupport(p.support,p.close,base)});
   }
   if(byCode.size)result.set(rec.d,{byCode,frozen:rec.frozen});
  }

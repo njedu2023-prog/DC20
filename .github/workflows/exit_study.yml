@@ -40,3 +40,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
         run: python3 -B exit-study/freeze.py
+  research-page:
+    needs: verify
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[dc20-exit-page]')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy_dc20_pages.yml
+    with:
+      expected_head: ${{ github.sha }}
