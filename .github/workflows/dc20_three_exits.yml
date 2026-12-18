@@ -80,14 +80,16 @@ jobs:
         run: python -B -m scripts.dc20_exit.publish
   pages:
     needs: plan
-    if: needs.plan.outputs.commit != ''
+    # A panel update has no new price book. Publish the tested main revision
+    # on push, and only the newly written plan revision on scheduled/manual runs.
+    if: github.event_name == 'push' || needs.plan.outputs.commit != ''
     permissions:
       contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/deploy_dc20_pages.yml
     with:
-      expected_head: ${{ needs.plan.outputs.commit }}
+      expected_head: ${{ needs.plan.outputs.commit || github.sha }}
   watch:
     needs: plan
     if: needs.plan.outputs.issues != '' && needs.plan.outputs.issues != '0'
