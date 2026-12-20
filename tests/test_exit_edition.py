@@ -1,0 +1,184 @@
+"""Single-edition nightly runs, including pre-open retries and outages."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+import numpy as np
+
+from scripts.dc20_exit import core, edition, inference, learn, ledger, store
+
+
+D, T, U, NEXT, LAST = core.START, '20261218', '20261221', '20261222', '20261223'
+A, B = '000001.SZ', '600000.SH'
+
+
+class Client:
+    missing = False
+    price = 1000
+    quote = True
+
+    def calendar(self, start, end):
+        if end >= '20270101':
+            raise ValueError('INCOMPLETE_CALENDAR')
+        return [x for x in (D, T, U, NEXT, LAST) if start <= x <= end]
+
+    def prepare(self, d, t, u, rows):
+        rec, market, intraday, errors = [], [], [], {}
+        for row in rows:
+            c = row['code']
+            if self.missing and c == B:
+                errors[c] = 'WAITING'
+                continue
+            fields = dict(d=d, t=t, code=c)
+            rec.append(dict(**fields, u=u, rank=row['rank'], stage=row['stage'], capacity='VERIFIED',
+                            entry=1000, shares=9900, prev=1000, high=1050, low=990,
+                            close=self.price, limit=1100, state='BOUGHT'))
+            market.append(dict.fromkeys(inference.MARKET_FIELDS, 0.) | fields)
+            intraday.append(dict.fromkeys(inference.MINUTE_FIELDS, 0.) | fields)
+        return rec, market, intraday, errors
+
+    def session(self, date, code):
+        if not self.quote:
+            raise OSError('provider details')
+        return dict(date=date, code=code, pre_close=1000, up=1100, down=900, close=1000,
+                    bars=[[1000, 1000, 1000, 1000, 1000000] for _ in range(240)])
+
+
+def source(d):
+    t, u = {D: (T, U), T: (U, NEXT), U: (NEXT, LAST)}[d]
+    return core.roster(d, t, u, [dict(code=A, rank=1, stage=2, name='一'),
+                                 dict(code=B, rank=2, stage=3, name='二')])
+
+
+def seed(folder, client, side):
+    spec = dict(side=side, features=store.FEATURES, policy=store.POLICY, version=inference.MODEL_VERSION,
+                train_end=str(inference.TRAINING_END), sha256=inference.MODEL_SHA256)
+    store.write(folder / 'production.json', spec)
+    (folder / 'production.npz').write_bytes(inference.MODEL_PATH.read_bytes())
+    src = source(D)
+    prepared = client.prepare(D, T, U, src['stocks'])
+    stamp = core.at(T, 23)
+    day = core.freeze(side, src, prepared, stamp, production=store.production(folder, side))
+    detail = store.evidence(day, src, prepared)
+    book = store.seal(dict(side=side, version=1, start=D, policy=store.POLICY,
+        ledger={D: ledger.update(day, None, None, stamp)}, days={D: day},
+        names={D: {r['code']: r['name'] for r in src['stocks']}},
+        features={D: core.digest(core.encode(detail))}))
+    store.write(folder / 'features' / f'{D}.json', detail)
+    store.write(folder / 'book.json', book)
+
+
+class EditionTests(TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.path = self.folder / 'features' / f'{T}.json'
+        self.client = Client()
+        seed(self.folder, self.client, 'full')
+
+    def nightly(self, day=U, hour=23, get=source, rev='r1'):
+        return edition.run('full', self.folder, self.client, get,
+                           clock=lambda: core.at(day, hour), revision=rev)
+
+    def book(self):
+        return store.read_book(self.folder, 'full')
+
+    def test_calendar_boundary_idempotence_and_settlement(self):
+        issues, changed = self.nightly()
+        self.assertEqual(issues, [])
+        self.assertEqual(changed, [self.path, self.folder / 'book.json'])
+        book = self.book()
+        self.assertEqual(book['ledger'][D][A]['state'], 'SETTLED')
+        self.assertEqual(book['ledger'][T][A]['state'], 'PENDING')
+        store.check_evidence(book, T, store.read(self.path))
+        self.assertEqual(self.nightly(get=lambda d: self.fail('already frozen')), ([], []))
+        self.assertEqual(self.nightly(NEXT, 9), ([], []))
+        with self.assertRaises(ValueError):
+            edition.run('formal', self.folder, self.client, source)
+        with patch.object(self.client, 'calendar', side_effect=ValueError('bad')):
+            issues, files = self.nightly(NEXT, 23)
+        self.assertTrue(any(x.startswith('calendar') for x in issues))
+        self.assertEqual(files, [self.folder / 'book.json'])
+        self.assertEqual(self.book()['ledger'][T][A]['state'], 'REVIEW')
+        self.assertNotIn(U, self.book()['days'])
+
+    def test_recovery_only_missing(self):
+        self.client.missing = True
+        issues, _ = self.nightly()
+        self.assertEqual(issues, ['missing ' + T + ' 1'])
+        old, features = self.book()['days'][T], store.read(self.path)
+        self.assertEqual(old['rows'][B]['state'], 'MISSING')
+        self.assertIsNone(features['rows'][B]['x'])
+        self.client.missing, self.client.price = False, 1030
+
+        def revised(d):
+            src = source(d)
+            src['stocks'][0]['name'] = '改'
+            return src
+
+        issues, files = self.nightly(NEXT, 8, get=revised)
+        self.assertTrue(issues)
+        self.assertFalse(files)
+        self.assertEqual(self.nightly(NEXT, 8, rev='r2')[0], [])
+        book = self.book()
+        fresh = book['days'][T]
+        self.assertEqual(fresh['rows'][A], old['rows'][A])
+        self.assertEqual(fresh['rows'][B]['close_fen'], 1030)
+        self.assertEqual(fresh['frozen_at'], old['frozen_at'])
+        data = store.read(self.path)
+        store.check_evidence(book, T, data)
+        self.assertEqual(data['rows'][A], features['rows'][A])
+        self.assertEqual(data['rows'][B]['revision'], 'r2')
+        self.assertEqual(data['rows'][B]['recovered_at'], core.at(NEXT, 8).isoformat())
+        self.assertEqual(book['ledger'][T][B]['state'], 'PENDING')
+
+    def test_outages_do_not_erase_or_backdate(self):
+        def unavailable(d):
+            raise OSError('provider details')
+        self.client.quote = False
+        issues, changed = self.nightly(get=unavailable)
+        self.assertEqual(issues, ['review ' + D + ' 2', 'freeze ' + T + ' OSError'])
+        self.assertEqual(changed, [self.folder / 'book.json'])
+        self.assertEqual(self.book()['ledger'][D][A]['state'], 'REVIEW')
+        self.client.quote = True
+        issues, changed = self.nightly(NEXT, 9)
+        self.assertFalse(issues)
+        self.assertNotIn(T, self.book()['days'])
+        self.assertEqual(self.book()['ledger'][D][A]['known_date'], NEXT)
+
+    def test_bad_or_unreadable_candidate_does_not_block_production(self):
+        report = dict(side='full', shadow_only=True, model_sha256='f'*64, known=T)
+        report['receipt_sha256'] = learn._digest(report)
+        store.write(self.folder / 'training.json', report)
+        issues, changed = self.nightly()
+        self.assertTrue(changed)
+        self.assertEqual(issues, ['shadow FileNotFoundError'])
+        self.assertIsNone(store.read(self.path)['rows'][A]['shadow'])
+        self.assertEqual(self.book()['days'][T]['model_sha256'], inference.MODEL_SHA256)
+
+    def test_challenger_only_when_known_before_t(self):
+        model = dict(side='full', shadow_only=True, version=learn.VERSION, recipe=learn.RECIPE,
+                     sample_sha256='a'*64,
+                     norm=learn._payload(np.ones((2, learn.P))), days=30, known=T,
+                     weights=learn._payload(np.zeros((learn.P+2, learn.K))), hit_days=[0]*learn.K)
+
+        def install():
+            model.pop('sha256', None)
+            sha = model['sha256'] = learn._digest(model)
+            store.write(self.folder / 'models' / (sha + '.json'), model)
+            report = dict(side='full', shadow_only=True, known=model['known'],
+                          model_sha256=sha, sample_sha256=model['sample_sha256'])
+            report['receipt_sha256'] = learn._digest(report)
+            store.write(self.folder / 'training.json', report)
+        install()
+        self.assertEqual(self.nightly()[0], [])
+        saved = store.read(self.path)['rows'][A]['shadow']
+        self.assertEqual(saved['model_sha256'], model['sha256'])
+        model['known'] = NEXT
+        install()
+        self.assertEqual(self.nightly(NEXT, 23)[0], [])
+        fresh = store.read(self.folder / 'features' / f'{U}.json')
+        self.assertIsNone(fresh['rows'][A]['shadow'])
+        self.assertEqual(store.read(self.path)['rows'][A]['shadow'], saved)

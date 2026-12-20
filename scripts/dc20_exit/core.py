@@ -122,7 +122,7 @@ def lock_hash(day):
     return digest(encode(body))
 
 
-def freeze(side, src, prepared, timestamp):
+def freeze(side, src, prepared, timestamp, *, production=None):
     from .inference import predict, MODEL_VERSION, MODEL_SHA256
     d,t,u = (src[k] for k in ('d','t','u'))
     valid_dates(d, t, u)
@@ -131,7 +131,8 @@ def freeze(side, src, prepared, timestamp):
     pool = {x['code']:x for x in src['stocks']}
     require(len(pool) == len(records)+len(errors) and set(errors) <= pool.keys(), 'COVERAGE')
     rows = {}
-    for rec, pred in zip(records, predict(records, market, minutes), strict=True):
+    weights = production[2] if production else None
+    for rec, pred in zip(records, predict(records, market, minutes, weights=weights), strict=True):
         code = rec['code']
         require(code not in rows and code not in errors and
                 (rec['d'],rec['t'],rec['u'],rec['rank'],rec['stage']) ==
@@ -143,6 +144,8 @@ def freeze(side, src, prepared, timestamp):
     plan = dict(d=d, t=t, u=u, side=side, frozen_at=timestamp.isoformat(timespec='seconds'),
                 model=MODEL_VERSION, model_sha256=MODEL_SHA256, roster_sha256=digest(encode(src)),
                 inputs_sha256=digest(encode([records,market,minutes])), rows=rows)
+    if production:
+        plan.update(model=production[0], model_sha256=production[1])
     plan['plan_sha256'] = lock_hash(plan)
     return plan
 
@@ -219,13 +222,19 @@ def load(root):
 
 def overlay(root, html, side):
     # A broken optional projection must not interrupt the D ranking or expose stale orders.
-    path=Path(root)/BOOK
-    if not path.is_file():
-        return html
     try:
         from .ui import attach
-        book=load(root)
-        payload=dict(version=1,start=START,days=book[side])
+        # Pages must not import NumPy or read the other edition's account.
+        folder = Path(root)/'exit-plans'/side
+        if (folder/'book.json').is_file():
+            from .store import read_book, training_summary
+            book = read_book(folder, side)
+            payload = {k: book[k] for k in ('version','start','days','side','ledger','names')}
+            payload['training'] = training_summary(folder, side)
+        else:
+            if not (Path(root)/BOOK).is_file():
+                return html
+            payload = dict(version=1,start=START,days=load(root)[side])
         return attach(html.decode('utf-8'),side,payload).encode('utf-8')
     except Exception as exc:
         print('::warning::Three-price projection unavailable',side,type(exc).__name__)

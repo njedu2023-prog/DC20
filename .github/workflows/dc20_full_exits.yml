@@ -1,0 +1,119 @@
+name: DC20 · 全池版退出计划、结算与重训
+on:
+  schedule:
+    - cron: '31 10 * * 1-5'
+    - cron: '10,55 14 * * 1-5'
+    - cron: '35 23 * * 0-5'
+    - cron: '35 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 任务
+        type: choice
+        required: true
+        default: daily
+        options: [daily, train, verify]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc20_full_exits.yml'
+      - 'scripts/dc20_exit/**'
+      - 'tests/test_dc20_exit*.py'
+      - 'tests/test_exit_ledger.py'
+      - 'tests/test_exit_learn.py'
+      - 'tests/test_exit_retrain.py'
+      - 'tests/test_exit_edition.py'
+      - 'tests/test_exit_publication.py'
+      - 'exit-plans/full/**'
+permissions:
+  contents: read
+concurrency:
+  group: dc20-exit-full
+  cancel-in-progress: false
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  MODE: ${{ github.event_name == 'push' && 'verify' || github.event.schedule == '35 2 * * 0' && 'train' || inputs.mode || 'daily' }}
+jobs:
+  plan:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.daily.outputs.commit || steps.train.outputs.commit }}
+      issues: ${{ steps.daily.outputs.issues }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/dc20_exit/
+            /scripts/__init__.py
+            /tests/test_exit_ledger.py
+            /tests/test_exit_learn.py
+            /tests/test_exit_retrain.py
+            /tests/test_exit_edition.py
+            /tests/test_exit_publication.py
+            /tests/test_dc20_exit_features.py
+            /tests/test_dc20_exit_inference.py
+            /exit-plans/full/
+            /requirements.lock
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+      - name: Install pinned NumPy only
+        run: |
+          grep -A1 '^numpy==' requirements.lock > "$RUNNER_TEMP/exit.lock"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/exit.lock"
+      - name: Offline tests
+        run: python -B -m unittest discover -s tests -p 'test_*exit*.py' -v
+      - name: Rebuild and compare saved full weights and walk-forward amounts without writes
+        if: env.MODE == 'verify'
+        run: python -B -m scripts.dc20_exit.runner full verify
+      - name: Refit full challenger from mature positions only
+        if: env.MODE == 'train'
+        id: train
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.dc20_exit.runner full train --publish
+      - name: Read the frozen pool independently
+        if: env.MODE == 'daily'
+        id: pool
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: full-pool-data
+          path: pool-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /latest.json
+      - name: Freeze full and update its three simulated exit paths
+        if: env.MODE == 'daily'
+        id: daily
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          POOL_SHA: ${{ steps.pool.outputs.commit }}
+        run: python -B -m scripts.dc20_exit.runner full daily --publish
+  pages:
+    needs: plan
+    if: needs.plan.outputs.commit != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy_dc20_pages.yml
+    with:
+      expected_head: ${{ needs.plan.outputs.commit || github.sha }}
+  watch:
+    needs: plan
+    if: needs.plan.outputs.issues != '' && needs.plan.outputs.issues != '0'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::full exit inputs or settlement require review. Valid independent evidence was retained."
+          exit 1

@@ -33,13 +33,25 @@ MINUTE_FIELDS = (
     "t_tail5_volshare t_tail30_vwap_gap t_pm_drawdown t_tail30_clv "
     "t_tail30_signed t_tail10_signed t_pm_up_time t_limit_breaks t_tail30_rvol"
 ).split()
+# Persistent column order for dc20-t-close-100-v1. No outcome belongs here.
+BASE_FIELDS = (
+    "open_gap body close_ret high_vs_open low_vs_open close_location high_vs_close "
+    "range_over_prev close_limit touched_limit stage3 log_close_fen "
+    "log_amount log_amount_ratio log_volume_ratio log1p_turn log_turn_ratio log_auction "
+    "log_auction_cash_share log_auction_volume_share log_close_vwap log1p_d_seal_ratio "
+    "first_seal_fraction last_seal_fraction log1p_d_opens log1p_t_seal_ratio log1p_t_opens "
+    "above_x_volume cash_x_body auction_x_gap strength_x_body above_x_location turn_x_body "
+    "d_net_share t_net_share d_large_share t_large_share net_change large_change large_minus_net "
+    "net_x_volume large_x_above large_x_body net_x_auction net_x_large large_x_turn net_x_location"
+).split()
+FEATURE_NAMES = tuple(BASE_FIELDS + MARKET_FIELDS + MINUTE_FIELDS)
 CATEGORY = ("偏弱", "普通", "偏强")
 
 
 @lru_cache(maxsize=1)
-def _load():
-    raw = MODEL_PATH.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != MODEL_SHA256:
+def _load(path=None, sha=None):
+    raw = (path or MODEL_PATH).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != (sha or MODEL_SHA256):
         raise ValueError("DC20 exit model checksum mismatch")
     with np.load(io.BytesIO(raw), allow_pickle=False) as model:
         if model["schema"].tolist() != [1, TRAINING_END, 96, 100, 153]:
@@ -148,7 +160,7 @@ def _inputs(records, market, intraday):
             _base(row) + [state[k] for k in MARKET_FIELDS] + [tape[k] for k in MINUTE_FIELDS]
         )
     values = np.array(features, dtype=float)
-    if values.shape[1] != 100 or not np.isfinite(values[:, 47:]).all():
+    if values.shape[1] != len(FEATURE_NAMES) or len(FEATURE_NAMES) != 100 or not np.isfinite(values[:, 47:]).all():
         raise ValueError("DC20 market/minute features incomplete")
     return values
 
@@ -244,7 +256,7 @@ def _prices(close, action):
     return px
 
 
-def predict(records, market, intraday):
+def predict(records, market, intraday, *, weights=None):
     """Return per-stock three-price candidates in input order before capacity checks."""
     if len(records) != len(market) or len(records) != len(intraday):
         raise ValueError("DC20 exit feature count mismatch")
@@ -252,7 +264,7 @@ def predict(records, market, intraday):
         return []
     x = _inputs(records, market, intraday)
     rank = np.array([int(row["rank"]) for row in records])
-    m = _load()
+    m = _load() if weights is None else weights
     category = _classify(m, x[:, :47], rank)
     a, b = _weights(m, "a_", x, rank), _weights(m, "b_", x, rank)
     scores = np.minimum(_scores(m, "a_", a), _scores(m, "b_", b))

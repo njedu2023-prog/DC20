@@ -1,36 +1,52 @@
-name: DC20 · 三档退出＋封板延持
+name: DC20 · 正式版退出计划、结算与重训
 on:
   schedule:
-    - cron: '20 10 * * 1-5'  # 18:20 Shanghai, check T+1
-    - cron: '0,48 14 * * 1-5'  # 22:00 and retry at 22:48
-    - cron: '45 23 * * 0-5'  # 07:45 Shanghai, including Monday
-  workflow_dispatch: {}
+    - cron: '20 10 * * 1-5'
+    - cron: '0,48 14 * * 1-5'
+    - cron: '45 23 * * 0-5'
+    - cron: '10 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 任务
+        type: choice
+        required: true
+        default: daily
+        options: [daily, train, verify]
   push:
     branches: [main]
     paths:
       - '.github/workflows/dc20_three_exits.yml'
       - 'scripts/dc20_exit/**'
       - 'tests/test_dc20_exit*.py'
-      - 'exit-plans/**'
+      - 'tests/test_exit_ledger.py'
+      - 'tests/test_exit_learn.py'
+      - 'tests/test_exit_retrain.py'
+      - 'tests/test_exit_edition.py'
+      - 'tests/test_exit_publication.py'
+      - 'exit-plans/formal/**'
+      - 'exit-plans/full/**'
+      - 'exit-plans/book.json'
 permissions:
   contents: read
 concurrency:
-  group: dc20-three-exits
+  group: dc20-exit-formal
   cancel-in-progress: false
 env:
   OPENBLAS_NUM_THREADS: '1'
   OMP_NUM_THREADS: '1'
   PYTHONDONTWRITEBYTECODE: '1'
+  MODE: ${{ github.event_name == 'push' && 'verify' || github.event.schedule == '10 2 * * 0' && 'train' || inputs.mode || 'daily' }}
 jobs:
   plan:
     if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     permissions:
       contents: write
     outputs:
-      commit: ${{ steps.save.outputs.commit }}
-      issues: ${{ steps.check.outputs.issues }}
+      commit: ${{ steps.daily.outputs.commit || steps.train.outputs.commit }}
+      issues: ${{ steps.daily.outputs.issues }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -38,50 +54,50 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/dc20_exit/
-            /scripts/rc25/
             /scripts/__init__.py
-            /tests/test_dc20_exit*.py
+            /tests/test_exit_ledger.py
+            /tests/test_exit_learn.py
+            /tests/test_exit_retrain.py
+            /tests/test_exit_edition.py
+            /tests/test_exit_publication.py
+            /tests/test_dc20_exit_features.py
+            /tests/test_dc20_exit_inference.py
+            /exit-plans/formal/
+            /requirements.lock
+            /scripts/rc25/
             /outputs/decision/candidate_profit_v1/
             /outputs/decision/three_rank_top10_*.json
-            /exit-plans/
-            /requirements.lock
-            /decision.html
+            /tests/test_dc20_exit_release.py
+            /exit-plans/book.json
             /full-pool/index.html
+            /decision.html
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12.13'
-      - name: Install only the pinned inference dependency
+      - name: Install pinned NumPy only
         run: |
           grep -A1 '^numpy==' requirements.lock > "$RUNNER_TEMP/exit.lock"
           python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/exit.lock"
-      - name: Verify frozen model, price windows and historical bindings
-        run: python -B -m unittest discover -s tests -p 'test_dc20_exit*.py' -v
-      - name: Read independent full-pool list without changing that branch
-        if: github.event_name != 'push'
-        continue-on-error: true
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          ref: full-pool-data
-          path: pool-source
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /latest.json
-      - name: Freeze T-only outputs and check earlier simulated exits
-        if: github.event_name != 'push'
-        id: check
-        env:
-          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-        run: python -B -m scripts.dc20_exit.nightly
-      - name: Commit only changed plans and minute evidence on main
-        if: steps.check.outputs.changed == 'true'
-        id: save
+      - name: Offline tests
+        run: python -B -m unittest discover -s tests -p 'test_*exit*.py' -v
+      - name: Rebuild and compare saved formal weights and walk-forward amounts without writes
+        if: env.MODE == 'verify'
+        run: python -B -m scripts.dc20_exit.runner formal verify
+      - name: Refit formal challenger from mature positions only
+        if: env.MODE == 'train'
+        id: train
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python -B -m scripts.dc20_exit.publish
+        run: python -B -m scripts.dc20_exit.runner formal train --publish
+      - name: Freeze formal and update its three simulated exit paths
+        if: env.MODE == 'daily'
+        id: daily
+        env:
+          TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -B -m scripts.dc20_exit.runner formal daily --publish
   pages:
     needs: plan
-    # A panel update has no new price book. Publish the tested main revision
-    # on push, and only the newly written plan revision on scheduled/manual runs.
     if: github.event_name == 'push' || needs.plan.outputs.commit != ''
     permissions:
       contents: read
@@ -96,5 +112,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          echo "::error::Three-price input or settlement requires review. See the plan step for the affected edition."
+          echo "::error::formal exit inputs or settlement require review. Valid independent evidence was retained."
           exit 1
