@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src https://raw.githubusercontent.com/njedu2023-prog/DC20/ https://api.github.com/repos/njedu2023-prog/DC20/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC20 · 全池版 · 盈利模型研究台</title>
+<style>body{margin:0;background:#f3f6f5}#streamStatus{padding:10px;background:#fff4dc;color:#784407}#loading{padding:14px}</style>
+</head>
+<body>
+<!--FULL_POOL_LOADER-->
+<main id="other"><div id="lab"><p id="loading">正在核验全池数据…</p></div></main>
+<!--FULL_POOL_RESEARCH-->
+<script>
+(async()=>{
+  const data=await fullPoolData();
+  const esc=s=>String(s??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+  renderSeats(document.getElementById('lab'),data.rows,data.asof,data,esc,
+              {home:'./#daily',detail:'./#detail'});
+})().catch(()=>{
+  document.getElementById('lab').innerHTML='<p>全池研究台加载失败。<a href="./#research">重新打开研究台</a></p>';
+});
+</script>
+</body></html>

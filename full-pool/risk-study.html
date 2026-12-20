@@ -1,0 +1,650 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC20 全池版 · 盈利席位与猎锋防守 R5 风险等级研究 · 2026-12-18</title>
+<style media="print">:root{--ink:#142e30;--mid:#4a6265;--sea:#07675f;--mint:#e2f3eb;--red:#b4342f;--green:#08714f;--rule:#d8e4e1;--sand:#f8f2e6}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}body{background:#e9f0ef;color:var(--ink);font:15px/1.58 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:0}nav{position:sticky;top:0;z-index:4;background:#112f32;color:#fff}nav>div{max-width:1020px;margin:auto;display:flex;gap:18px;align-items:center;overflow:auto;white-space:nowrap;padding:11px 18px}nav a{color:#ebfff7;text-decoration:none;font-size:14px}nav a:last-child{margin-left:auto;background:#cdeddb;color:#103932;font-weight:700;padding:6px 12px;border-radius:5px}nav a:hover,.download a:hover{text-decoration:underline}
+main{max-width:998px;margin:auto}.sheet{background:#fff;margin:20px 12px;padding:36px 46px 24px;box-shadow:0 3px 12px #1739350a;border-radius:8px}.cap,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mid);letter-spacing:.03em;font-size:12px}.cap{border-top:4px solid var(--sea);padding-top:10px;margin-bottom:20px}.cap b{color:var(--sea);letter-spacing:.07em}.cap strong{font-size:15px;color:var(--ink)}footer{margin-top:30px;border-top:1px solid var(--rule);padding-top:10px}footer b{color:var(--sea);white-space:nowrap}
+h1,h2,h3,p{margin:0}h1,h2{font-size:30px;letter-spacing:-.02em;line-height:1.32;font-weight:720;margin-bottom:9px}h1{font-size:34px}h3{font-size:18px;margin:22px 0 8px;color:#173f42;line-height:1.45}p{margin:8px 0}.lead{font-size:16px;color:var(--mid);margin:6px 0 15px}.small,.note{color:var(--mid);font-size:13px;line-height:1.6}.note{margin:8px 0 0}.box{background:#eff6f4;border-left:3px solid #137b70;padding:12px 15px;margin:14px 0 0}.box.warn{background:var(--sand);border-color:#ab7e37}.box strong{display:block;margin-bottom:3px}.box p{margin:3px 0}
+.kpi{display:grid;grid-template-columns:1.34fr 1fr 1fr;gap:1px;background:#47736e;margin:18px 0 15px;border-radius:7px;overflow:hidden}.kpi div{background:#103d3c;color:white;padding:15px}.kpi span,.kpi small{display:block;color:#cae5dd;font-size:13px;line-height:1.45}.kpi b{font-size:26px;line-height:1.55;letter-spacing:-.02em}
+.wrap{overflow-x:auto;border-block:1px solid #cdded9}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap;line-height:1.38}tr{border-bottom:1px solid #e1eae7}tr:last-child{border-bottom:0}td,th{padding:8px 9px}th{background:#e4efec;color:#335758;font-size:13px}th:first-child,td:first-child{text-align:left}tbody th{background:inherit;color:inherit;font-size:inherit}tbody tr:nth-child(even){background:#f7faf9}tr.grp,tr.hl{background:#e8f4f0!important;font-weight:650}td.best{background:#d7ede6;font-weight:730}td.neg,.neg{color:var(--green)}td.pos,.pos{color:var(--red)}.summary td:nth-child(2),.summary th:nth-child(2),.summary td:nth-child(5),.summary th:nth-child(5){text-align:center}.summary td:last-child,.summary th:last-child{text-align:left}.summary td:last-child{font-size:.94em}
+.band{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0}.band div{padding:8px 10px;background:#f6f9f8;border-top:4px solid var(--h)}.band b{display:block;font-size:14px}.band small{color:var(--mid);font-size:12px}
+.bars{margin-top:10px;display:grid;gap:8px}.bar{display:grid;grid-template-columns:56px 1fr 112px;gap:12px;align-items:center;font-size:13px}.bar strong{text-align:right}.track{position:relative;height:13px;background:#f2f6f5}.track:before{position:absolute;content:"";height:18px;top:-2px;left:50%;width:1px;background:#869b9b}.track i{position:absolute;height:100%;border-radius:2px}.track i.pos{background:#c75b4c}.track i.neg{background:#238061}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cols .box{font-size:14px}.download{padding:8px 0 0;display:flex;gap:10px;flex-wrap:wrap}.download a{color:var(--sea);font-size:14px;font-weight:650;background:#e4f1ee;border-radius:4px;padding:6px 10px;text-decoration:none}
+code{font-family:Menlo,monospace;font-size:.91em;overflow-wrap:anywhere}.method{display:grid;grid-template-columns:86px 1fr;border-bottom:1px solid var(--rule);padding:10px 0;gap:15px}.method b{color:var(--sea)}
+@page{size:A4;margin:0}
+@media print{html,body{margin:0;padding:0;background:#fff;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.web{display:none!important}main{width:210mm;max-width:none}.sheet{margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;width:210mm;height:296.5mm;padding:12mm 13mm 9mm;break-after:page}.sheet:last-child{break-after:auto}.body{flex:1 0 auto}footer{margin-top:14px}.cap{margin-bottom:21px}.lead{font-size:15px}h1{font-size:32px}h2{font-size:27px}h3{font-size:17px;margin:20px 0 8px}.wrap{overflow:visible}td,th{padding:7.5px 6px}th{font-size:12.5px}table{font-size:13.5px}.summary{font-size:13.2px}.small,.note{font-size:12.6px}.box{padding:11px 14px}.kpi div{padding:13px 15px}.kpi b{font-size:24px}.method{font-size:13.5px}.cols{gap:14px}.bar{grid-template-columns:58px 1fr 106px}}
+@media print{
+.sheet{padding:10.5mm 12mm 9mm;line-height:1.5}
+.cap{margin-bottom:16px;padding-top:8px}
+td,th{padding:5.1px 6px}
+#p1 td,#p1 th{padding-block:5.5px}
+#p3 td,#p3 th{padding-block:4.7px}
+#p5 td,#p5 th{padding-block:4.8px}
+#p5 .bars{gap:5px}
+h3{margin:16px 0 7px}
+.lead{margin-bottom:12px}
+.box{padding:10px 13px;margin-top:12px}
+.kpi{margin:12px 0}.kpi div{padding:10px 13px}
+.method{padding:9px 0}.note{line-height:1.52}
+}
+button.openSeat{appearance:none;border:0;font:inherit;color:inherit;padding:0;background:none;line-height:inherit}.ready .compareWeb{display:none}</style>
+<meta name="theme-color" content="#102f30">
+<style media="screen">
+:root {
+ --ink:#152e30; --sub:#53696c; --accent:#006f61; --line:#dce6e4; --dim:#eff5f4;
+ --neg:#10724f; --pos:#c43b31; --nav:64px; --gut:clamp(20px,4vw,68px);
+ --page:min(1256px,100% - 2 * var(--gut));
+ color:var(--ink); background:#f4f7f7;
+ font:15px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums; scroll-padding-top:calc(var(--nav) + 18px);
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit;color:inherit;border:0;padding:0;background:none}
+button:disabled{cursor:default;opacity:.34}
+svg{display:block;flex:none}
+[hidden],.cap,footer,.ready #p1 .lead,.ready .kpi{display:none!important}
+:focus-visible{outline:3px solid #158979;outline-offset:3px}
+.skip{position:fixed;left:15px;top:-70px;z-index:100;background:white;padding:9px}
+.skip:focus{top:12px}
+nav{background:#102f30;color:white;position:sticky;top:0;z-index:10;box-shadow:0 1px 8px #063a3720}
+nav>div:first-child,main,.end{width:var(--page);margin-inline:auto}
+nav>div:first-child,nav a,.logo,.return,.links,.date,.jump,.intro,.meta,.introTable,.chapter,.chartHead,.legend,.dialogHead,.download,.download a,.end,.moves,.hint{display:flex;align-items:center}
+nav>div:first-child{height:var(--nav);justify-content:space-between;gap:18px;white-space:nowrap}
+.logo{font-size:21px;letter-spacing:-.03em;font-weight:800;gap:7px}
+.logo svg{color:#74e4c3}
+.return{margin-left:18px;padding-left:16px;border-left:1px solid #ffffff35;font-size:14px;color:#caddda;gap:6px;line-height:20px}
+.return svg{width:16px}
+nav a:hover .return,.links a:hover{color:#fff}
+.links{height:100%;gap:clamp(18px,2.1vw,36px);overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{height:100%;font-weight:550;font-size:14px;position:relative;color:#d3e2df}
+.links a[aria-current]{color:#92f1d1;font-weight:700}
+.links a[aria-current]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:currentColor;border-radius:2px}
+.links a:focus-visible{outline-offset:-3px}
+.pdf{gap:7px;color:#edfff9;background:#ffffff09;border:1px solid #ffffff55;border-radius:7px;padding:6px 14px;font-size:14px;font-weight:550}
+.pdf:hover{background:#ffffff24}
+#progress{position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#40c19e;transform:scaleX(0);transform-origin:left}
+.sheet{margin-top:24px;border:1px solid var(--line);background:#fff;border-radius:15px;padding:26px 30px;box-shadow:0 2px 5px #193c3704}
+#p1{margin-top:0;padding:30px 0 0;background:none;border:none;box-shadow:none}
+.intro{gap:14px;flex-wrap:wrap}
+h1,h2,h3{line-height:1.35;font-weight:700;letter-spacing:-.015em;text-wrap:pretty}
+h1{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.03em}
+h2{font-size:26px}
+h3{font-size:18px;margin:26px 0 13px}
+.archive{color:#116a5d;background:#dfefe9;font-size:13px;padding:3px 10px;border-radius:5px;white-space:nowrap;font-weight:600}
+.date{margin-left:auto;gap:8px;font-size:15px;color:#405b5f;font-weight:550}
+.meta{color:var(--sub);font-size:14px;line-height:1.35;margin-top:10px;flex-wrap:wrap;row-gap:8px}
+.meta b{color:#285355;font-weight:600}
+.meta span{border-left:1px solid #c7d4d2;padding-left:14px;margin-left:14px}
+.kpi{display:flex;gap:30px;margin:20px 0}
+.kpi b,.kpi small{display:block}
+.kpi b{font-size:26px}
+.hero{margin:22px 0 26px;border-radius:15px;background:white;display:grid;grid-template-columns:35% 1fr;box-shadow:0 3px 10px #204d4506;overflow:hidden}
+.total{background:radial-gradient(ellipse at 100% 0,#107466 0,transparent 65%),linear-gradient(128deg,#103e3d,#074f49);color:white;position:relative;isolation:isolate;padding:26px 30px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.total:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 78% 83% at 123% 27%,transparent 0 9px,#78ebc526 9.5px 10px,transparent 10.5px 13px);mask-image:linear-gradient(225deg,black,transparent 54%)}
+.combination{font-weight:650;line-height:1.55;display:flex;align-items:center;gap:9px;font-size:16px}
+.combination:before{content:"";width:4px;height:16px;background:#73e4c3;border-radius:2px}
+.money,.pair span{color:#c5e3de;font-size:13px}
+.money{margin-top:22px}
+#amount{font-size:clamp(32px,3vw,44px);line-height:1.2;letter-spacing:-.025em;margin:2px 0 21px}
+.pair{display:grid;grid-template-columns:1.08fr 1fr;border-top:1px solid #ffffff30;padding-top:17px}
+.pair>*+*{border-left:1px solid #ffffff30;padding-left:21px}
+.pair b,.pair small{display:block}
+.pair b{font-size:22px;letter-spacing:-.02em;margin:0 0 2px}
+.pair small{font-size:13px;color:#d0e5e1}
+.trend{min-width:0;display:flex;flex-direction:column;padding:20px 26px 16px;border:1px solid var(--line);border-left:none;border-radius:0 15px 15px 0}
+.chartHead,.introTable,.dialogHead,.end{justify-content:space-between;gap:12px}
+.chartHead strong{font-size:18px}
+.segments{display:inline-flex;gap:3px;padding:3px;background:#edf2f1;border-radius:8px}
+.segments button{font-size:13px;border-radius:6px;color:#475e60;padding:5px 16px;font-weight:550}
+.segments button[aria-pressed=true]{color:#016b5d;background:white;box-shadow:0 1px 4px #0e39351c;font-weight:700}
+.segments button:hover{color:var(--accent)}
+.legend{margin:5px 0 7px;gap:18px;color:var(--sub);font-size:13px}
+.legend span{display:flex;gap:7px;align-items:center}
+.legend span:before{content:"";width:18px;border-top:3px solid #078574}
+.legend span+span:before{border-top:2px dashed #8596ae}
+.legend small{font-size:12px;margin-left:auto}
+.plot{position:relative;flex:1;min-height:180px;touch-action:pan-y;cursor:crosshair}
+#chart{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-size:12px}
+#tip{position:absolute;pointer-events:none;background:#112e31f5;color:white;top:2px;padding:10px 14px;border-radius:9px;font-size:12px;min-width:176px;box-shadow:0 4px 16px #132c3820}
+#tip strong{font-size:13px;display:block;border-bottom:1px solid #ffffff30;margin-bottom:4px;padding-bottom:4px}
+#tip div{display:flex;justify-content:space-between;gap:12px;color:#dce8e7}
+#tip b{color:white}
+#tip div:first-of-type b{color:#79e6c4}
+.introTable{margin:0 0 13px}
+.introTable h3{font-size:21px;margin:0}
+.jump{color:var(--accent);font-weight:600;font-size:14px;gap:5px;white-space:nowrap}
+.jump svg:last-child{width:14px}
+.jump:hover{text-decoration:underline}
+.wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:#fff;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b8cbc7 #f3f7f7}
+table{border-spacing:0;width:100%;font-size:14px;text-align:right;white-space:nowrap;line-height:1.48}
+th,td{padding:12px 16px}
+tr{--bg:white;background:var(--bg)}
+thead tr{--bg:#eef4f3;color:#446161;font-size:13px}
+thead th{font-weight:600}
+tbody :is(th,td){border-top:1px solid #e6edec}
+td{font-weight:500}
+tbody th{font-weight:650}
+th:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--bg)}
+.overflowing th:first-child{box-shadow:1px 0 #d9e6e3,5px 0 8px #193c3706}
+tr:nth-child(even){--bg:#fafcfc}
+tr.grp,tr.hl{--bg:#ebf6f1}
+.grp td,.hl td,.best{font-weight:700}
+.hl th{box-shadow:inset 3px 0 #138874}
+td.best{background:#dcf1e9}
+.pos{color:var(--pos)}
+.neg{color:var(--neg)}
+tbody tr:hover,tbody tr:focus-within{--bg:#edf7f5}
+tbody tr:hover td.best{background:#cdeadd}
+tr[data-seat]{cursor:pointer}
+.openSeat{display:flex;align-items:center;color:#09695e;font-size:15px;font-weight:700;gap:5px}
+.openSeat:after{content:"";width:6px;height:6px;border-top:1.6px solid;border-right:1.6px solid;transform:rotate(45deg);opacity:.6}
+tr:hover .openSeat:after{opacity:1}
+.summary :is(td,th):is(:nth-child(2),:nth-child(5)){text-align:left}
+.summary :is(td,th):nth-child(3){text-align:center}
+.summary td:nth-child(4),.summary td:last-child{font-size:15px;font-weight:650}
+.summary :is(td,th):nth-child(4){padding-right:4%;border-right:1px solid #e4ecea}
+.summary :is(td,th):nth-child(5){padding-left:4%}
+.summary th:first-child{width:10%}
+.summary tbody :is(th,td){padding-block:10px}
+.condition{display:inline-block;font-size:13px;padding:2px 9px;color:#315d63;background:#ecf1f5;border-radius:5px;font-weight:550}
+.condition[data-level="1"]{color:#0c644a;background:#dcf3e7}
+.condition[data-level="2"]{color:#376337;background:#eaf3df}
+.condition[data-level="3"]{color:#886109;background:#fff2d3}
+.condition[data-level="4"]{color:#92480a;background:#ffebd7}
+.grade{display:inline-flex;gap:8px;align-items:center}
+.grade:before{content:"";background:var(--grade);width:9px;height:9px;border-radius:50%}
+.summary td .balance{display:inline-grid;grid-template-columns:1fr 1fr;width:clamp(66px,7.8vw,108px);height:16px;vertical-align:middle;align-items:center;margin-left:18px;background:linear-gradient(90deg,transparent calc(50% - .5px),#c3d2d1 calc(50% - .5px) calc(50% + .5px),transparent 0)}
+.balance i{width:var(--w);height:8px;background:#d65b51;grid-column:2;border-radius:0 2px 2px 0}
+.neg .balance i{grid-column:1;justify-self:end;background:#389579;border-radius:2px 0 0 2px}
+.lead{color:var(--sub);font-size:15px;margin-top:8px}
+.note,.small,#help,.hint{font-size:13px;line-height:1.75;color:var(--sub);margin:10px 0 0}
+.chapter{gap:10px;letter-spacing:.05em;color:var(--accent);font-size:13px;font-weight:650;margin-bottom:9px}
+.chapter b{font:700 14px/1.3 "Helvetica Neue",Arial;border-right:1px solid #a8c9c3;padding-right:10px}
+.band,.cols{display:grid;gap:12px}
+.band{grid-template-columns:repeat(5,1fr);border:1px solid var(--line);background:white;padding:16px 18px;border-radius:10px}
+.band>div{padding-left:13px;border-left:3px solid var(--h)}
+.band b,.band small{display:block}
+.band small{font-size:13px;color:var(--sub)}
+.cols{grid-template-columns:1fr 1fr}
+.box{font-size:14px;line-height:1.75;color:#324e4f;background:#eaf5f1;border-radius:9px;padding:14px 18px;margin-top:16px}
+.box strong{display:block;color:#0c5d50;margin-bottom:3px;font-size:15px}
+.box.warn{background:#fff6e7;color:#604a2b}
+.box.warn strong{color:#885313}
+#p1 .body{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+#p1 .body>*{grid-column:1/-1;min-width:0}
+#p1 .body>.box{grid-column:auto}
+.monthly{margin-top:24px;background:#f6f9f9;border-radius:10px;padding:18px 22px}
+.monthly h3{margin-top:0}
+.bars,.bar,.axis{display:grid;gap:12px}
+.bar{grid-template-columns:60px 1fr 112px;font-size:14px;align-items:center}
+.bar strong{text-align:right}
+.track{background:#e7eeed;border-radius:3px;height:12px;position:relative}
+.track:before{content:"";position:absolute;inset:-5px auto -5px 50%;width:1px;background:#91aaa4}
+.track i{position:absolute;height:100%;border-radius:3px}
+.track i.neg{background:#2d9070}
+.track i.pos{background:#d55a50}
+.axis{margin:0 124px 6px 72px;grid-template-columns:1fr 1fr;font-size:12px;color:var(--sub)}
+.axis span:last-child{text-align:right}
+.method{display:grid;grid-template-columns:95px 1fr;gap:20px;border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.method b{color:var(--accent)}
+.download{flex-wrap:wrap;gap:10px}
+.download a{background:var(--dim);padding:9px 14px;font-weight:600;font-size:14px;color:#096358;gap:7px;border-radius:7px}
+.download a:hover,.moves button:hover:not(:disabled){background:#dbf0e8}
+.end{color:var(--sub);font-size:13px;padding:22px 0 42px}
+.totop{position:fixed;right:15px;bottom:24px;background:#123f3e;color:white;box-shadow:0 4px 15px #103d3c25;padding:12px;border-radius:50%;z-index:3}
+.totop:hover{background:#036e5e}
+html:has(dialog[open]){overflow:hidden}
+dialog{color:inherit;max-height:92dvh;width:min(790px,94vw);max-width:none;border:0;border-radius:16px;padding:24px;box-shadow:0 20px 80px #09202926;overscroll-behavior:contain}
+dialog::backdrop{background:#0c252b72}
+.dialogHead{margin-bottom:16px}
+.dialogHead h2{font-size:22px}
+.moves{gap:6px}
+.moves button{border:1px solid var(--line);border-radius:7px;padding:9px}
+.moves button:last-child{margin-left:8px}
+#seatRows{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seatRow{display:grid;grid-template-columns:1.45fr .65fr .65fr .65fr .85fr .95fr 1.35fr;gap:10px;padding:13px 15px;text-align:right;font-size:14px;align-items:center}
+.seatRow>*:first-child{text-align:left}
+.seatRow:first-child{background:#edf4f2;color:#375657;font-size:13px}
+.seatRow+.seatRow{border-top:1px solid var(--line)}
+.seatRow .pos,.seatRow .neg{font-weight:600}
+.hint{gap:8px;align-items:flex-start}
+.hint svg{margin-top:2px;color:var(--accent)}
+@media(max-width:1120px){
+ :root{--gut:24px}
+ .links{gap:17px}
+ .return{margin-left:10px;padding-left:10px}
+ .total{padding:21px}
+ .pair>*+*{padding-left:12px}
+ .pair b{font-size:20px}
+ .trend{padding:16px 20px}
+ th,td{padding:11px 12px}
+ .sheet{padding:22px}
+ .summary td .balance{display:none}
+}
+@media(max-width:970px){
+ :root{--nav:100px;--gut:18px}
+ nav>div:first-child{display:grid;grid-template-columns:1fr auto;grid-template-rows:56px 44px;gap:0}
+ .links{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:22px}
+ .links a{padding-bottom:4px}
+ .pdf{justify-self:end}
+ .hero{grid-template-columns:40% 1fr}
+ .legend{gap:12px}
+ .legend small{font-size:11px}
+ .pair b{font-size:18px}
+ .introTable h3{font-size:19px}
+ .total{padding:19px 16px}
+ .combination{font-size:14px}
+ .meta{font-size:13px}
+ .sheet{padding:18px}
+ .summary :is(td,th):nth-child(4){padding-right:2%}
+ .summary :is(td,th):nth-child(5){padding-left:2%}
+ .totop{bottom:12px;right:8px}
+ .overflowing th:first-child{width:115px;max-width:140px;white-space:normal;min-width:74px}
+}
+@media(max-width:780px){
+ .hero{grid-template-columns:1fr}
+ .trend{border:1px solid var(--line);border-radius:0 0 15px 15px}
+ .total{padding:20px 22px;display:grid;grid-template-columns:auto 1fr;column-gap:24px}
+ .pair{grid-row:1/4;grid-column:2;padding:0;border-top:none;align-items:center}
+ .pair>div{padding-left:15px;border-left:1px solid #ffffff33}
+ .money{margin-top:9px}
+ #amount{margin-bottom:0;font-size:29px}
+ .intro{gap:8px}
+ h1{font-size:24px}
+ .date{font-size:13px}
+ .sheet,#p1{margin-top:16px}
+ #p1{padding-top:4px}
+ .meta span{padding-left:9px;margin-left:9px}
+ h2{font-size:22px}
+ .band{gap:9px;padding:13px}
+ .band>div{padding-left:7px}
+ .band small{font-size:12px}
+ #p1 .body{display:block}
+ th,td{padding:10px;font-size:13px}
+ .summary :is(td,th):is(:nth-child(4),:last-child){font-size:13px}
+ .seatRow{gap:5px;padding:11px 10px;font-size:13px}
+ .monthly{padding:14px}
+ .bar{grid-template-columns:38px 1fr 90px;gap:8px;font-size:13px}
+ .axis{margin-inline:46px 98px}
+ .method{grid-template-columns:74px 1fr;gap:10px}
+}
+@media(max-width:680px){
+ :root{--gut:13px;--nav:96px}
+ nav>div:first-child{grid-template-rows:52px 44px}
+ .links{gap:18px}
+ .links a{font-size:14px}
+ .logo{font-size:18px;gap:4px}
+ .logo svg{width:22px}
+ .pdf,.return{font-size:13px}
+ .pdf{padding:6px 9px}
+ .intro{align-items:flex-start}
+ h1{font-size:clamp(19px,5.4vw,24px)}
+ .archive{font-size:11px;padding:2px 6px;line-height:1.65}
+ .date{margin:0;width:100%;font-size:14px}
+ .date svg{width:15px}
+ .meta{margin-top:7px;font-size:12px;row-gap:6px}
+ .meta span:nth-child(3){border:0;padding:0;margin:0}
+ .meta span:nth-child(2):after{content:"";display:block}
+ .meta{display:block;line-height:1.85}
+ .hero{margin:15px 0 21px}
+ .total{display:block}
+ .combination{font-size:15px}
+ .money{margin-top:13px}
+ #amount{display:block;font-size:33px;line-height:1.25}
+ .pair{border-top:1px solid #ffffff30;margin-top:14px;padding-top:12px}
+ .pair>div:first-child{border:0;padding-left:0}
+ .pair b{font-size:20px}
+ .pair small,.pair span{font-size:12px}
+ .trend{padding:12px}
+ .chartHead strong{font-size:16px}
+ .legend{font-size:12px;gap:9px;margin-block:8px}
+ .legend span{gap:4px}
+ .legend span:before{width:12px}
+ .legend small{font-size:10px}
+ .segments button{padding:6px 13px}
+ .plot{min-height:166px}
+ .introTable{align-items:flex-start;flex-wrap:wrap;gap:5px}
+ .introTable h3{font-size:17px}
+ .jump{font-size:13px}
+ .wrap{border-radius:8px}
+ .ready .summary,.ready .summary tbody{display:block}
+ .ready .summary thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .ready .summary tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding:12px 14px}
+ .ready .summary tr+tr{border-top:1px solid var(--line)}
+ .ready .summary tr>*{position:static;width:auto;padding:0;border:0;font-size:14px;text-align:left}
+ .ready .summary th{grid-column:1;grid-row:1}
+ .ready .summary td:nth-child(3){grid-column:2;grid-row:1;text-align:right;color:var(--sub);font-size:12px}
+ .ready .summary td:nth-child(3):before{content:"结算 "}
+ .ready .summary td:nth-child(3):after{content:" 笔"}
+ .ready .summary td:nth-child(5){grid-column:2;grid-row:2;text-align:right}
+ .ready .summary td:nth-child(2):before,.ready .summary td:nth-child(5):before{font-size:11px;color:var(--sub);display:block;margin-bottom:3px}
+ .ready .summary td:nth-child(2):before{content:"累计最高（元）"}
+ .ready .summary td:nth-child(5):before{content:"单笔均值最高"}
+ .ready .summary td:nth-child(4),.ready .summary td:last-child{font-size:16px}
+ .ready .summary td:last-child{text-align:right}
+ .condition{font-size:12px;padding:2px 6px}
+ .sheet{padding:15px 12px;border-radius:11px}
+ h2{font-size:20px}
+ h3{font-size:16px;margin:20px 0 10px}
+ .lead{font-size:14px}
+ .overflowing th:first-child{max-width:105px}
+ .band{grid-template-columns:repeat(3,1fr);gap:12px 5px;padding:11px 8px}
+ .band b{font-size:14px}
+ .band small{font-size:11px}
+ .box{padding:12px}
+ .end{font-size:11px;flex-wrap:wrap}
+ .download{display:grid;grid-template-columns:1fr 1fr}
+ .download a{font-size:13px;padding:9px;gap:5px}
+ .monthly{padding:12px 9px}
+ .bar{gap:5px;grid-template-columns:34px 1fr 83px;font-size:12px}
+ .axis{margin-inline:39px 88px;font-size:10px}
+ dialog{padding:16px}
+ .dialogHead h2{font-size:18px}
+ .moves button{padding:8px}
+ .moves button:last-child{margin-left:0}
+ .seatRow:first-child{display:none}
+ .seatRow:nth-child(2){border:none}
+ .seatRow{display:grid;grid-template-columns:repeat(5,1fr);text-align:left;gap:8px 4px}
+ .seatRow>:first-child{grid-column:1/3}
+ .seatRow>:last-child{grid-column:3/6;grid-row:1;text-align:right;font-size:15px}
+ .seatRow>span:not(:first-child,:last-child):before{content:attr(data-label);display:block;font-size:11px;color:var(--sub);font-weight:400}
+ .seatRow>span:not(:first-child,:last-child){font-size:12px}
+ .seatRow{grid-template-columns:.85fr .85fr .8fr 1.2fr 1.45fr}
+}
+@media(max-width:390px){
+ .legend{flex-wrap:wrap;row-gap:4px}
+ .legend small{margin-left:0}
+ .trend{padding:10px}
+ .total{padding:15px}
+ .seatRow{padding:10px 6px;column-gap:1px}
+ .seatRow>span:not(:first-child,:last-child){font-size:11px}
+ .download{grid-template-columns:1fr}
+ .sheet .method{display:block}
+}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ tr,button,a{transition:background-color .14s,color .14s}
+}
+@media print{.web{display:none!important}}
+.ready .monthly>:not(.compareWeb){display:none}
+.compareWeb h3{margin:0}
+#monthSummary{display:flex;flex-wrap:wrap;align-items:center;margin:8px 0 18px;gap:5px 0;font-size:14px;color:var(--sub)}
+#monthSummary span+span{margin-left:16px;padding-left:16px;border-left:1px solid #c7d5d3}
+#monthSummary b{font-size:16px;margin-left:4px}
+@media(max-width:760px){
+ .compareWeb .chartHead{align-items:start;flex-wrap:wrap}
+ #monthSummary{font-size:13px}
+ #monthSummary b{font-size:14px}
+ #monthSummary span:first-child{width:100%}
+ #monthSummary span:nth-child(2){margin:0;padding:0;border:0}
+ #monthSummary span:last-child{margin-left:8px;padding-left:8px}
+ .totop{display:none}
+}
+@media(max-width:680px){
+ .ready [data-table="8"] :is(table,tbody){display:block}
+ .ready [data-table="8"] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ready [data-table="8"] tr{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px}
+ .ready [data-table="8"] tr+tr{border-top:1px solid var(--line)}
+ .ready [data-table="8"] :is(td,th){padding:0;border:0;position:static;white-space:normal;text-align:left;box-shadow:none}
+ .ready [data-table="8"] th{grid-column:1/7;font-size:14px}
+ .ready [data-table="8"] td{grid-column:span 2}
+ .ready [data-table="8"] td:last-child{grid-column:1/7;grid-row:2;font-size:18px;font-weight:700}
+ .ready [data-table="8"] td:nth-child(6){grid-column:span 3}
+ .ready [data-table="8"] td:nth-child(5){grid-column:span 3}
+ .ready [data-table="8"] td:before{display:block;content:attr(data-label);font-weight:400;color:var(--sub);font-size:12px}
+ .ready [data-table="8"] td:last-child:before{display:inline-block;margin-right:8px;vertical-align:2px}
+ .ready [data-table="8"] td:only-child{grid-column:auto}
+ .ready .summary thead,.ready [data-table="8"] thead{display:block}
+ .ready .summary thead tr,.ready [data-table="8"] thead tr{display:block;padding:0}
+}
+@media(max-width:485px){
+ .ready .links{gap:0;justify-content:space-between}
+ .ready .links a{font-size:0;width:15%;justify-content:center}
+ .ready .links a:before{content:attr(data-short);font-size:14px}
+ .ready .links a[aria-current]:after{left:8%;right:8%}
+ .return{margin-left:7px;padding-left:7px}
+}
+
+</style></head>
+<body><a class="skip web" href="#p1">跳至研究内容</a><nav aria-label="研究报告目录"><div><a href="./#research"><span class="logo"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 30 30" fill="currentColor"><path d="M1 24L8 10h5L6 24z" opacity=".6"/><path d="M9 24 19 4h5L14 24z"/><path d="M17 24 24 10h5l-7 14z" opacity=".8"/></svg>DC20</span><span class="return"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 12H4m7 7-7-7 7-7"/></svg>盈利研究台</span></a><div class="links"><a href="#p1" aria-current="location">研究结论</a><a href="#p2">累计盈亏</a><a href="#p3">单笔表现</a><a href="#p4">风险拆解</a><a href="#p5">组合验证</a><a href="#p6">核算说明</a></div><a class="pdf" download href="risk-study.pdf"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 PDF</a></div><div id="progress"></div></nav>
+<main id="report"><section id="p1" class="sheet" aria-labelledby="title1"><div class="cap"><b><strong>DC20</strong>　/　量化研究　01</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div>
+    <div class="body"><div class="intro"><h1 id="title1">盈利席位与风险等级如何匹配</h1><span class="archive web">历史复算</span>
+<span class="date web"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></svg>2026.09.14 – 12.18</span></div>
+<div class="meta web"><b>猎锋防守 R5 全池版</b><span>全池最终席位</span><span>64 个信号日</span><span>529 条前十记录</span><span>每笔 10 万元</span></div><p class="lead">对同一批 全池名单逐席比较五种筛选条件，分别看累计盈亏和平均每笔扣费收益。</p>
+<div class="hero web" hidden>
+  <div class="total" aria-live="polite">
+    <div class="combination" id="strategy"></div>
+    <div class="money">模拟累计盈亏（元）</div><strong id="amount"></strong>
+    <div class="pair"><div><span>较全买增减（元）</span><b id="gain"></b><small id="fewer"></small></div>
+    <div><span>组合胜率</span><b id="rate"></b><small id="wins"></small></div></div>
+  </div>
+  <div class="trend">
+    <div class="chartHead"><strong>累计盈亏走势</strong><div class="segments" id="swap" role="group" aria-label="组合范围">
+    <button type="button" aria-pressed="true">前两席</button><button type="button" aria-pressed="false">前三席</button></div></div>
+    <div class="legend"><span>按席位筛选</span><span>全部买入</span><small>按模拟退出日累计 · 万元</small></div>
+    <div class="plot" id="plot" role="slider" tabindex="0" aria-label="逐日累计盈亏，使用左右键选择交易日" aria-valuemin="1" aria-valuemax="64">
+      <svg aria-hidden="true" id="chart"></svg><div hidden id="tip"></div></div>
+  </div>
+</div><div class="kpi"><div><span>盈1 全买 ＋ 盈2 仅低风险</span><b>+193,694.39</b><small>模拟累计盈亏 · 元</small></div><div><span>相对两席全买</span><b>-12,507.26</b><small>少 36 笔已结算交易</small></div><div><span>组合胜率</span><b>55.88%</b><small>38 笔盈利 / 68 笔结算</small></div></div><div class="introTable"><h3>十个席位各自在哪种条件下表现最好？</h3>
+<a class="jump web" href="#p5"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 20h18M5 16v-4m6 4V9m6 7V6"/></svg>查看组合验证<svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 5l7 7-7 7"/></svg></a></div><div class="wrap" data-table="0" role="region" aria-label="席位 累计最高条件 结算笔数 累计盈亏（元） 均值最高条件 最高均值"><table class="summary"><thead><tr><th scope="col">席位</th><th scope="col">累计最高条件</th><th scope="col">结算笔数</th><th scope="col">累计盈亏（元）</th><th scope="col">均值最高条件</th><th scope="col">最高均值</th></tr></thead><tbody><tr><th scope="row">盈1</th><td class="">全买</td><td class="">50</td><td class="pos">+146,134.07</td><td class="">前1档</td><td class="pos">+3.45%</td></tr><tr><th scope="row">盈2</th><td class="">全买</td><td class="">54</td><td class="pos">+60,067.58</td><td class="">前1档</td><td class="pos">+2.69%</td></tr><tr><th scope="row">盈3</th><td class="">前1档</td><td class="">12</td><td class="pos">+4,039.00</td><td class="">前1档</td><td class="pos">+0.31%</td></tr><tr><th scope="row">盈4</th><td class="">全买</td><td class="">47</td><td class="neg">-66,958.85</td><td class="">全买</td><td class="neg">-1.45%</td></tr><tr><th scope="row">盈5</th><td class="">前1档</td><td class="">6</td><td class="neg">-20,540.39</td><td class="">前4档</td><td class="neg">-2.51%</td></tr><tr><th scope="row">盈6</th><td class="">前1档</td><td class="">8</td><td class="pos">+9,690.05</td><td class="">前1档</td><td class="pos">+1.20%</td></tr><tr><th scope="row">盈7</th><td class="">前1档</td><td class="">7</td><td class="neg">-24,327.89</td><td class="">前4档</td><td class="neg">-3.07%</td></tr><tr><th scope="row">盈8</th><td class="">前2档</td><td class="">7</td><td class="neg">-4,769.89</td><td class="">前2档</td><td class="neg">-0.70%</td></tr><tr><th scope="row">盈9</th><td class="">前2档</td><td class="">10</td><td class="pos">+23,135.79</td><td class="">前1档</td><td class="pos">+3.84%</td></tr><tr><th scope="row">盈10</th><td class="">前1档</td><td class="">4</td><td class="neg">-17,007.75</td><td class="">前2档</td><td class="neg">-3.85%</td></tr></tbody></table></div><p class="note">全池版独立复算。表中最高值来自同一段历史，样本少的席位波动较大。点击席位查看逐档结果。</p></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>01　/　06</b></footer></section><section id="p2" class="sheet" aria-labelledby="title2"><div class="cap"><b><strong>DC20</strong>　/　量化研究　02</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div><div class="body"><div class="chapter web"><b>02</b>累计盈亏</div><h2 id="title2">五种条件下的累计盈亏（元）</h2><p class="lead">全买保留所有风险档与证据不足记录。前1档仅低风险，前2、3、4档依次加入一般、较高和高风险。同日同股对照，不递补。</p><div class="wrap" data-table="1" role="region" aria-label="席位 全买 前1档 前2档 前3档 前4档"><table class=""><thead><tr><th scope="col">席位</th><th scope="col">全买</th><th scope="col">前1档</th><th scope="col">前2档</th><th scope="col">前3档</th><th scope="col">前4档</th></tr></thead><tbody><tr><th scope="row">盈1</th><td class="pos">+146,134.07</td><td class="pos">+64,081.99</td><td class="pos">+66,611.96</td><td class="pos">+98,396.92</td><td class="pos">+132,456.87</td></tr><tr><th scope="row">盈2</th><td class="pos">+60,067.58</td><td class="pos">+47,560.32</td><td class="pos">+52,939.02</td><td class="pos">+51,808.84</td><td class="pos">+24,981.85</td></tr><tr><th scope="row">盈3</th><td class="neg">-123,309.09</td><td class="pos">+4,039.00</td><td class="neg">-6,343.68</td><td class="neg">-59,373.57</td><td class="neg">-82,950.39</td></tr><tr><th scope="row">盈4</th><td class="neg">-66,958.85</td><td class="neg">-69,749.56</td><td class="neg">-79,370.29</td><td class="neg">-82,969.67</td><td class="neg">-74,732.78</td></tr><tr><th scope="row">盈5</th><td class="neg">-190,605.05</td><td class="neg">-20,540.39</td><td class="neg">-50,603.36</td><td class="neg">-87,448.83</td><td class="neg">-88,992.28</td></tr><tr><th scope="row">盈6</th><td class="neg">-74,042.86</td><td class="pos">+9,690.05</td><td class="neg">-26,344.37</td><td class="neg">-54,556.60</td><td class="neg">-60,228.24</td></tr><tr><th scope="row">盈7</th><td class="neg">-186,695.96</td><td class="neg">-24,327.89</td><td class="neg">-44,423.12</td><td class="neg">-70,806.33</td><td class="neg">-66,332.30</td></tr><tr><th scope="row">盈8</th><td class="neg">-192,055.44</td><td class="neg">-9,907.08</td><td class="neg">-4,769.89</td><td class="neg">-24,324.27</td><td class="neg">-46,090.42</td></tr><tr><th scope="row">盈9</th><td class="neg">-60,374.95</td><td class="pos">+18,761.78</td><td class="pos">+23,135.79</td><td class="neg">-2,088.71</td><td class="neg">-15,434.07</td></tr><tr><th scope="row">盈10</th><td class="neg">-86,490.80</td><td class="neg">-17,007.75</td><td class="neg">-41,969.96</td><td class="neg">-69,933.99</td><td class="neg">-87,839.70</td></tr></tbody></table></div><h3>前十席整体对照</h3><div class="wrap" data-table="2" role="region" aria-label="条件 候选 结算 盈利 胜率 平均收益 累计盈亏（元）"><table class=""><thead><tr><th scope="col">条件</th><th scope="col">候选</th><th scope="col">结算</th><th scope="col">盈利</th><th scope="col">胜率</th><th scope="col">平均收益</th><th scope="col">累计盈亏（元）</th></tr></thead><tbody><tr><th scope="row">全买</th><td class="">529</td><td class="">392</td><td class="">147</td><td class="">37.50%</td><td class="neg">-2.00%</td><td class="neg">-774,331.35</td></tr><tr><th scope="row">前1档</th><td class="">127</td><td class="">107</td><td class="">51</td><td class="">47.66%</td><td class="pos">+0.02%</td><td class="pos">+2,600.47</td></tr><tr><th scope="row">前2档</th><td class="">217</td><td class="">185</td><td class="">77</td><td class="">41.62%</td><td class="neg">-0.61%</td><td class="neg">-111,137.90</td></tr><tr><th scope="row">前3档</th><td class="">308</td><td class="">251</td><td class="">99</td><td class="">39.44%</td><td class="neg">-1.21%</td><td class="neg">-301,296.21</td></tr><tr><th scope="row">前4档</th><td class="">396</td><td class="">314</td><td class="">125</td><td class="">39.81%</td><td class="neg">-1.18%</td><td class="neg">-365,161.46</td></tr></tbody></table></div></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>02　/　06</b></footer></section><section id="p3" class="sheet" aria-labelledby="title3"><div class="cap"><b><strong>DC20</strong>　/　量化研究　03</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div><div class="body"><div class="chapter web"><b>03</b>单笔表现</div><h2 id="title3">平均每笔扣费收益</h2><p class="lead">全买保留所有风险档与证据不足记录。前1档仅低风险，前2、3、4档依次加入一般、较高和高风险。同日同股对照，不递补。</p><div class="wrap" data-table="3" role="region" aria-label="席位 全买 前1档 前2档 前3档 前4档"><table class=""><thead><tr><th scope="col">席位</th><th scope="col">全买</th><th scope="col">前1档</th><th scope="col">前2档</th><th scope="col">前3档</th><th scope="col">前4档</th></tr></thead><tbody><tr><th scope="row">盈1</th><td class="pos">+2.99%</td><td class="pos">+3.45%</td><td class="pos">+1.97%</td><td class="pos">+2.35%</td><td class="pos">+2.88%</td></tr><tr><th scope="row">盈2</th><td class="pos">+1.13%</td><td class="pos">+2.69%</td><td class="pos">+1.65%</td><td class="pos">+1.33%</td><td class="pos">+0.53%</td></tr><tr><th scope="row">盈3</th><td class="neg">-2.73%</td><td class="pos">+0.31%</td><td class="neg">-0.33%</td><td class="neg">-2.03%</td><td class="neg">-2.12%</td></tr><tr><th scope="row">盈4</th><td class="neg">-1.45%</td><td class="neg">-3.08%</td><td class="neg">-3.36%</td><td class="neg">-2.80%</td><td class="neg">-1.95%</td></tr><tr><th scope="row">盈5</th><td class="neg">-4.10%</td><td class="neg">-3.54%</td><td class="neg">-3.05%</td><td class="neg">-3.18%</td><td class="neg">-2.51%</td></tr><tr><th scope="row">盈6</th><td class="neg">-1.98%</td><td class="pos">+1.20%</td><td class="neg">-1.79%</td><td class="neg">-2.63%</td><td class="neg">-2.18%</td></tr><tr><th scope="row">盈7</th><td class="neg">-5.74%</td><td class="neg">-3.55%</td><td class="neg">-4.12%</td><td class="neg">-3.99%</td><td class="neg">-3.07%</td></tr><tr><th scope="row">盈8</th><td class="neg">-5.88%</td><td class="neg">-2.01%</td><td class="neg">-0.70%</td><td class="neg">-2.06%</td><td class="neg">-2.22%</td></tr><tr><th scope="row">盈9</th><td class="neg">-2.34%</td><td class="pos">+3.84%</td><td class="pos">+2.38%</td><td class="neg">-0.11%</td><td class="neg">-0.95%</td></tr><tr><th scope="row">盈10</th><td class="neg">-4.85%</td><td class="neg">-4.27%</td><td class="neg">-3.85%</td><td class="neg">-5.03%</td><td class="neg">-5.54%</td></tr></tbody></table></div><h3>各条件已结算笔数</h3><div class="wrap" data-table="4" role="region" aria-label="席位 全买 前1档 前2档 前3档 前4档"><table class=""><thead><tr><th scope="col">席位</th><th scope="col">全买</th><th scope="col">前1档</th><th scope="col">前2档</th><th scope="col">前3档</th><th scope="col">前4档</th></tr></thead><tbody><tr><th scope="row">盈1</th><td class="">50</td><td class="">19</td><td class="">35</td><td class="">43</td><td class="">47</td></tr><tr><th scope="row">盈2</th><td class="">54</td><td class="">18</td><td class="">33</td><td class="">40</td><td class="">49</td></tr><tr><th scope="row">盈3</th><td class="">46</td><td class="">12</td><td class="">22</td><td class="">30</td><td class="">40</td></tr><tr><th scope="row">盈4</th><td class="">47</td><td class="">23</td><td class="">24</td><td class="">30</td><td class="">39</td></tr><tr><th scope="row">盈5</th><td class="">47</td><td class="">6</td><td class="">17</td><td class="">28</td><td class="">36</td></tr><tr><th scope="row">盈6</th><td class="">38</td><td class="">8</td><td class="">15</td><td class="">21</td><td class="">28</td></tr><tr><th scope="row">盈7</th><td class="">33</td><td class="">7</td><td class="">11</td><td class="">18</td><td class="">22</td></tr><tr><th scope="row">盈8</th><td class="">33</td><td class="">5</td><td class="">7</td><td class="">12</td><td class="">21</td></tr><tr><th scope="row">盈9</th><td class="">26</td><td class="">5</td><td class="">10</td><td class="">15</td><td class="">16</td></tr><tr><th scope="row">盈10</th><td class="">18</td><td class="">4</td><td class="">11</td><td class="">14</td><td class="">16</td></tr></tbody></table></div></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>03　/　06</b></footer></section><section id="p4" class="sheet" aria-labelledby="title4"><div class="cap"><b><strong>DC20</strong>　/　量化研究　04</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div><div class="body"><div class="chapter web"><b>04</b>风险拆解</div><h2 id="title4">风险档位单独看，结果如何？</h2><p class="lead">每条记录只属于一个风险档。横线表示该档暂无已结算样本。点击其他章节中的席位可查看各席拆解。</p><h3>盈1</h3><div class="wrap" data-table="5" role="region" aria-label="风险档 候选 结算 盈利 胜率 均值 盈亏（元）"><table class=""><thead><tr><th scope="col">风险档</th><th scope="col">候选</th><th scope="col">结算</th><th scope="col">盈利</th><th scope="col">胜率</th><th scope="col">均值</th><th scope="col">盈亏（元）</th></tr></thead><tbody><tr><th scope="row">低风险</th><td class="">20</td><td class="">19</td><td class="">13</td><td class="">68.42%</td><td class="pos">+3.45%</td><td class="pos">+64,081.99</td></tr><tr><th scope="row">一般风险</th><td class="">19</td><td class="">16</td><td class="">7</td><td class="">43.75%</td><td class="pos">+0.21%</td><td class="pos">+2,529.97</td></tr><tr><th scope="row">较高风险</th><td class="">11</td><td class="">8</td><td class="">4</td><td class="">50.00%</td><td class="pos">+4.01%</td><td class="pos">+31,784.96</td></tr><tr><th scope="row">高风险</th><td class="">7</td><td class="">4</td><td class="">3</td><td class="">75.00%</td><td class="pos">+8.58%</td><td class="pos">+34,059.95</td></tr><tr><th scope="row">极高风险</th><td class="">5</td><td class="">1</td><td class="">1</td><td class="">100.00%</td><td class="pos">+5.68%</td><td class="pos">+5,626.50</td></tr><tr><th scope="row">证据不足</th><td class="">2</td><td class="">2</td><td class="">2</td><td class="">100.00%</td><td class="pos">+4.24%</td><td class="pos">+8,050.70</td></tr></tbody></table></div><h3>盈2</h3><div class="wrap" data-table="6" role="region" aria-label="风险档 候选 结算 盈利 胜率 均值 盈亏（元）"><table class=""><thead><tr><th scope="col">风险档</th><th scope="col">候选</th><th scope="col">结算</th><th scope="col">盈利</th><th scope="col">胜率</th><th scope="col">均值</th><th scope="col">盈亏（元）</th></tr></thead><tbody><tr><th scope="row">低风险</th><td class="">19</td><td class="">18</td><td class="">8</td><td class="">44.44%</td><td class="pos">+2.69%</td><td class="pos">+47,560.32</td></tr><tr><th scope="row">一般风险</th><td class="">18</td><td class="">15</td><td class="">6</td><td class="">40.00%</td><td class="pos">+0.40%</td><td class="pos">+5,378.70</td></tr><tr><th scope="row">较高风险</th><td class="">10</td><td class="">7</td><td class="">4</td><td class="">57.14%</td><td class="neg">-0.16%</td><td class="neg">-1,130.18</td></tr><tr><th scope="row">高风险</th><td class="">10</td><td class="">9</td><td class="">3</td><td class="">33.33%</td><td class="neg">-3.05%</td><td class="neg">-26,826.99</td></tr><tr><th scope="row">极高风险</th><td class="">6</td><td class="">5</td><td class="">4</td><td class="">80.00%</td><td class="pos">+7.08%</td><td class="pos">+35,085.73</td></tr><tr><th scope="row">证据不足</th><td class="">0</td><td class="">0</td><td class="">—</td><td class="">—</td><td class="">—</td><td class="">—</td></tr></tbody></table></div><h3>前十席合计</h3><div class="wrap" data-table="7" role="region" aria-label="风险档 候选 结算 盈利 胜率 均值 盈亏（元）"><table class=""><thead><tr><th scope="col">风险档</th><th scope="col">候选</th><th scope="col">结算</th><th scope="col">盈利</th><th scope="col">胜率</th><th scope="col">均值</th><th scope="col">盈亏（元）</th></tr></thead><tbody><tr><th scope="row">低风险</th><td class="">127</td><td class="">107</td><td class="">51</td><td class="">47.66%</td><td class="pos">+0.02%</td><td class="pos">+2,600.47</td></tr><tr><th scope="row">一般风险</th><td class="">90</td><td class="">78</td><td class="">26</td><td class="">33.33%</td><td class="neg">-1.47%</td><td class="neg">-113,738.37</td></tr><tr><th scope="row">较高风险</th><td class="">91</td><td class="">66</td><td class="">22</td><td class="">33.33%</td><td class="neg">-2.90%</td><td class="neg">-190,158.31</td></tr><tr><th scope="row">高风险</th><td class="">88</td><td class="">63</td><td class="">26</td><td class="">41.27%</td><td class="neg">-1.04%</td><td class="neg">-63,865.25</td></tr><tr><th scope="row">极高风险</th><td class="">129</td><td class="">74</td><td class="">18</td><td class="">24.32%</td><td class="neg">-5.89%</td><td class="neg">-430,638.96</td></tr><tr><th scope="row">证据不足</th><td class="">4</td><td class="">4</td><td class="">4</td><td class="">100.00%</td><td class="pos">+5.50%</td><td class="pos">+21,469.07</td></tr></tbody></table></div></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>04　/　06</b></footer></section><section id="p5" class="sheet" aria-labelledby="title5"><div class="cap"><b><strong>DC20</strong>　/　量化研究　05</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div><div class="body"><div class="chapter web"><b>05</b>组合验证</div><h2 id="title5">按席位筛选，累计盈亏变化多少？</h2><p class="lead">盈1 全买，盈2、盈3 仅保留低风险。各自对照同席全买，不改变全池名单或研究台默认组合。</p><div class="wrap" data-table="8" role="region" aria-label="组合 结算 盈利 胜率 全买（元） 增减（元） 筛选后（元）"><table class=""><thead><tr><th scope="col">组合</th><th scope="col">结算</th><th scope="col">盈利</th><th scope="col">胜率</th><th scope="col">全买（元）</th><th scope="col">增减（元）</th><th scope="col">筛选后（元）</th></tr></thead><tbody><tr><th scope="row">前两席</th><td class="">68</td><td class="">38</td><td class="">55.88%</td><td class="pos">+206,201.65</td><td class="neg">-12,507.26</td><td class="pos">+193,694.39</td></tr><tr><th scope="row">前三席</th><td class="">80</td><td class="">44</td><td class="">55.00%</td><td class="pos">+82,892.56</td><td class="pos">+114,840.83</td><td class="pos">+197,733.39</td></tr></tbody></table></div><div class="monthly"><div class="compareWeb web" hidden>
+<div class="chartHead"><h3>筛选后每月多赚或少赚多少？</h3>
+<div class="segments" id="monthSeats" role="group" aria-label="按月对比组合"><button aria-pressed="true">前两席</button><button aria-pressed="false">前三席</button></div></div>
+<div id="monthSummary" aria-live="polite"></div>
+<div class="axis"><span>少赚或多亏</span><span>多赚或少亏</span></div>
+<div id="monthBars" class="bars"></div>
+<p class="note">按 D 信号日归月，单位为元。9 月从 14 日起算，12 月截至 18 日。</p></div><h3>按信号月汇总相对全买增减（元）</h3><div class="wrap" data-table="9" role="region" aria-label="月份 前两席 前三席"><table class=""><thead><tr><th scope="col">月份</th><th scope="col">前两席</th><th scope="col">前三席</th></tr></thead><tbody><tr><th scope="row">9 月</th><td class="neg">-46,315.69</td><td class="neg">-56,668.48</td></tr><tr><th scope="row">10 月</th><td class="pos">+26,441.19</td><td class="pos">+73,581.45</td></tr><tr><th scope="row">11 月</th><td class="neg">-31,251.42</td><td class="pos">+2,847.39</td></tr><tr><th scope="row">12 月</th><td class="pos">+38,618.66</td><td class="pos">+95,080.47</td></tr></tbody></table></div></div></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>05　/　06</b></footer></section><section id="p6" class="sheet" aria-labelledby="title6"><div class="cap"><b><strong>DC20</strong>　/　量化研究　06</b><span>猎锋防守 R5 全池版　·　2026.12.18</span></div><div class="body"><div class="chapter web"><b>06</b>核算说明</div><h2 id="title6">范围、成交与风险口径</h2><p class="lead">2026 年 9 月 14 日至 12 月 18 日，全池独立快照共 64 个信号日，前十席共 529 条记录，其中 392 条已结算。</p><h3>样本与口径</h3><p>按全池版最终盈利排名截取盈1至盈10。使用各信号日已记录的风险档，历史复算与前向记录合并展示。R5 仍在全池验证中，档位间收益可能倒挂。</p><h3>收益与结算</h3><p>每笔独立预算 10 万元。按成交代理记录逐笔汇总扣费净额，平均收益取已结算净收益率的算术平均。未成交、待核验与待结算不计入收益。累计曲线按模拟退出日，月度对照按信号日。</p><h3>研究台默认组合对照</h3><div class="wrap" data-table="10" role="region" aria-label="席位 条件 候选 结算 平均收益 累计盈亏（元）"><table class=""><thead><tr><th scope="col">席位</th><th scope="col">条件</th><th scope="col">候选</th><th scope="col">结算</th><th scope="col">平均收益</th><th scope="col">累计盈亏（元）</th></tr></thead><tbody><tr><th scope="row">盈1</th><td class="">前4档</td><td class="">57</td><td class="">47</td><td class="pos">+2.88%</td><td class="pos">+132,456.87</td></tr><tr><th scope="row">盈2</th><td class="">前1档</td><td class="">19</td><td class="">18</td><td class="pos">+2.69%</td><td class="pos">+47,560.32</td></tr><tr><th scope="row">盈3</th><td class="">前1档</td><td class="">15</td><td class="">12</td><td class="pos">+0.31%</td><td class="pos">+4,039.00</td></tr><tr><th scope="row">盈4</th><td class="">前1档</td><td class="">24</td><td class="">23</td><td class="neg">-3.08%</td><td class="neg">-69,749.56</td></tr><tr><th scope="row">盈5</th><td class="">前3档</td><td class="">32</td><td class="">28</td><td class="neg">-3.18%</td><td class="neg">-87,448.83</td></tr><tr><th scope="row">盈6</th><td class="">前1档</td><td class="">9</td><td class="">8</td><td class="pos">+1.20%</td><td class="pos">+9,690.05</td></tr><tr><th scope="row">盈7</th><td class="">前2档</td><td class="">14</td><td class="">11</td><td class="neg">-4.12%</td><td class="neg">-44,423.12</td></tr><tr><th scope="row">盈8</th><td class="">前1档</td><td class="">10</td><td class="">5</td><td class="neg">-2.01%</td><td class="neg">-9,907.08</td></tr><tr><th scope="row">盈9</th><td class="">前1档</td><td class="">7</td><td class="">5</td><td class="pos">+3.84%</td><td class="pos">+18,761.78</td></tr><tr><th scope="row">盈10</th><td class="">前4档</td><td class="">20</td><td class="">16</td><td class="neg">-5.54%</td><td class="neg">-87,839.70</td></tr></tbody></table></div><p class="note">以上为历史模拟，未计组合资金占用，不能视为实盘成交或未来收益。</p></div><footer><span>全池最终席位　/　2026.09.14 – 12.18</span><b>06　/　06</b></footer></section></main><div class="end web"><span>DC20　/　量化研究</span><span>猎锋防守 R5 全池版　·　2026.12.18 归档</span></div>
+<a class="totop web" id="top" href="#p1" aria-label="回到报告开头" title="回到报告开头" hidden><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12l7-7 7 7M12 5v15"/></svg></a>
+<dialog class="web" aria-labelledby="seatTitle" id="panel">
+  <div class="dialogHead"><h2 id="seatTitle"></h2>
+  <div class="moves"><button aria-label="上一席" title="上一席"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="下一席" title="下一席"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M9 5l7 7-7 7"/></svg></button><button aria-label="关闭" title="关闭" autofocus><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <div class="segments" id="modes" role="group" aria-label="风险分组方式">
+  <button aria-pressed="true">累计筛选</button><button aria-pressed="false">独立风险档</button></div>
+  <p id="help"></p>
+  <div id="seatRows" aria-live="polite"></div>
+  <div class="hint"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9v.2"/></svg><span id="status"></span></div>
+</dialog>
+<script id="metrics" type="application/json">{"days":["0914","0915","0916","0917","0918","0921","0922","0923","0924","0928","0929","0930","1008","1009","1012","1013","1014","1015","1016","1019","1020","1021","1022","1023","1026","1027","1028","1029","1030","1102","1103","1104","1105","1106","1109","1110","1111","1112","1113","1116","1117","1118","1119","1120","1123","1124","1125","1126","1127","1130","1201","1202","1203","1204","1207","1208","1209","1210","1211","1214","1215","1216","1217","1218"],"seats":[[[[64,50,50,30,14613407,2.989073428950165],[20,19,19,13,6408199,3.445237180881846],[39,35,35,20,6661196,1.9672919238054378],[50,43,43,24,9839692,2.3476771744941805],[57,47,47,27,13245687,2.878381744944556]],[[20,19,19,13,6408199,3.445237180881846],[19,16,16,7,252997,0.212231931027203],[11,8,8,4,3178496,4.011862646257431],[7,4,4,3,3405995,8.583455877286086],[5,1,1,1,562650,5.683333333333347],[2,2,2,2,805070,4.24319805089039]]],[[[63,54,54,25,6006758,1.1342965118814565],[19,18,18,8,4756032,2.6908044989712323],[37,33,33,14,5293902,1.6472960293589873],[47,40,40,18,5180884,1.3310336061687873],[57,49,49,21,2498185,0.5271274330838109]],[[19,18,18,8,4756032,2.6908044989712323],[18,15,15,6,537870,0.3950858658242938],[10,7,7,4,-113018,-0.15991781744215736],[10,9,9,3,-2682699,-3.0457888917383062],[6,5,5,4,3508573,7.084553484098384],[0,0,0,0,null,null]]],[[[63,46,46,15,-12330909,-2.7282297107298517],[15,12,12,6,403900,0.30876729930061747],[26,22,22,8,-634368,-0.3339402091271828],[37,30,30,10,-5937357,-2.0306409312036076],[50,40,40,14,-8295039,-2.1194070603633692]],[[15,12,12,6,403900,0.30876729930061747],[11,10,10,2,-1038268,-1.105189219240543],[11,8,8,2,-5302989,-6.696567916913774],[13,10,10,4,-2357682,-2.385705447842656],[12,5,5,0,-4443122,-8.963547764898586],[1,1,1,1,407252,4.095454545454542]]],[[[63,47,47,17,-6695885,-1.4468602885310866],[24,23,23,8,-6974956,-3.082333618355953],[26,24,24,8,-7937029,-3.3595204704142074],[36,30,30,10,-8296967,-2.803345560817556],[49,39,39,14,-7473278,-1.949778883341658]],[[24,23,23,8,-6974956,-3.082333618355953],[2,1,1,0,-962073,-9.734818067754064],[10,6,6,2,-359938,-0.5786459224309496],[13,9,9,4,823689,0.8954433749113367],[13,7,7,2,-157192,-0.19822861721613777],[1,1,1,1,934585,9.426543209876542]]],[[[61,47,47,15,-19060505,-4.103367109790391],[7,6,6,1,-2054039,-3.5423707241247193],[19,17,17,5,-5060336,-3.045227933302928],[32,28,28,8,-8744883,-3.175560208893095],[44,36,36,13,-8899228,-2.505036842260899]],[[7,6,6,1,-2054039,-3.5423707241247193],[12,11,11,4,-3006297,-2.7740591383092235],[13,11,11,3,-3684547,-3.376982816623354],[12,8,8,5,-154345,-0.15820505904821205],[17,11,11,2,-10161277,-9.334266167159639],[0,0,0,0,null,null]]],[[[57,38,38,11,-7404286,-1.978603068943388],[9,8,8,5,969005,1.203807549079639],[19,15,15,5,-2634437,-1.7946704078078035],[25,21,21,6,-5455660,-2.634190085219657],[37,28,28,8,-6022824,-2.1836303359726252]],[[9,8,8,5,969005,1.203807549079639],[10,7,7,0,-3603442,-5.22150235853631],[6,6,6,1,-2821223,-4.732989278749291],[12,7,7,2,-567164,-0.8319510882315312],[20,10,10,3,-1381462,-1.4045267212615227],[0,0,0,0,null,null]]],[[[50,33,33,7,-18669596,-5.74155637690021],[10,7,7,2,-2432789,-3.5457917837560013],[14,11,11,2,-4442312,-4.121701144707289],[25,18,18,5,-7080633,-3.9941847860304125],[31,22,22,6,-6633230,-3.0711098416791303]],[[10,7,7,2,-2432789,-3.5457917837560013],[4,4,4,0,-2009523,-5.129542526372041],[11,7,7,3,-2638321,-3.793801936681035],[6,4,4,1,447403,1.0827274079016351],[19,11,11,1,-12036366,-11.082449447342368],[0,0,0,0,null,null]]],[[[44,33,33,11,-19205544,-5.883400289661318],[10,5,5,3,-990708,-2.0104446940555563],[12,7,7,5,-476989,-0.6982212946212648],[19,12,12,7,-2432427,-2.0556963439517753],[29,21,21,11,-4609042,-2.2208630337490844]],[[10,5,5,3,-990708,-2.0104446940555563],[2,2,2,2,513719,2.582337203964464],[7,5,5,2,-1955438,-3.9561614130144904],[10,9,9,4,-2176615,-2.4410852868121626],[15,12,12,0,-14596502,-12.292840487507727],[0,0,0,0,null,null]]],[[[37,26,26,11,-6037495,-2.3354473815956345],[7,5,5,3,1876178,3.8359087655414634],[12,10,10,6,2313579,2.3816232519919347],[20,15,15,7,-208871,-0.10932435750760097],[22,16,16,7,-1543407,-0.9471686480317457]],[[7,5,5,3,1876178,3.8359087655414634],[5,5,5,3,437401,0.9273377384424055],[8,5,5,1,-2522450,-5.091219576506672],[2,1,1,0,-1334536,-13.514833005893918],[15,10,10,4,-4494088,-4.556693355297856],[0,0,0,0,null,null]]],[[[27,18,18,5,-8649080,-4.849610377508998],[6,4,4,2,-1700775,-4.271401182406226],[13,11,11,4,-4196996,-3.847177417202843],[17,14,14,4,-6993399,-5.031264728921433],[20,16,16,4,-8783970,-5.5356844926154]],[[6,4,4,2,-1700775,-4.271401182406226],[7,7,7,2,-2496221,-3.6047638370866246],[4,3,3,0,-2796403,-9.372918205222925],[3,2,2,0,-1790571,-9.06662283847317],[7,2,2,1,134890,0.6389825433422203],[0,0,0,0,null,null]]]],"lines":[{"base":[0,0,2285890,3534249,4887134,8806071,9887599,10774739,9762333,9766226,8491378,7720647,10316594,11314316,12204027,12082774,11286188,13294809,13617669,15797417,14421123,13756115,15432792,13356530,12282427,12620577,11732055,15097833,13469436,11744873,12472924,12092020,14143142,14049872,14853318,15641657,17111589,17120077,17120077,17970322,19101143,19806585,18257595,14816641,16723779,16723779,17180783,15863911,17682031,17196380,17306923,17320043,17903464,17121469,18387348,18387348,20171602,19585416,20364569,19879079,19452336,19452336,21042364,20620165],"sel":[0,0,161895,-120406,1232479,3327083,4408611,5295751,4283345,4845995,3377402,3089078,5685025,6682747,7572458,7451205,6654619,8663240,8771237,10976616,10417169,9752161,8953584,7942791,6126794,6464944,7548298,10914076,10008427,9042186,10485474,10104570,10865576,10772306,11575752,11575752,13045684,13045684,13045684,13045684,13846224,13846224,13225512,10822773,10822773,10822773,11279777,10461889,12280009,11794358,12207451,12207451,13744338,13883543,15070574,15070574,17071894,17613534,18392687,17907197,18201610,18201610,19791638,19369439],"wins":38,"closed":68,"total":104,"monthly":[-4631569,2644119,-3125142,3861866]},{"base":[0,0,1802651,2289940,2764875,7523563,9460005,10347145,11256956,10480137,9205289,8434558,10681309,10810733,11936508,9573938,7576108,9176971,8809352,10098008,8721714,8524272,9386399,6959546,5885443,6223593,5335071,10699352,7610407,7257160,7985211,7604307,9655429,9562159,10365605,12474529,14351713,14315741,13488943,13149215,14022468,14727910,12540520,7772016,9743568,9743568,10608992,9038316,10856436,10957315,11067858,10897650,11655952,10153591,11419470,10359447,12143701,11159560,10905601,9951917,8079501,6525531,8711455,8289256],"sel":[0,0,161895,-881476,471409,2566013,4502455,5389595,3093679,3656329,2187736,1899412,4146163,5143885,6033596,5912343,5115757,7124378,7232375,9437754,8878307,8213299,7414722,6403929,4587932,4926082,6009436,8733794,7828145,8233220,9676508,9295604,10056610,9963340,10766786,12087371,13557303,13557303,13557303,13557303,14357843,14357843,13737131,11334392,11334392,11334392,12199816,11128124,12946244,12460593,12873686,12873686,14585454,14724659,15911690,15911690,17913010,18454650,18200691,17715201,18009614,18009614,20195538,19773339],"wins":44,"closed":80,"total":150,"monthly":[-5666848,7358145,284739,9508047]}]}</script><script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const {days, lines, seats} = JSON.parse($('metrics').textContent);
+  const fixed = value => value.toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const signed = value => value === null ? '—' : (value > 0 ? '+' : '') + fixed(value);
+  const money = fen => signed(fen === null ? null : fen / 100);
+  const color = value => value > 0 ? 'pos' : value < 0 ? 'neg' : '';
+  const date = d => d.slice(0,2) + '/' + d.slice(2);
+  const levels = ['低风险','一般风险','较高风险','高风险','极高风险','证据不足'];
+  const fills = ['#126c52','#75b180','#dfab25','#dc782d','#be473a','#899392'];
+  const dot = i => '<span class="grade" style="--grade:' + fills[i] + '">' + levels[i] + '</span>';
+  const condition = text => '<span class="condition" data-level="' + (text.match(/前(\d)/)?.[1] || 0) + '">' + text + '</span>';
+  function toggle(group, index) {
+    Array.from($(group).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
+  }
+
+  // The four lines use archived net cash in fen, accumulated on simulated exit dates.
+  const plot = $('plot'), chart = $('chart'), tip = $('tip');
+  let which = 0, picked = days.length - 1, geometry;
+  function highlight(i, reveal) {
+    picked = i;
+    const item = lines[which], a = item.sel[i], b = item.base[i];
+    plot.setAttribute('aria-valuenow', i+1);
+    plot.setAttribute('aria-valuetext',date(days[i])+'，筛选 '+money(a)+' 元，全买 '+money(b)+' 元');
+    tip.hidden = !reveal;
+    $('guide').style.display = reveal ? '' : 'none';
+    if (!reveal) return;
+    const {x,y,w,h} = geometry, left=x(i);
+    $('guide').setAttribute('transform','translate('+left+',0)');
+    $('guide').innerHTML = '<path d="M0 6V'+h+'" stroke="#769a96" stroke-dasharray="3 3"/>'+
+      '<circle cy="'+y(b)+'" r="4" fill="#8596ae" stroke="white" stroke-width="2"/>'+
+      '<circle cy="'+y(a)+'" r="4.5" fill="#078574" stroke="white" stroke-width="2"/>';
+    tip.innerHTML='<strong>2026/'+date(days[i])+'　累计 · 元</strong>'+
+      [['筛选',a],['全买',b],['差额',a-b]].map(([k,v])=>'<div>'+k+'<b>'+money(v)+'</b></div>').join('');
+    const width=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(w-width,left > w/2 ? left-width-10 : left+10))+'px';
+  }
+  function draw(){
+    const w = plot.clientWidth, h=plot.clientHeight-26;
+    if (w<60 || h<15) return;
+    const x = i => 36 + (w-53)*i/(days.length-1);
+    const y = v => 8+(h-8)*(30000000-v)/35000000;
+    geometry={x,y,w,h};
+    const {sel,base} = lines[which];
+    const path = a => a.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join('');
+    const ticks = w < 510 ? [0,20,40,63] : [0,12,24,36,48,63];
+    const last = days.length-1;
+    chart.innerHTML =
+      '<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#1da68b" stop-opacity=".20"/><stop offset="1" stop-color="#1da68b" stop-opacity=".015"/></linearGradient></defs>'+
+      [0,5,10,15,20,25,30].map(n=>{
+        const row=y(n*1000000);
+        return '<path d="M36 '+row+'H'+(w-16)+'" stroke="'+(n?'#dfe9e7':'#c6d8d5')+'" stroke-dasharray="'+(n?'3 4':'none')+'"/><text x="24" text-anchor="end" y="'+(row+4)+'" fill="#607473">'+n+'</text>';
+      }).join('')+
+      ticks.map(i=>'<text x="'+x(i)+'" y="'+(h+20)+'" text-anchor="middle" fill="#607473">'+date(days[i])+'</text>').join('')+
+      '<path d="'+path(sel)+'L'+x(last)+' '+y(0)+'H36Z" fill="url(#area)"/>'+
+      [base,sel].map((a,i)=>{
+        const color=i?'#078574':'#8596ae';
+        return '<path d="'+path(a)+'" stroke="'+color+'" stroke-width="'+(i?2.7:2)+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+(i?'none':'5 5')+'" fill="none"/>'+
+        '<circle cx="'+x(last)+'" cy="'+y(a[last])+'" fill="'+color+'" r="4.5" stroke="white" stroke-width="2"/>';
+      }).join('')+'<g id="guide"></g>';
+    highlight(last,false);
+  }
+  function showCombo(i){
+    which=i;
+    const v=lines[i],end=days.length-1;
+    $('strategy').textContent=i ? '盈1 全买 ＋ 盈2、盈3 仅低风险' : '盈1 全买 ＋ 盈2 仅低风险';
+    $('amount').textContent=money(v.sel[end]);
+    $('gain').textContent=money(v.sel[end]-v.base[end]);
+    $('rate').textContent=fixed(100*v.wins/v.closed)+'%';
+    $('fewer').textContent='少 '+(v.total-v.closed)+' 笔结算';
+    $('wins').textContent=v.wins+' / '+v.closed+' 笔盈利';
+    toggle('swap',i); draw();
+  }
+  all('#swap button').forEach((b,i)=>b.onclick=()=>showCombo(i));
+  function hover(e){
+    if(!geometry)return;
+    const {x}=geometry;
+    highlight(Math.max(0,Math.min(days.length-1, Math.round((e.clientX-plot.getBoundingClientRect().left-x(0))/(x(1)-x(0))))),true);
+  }
+  plot.onpointermove=plot.onpointerdown=hover;
+  plot.onpointerleave=e=>{if(e.pointerType!=='touch')highlight(picked,false)};
+  plot.onfocus=()=>{if(plot.matches(':focus-visible'))highlight(picked,true)};
+  plot.onblur=()=>highlight(picked,false);
+  document.addEventListener('pointerdown',e=>{if(!tip.hidden&&!plot.contains(e.target))highlight(picked,false)});
+  plot.onkeydown=e=>{
+    const keys={ArrowLeft:picked-1,ArrowDown:picked-1,ArrowRight:picked+1,ArrowUp:picked+1,Home:0,End:days.length-1};
+    if(e.key==='Escape')highlight(picked,false);
+    if(Object.hasOwn(keys,e.key)){e.preventDefault();highlight(Math.max(0,Math.min(days.length-1,keys[e.key])),true)}
+  };
+
+  // Only the rows labelled 盈1 through 盈10 have a drill-down.
+  let seat=0, mode=0;
+  const dialog=$('panel'), moves=all('.moves button');
+  const labels=['风险条件','候选','结算','盈利','胜率','均值','盈亏（元）'];
+  const bands=['全买','前1档','前2档','前3档','前4档'];
+  function renderSeat(){
+    $('seatTitle').textContent='盈'+(seat+1)+' · 风险对比';
+    $('help').textContent=mode ? '每条记录只属于一个风险档。未结算的档位用横线标示。' : '全买包含五档和证据不足。前1档仅低风险，之后依次加入一般、较高、高风险。';
+    moves[0].disabled=seat===0;moves[1].disabled=seat===9;
+    toggle('modes',mode);
+    const grid=seats[seat][mode];
+    const head='<div class="seatRow">'+labels.map(t=>'<span>'+t+'</span>').join('')+'</div>';
+    $('seatRows').innerHTML=head+grid.map(([n,closed,paid,wins,fen,mean],i)=>{
+      const values=[mode?dot(i):condition(bands[i]),n,closed,closed?wins:'—',closed?fixed(100*wins/closed)+'%':'—',mean===null?'—':signed(mean)+'%',money(fen)];
+      return '<div class="seatRow">'+values.map((v,j)=>'<span data-label="'+labels[j]+'" class="'+(j===5?color(mean):j===6?color(fen):'')+'">'+v+'</span>').join('')+'</div>';
+    }).join('');
+    $('status').textContent=grid.some(row=>row[1]!==row[2])?'部分金额待核。':'按同日、同股、同席位统计，不递补。仅计已结算交易，每笔预算 10 万元。';
+  }
+  moves[0].onclick=()=>{seat--;renderSeat()};
+  moves[1].onclick=()=>{seat++;renderSeat()};
+  moves[2].onclick=()=>dialog.close();
+  all('#modes button').forEach((b,i)=>b.onclick=()=>{mode=i;renderSeat()});
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+  };
+  if(typeof dialog.showModal==='function'){
+    all('.wrap tbody tr').forEach(tr=>{
+      const th=tr.cells[0], match=th.textContent.match(/^盈(10|[1-9])$/);
+      if(!match)return;
+      const i=Number(match[1])-1;
+      tr.dataset.seat=i+1;
+      const b=document.createElement('button');
+      b.className='openSeat';b.textContent=match[0];b.setAttribute('aria-haspopup','dialog');
+      b.setAttribute('aria-label',match[0]+'，比较风险档位');
+      th.replaceChildren(b);
+      b.onclick=()=>{seat=i;mode=0;renderSeat();dialog.showModal();dialog.scrollTop=0};
+      tr.onclick=e=>{if(!b.contains(e.target)&&!window.getSelection().toString()){b.focus({preventScroll:true});b.click()}};
+    });
+  }
+  const max=Math.max(...seats.map(pair=>Math.abs(Math.max(...pair[0].map(v=>v[4])))));
+  all('.summary tbody tr').forEach((tr,i)=>{
+    for(const j of [1,4]){
+      const cell=tr.cells[j];
+      cell.innerHTML=condition(cell.textContent);
+    }
+    const best=Math.max(...seats[i][0].map(v=>v[4]));
+    tr.cells[3].insertAdjacentHTML('beforeend','<span aria-hidden="true" class="balance"><i style="--w:'+Math.abs(best/max)*100+'%"></i></span>');
+  });
+  all('#p4 tbody th, #p4 tbody td:nth-child(3)').forEach(cell=>{
+    const n=levels.indexOf(cell.textContent);
+    if(n>=0)cell.innerHTML=dot(n);
+  });
+  const links=all('.links a'),sections=links.map(a=>document.querySelector(a.hash)),menu=document.querySelector('.links');
+  const nav=document.querySelector('nav');
+  let active=-1;
+  function track(){
+    const bottom=document.documentElement.scrollHeight-innerHeight;
+    const index=scrollY>=bottom-2?5:Math.max(0,sections.filter(s=>s.getBoundingClientRect().top<nav.offsetHeight+46).length-1);
+    $('top').hidden=scrollY<500;
+    $('progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/Math.max(1,bottom)))+')';
+    if(index===active)return;
+    active=index;
+    links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+    const a=links[index].getBoundingClientRect(),m=menu.getBoundingClientRect();
+    if(a.right>m.right-2||a.left<m.left+2)menu.scrollLeft+=a.left-m.left+(a.width-m.width)/2;
+  }
+  function fit(){
+    draw();
+    all('.wrap').forEach(w=>{
+      const wide=w.scrollWidth>w.clientWidth+2;
+      w.classList.toggle('overflowing',wide);
+      if(wide)w.tabIndex=0;else w.removeAttribute('tabindex');
+    });
+    active=-1;track();
+  }
+  // Group by signal month here to keep the chapter's original comparison basis.
+  function showMonth(i){
+    toggle('monthSeats',i);
+    const months=lines[i].monthly;
+    const total=months.reduce((sum,v)=>sum+v,0);
+    const other=i?'盈2、盈3':'盈2';
+    $('monthSummary').innerHTML='<span>盈1 全买，'+other+' 仅低风险</span><span>较'+(i?'三':'两')+'席全买 <b class="'+color(total)+'">'+money(total)+' 元</b></span><span>'+months.filter(v=>v>0).length+' / 4 个月改善</span>';
+    $('monthBars').innerHTML=months.map((v,j)=>{
+      const width=Math.abs(v)/Math.max(1,...months.map(Math.abs))*50;
+      return '<div class="bar"><span>'+(j+9)+' 月</span><div class="track"><i class="'+color(v)+'" style="left:'+(v<0?50-width:50)+'%;width:'+width+'%"></i></div><strong class="'+color(v)+'">'+money(v)+'</strong></div>';
+    }).join('');
+  }
+  all('#monthSeats button').forEach((b,i)=>b.onclick=()=>showMonth(i));
+  showMonth(0);
+  document.querySelector('.compareWeb').hidden=false;
+  const mobileNames=['结论','盈亏','单笔','风险','组合','核算'];
+  links.forEach((a,i)=>{
+    a.setAttribute('aria-label',a.textContent);
+    a.dataset.short=mobileNames[i];
+  });
+  all('[data-table="8"] td').forEach(td=>td.dataset.label=td.closest('table').rows[0].cells[td.cellIndex].textContent);
+  const hero=document.querySelector('.hero');
+  hero.hidden=false;
+  showCombo(0);
+  document.body.classList.add('ready');
+  addEventListener('scroll',track,{passive:true});
+  addEventListener('resize',fit);
+  if(window.ResizeObserver)new ResizeObserver(draw).observe(plot);
+  fit();
+  document.fonts.ready.then(fit);
+})();
+
+</script></body></html>

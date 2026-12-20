@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DC20 全池版 · 全榜风险观察</title>
+<style>
+:root {
+  --ink:#192e29;--muted:#52675f;--line:#dbe5e0;--soft:#f4f8f6;--teal:#076453;--mint:#e7f4ee;
+  --amber:#8b4c06;--sand:#fff2d9;--blue:#245b92;--sky:#eaf3ff;--red:#b42318;--green:#16784b;
+  font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:#f1f5f3;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,dl,dt,dd{margin:0}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+button{min-height:34px;padding:5px 10px;border-radius:6px}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #338bce;outline-offset:-2px}
+button:hover:not(:disabled){background:var(--mint);color:var(--teal)}
+select{max-width:100%;padding:5px;background:#fff;min-height:34px;font-weight:630}
+summary{cursor:pointer;font-weight:620;color:var(--teal);padding:5px 0}
+strong,b,h2,h3{font-weight:650}
+h1{font-size:18px;font-weight:680;letter-spacing:.1px}
+h2{font-size:16px}
+h3{font-size:14px}
+small,.muted,footer{color:var(--muted);font-size:12px}
+svg{display:block;flex:none}
+.wrap{width:min(1460px,calc(100% - 40px));margin-inline:auto}
+.flex,.bar,.group{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.bar{justify-content:space-between}
+.group{gap:5px}
+.top{background:#152e28;color:#fff}
+.top .wrap{min-height:56px;padding-block:10px}
+.top a{color:#e3f2ec;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px}
+.icon{color:#ace7cd}
+.note{font-size:12px;border-left:1px solid #648378;padding-left:12px;color:#d1e7de}
+.controls{background:#fff;border-bottom:1px solid var(--line)}
+.controls .wrap{padding-block:8px}
+.controls nav{display:flex;gap:4px}
+nav button{font-weight:600;color:var(--muted);padding-inline:14px}
+button[aria-pressed="true"]{background:var(--mint);color:var(--teal);font-weight:650}
+.datebox{display:flex;align-items:center;gap:2px;border-radius:8px;border:1px solid #cbdad3;padding:2px;max-width:100%}
+.datebox button{width:36px;display:grid;place-items:center}
+.datebox select{min-width:0;border-inline:1px solid var(--line)}
+#latest{color:var(--teal);font-weight:600;font-size:13px}
+#views{display:grid;gap:13px;padding-top:14px}
+#content{display:grid;gap:13px;min-width:0}
+.panel{border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden;min-width:0}
+.inset{padding:15px 17px}
+.caption{padding:10px 16px;background:#fbfcfb;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:620;border-radius:5px;font-size:12px;padding:2px 7px;white-space:nowrap}
+.level{min-width:62px;line-height:1.45;background:#edf0f2;color:#505c62}
+.lv1{background:#146449;color:white}
+.lv2{background:#dff4e4;color:#185d3a}
+.lv3{background:#fff0b5;color:#694d00}
+.lv4{background:#ffd8b3;color:#853800}
+.lv5{background:#b62726;color:white}
+.stock-name{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.rate-grid .panel{display:flex;flex-direction:column;height:100%}
+.rate-grid .caption{flex:1}
+.rate-mode .notice{margin-top:6px}
+.rates .scroll table td,.rates .scroll table th{padding:10px 8px}
+.rates .scroll td:first-child,.rates .scroll th:first-child{padding-left:14px}
+.rates .scroll td:last-child,.rates .scroll th:last-child{padding-right:14px}
+.rates td:nth-child(2){color:var(--teal);font-weight:700;font-size:15px}
+.rates tbody tr:last-child{background:var(--soft);font-weight:600}
+.rates .ratebar{display:inline-block;width:56px;height:6px;margin:0 8px 2px 0;background:#e1ebe7;overflow:hidden;border-radius:4px}
+.ratebar i{display:block;height:100%;background:#388672;border-radius:4px}
+@media(max-width:1300px){.rate-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:690px){.ratebar,.rates .ratebar{display:none}.rates .scroll table td,.rates .scroll table th{padding:9px 7px}.stock-name{gap:4px}}
+.mint{background:var(--mint);color:var(--teal)}
+.sand{background:var(--sand);color:var(--amber)}
+.sky{background:var(--sky);color:var(--blue)}
+.slate{background:#eef1ef;color:var(--muted)}
+.alert{border:1px solid #edd9b2;background:#fffaee;color:#704309;padding:10px 14px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.alert summary{color:inherit}
+.notice{color:var(--muted);font-size:13px}
+.context{gap:14px;align-items:center}
+.context .muted{line-height:1.7;margin-top:4px;overflow-wrap:anywhere}
+.progressbtn{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);font-size:13px}
+.progressbtn b{color:var(--teal)}
+.context h2{letter-spacing:.1px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:14px 0}
+.metrics>div{border-left:1px solid var(--line);padding:0 17px}
+.metrics>div:first-child{border-left:0}
+.metrics .label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);font-weight:590}
+.id{font-weight:700;font-size:12px;color:var(--teal);background:var(--mint);padding:1px 5px;border-radius:4px}
+.value{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:4px 0}
+.value b{font-size:24px;line-height:1.35;letter-spacing:-.25px;font-weight:670}
+.value>span{font-size:13px;color:var(--muted)}
+.value .attn{color:var(--amber)}
+.metrics small{display:block}
+.signed{white-space:nowrap;font-weight:630}
+.up{color:var(--red)}
+.down{color:var(--green)}
+.titlebar{padding:12px 15px}
+.orders{display:flex;gap:3px;background:#f2f5f3;padding:3px;border-radius:8px}
+.orders button{font-size:13px;min-height:29px;padding:4px 10px}
+.orders button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #123c2820}
+.scroll{max-width:100%;overflow-x:auto}
+table{border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;width:100%;min-width:100%}
+th,td{padding:10px 12px;border-top:1px solid var(--line)}
+th{font-weight:580;color:var(--muted);font-size:12px;background:var(--soft)}
+td:first-child,th:first-child{text-align:left;padding-left:16px}
+td:last-child,th:last-child{padding-right:16px}
+tbody tr:nth-child(even){background:#fcfdfc}
+tbody tr:hover,.selected{background:#f0f8f5!important}
+.board td{padding-block:8px}
+.board td:nth-child(2),.board th:nth-child(2){text-align:left}
+.board .center,.center{text-align:center}
+.who{display:flex;align-items:center;gap:7px;padding:2px 3px;text-align:left;min-height:32px;line-height:1.35}
+.who b{font-weight:660;font-size:14px}
+.who small{font-size:11.5px;display:block;margin-top:2px;white-space:nowrap}
+.who svg{color:var(--teal)}
+.who[aria-expanded=true] svg{transform:rotate(90deg)}
+.ranks{display:flex;align-items:center;gap:5px}
+.rank{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:590;min-width:37px;padding:1px 5px;border-radius:4px;color:var(--muted);background:#f1f4f2}
+.rank.profit{background:#fff2df;color:#96510b;box-shadow:inset 0 0 0 1px #ffd79b}
+.rank.prom{color:#295f9a;background:var(--sky);box-shadow:inset 0 0 0 1px #c8dcf5}
+.cellsub{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
+.riskon{display:inline-flex;align-items:center;gap:5px;border-radius:6px;font-weight:630;padding:3px 8px;color:var(--amber);background:var(--sand);line-height:1.3}
+.riskoff{color:var(--muted);font-size:13px}
+.na{color:#697772;font-size:12px}
+.wide-text{white-space:normal;text-align:left;max-width:175px;overflow-wrap:anywhere;line-height:1.55}
+.review .status{white-space:normal;max-width:168px;text-wrap:balance}
+.detail>td{padding:0!important;text-align:left;white-space:normal}
+.expand{border-left:3px solid var(--teal);background:white;padding:14px 16px;overflow-wrap:anywhere}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.fields>section{min-width:0;border-radius:8px;background:var(--soft);padding:12px 14px}
+.fields h3{font-size:13px;color:var(--teal);margin-bottom:6px}
+.fields p{padding:2px 0;line-height:1.6}
+.fields dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:3px 0}
+.fields dt{color:var(--muted)}
+.fields dd{font-weight:590}
+.explain{border-top:1px solid var(--line);padding:8px 16px 10px;font-size:13px}
+.explain>div{line-height:1.8;color:var(--muted);margin:4px 0}
+.empty{padding:22px 16px;border-top:1px solid var(--line);color:var(--muted)}
+.trackgroups{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:18px 0}
+.trackgroups strong{font-size:18px}
+.trackgroups label{display:block;font-weight:620;font-size:14px}
+progress{width:100%;height:8px;border:0;display:block;margin-top:8px;accent-color:var(--teal);border-radius:10px;overflow:hidden;background:#e6efeb}
+progress::-webkit-progress-bar{background:#e6efeb}
+progress::-webkit-progress-value{background:#0d7963;border-radius:10px}
+progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
+.foot{padding:14px 2px 24px;gap:4px 16px;overflow-wrap:anywhere}
+.foot>span{max-width:100%}
+.sr{position:absolute;overflow:hidden;white-space:nowrap;clip-path:inset(50%);height:1px;width:1px}
+@media(max-width:1190px){
+  th,td{padding-inline:8px}
+  .wrap{width:calc(100% - 24px)}
+  .wide-text{max-width:120px}
+  .metrics>div{padding-inline:12px}
+  .desktop-extra{display:none}
+}
+@media(max-width:970px){
+  .metrics>div{padding-inline:11px}
+  .value b{font-size:22px}
+  .metrics .label{font-size:12px;gap:4px}
+  table.board, .board tbody{display:block}
+  .board tr.item{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;border-top:1px solid var(--line);padding:9px 13px 12px;align-items:center}
+  .board td,.board td:first-child,.board td:last-child,.board td.center{padding:0;border:none;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .board .who{min-height:34px;padding:0}
+  .board .stock{grid-column:1 / 3}
+  .board .rankbox{grid-column:3 / 4}
+  .board .rankbox .cellsub{white-space:nowrap}
+  .board .ranks{justify-content:flex-end}
+  .board .cellsub{text-align:right}
+  .board .desktop-extra,.board thead{display:none}
+  .board td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-bottom:3px}
+  .board .wide-text{grid-column:1/-1;max-width:none;font-size:12px}
+  .board td.wide-text::before{display:inline;margin-right:8px}
+  .board .detail,.board .detail td{display:block}
+  .fields{grid-template-columns:1fr 1fr}
+  .fields>section:last-child{grid-column:1/-1}
+  .review .mobile-wide{grid-column:1/-1;white-space:normal}
+}
+@media(max-width:760px){
+  .top .wrap{min-height:48px;padding-block:9px}
+  h1{font-size:16px}
+  .controls nav{width:100%;justify-content:space-between;gap:2px}
+  .controls nav button{flex:1;font-size:13px;padding:6px 2px;white-space:nowrap}
+  .choices,.datebox,.datebox select{flex:1;min-width:0}
+  .datebox select{text-align:center}
+  #views{padding-top:10px;gap:10px}
+  #content{gap:10px}
+  .inset,.titlebar{padding:12px}
+  .metrics{grid-template-columns:1fr 1fr;padding-block:12px;gap:12px 0}
+  .metrics>div:nth-child(3){border-left:0}
+  .metrics .label{font-size:13px}
+  .metrics .value{margin:3px 0}
+  .value b{font-size:21px}
+  .context{gap:8px}
+  .progressbtn{padding:4px 8px;font-size:12px}
+  .fields{grid-template-columns:1fr;gap:7px}
+  .expand{padding:10px}
+  .fields>section{padding:10px 11px}
+  .trackgroups{grid-template-columns:1fr;gap:14px}
+  .caption,.explain{padding:10px 12px}
+  .top .note{display:none}
+  .metrics small{font-size:11.5px}
+  .titlebar .notice{font-size:12px}
+  .wrap{width:calc(100% - 18px)}
+  .orders button{padding-inline:7px}
+  .who small{display:block;margin:1px 0 0}
+  h2{font-size:15px}
+  .foot{display:block;line-height:1.8}
+  .foot span{display:block}
+  .scroll table:not(.board) td:first-child,.scroll table:not(.board) th:first-child{position:sticky;left:0;background:var(--soft);box-shadow:1px 0 var(--line);padding-left:10px}
+}
+@media(max-width:390px){
+  .board tr.item{gap:8px 4px;padding:9px}
+  .board .ranks{gap:3px}
+  .rank{min-width:32px;padding:1px 3px}
+  .top .wrap{gap:5px}
+  .top h1{font-size:14px}
+  .top a{font-size:12px;padding:2px}
+  .top .flex{gap:6px}
+  .metrics>div{padding-inline:8px}
+  .metrics .label{font-size:12px}
+  .orders{padding:1px}
+  .orders button{font-size:12px;padding:4px 6px}
+  .wide-text{font-size:11.5px}
+  .board td{font-size:12px}
+  .value{gap:4px}
+  .value b{font-size:19px}
+}
+@media(pointer:coarse){button,.orders button,.board .who,select{min-height:44px}.datebox button{width:44px}select{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div class="flex">
+      <svg class="icon" aria-hidden="true" width="23" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 21 5v6q0 7-9 11-9-4-9-11V5Z"/><path d="M6 12h3l2-4 2 7 2-4h3"/></svg>
+      <h1>DC20 全池版 · 全榜风险观察</h1>
+      <span class="note">猎锋防守 R5 · 全池研究</span>
+    </div>
+    <a id="return" href="./"><span aria-hidden="true">←</span> 返回每日名单</a>
+  </div>
+</header>
+<div class="controls">
+  <div class="wrap bar">
+    <nav aria-label="风险观察页面">
+      <button type="button" data-mode="day" aria-pressed="true">D 日全榜</button>
+      <button type="button" data-mode="review" aria-pressed="false">事后核验</button>
+      <button type="button" data-mode="rates" aria-pressed="false">分档盈利率</button>
+      <button type="button" data-mode="validation" aria-pressed="false">模型验证</button>
+    </nav>
+    <div class="flex choices" id="choices">
+      <div class="datebox">
+        <button type="button" id="prev" aria-label="上一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3 5 8l5 5"/></svg></button>
+        <select id="dayPicker" aria-label="选择 D 信号日"></select>
+        <button type="button" id="next" aria-label="下一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <button type="button" id="latest">最新</button>
+    </div>
+  </div>
+</div>
+<main id="views" class="wrap">
+  <noscript>请启用 JavaScript 查看各日名单和模型验证。</noscript>
+  <div id="content"></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</main>
+<footer class="wrap">
+  <div class="bar foot">
+    <span id="version"></span>
+    <span>风险提示仅供研究。晋级、Ridge 与 RC25 的原始名次、模拟买卖及账本均保持不变。</span>
+  </div>
+</footer>
+<!--FULL_POOL_LOADER-->
+<script>
+'use strict';
+(async () => {
+  const el = id => document.getElementById(id);
+  const root = el('content');
+  let data;
+  try {
+    root.innerHTML = '<div class="panel inset notice">正在核验全池风险数据…</div>';
+    data = await fullPoolData();
+    if (data.side !== 'full' || !data.days?.length || !Array.isArray(data.rows))
+      throw Error('invalid full-pool snapshot');
+  } catch {
+    root.innerHTML = '<div class="alert">风险资料未加载。请返回每日名单查看原排序。</div>';
+    return;
+  }
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[c]);
+  const num = Number.isFinite;
+  const dash = '—';
+  const fmt = (n, dp=0) => num(n) ? n.toLocaleString('zh-CN',{minimumFractionDigits:dp,maximumFractionDigits:dp}) : dash;
+  const pct = (v, dp=2) => num(v) ? fmt(100*v,dp)+'%' : dash;
+  const signed = (v,money=false) => {
+    if (!num(v)) return dash;
+    return '<span class="signed '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+(money?fmt(v,2):pct(v))+'</span>';
+  };
+  const date = v => /^\d{8}$/.test(v) ? String(v).replace(/^(....)(..)(..)$/, '$1-$2-$3') : dash;
+  const r5Name = '猎锋防守 R5 · 全池版';
+  const r5Status = day => {
+    if (day.forward === false) return 'replay';
+    // Only a frozen list recorded before the T auction qualifies as forward evidence.
+    const stamp = Date.parse(day.recorded);
+    const cutoff = Date.parse(date(day.t)+'T09:15:00+08:00');
+    return day.forward === true && stamp < cutoff ? 'forward' : null;
+  };
+  const status = r => {
+    if (r.state === 'SETTLED') return '已退出';
+    if (r.state === 'NO_FILL') return r.reason === 'NO_FILL_CAPACITY' ? '竞价容量不足未买入' :
+      r.reason === 'NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED' ? '开盘涨停未买入' : '未买入';
+    if (r.state === 'PENDING') return r.reason === 'PENDING_T' ? '等待买入日' :
+      r.reason === 'PENDING_EXIT_LIMIT_UP_HELD' ? '封板延持' : '等待退出日';
+    return '待核验';
+  };
+  const days = data.days.map(d=>({...d, u:d.scheduled_exit, rows:[]}));
+  const byDay = new Map(days.map(d=>[d.d,d]));
+  for (const r of data.rows) {
+    const day = byDay.get(r.d);
+    const exited = r.state === 'SETTLED' && typeof r.exit_date === 'string' &&
+      r.exit_date >= day.u && r.exit_date <= data.asof;
+    // close_return is measured against the preceding close. It does not measure
+    // T open-to-close. Nor can a T closing price be inferred from the entry.
+    day.rows.push({
+      name:r.name, code:r.code, stage:r.stage, industry:r.industry, profit:r.rank, prom:r.promotion_rank,
+      r5_level:r.risk_grade, r5_score:r.risk_score, status:status(r),
+      fill:r.state==='NO_FILL' ? false : (exited ? true : null),
+      change:day.t<=data.asof ? r.close_return : null,
+      entry:r.state!=='NO_FILL' ? r.entry_price : null,
+      exit:exited ? r.exit_date : null, sold:exited ? r.exit_price : null,
+      net:exited && num(r.net_return) ? r.net_return : null,
+      pnl:exited && Number.isSafeInteger(r.net_fen) ? r.net_fen / 100 : null,
+      why:[r.path_label,r.path_note,r.risk_note,r.unrated].filter(Boolean)
+    });
+  }
+  const forward = days.filter(d=>r5Status(d)==='forward');
+  const replay = days.filter(d=>r5Status(d)==='replay');
+  const r5Days = forward.length;
+  const r5Tier = day => ({
+    replay:['R5 历史回看','sky','按历史资料复算，不计入 R5 前向样本'],
+    forward:['R5 前向冻结','mint','已计入 R5 前向信号日，待退出后核验']
+  })[r5Status(day)] || ['R5 待核','sand','缺少可核验的 R5 数据，保留原榜'];
+  const r5Grade = (row,day) => r5Status(day) && Number.isInteger(row.r5_level) &&
+    row.r5_level>=1 && row.r5_level<=5 ? row.r5_level : null;
+  const r5Alert = (row,day) => {
+    const grade = r5Grade(row,day);
+    return grade===null ? null : grade>=4;
+  };
+  const questions = {R1:'未买入',R2:'急跌',R4:'持仓再跌',R5:'重亏'};
+  const issuesList = [
+    '全池版未提供 R1、R2、R4 的事前判断，不用事后结果代替提示。',
+    '全池数据包含封板路径摘要，缺少首末封时刻、炸板次数、封单占比、换手率、量价历史和公告明细。缺项显示 — 或暂无资料。',
+    'T 相对前收来自全池收盘涨跌幅。没有开收价对照或 T 收盘价时，开收急跌、上期均值和持仓再跌均不估算。'
+  ];
+  const params = new URL(location.href).searchParams;
+  let mode = ['review','rates','validation'].includes(params.get('view')) ? params.get('view') : 'day';
+  let index = params.has('d') ? days.findIndex(day=>String(day.d)===params.get('d')) : days.length-1;
+  let sort = 'profit';
+  const open = new Set();
+
+  function message(text) {
+    return text ? '<div class="alert">'+esc(text)+'</div>' : '';
+  }
+  function issues() {
+    const list = issuesList;
+    if (!list.length) return '';
+    return '<details class="alert"><summary>数据范围与缺项 · '+list.length+' 条</summary>'+
+      list.map(i=>'<p>'+esc(i)+'</p>').join('')+'</details>';
+  }
+  function cell(label,html,cls='') {
+    return '<td data-label="'+esc(label)+'" class="'+cls+'">'+html+'</td>';
+  }
+  function headers(labels) {
+    return '<thead><tr>'+labels.map(item=>{
+      const [label,cls] = Array.isArray(item) ? item : [item,''];
+      return '<th scope="col" class="'+cls+'">'+esc(label)+'</th>';
+    }).join('')+'</tr></thead>';
+  }
+  function metric(label,value,unit,help,highlight=false) {
+    return '<div><div class="label">'+label+'</div><div class="value"><b class="'+(highlight?'attn':'')+'">'+
+      value+'</b><span>'+unit+'</span></div><small>'+help+'</small></div>';
+  }
+  function signalMetric(rows,id,help) {
+    const key = id.toLowerCase();
+    const applicable = id==='R4' ? rows.filter(r=>!unfilled(r)) : rows;
+    if (id !== 'R5') return metric('<span class="id">'+id+'</span>'+questions[id]+'提示',dash,'未提供',help);
+    const known = applicable.filter(r=>typeof r[key]==='boolean');
+    const count = known.filter(r=>r[key]).length;
+    const missing = applicable.length-known.length;
+    return metric('<span class="id">'+id+'</span>'+questions[id]+'提示',known.length ? count : dash,
+      known.length?'/ '+known.length+' 只':'暂无判断',help+(missing?' · '+missing+' 待核':'')+
+      (rows.length>applicable.length?' · '+(rows.length-applicable.length)+' 不适用':''),count>0);
+  }
+  function outcomeMetric(rows,key,limit,label,help) {
+    const known = rows.filter(r=>num(r[key]));
+    const events = known.filter(r=>r[key]<=limit+1e-12).length;
+    return metric(label,known.length?events:dash,known.length?'/ '+known.length+' 只':'暂无数据',help,events>0);
+  }
+  function context(day,review) {
+    const [name,cls,hint] = r5Tier(day);
+    const rows = day.rows;
+    const title = '<div class="bar context inset"><div><div class="flex"><h2>D '+date(day.d)+' · '+rows.length+' 只</h2>'+
+      '<span class="pill '+cls+'">'+name+'</span><span class="notice">T '+date(day.t)+'　T+1 '+date(day.u)+'</span></div>'+
+      '<div class="muted">晋级池 '+fmt(rows.length)+' 只 · '+hint+' · R1、R2、R4 未提供</div></div>'+
+      '<button type="button" class="progressbtn" data-mode="validation">R5 前向信号 <b>'+fmt(r5Days)+'</b> 日 · 验证进度 →</button></div>';
+    const metrics = review ?
+      outcomeMetric(rows,'oc',-.05,'T 开收急跌','全榜有开收价 · 跌幅 ≥ 5%')+
+      outcomeMetric(rows,'net',-.08,'退出重亏','已退出 · 扣费亏损 ≥ 8%')+
+      signalMetric(rows,'R4','仅在 T 收盘后观察')+
+      outcomeMetric(rows,'after',-.05,'持仓再跌','T 收盘至退出 · 跌幅 ≥ 5%') :
+      metric('上期原榜 · D 开收均值',dash,'未提供','跌幅 ≥ 5% 占比 '+dash)+
+      signalMetric(rows,'R1','T 竞价模拟未买入')+
+      signalMetric(rows,'R2','T 开盘至收盘跌幅 ≥ 5%')+
+      signalMetric(rows.map(r=>({r5:r5Alert(r,day)})),'R5','高风险和极高风险 · 扣费亏损 ≥ 8%');
+    return '<section class="panel">'+title+'<div class="metrics">'+metrics+'</div></section>'+message(day.issue);
+  }
+  function risk(value) {
+    if (value===true) return '<span class="riskon">提示</span>';
+    if (value===false) return '<span class="riskoff">未触发</span>';
+    return '<span class="na">待核</span>';
+  }
+  const unavailable = '<span class="na">未提供</span>';
+  function unfilled(row) {
+    return row.fill===false || /未买|未成交|不可买/.test(row.status);
+  }
+  function held(row) {
+    return unfilled(row) ? '<span class="na">不适用</span>' : unavailable;
+  }
+  function ranks(row) {
+    const profit = '<span class="rank '+([1,2,10].includes(row.profit)?'profit':'')+'">盈'+fmt(row.profit)+'</span>';
+    const prom = '<span class="rank '+([1,2,3].includes(row.prom)?'prom':'')+'">晋'+fmt(row.prom)+'</span>';
+    return '<td class="rankbox"><div class="ranks">'+(sort==='profit'?profit+prom:prom+profit)+'</div><span class="cellsub">'+
+      (num(row.stage)?row.stage+'→'+(row.stage+1)+' · ':'')+esc(row.industry || dash)+'</span></td>';
+  }
+  function fieldset(label,fields) {
+    return '<section><h3>'+label+'</h3><dl>'+fields.map(([name,value])=>
+      '<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></section>';
+  }
+  function detail(row,day,review) {
+    const dSignals = ['R1','R2'].map(id=>[id+' '+questions[id],unavailable]);
+    dSignals.push(['R5 重亏',risk(r5Alert(row,day))]);
+    const grade = r5Grade(row,day);
+    const score = num(row.r5_score) && Number.isInteger(grade) && grade>=1 && grade<=5
+      ? ' · R5 排序分 '+fmt(row.r5_score,5)+'（非概率）' : '';
+    const heading = '<div class="flex">'+stockName(row,day)+'<strong>'+esc(row.code)+'</strong><small>D '+date(day.d)+' · '+
+      r5Tier(day)[0]+score+(day.recorded?' · '+esc(day.recorded):'')+' · R1、R2、R4 未提供</small></div>';
+    const reviewFields = fieldset('D 日提示',dSignals)+
+      fieldset('T 模拟核验',[
+        ['状态',esc(row.status || '待核')],['竞价模拟买入价',fmt(row.entry,2)],['相对前收',signed(row.change)],['开盘至收盘',signed(row.oc)],
+        ['R4 持仓再跌',held(row)],['R4 快照',esc(row.heldAt || dash)]
+      ])+fieldset('模拟退出',[
+        ['退出日',date(row.exit)],['模拟退出价',fmt(row.sold,2)],['扣费收益',signed(row.net)],['模拟盈亏（元）',signed(row.pnl,true)],
+        ['T 收盘至退出',signed(row.after)]
+      ]);
+    const dayFields = fieldset('封板路径',[
+      ['首封',esc(row.first || dash)],['末封',esc(row.last || dash)],['炸板次数',fmt(row.breaks)],
+      ['封单额 / 成交额',pct(row.seal)]
+    ])+fieldset('量价表现',[
+      ['换手率',pct(row.turn)],['近 10 日涨跌',signed(row.ret10)],['20 日波动率',pct(row.vol20)],
+      ['行业',esc(row.industry || dash)]
+    ])+'<section><h3>补充线索</h3><p>题材　'+esc(row.theme || '暂无资料')+'</p><p>公告　'+esc(row.notice || '暂无资料')+
+      '</p><small>公告仅供查阅，未参与评分。缺少记录不代表没有公告。</small></section>';
+    const why = Array.isArray(row.why) ? row.why.filter(Boolean) : [];
+    return '<div class="expand">'+heading+'<div class="fields">'+(review?reviewFields:dayFields)+'</div>'+
+      (!review && why.length?'<p style="margin-top:10px">原始记录　'+why.map(esc).join(' · ')+'</p>':'')+'</div>';
+  }
+  function level(n) {
+    const names = ['证据不足','低风险','一般风险','较高风险','高风险','极高风险'];
+    const i = Number.isInteger(n) && n>=1 && n<=5 ? n : 0;
+    return '<span class="pill level lv'+i+'" title="'+r5Name+' · '+
+      (i?'模拟成交后扣费亏损至少 8% 的相对风险':'缺少可核验的风险等级')+'">'+names[i]+'</span>';
+  }
+  function stockName(row,day) {
+    return '<span class="stock-name"><b>'+esc(row.name || dash)+'</b>'+level(r5Grade(row,day))+'</span>';
+  }
+  function board(day,review) {
+    const columns = ['股票 · R5 风险等级','原榜名次',...(review?[
+      'T 相对前收','T 开盘至收盘',['模拟状态','center'],['R4 持仓再跌','center'],'扣费收益','T 收盘至退出',['模拟盈亏（元）','desktop-extra']
+    ]:[
+      ['R1 未买入','center'],['R2 急跌','center'],['R5 重亏','center'],'封单 / 成交','换手率','炸板',['末封','desktop-extra'],['公告线索 · 不加权','wide-text']
+    ])];
+    const order = (r,key) => num(r[key])?r[key]:Infinity;
+    const items = day.rows.map((row,i)=>({row,i})).sort((a,b)=>
+      order(a.row,sort)-order(b.row,sort) || order(a.row,'prom')-order(b.row,'prom') || a.i-b.i);
+    const body = items.map(({row:r,i})=>{
+      const isOpen = open.has(i);
+      const who = '<td class="stock"><button type="button" class="who" data-stock="'+i+'" aria-expanded="'+isOpen+'" aria-controls="detail-'+i+'">'+
+        '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 8 6 4 10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'+
+        '<span>'+stockName(r,day)+'<small>'+esc(r.code)+'</small></span></button></td>';
+      const cells = review ?
+        cell('T 相对前收',signed(r.change))+cell('T 开盘至收盘',signed(r.oc))+
+        cell('模拟状态',esc(r.status || '待核'),'center status')+cell('R4 持仓再跌',held(r),'center')+
+        cell('扣费收益',signed(r.net))+cell('T 收盘至退出',signed(r.after))+
+        cell('模拟盈亏（元）',signed(r.pnl,true),'desktop-extra') :
+        cell('R1 未买入',unavailable,'center')+cell('R2 急跌',unavailable,'center')+cell('R5 重亏',risk(r5Alert(r,day)),'center')+
+        cell('封单 / 成交',pct(r.seal))+cell('换手率',pct(r.turn))+cell('炸板',num(r.breaks)?fmt(r.breaks)+' 次':dash)+
+        cell('末封',esc(r.last || dash),'desktop-extra')+
+        cell('公告线索 · 不加权',r.notice?esc(r.notice):'<span class="na">暂无资料</span>','wide-text');
+      return '<tr class="item'+(isOpen?' selected':'')+'">'+who+ranks(r)+cells+'</tr>'+
+        '<tr id="detail-'+i+'" class="detail"'+(isOpen?'':' hidden')+'><td colspan="'+columns.length+'">'+detail(r,day,review)+'</td></tr>';
+    }).join('');
+    const labels = [r5Name,review ? '逐股核验 · 点击股名查看退出明细' : '按全池五档观察 · 点击股名查看因子与缺项'];
+    const controls = '<div class="bar titlebar"><div class="flex"><h2>'+labels[0]+'</h2><span class="notice">'+labels[1]+'</span></div>'+
+      '<div class="orders" role="group" aria-label="名单顺序">'+
+      '<button type="button" data-sort="profit" aria-pressed="'+(sort==='profit')+'">按盈利排序</button>'+
+      '<button type="button" data-sort="prom" aria-pressed="'+(sort==='prom')+'">按晋级排序</button></div></div>';
+    const help = review ?
+      'T 相对前收按前一交易日收盘价计算，不能用作开盘至收盘跌幅。未买入不计算持仓损失，待核不记零。' :
+      '未触发仍有风险，资料不足显示待核。全池版保留所有二板、三板及未获盈利名次的股票。';
+    const definitions = review ?
+      'T+1 是计划退出日，封板延持时可能跨日。具体退出日与价格见单股明细。' :
+      '分母只含该项有判断的股票。R5 排序分不等于亏损概率，警示不改原榜名次。';
+    const table = '<div class="scroll"><table class="board'+(review?' review':'')+'" aria-label="'+labels[0]+'">'+
+      headers(columns)+'<tbody>'+body+'</tbody></table></div>';
+    return '<section class="panel">'+controls+(body?table:'<div class="empty">当日没有可展示的原榜记录。</div>')+
+      '<div class="caption">R5 的高风险、极高风险两档触发重亏提示。'+help+'</div><details class="explain"><summary>核验口径</summary><div>'+
+      '全池 R5 按重亏风险分五档，重亏指模拟退出扣费亏损至少 8%。'+definitions+
+      ' 全池版未提供的指标保留缺项。</div></details></section>';
+  }
+  function ratio(a,b) {
+    return num(a) && num(b) && b>0 ? pct(a/b,1) : dash;
+  }
+  function model(id) {
+    return '<b>'+esc(id)+'</b> '+esc(questions[id] || '');
+  }
+  function statTable(title,sub,columns,rows,note) {
+    const table = '<div class="scroll" tabindex="0" role="region" aria-label="'+title+'"><table aria-label="'+title+'">'+
+      headers(columns)+'<tbody>'+rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    return '<section class="panel"><div class="bar titlebar"><h2>'+title+'</h2><span class="muted">'+sub+'</span></div>'+
+      (rows.length?table:'<div class="empty">暂无可核验数据</div>')+'<div class="caption">'+note+'</div></section>';
+  }
+  function ratePanel(title,range,window) {
+    const groups = window.groups;
+    const summarize = items => items.reduce((a,b)=>({
+      rows:a.rows+b.rows, closed:a.closed+b.closed, wins:a.wins+b.wins, severe:a.severe+b.severe, net_sum:a.net_sum+b.net_sum
+    }));
+    const visible = summarize(groups.slice(1));
+    const rows = [...groups.slice(1),summarize(groups.slice(4))].map((g,i)=>{
+      const win = g.closed ? g.wins/g.closed : null;
+      const rate = win===null ? dash : '<span class="ratebar" aria-hidden="true"><i style="width:'+100*win+'%"></i></span>'+pct(win);
+      return [i===5?'高及以上':level(i+1),rate,fmt(g.wins)+' / '+fmt(g.closed),
+        g.closed ? pct(g.severe/g.closed) : dash,fmt(g.severe),g.closed ? signed(g.net_sum/g.closed) : dash,fmt(g.rows)];
+    });
+    const gaps = groups[0];
+    const note = '共 '+fmt(visible.rows+gaps.rows)+' 股次，计入 '+fmt(visible.closed)+' 笔已结算交易。'+
+      (gaps.rows?'证据不足的 '+fmt(gaps.rows)+' 股次中，已退出 '+fmt(gaps.closed)+' 笔，均未纳入分档。':'')+
+      '高及以上合并高风险和极高风险。';
+    return '<div class="rates">'+statTable(title,range+' · '+fmt(window.days)+' 日',
+      ['R5 等级','盈利率','盈利 / 退出','重亏率','重亏笔数','平均扣费收益','上榜股次'],rows,note)+'</div>';
+  }
+  function summarizeDays(list) {
+    const groups = Array.from({length:6},()=>({rows:0,closed:0,wins:0,severe:0,net_sum:0}));
+    for (const day of list) for (const r of day.rows) {
+      const g = groups[r5Grade(r,day) || 0];
+      g.rows++;
+      if (!num(r.net)) continue;
+      g.closed++;
+      g.wins += Number(r.net > 0);
+      g.severe += Number(r.net <= -.08 + 1e-12);
+      g.net_sum += r.net;
+    }
+    return {days:list.length, groups};
+  }
+  const coverage = list => list.length ? date(list[0].d)+' 至 '+date(list.at(-1).d) : '尚无记录';
+  const allStats = summarizeDays(days);
+  const fwdStats = summarizeDays(forward);
+  const year = data.asof.slice(0,4);
+  const current = days.filter(day=>day.d.startsWith(year));
+  function verdict(stats) {
+    const names = ['重亏率','盈利率','平均扣费收益'];
+    const misses = [];
+    for (let i=2; i<=5; i++) {
+      const a = stats.groups[i-1], b = stats.groups[i];
+      const pair = level(i-1)+' → '+level(i);
+      if (!a.closed || !b.closed) {
+        misses.push(pair+' 缺样本');
+        continue;
+      }
+      const failed = ['severe','wins','net_sum'].map((k,j)=>
+        (b[k]/b.closed - a[k]/a.closed) * (j===0 ? 1 : -1) <= 1e-12 ? names[j] : '').filter(Boolean);
+      if (failed.length) misses.push(pair+' 的'+failed.join('、'));
+    }
+    return misses.length ? '严格分层未通过。'+misses.join('。')+'。' : '当前样本严格分层通过，仍需独立前向检验。';
+  }
+  function rates() {
+    const intro = '<section class="panel rate-mode inset"><h2>'+r5Name+' · 各风险等级的扣费盈利率</h2><p class="notice">'+
+      '仅统计全池版。历史复算与前向冻结记录分开核验，等级按 D 日原始记录读取。'+
+      '</p><p class="notice">盈利率按扣费后盈利笔数除以已核验退出笔数计算。重亏指扣费亏损达到 8%。未买入、待结算、缺标签和核验未通过均不计入分母。</p></section>';
+    const pair = '<div class="rate-grid">'+ratePanel(year+' 年',coverage(current),summarizeDays(current))+
+      ratePanel('全池名单',coverage(days),allStats)+'</div>';
+    const count = fwdStats.groups.slice(1).reduce((s,g)=>s+g.closed,0);
+    const live = '<details class="panel inset"><summary>仅看 R5 上线后的前向冻结记录 · '+fmt(r5Days)+' 日 · 已退出 '+fmt(count)+' 笔</summary>'+
+      (count?ratePanel('前向观察',coverage(forward),fwdStats):'<p class="notice">尚无已核验的退出记录，暂不计算盈利率。</p>')+'</details>';
+    return intro+pair+live+'<div class="panel inset notice">按 D 信号日划分区间。年内与全池名单的统计区间可能重叠。高风险与极高风险合并用于提示。低风险仍可能亏损。</div>'+issues();
+  }
+  function forwardTable(block,title,sub) {
+    const rows = (block.stats || []).filter(r=>Object.hasOwn(questions,r.id)).map(r=>[model(r.id),fmt(r.n),fmt(r.events),fmt(r.alerts),fmt(r.hits),
+      fmt(r.missed),ratio(r.missed,r.events),fmt(r.falseAlerts),ratio(r.falseAlerts,num(r.events)?r.n-r.events:0)]);
+    return statTable(title,sub,['模型','可核验','事件','提示','命中','漏报','漏报率','误报','误报率'],rows,
+      '漏报率取实际事件中未提示的比例，误报率取未发生事件中误提示的比例。分母为零或缺项显示 —。');
+  }
+  function r5Verification(stats,title,subtitle) {
+    const sum = (first,key) => stats.groups.slice(first).reduce((n,g)=>n+g[key],0);
+    const n = sum(1,'closed'), events = sum(1,'severe'), alerts = sum(4,'closed'), hits = sum(4,'severe');
+    if (!n) return statTable(title,subtitle,[],[],'尚无可分档的已退出交易。');
+    return forwardTable({stats:[{id:'R5',n,events,alerts,hits,missed:events-hits,falseAlerts:alerts-hits}]},title,subtitle);
+  }
+  function validation() {
+    const r5 = '<section class="panel inset"><div class="bar"><h2>'+r5Name+'</h2>'+
+      '<span class="pill sand">全池独立验证</span></div>'+
+      '<p class="notice">R5 前向冻结 '+fmt(r5Days)+' 日 · 仅计按时冻结的全池信号日。历史复算不计入前向样本。</p>'+
+      '<button type="button" class="progressbtn" data-mode="rates">查看 R5 分档盈利率 →</button></section>';
+    const n = r5Days;
+    const tracks = [60,120].map(goal=>
+      '<div><div class="bar"><label for="track'+goal+'">'+(goal===60?'首轮观察':'效果评估')+'</label>'+
+      '<span><strong>'+fmt(n)+'</strong> / '+goal+' 日</span></div><progress id="track'+goal+'" value="'+
+      (num(n)?Math.min(n,goal):0)+'" max="'+goal+'"></progress></div>').join('');
+    const settled = forward.filter(d=>d.rows.some(r=>num(r.net)&&r5Grade(r,d))).length;
+    const intro = '<section class="panel inset"><div class="bar"><div class="flex"><h2>R5 前向验证进度</h2>'+
+      '<span class="pill mint">'+(n>=120?'已达评估日数':n>=60?'已满 60 日':'积累中')+'</span></div>'+
+      '<span class="notice">截至 '+date(data.asof)+' · 有已结算分档样本 '+fmt(settled)+' 日</span></div>'+
+      '<div class="trackgroups">'+tracks+'</div>'+
+      '<p class="notice">60 日和 120 日为观察节点。提示取高风险和极高风险，事件为扣费亏损至少 8%。</p></section>';
+    const history = r5Verification(summarizeDays(replay),'全池名单回看','历史复算 · 不计入前向');
+    const actual = r5Verification(fwdStats,'R5 前向核验','仅计可分档的已退出交易');
+    const stages = [120,60].filter(goal=>n>=goal).map(goal=>
+      r5Verification(summarizeDays(forward.slice(0,goal)),'前 '+goal+' 个新信号日','信号截至 '+date(forward[goal-1].d))).join('');
+    const grading = '<section class="panel inset"><h2>全池五档风险核验</h2><p class="notice">相邻两档要求重亏率上升、盈利率与平均扣费收益下降。持平、倒挂或缺档不通过。</p><p>'+
+      verdict(allStats)+'</p></section>';
+    const missing = '<section class="panel inset"><h2>R1、R2、R4 前向验证进度</h2>'+
+      '<p class="notice">全池未提供这三项独立风险预测，无法核算命中率、漏报率、误报率或逐年滚动验证指标。</p></section>';
+    return r5+intro+actual+stages+history+grading+missing+issues();
+  }
+  const picker = el('dayPicker');
+  const options = [...days].reverse().map(day=>'<option value="'+esc(day.d)+'">D '+date(day.d)+' · '+r5Tier(day)[0]+'</option>').join('');
+  picker.innerHTML = (index<0 ? '<option value="" disabled>未找到此日</option>' : '')+options;
+  el('version').textContent = 'DC20 全池版 · '+(data.risk_model || r5Name)+' · 数据截至 '+date(data.asof);
+  function render(changeURL=true) {
+    const day = days[index];
+    const review = mode==='review';
+    const validating = mode==='validation';
+    const title = mode==='rates' ? '分档盈利率' : validating ? '模型验证' : (review?'事后核验':'D 日全榜')+' · '+date(day?.d);
+    document.title = title+' · DC20 全池版全榜风险观察';
+    el('live').textContent = title;
+    document.querySelectorAll('nav [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    el('choices').hidden = validating || mode==='rates';
+    el('prev').disabled = index<=0;
+    el('next').disabled = index<0 || index>=days.length-1;
+    el('latest').disabled = !days.length || index===days.length-1;
+    picker.disabled = !days.length;
+    picker.value = day?.d ?? '';
+    el('return').href = day ? './?d='+encodeURIComponent(day.d) : './';
+    if (mode==='rates') root.innerHTML = rates();
+    else if (validating) root.innerHTML = validation();
+    else if (day) root.innerHTML = context(day,review)+board(day,review)+issues();
+    else root.innerHTML = message(days.length?'所选 D 日暂无风险快照。请选择其他信号日或点击「最新」。':'尚无风险快照，可在模型验证中查看进度。')+issues();
+    if (changeURL && location.protocol!=='file:') {
+      const url = new URL(location.href);
+      if (day) url.searchParams.set('d',day.d);
+      if (mode==='day') url.searchParams.delete('view');
+      else url.searchParams.set('view',mode);
+      url.searchParams.delete('basis');
+      history.replaceState(null,'',url);
+    }
+  }
+  function choose(i) {
+    if (i<0 || i>=days.length) return;
+    index = i;
+    open.clear();
+    render();
+  }
+  el('prev').addEventListener('click',()=>choose(index-1));
+  el('next').addEventListener('click',()=>choose(index+1));
+  el('latest').addEventListener('click',()=>choose(days.length-1));
+  picker.addEventListener('change',()=>choose(days.findIndex(day=>String(day.d)===picker.value)));
+  document.addEventListener('click',e=>{
+    const button = e.target.closest('button');
+    if (!button) return;
+    const action = button.dataset;
+    if (action.mode) {
+      mode = action.mode;
+      render();
+      document.querySelector('nav [aria-pressed="true"]').focus({preventScroll:true});
+    } else if (action.sort) {
+      sort = action.sort;
+      render(false);
+      root.querySelector('.orders [aria-pressed="true"]').focus({preventScroll:true});
+      el('live').textContent = sort==='profit'?'已按盈利排序':'已按晋级排序';
+    } else if (action.stock!==undefined) {
+      const id = Number(action.stock);
+      if (open.has(id)) open.delete(id);
+      else open.add(id);
+      const expanded = open.has(id);
+      button.setAttribute('aria-expanded',String(expanded));
+      button.closest('tr').classList.toggle('selected',expanded);
+      el('detail-'+id).hidden = !expanded;
+    }
+  });
+  render(false);
+})();
+</script>
+</body>
+</html>

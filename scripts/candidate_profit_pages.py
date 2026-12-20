@@ -137,7 +137,7 @@ def _write(site, relative, raw):
 
 
 def _mount_full_pool(root, site):
-    """Copy only a checked static entry. No research imports, builds or network I/O."""
+    """Mount checked static full-pool pages without running research or network I/O."""
     from tempfile import TemporaryDirectory
 
     source = root / "full-pool"
@@ -152,25 +152,72 @@ def _mount_full_pool(root, site):
         with path.open("rb") as stream:
             return stream.read(limit + 1)
 
+    def checked(name):
+        raw = read(name + ".html", 1024 * 1024)
+        expected = read(name + ".sha256", 66)
+        digest = hashlib.sha256(raw).hexdigest().encode("ascii")
+        if len(raw) > 1024 * 1024 or expected not in (digest, digest + b"\n", digest + b"\r\n"):
+            raise ValueError("full-pool entry checksum mismatch")
+        return raw
+
+    def stage(name, raw):
+        target.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=site.parent) as tmp:
+            ready = Path(tmp) / name
+            ready.write_bytes(raw)
+            ready.replace(target / name)
+
     for name in ("index", "rescue"):
         try:
-            raw = read(name + ".html", 1024 * 1024)
-            expected = read(name + ".sha256", 66)
-            digest = hashlib.sha256(raw).hexdigest().encode("ascii")
-            if len(raw) > 1024 * 1024 or expected not in (digest, digest + b"\n", digest + b"\r\n"):
-                continue
+            raw = checked(name)
         except (OSError, ValueError):
             continue
         from scripts.dc20_exit.core import overlay
-        raw = overlay(root, raw, "full")
-        digest = hashlib.sha256(raw).hexdigest().encode("ascii")
-        target.mkdir(exist_ok=True)
-        # Stage outside the published tree. A failed write cannot expose partial bytes.
-        with TemporaryDirectory(dir=site.parent) as tmp:
-            ready = Path(tmp) / "index.html"
-            ready.write_bytes(raw)
-            ready.replace(target / "index.html")
-        print(f"Mounted full-pool/{name}.html (SHA-256 {digest.decode('ascii')})", file=sys.stderr)
+        page = overlay(root, raw, "full")
+        stage("index.html", page)
+        stage("daily.html", page)
+        print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(page).hexdigest()})", file=sys.stderr)
+
+        # Both auxiliary entry points boot independently. Only copy the verified
+        # full-pool feed reader, backup packet and (for lab) research renderer.
+        if b"// FULL-POOL LOADER START" not in raw:
+            return
+
+        def extract(start, stop):
+            if raw.count(start) != 1 or raw.count(stop) != 1:
+                raise ValueError("ambiguous full-pool template")
+            return raw.split(start, 1)[1].split(stop, 1)[0]
+
+        for view in ("risk", "lab"):
+            try:
+                template = checked(view)
+                seed = raw.split(b'<script type="application/json" id="seed">', 1)[1].split(b'</script>', 1)[0]
+                reader = extract(b'// FULL-POOL LOADER START', b'// FULL-POOL LOADER END')
+                loader = (b'<div id="streamStatus" role="alert" hidden></div>'
+                          b'<script type="application/json" id="snapshot"></script>'
+                          b'<script type="application/json" id="seed">' + seed + b'</script>'
+                          b'<script>' + reader + b'</script>')
+                if template.count(b"<!--FULL_POOL_LOADER-->") != 1:
+                    raise ValueError("missing full-pool loader")
+                template = template.replace(b"<!--FULL_POOL_LOADER-->", loader)
+                if view == "lab":
+                    research = extract(b"<!-- FULL-POOL RESEARCH START -->", b"<!-- FULL-POOL RESEARCH END -->")
+                    if template.count(b"<!--FULL_POOL_RESEARCH-->") != 1:
+                        raise ValueError("missing full-pool renderer")
+                    template = template.replace(b"<!--FULL_POOL_RESEARCH-->", research)
+                stage(view + ".html", template)
+            except (OSError, ValueError, IndexError):
+                print(f"::warning::Full-pool {view} unavailable", file=sys.stderr)
+        try:
+            study = checked("risk-study")
+            pdf = read("risk-study.pdf", 8 * 1024 * 1024)
+            expected = read("risk-study.pdf.sha256", 66).strip()
+            if not pdf.startswith(b"%PDF-") or hashlib.sha256(pdf).hexdigest().encode("ascii") != expected:
+                raise ValueError("full-pool study checksum mismatch")
+            stage("risk-study.pdf", pdf)
+            stage("risk-study.html", study)
+        except (OSError, ValueError):
+            print("::warning::Full-pool risk study unavailable", file=sys.stderr)
         return
     print("::warning::Full-pool entry unavailable, publishing formal DC20 independently.")
 

@@ -301,6 +301,22 @@ EXIT_STYLE="""<style>
 
 def build(html):
     payload=packet(html)
+    # The unpacked model runtime retains the legacy UI. A snapshot refresh must
+    # preserve the published interface and update only its offline data packet.
+    entry = HERE / 'index.html'
+    if entry.is_file():
+        source = entry.read_bytes()
+        if b'// FULL-POOL LOADER START' in source:
+            if hashlib.sha256(source).hexdigest() != (HERE / 'index.sha256').read_text().strip():
+                raise ValueError('unverified full-pool entry')
+            marker = b'<script type="application/json" id="seed">'
+            if source.count(marker) != 1:
+                raise ValueError('ambiguous full-pool seed')
+            start, end = source.split(marker)
+            prior, rest = end.split(b'</script>', 1)
+            if json.loads(prior)['asof'] > json.loads(payload)['asof']:
+                raise ValueError('full-pool seed would move backwards')
+            return start + marker + payload.encode() + b'</script>' + rest
     start,end=html.split(MARKER,1)
     end=end.split('</script>',1)[1]
     end=exit_display(daily_display(end))
@@ -319,7 +335,7 @@ def build(html):
 
 if __name__=='__main__':
     page=build(Path(sys.argv[1]).read_text())
-    for name in ('index','rescue'):
+    for name in ('index',) if (HERE/'rescue.html').is_file() else ('index','rescue'):
         (HERE/(name+'.html')).write_bytes(page)
         (HERE/(name+'.sha256')).write_text(hashlib.sha256(page).hexdigest()+'\n')
     print(len(page),hashlib.sha256(page).hexdigest())
