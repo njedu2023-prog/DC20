@@ -57,3 +57,46 @@ test("uncatalogued dates, other views and busy loads never enter the fast path",
   ctx.els.mainContent.getAttribute = () => "true";
   assert.ok(!ctx.dailyTurnEntry(entry.signal_date));
 });
+
+test("daily embedded rankings need both the live deployment and valid bytes", async () => {
+  const {ctx} = viewer();
+  const path = "outputs/decision/candidate_profit_v1/index.json";
+  const revision = {candidate_profit_index_url:path, candidate_profit_index_sha256:"c".repeat(64)};
+  const sha256Hex = bytes => require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+  const value = Buffer.from("verified");
+  const digest = sha256Hex(value);
+  const recoveryFiles = {[path]:[digest, value.toString("base64")]};
+  Object.assign(ctx, {recoveryFiles, atob, sha256Hex, matchesRecovery:r=>r.current, publishedRevisionMetadata:async()=>revision});
+  assert.equal(await ctx.dailyReleaseCopy(path), null);
+  revision.current = true;
+  assert.equal(await ctx.dailyReleaseCopy(path), null);
+  revision.candidate_profit_index_sha256 = digest;
+  assert.deepEqual(Buffer.from(await ctx.dailyReleaseCopy(path)), value);
+  recoveryFiles[path][1] = "bm8=";
+  assert.equal(await ctx.dailyReleaseCopy(path), null);
+  assert.equal(await ctx.dailyReleaseCopy("revision.json?navigation=1"), null);
+});
+
+test("only hash-matched statistics can avoid a transfer; unavailable storage falls back", async () => {
+  const {ctx} = viewer();
+  const path = "outputs/decision/three_rank_history/statistics.json";
+  const sha256Hex = bytes => require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+  const digest = sha256Hex("data");
+  let reads = 0, stored;
+  const read = () => {reads++; return Buffer.from("data");};
+  const cache = {match:async()=>stored?.clone(), put:async(url,res)=>{stored=res;}};
+  Object.assign(ctx, {sha256Hex, isSha256:v=>/^[a-f0-9]{64}$/.test(v), setTimeout, Response,
+                      caches:{open:async()=>cache}});
+  await ctx.dailyBoundBytes(path,digest,read);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(Buffer.from(await ctx.dailyBoundBytes(path,digest,read)).toString(),"data");
+  assert.equal(reads,1);
+  stored = new Response("wrong",{headers:{"X-DC20-Hash":digest}});
+  await ctx.dailyBoundBytes(path,digest,read);
+  assert.equal(reads,2);
+  ctx.caches.open = async()=>{throw Error("storage blocked");};
+  await ctx.dailyBoundBytes(path,digest,read);
+  assert.equal(reads,3);
+  await ctx.dailyBoundBytes("revision.json",digest,read);
+  assert.equal(reads,4);
+});

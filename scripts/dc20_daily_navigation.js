@@ -94,7 +94,7 @@ async function switchDailyPage(url, entry, push) {
 function installDailyNavigation() {
   const params = new URLSearchParams(location.search);
   if (params.has("view") || location.protocol === "file:") return;
-  const paths = ["revision.json", PUBLIC_OBSERVATION_STATISTICS_PATH, "outputs/decision/three_rank_history/index.json"];
+  const paths = ["revision.json", "outputs/decision/three_rank_history/index.json"];
   if (!params.has("d")) paths.push(PRIMARY_D_RUNTIME_INDEX.path);
   warmDailyFiles(paths);
   for (const [button, side] of [[els.prevBtn, "previous"], [els.nextBtn, "next"]]) {
@@ -113,4 +113,46 @@ function installDailyNavigation() {
     if (entry) void switchDailyPage(new URL(location.href), entry, false);
     else location.reload();
   });
+}
+
+// Only the current document's admitted files, after checking its live release.
+// revision.json, exact-commit fallbacks and navigation probes never match.
+async function dailyReleaseCopy(url) {
+  if (location.protocol === "file:" || new URLSearchParams(location.search).has("view")) return null;
+  const path = Object.keys(recoveryFiles).find(p => p.startsWith("outputs/decision/") && localUrl(p) === url);
+  if (!path) return null;
+  try {
+    const revision = await publishedRevisionMetadata();
+    if (!matchesRecovery(revision)) return null;
+    const [digest, encoded] = recoveryFiles[path];
+    if (path === revision.candidate_profit_index_url && digest !== revision.candidate_profit_index_sha256) return null;
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    if (bytes.length && await sha256Hex(bytes) === digest) return bytes;
+  } catch { /* Keep the regular network and recovery chain. */ }
+  return null;
+}
+
+// Bound the cache to four public files. Each access must match the SHA from
+// the current live manifest; callers still perform all their own validation.
+async function dailyBoundBytes(path, digest, read) {
+  if (!["outputs/decision/three_rank_history/statistics.json",
+        "outputs/decision/primary_observation/rows.csv",
+        "outputs/decision/compact_statistics_window.json",
+        "outputs/decision/candidate_profit_v1/summary.json"].includes(path) ||
+      !isSha256(digest) || location.protocol === "file:") return read();
+  const url = localUrl(path);
+  const store = Promise.resolve().then(() => caches.open("dc20-formal-v1")).catch(() => null);
+  const hit = store.then(async cache => {
+    const res = await cache?.match(url);
+    if (res?.headers.get("X-DC20-Hash") !== digest) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return await sha256Hex(bytes) === digest ? bytes : null;
+  }).catch(() => null);
+  const verified = await Promise.race([hit, new Promise(resolve => setTimeout(resolve, 90, null))]);
+  if (verified) return verified;
+  const bytes = await read();
+  if (await sha256Hex(bytes) === digest) {
+    void store.then(cache => cache?.put(url, new Response(bytes, {headers:{"X-DC20-Hash":digest}}))).catch(() => {});
+  }
+  return bytes;
 }

@@ -193,12 +193,13 @@ def _mount_full_pool(root, site):
                 template = checked(view)
                 seed = raw.split(b'<script type="application/json" id="seed">', 1)[1].split(b'</script>', 1)[0]
                 reader = extract(b'// FULL-POOL LOADER START', b'// FULL-POOL LOADER END')
+                # The same reader as the daily board starts checking the feed
+                # before the large fallback packet reaches the mobile browser.
                 loader = (b'<div id="streamStatus" role="alert" hidden></div>'
-                          b'<script type="application/json" id="snapshot"></script>'
-                          b'<script type="application/json" id="seed">' + seed + b'</script>'
-                          b'<script>' + reader + b'</script>')
-                if template.count(b"<!--FULL_POOL_LOADER-->") != 1:
+                          b'<script type="application/json" id="seed">' + seed + b'</script>')
+                if template.count(b"<!--FULL_POOL_LOADER-->") != 1 or template.count(b"</title>") != 1:
                     raise ValueError("missing full-pool loader")
+                template = template.replace(b"</title>", b"</title><script>" + reader + b"</script>")
                 template = template.replace(b"<!--FULL_POOL_LOADER-->", loader)
                 if view == "lab":
                     research = extract(b"<!-- FULL-POOL RESEARCH START -->", b"<!-- FULL-POOL RESEARCH END -->")

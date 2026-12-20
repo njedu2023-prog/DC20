@@ -286,6 +286,59 @@ def _daily_navigation(html, script):
     return text.encode("utf-8")
 
 
+def _prioritize_daily_reads(html, signal_date):
+    """Overlap critical reads with HTML transfer. No data is trusted here."""
+    if not isinstance(signal_date, str) or not re.fullmatch(r"20[0-9]{6}", signal_date):
+        return html
+    text = html.decode("utf-8")
+    head = """<script id="dc20-start-reads">
+    // Responses stay local to this document. Failed speculative reads are retried
+    // by the original loader. Never prefetch a date supplied by a query string.
+    const dc20EarlyReads = new Map();
+    (() => {
+      const params = new URLSearchParams(location.search);
+      if (params.has("view") || !/^https?:$/.test(location.protocol)) return;
+      const paths = ["revision.json", "risk/levels.json", "risk/levels.sha256"];
+      if (params.has("d")) paths.push("outputs/decision/three_rank_history/index.json");
+      else paths.push("outputs/decision/primary_d_runtime_index.json",
+        "outputs/decision/primary_d_receipt_DAILY_DATE.json",
+        "outputs/decision/primary_d_runtime_features_DAILY_DATE.csv");
+      for (const path of paths) {
+        const url = new URL(path, location.href).href;
+        dc20EarlyReads.set(url, fetch(url + "?v=" + Date.now(), {cache:"no-store",priority:"high"})
+          .then(response => response.ok ? response.arrayBuffer() : null)
+          .then(buffer => buffer?.byteLength ? new Uint8Array(buffer) : null)
+          .catch(() => null));
+      }
+    })();
+  </script>""".replace("DAILY_DATE", signal_date)
+    text = replace_once(text, "</title>", "</title>\n  " + head)
+    anchor = "      let pending = reads.get(url);"
+    text = replace_once(text, anchor, """      if (!reads.has(url) && typeof dc20EarlyReads !== "undefined" && dc20EarlyReads.has(url)) {
+        const early = await dc20EarlyReads.get(url);
+        dc20EarlyReads.delete(url);
+        if (early && !reads.has(url)) reads.set(url, Promise.resolve(early));
+      }
+""" + anchor)
+    anchor = '          const response = await fetch(`${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`, { cache: "no-store" });'
+    text = replace_once(text, anchor, """          const local = await dailyReleaseCopy(url);
+          if (local) return local;
+""" + anchor)
+    # Only wrap callers that already validate these exact bytes against a fresh
+    # binding. Never cache the manifest, live directory, or unbound sources.
+    for request, path, digest in (
+        ('fetchPublishedBytes(index.statistics_url)', 'index.statistics_url', 'index.statistics_sha256'),
+        ('fetchPagesOnlyPath(summary.rows_path, "bytes")', 'summary.rows_path', 'section.rows_sha256'),
+    ):
+        text = replace_once(text, 'await ' + request + ';',
+                            f'await dailyBoundBytes({path}, {digest}, () => {request});')
+    text = replace_once(text, 'const raw = await fetchPublishedBytes(summary.rows_path);',
+        'const raw = await dailyBoundBytes(summary.rows_path, summary.rows_sha256, () => fetchPublishedBytes(summary.rows_path));')
+    text = replace_once(text, '        bytes = await fetchPagesOnlyPath(path, "bytes");',
+        '        bytes = await dailyBoundBytes(path, expectedSha256, () => fetchPagesOnlyPath(path, "bytes"));')
+    return text.encode("utf-8")
+
+
 def stage(root, site, read, write, encode, *, daily_navigation=None):
     enabled, lock = policy.release(lambda name: read(root, name))
     revision = json.loads(read(site, "revision.json"))
@@ -351,6 +404,7 @@ def stage(root, site, read, write, encode, *, daily_navigation=None):
     html = overlay(root, html, 'formal')
     if daily_navigation is not None:
         html = _daily_navigation(html, daily_navigation)
+        html = _prioritize_daily_reads(html, revision["signal_date"])
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)
