@@ -259,7 +259,34 @@ def _stage_risk(root, site, write):
             print("::warning::Risk fallback unavailable:", type(failure).__name__)
 
 
-def stage(root, site, read, write, encode):
+def _daily_navigation(html, script):
+    """Optimize the generated viewer only, before release digests and mirrors."""
+    text = html.decode("utf-8")
+    anchor = "    function navigateDaily(direction) {"
+    text = replace_once(text, anchor, script + "\n" + anchor)
+    fallback = "      window.location.assign(url.toString()); // A fresh state prevents cross-D async races."
+    text = replace_once(text, fallback, """      if (turningDaily) return;
+      const entry = dailyTurnEntry(date);
+      if (entry) return switchDailyPage(url, entry, true);
+      window.location.assign(url.toString());""")
+    read = "      const loaded = await loadPublishedDailyEntry(entry);"
+    text = replace_once(text, read, "      warmDailyEntry(entry);\n" + read)
+    paint = 'renderPrimaryCoreOnly(new Error("历史D日独立验证加载中"));'
+    text = replace_once(text, paint, paint + """
+        if (turningDaily) {
+          els.stagePanel.style.visibility = "";
+          els.prevBtn.disabled = els.nextBtn.disabled = true;
+        }""")
+    # The public panels consume the verified compact window. The independent
+    # historical audit scans two artifacts per day and belongs to research only.
+    scan = "void refreshPromotionSlotStatistics().then(() => {"
+    text = replace_once(text, scan, "if (research) " + scan)
+    start = "initialize(false).catch(showError);"
+    text = replace_once(text, start, "installDailyNavigation(); " + start)
+    return text.encode("utf-8")
+
+
+def stage(root, site, read, write, encode, *, daily_navigation=None):
     enabled, lock = policy.release(lambda name: read(root, name))
     revision = json.loads(read(site, "revision.json"))
     days, signals, rejected = [], [], []
@@ -322,6 +349,8 @@ def stage(root, site, read, write, encode):
     html = add_detail_risk(add_risk_column(_risk_link(html, revision["signal_date"]))).encode()
     from scripts.dc20_exit.core import overlay
     html = overlay(root, html, 'formal')
+    if daily_navigation is not None:
+        html = _daily_navigation(html, daily_navigation)
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)

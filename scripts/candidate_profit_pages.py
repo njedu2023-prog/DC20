@@ -184,7 +184,9 @@ def materialize_delivery(repo_root, site_root):
     # The production checkout must always supply the template and model lock.
     if root != Path(__file__).resolve().parents[1] and not (root / "decision.html").exists():
         return result
-    result["rc25_release"] = stage(root, site, safe_read, _write, projection.encoded)
+    navigation = Path(__file__).with_name("dc20_daily_navigation.js").read_text(encoding="utf-8")
+    result["rc25_release"] = stage(root, site, safe_read, _write, projection.encoded,
+                                   daily_navigation=navigation)
     # The optional static mount must never gate the formal receipt or its publication.
     try:
         _mount_full_pool(root, site)
