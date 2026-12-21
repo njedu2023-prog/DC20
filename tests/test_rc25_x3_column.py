@@ -18,6 +18,8 @@ def test_vector_shield_has_no_duplicate_ids_and_a_named_button():
     glyph = ET.fromstring(SHIELD)
     assert glyph.attrib['viewBox'] == '0 0 32 36'
     assert glyph.attrib['aria-hidden'] == 'true'
+    assert (glyph.attrib['width'], glyph.attrib['height']) == ('24', '27')
+    assert glyph.find("path[@class='x3-face']") is not None
     assert glyph.find("path[@class='x3-letter']") is not None
     assert not list(glyph.iterfind('.//*[@id]'))
     assert 'aria-label=' in CELL and 'x3-icon::before' not in VIEW
