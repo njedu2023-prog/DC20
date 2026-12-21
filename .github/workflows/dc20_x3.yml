@@ -23,7 +23,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dc20-x3-observations
+  # A skipped upstream must not replace the pending observation. All
+  # eligible runs still share the same lock, including the submit step.
+  group: >-
+    ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' &&
+        format('dc20-x3-ignored-{0}', github.run_id) || 'dc20-x3-observations' }}
   cancel-in-progress: false
 env:
   OPENBLAS_NUM_THREADS: '1'
