@@ -22,7 +22,7 @@ def case(tmp_path, monkeypatch):
     (site / "index.html").write_text("formal")
     (site / "revision.json").write_text("{}")
     monkeypatch.setattr(pages, "_materialize_ridge_delivery", lambda *_: {"summary_ready": True})
-    monkeypatch.setattr(rc25, "stage", lambda *_: "frozen")
+    monkeypatch.setattr(rc25, "stage", lambda *args, daily_navigation: "frozen")
     publish(source, "index", b"primary" * 50000)
     publish(source, "rescue", b"rescue")
     (source / "private.txt").write_text("must never be copied")
@@ -36,7 +36,7 @@ def check(case, expected=None):
     files = {str(f.relative_to(site)): f.read_bytes() for f in site.rglob("*") if f.is_file()}
     required = {"index.html": b"formal", "revision.json": b"{}"}
     if expected is not None:
-        required["full-pool/index.html"] = expected
+        required["full-pool/index.html"] = required["full-pool/daily.html"] = expected
     assert files == required
 
 
@@ -98,8 +98,34 @@ def test_optional_failure_does_not_change_formal_delivery(case, fault, monkeypat
 
 
 def test_formal_errors_are_never_suppressed(case, monkeypatch):
-    def fail(*args):
+    def fail(*args, daily_navigation):
         raise RuntimeError("formal validation")
     monkeypatch.setattr(rc25, "stage", fail)
     with pytest.raises(RuntimeError, match="formal validation"):
         check(case)
+
+
+@pytest.mark.parametrize("entry,side,label", [
+    ("decision.html", "formal", "正式版"),
+    ("full-pool/index.html", "full", "全池版"),
+    ("full-pool/rescue.html", "full", "全池版"),
+])
+def test_daily_brand_across_templates(entry, side, label):
+    from scripts.daily_brand import daily_brand
+
+    raw = (Path(__file__).resolve().parents[1] / entry).read_bytes()
+    result = daily_brand(raw, side)
+    html = result.decode()
+    title = f"DC20 {label} · 每日名单"
+    assert f'aria-label="{title}"' in html
+    assert f'DC20 <span class="dc20-edition">{label}</span>' in html
+    assert '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' in html
+    assert daily_brand(result, side) == result
+    if side == "formal":
+        assert f'document.title = "{title}";' in html
+        assert "<title>DC2.0 Decision 竞价研究</title>" in html
+    else:
+        assert f"<title>{title}</title>" in html and f": '{title}';" in html
+        assert "img-src data:;" in html and "$('branch')" not in html
+        assert html.split('id="seed">', 1)[1].split("</script>", 1)[0] == (
+            raw.decode().split('id="seed">', 1)[1].split("</script>", 1)[0])

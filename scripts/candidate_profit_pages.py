@@ -173,7 +173,8 @@ def _mount_full_pool(root, site):
         except (OSError, ValueError):
             continue
         from scripts.dc20_exit.core import overlay
-        page = overlay(root, raw, "full")
+        from scripts.daily_brand import daily_brand
+        page = daily_brand(overlay(root, raw, "full"), "full")
         stage("index.html", page)
         stage("daily.html", page)
         print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(page).hexdigest()})", file=sys.stderr)
