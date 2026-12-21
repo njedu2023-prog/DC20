@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261222",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.048780487804873,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": 0.0035545023696683664,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.5,
+      "five_year_streak_runup": 0.331759149940968,
+      "focus_pool_size": 8.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.3349112426035503,
+      "ret_2d": 0.21030042918454916,
+      "ret_5d": 0.30404624277456627,
+      "stage2_pool_size": 3.0,
+      "stage3_pool_size": 5.0,
+      "stage_pool_share": 0.625,
+      "volatility_20d": 0.04373685323682228,
+      "volatility_5d": 0.0548791753521347,
+      "volume_ratio": 0.43944644557599716
+    },
+    "frozen_at": "2026-12-21T11:28:49.149246+00:00",
+    "industry": "通信设备",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "海能达",
+    "profit_eligible": true,
+    "profit_rank": 6,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261223",
+    "score": -0.01352763988207795,
+    "signal_date": "20261221",
+    "ts_code": "002583.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261221.json",
+      "sha256": "5859de89fcc70335cfdf727dddcd33088bfd5463e723b949a982d3f78c5670d9"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261221.json",
+      "sha256": "f51d29c25d5aa74b44c58cb4c7cf22bcd0a01ae15af1e7b8839373526de4396a"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261221.json",
+      "sha256": "a173276e51037c8e52330cc19b1d56bfad78891d90b022eec509302c2bd9a3c3"
+    }
+  ]
+}
