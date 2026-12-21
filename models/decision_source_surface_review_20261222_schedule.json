@@ -1,0 +1,604 @@
+{
+  "schema_version": "dc20_reviewed_source_delta_v1",
+  "base_commit": "837b3ebc655bbb21fb27c194efa824f16ed8e05c",
+  "base_tree": "5bfc0a5c635c0988967b03fa9a7fb3d7f70952e8",
+  "files": {
+    ".github/workflows/run_decision_daily.yml": {
+      "sha256": "6a7ee6584ad08936ed71b24f98c34fc6372ffa0d037997a80426618ed05fcf5f",
+      "base_sha256": "2a5f230bf6fc725598d7edc600c11df86815b660f22d90a425ac8ac211e5500c",
+      "inverse": [
+        [
+          56,
+          0,
+          "  # This established workflow identity is the scheduler bridge for the\n  # Action-independent P0 path.  Its legacy replay remains manual-only below.\n  schedule:\n    # Staggered from direct P0 so each slot is a real recovery, not a\n    # same-minute duplicate competing for the shared writer.  Each trigger is\n    # one UTC weekday plus one exact slot so a delayed run cannot drift to the\n    # following weekday's D.\n    - cron: \"25 13 * * 1\"\n    - cron: \"25 14 * * 1\"\n    - cron: \"25 15 * * 1\"\n    - cron: \"45 15 * * 1\"\n    - cron: \"25 16 * * 1\"\n    - cron: \"25 13 * * 2\"\n    - cron: \"25 14 * * 2\"\n    - cron: \"25 15 * * 2\"\n    - cron: \"45 15 * * 2\"\n    - cron: \"25 16 * * 2\"\n    - cron: \"25 13 * * 3\"\n    - cron: \"25 14 * * 3\"\n    - cron: \"25 15 * * 3\"\n    - cron: \"45 15 * * 3\"\n    - cron: \"25 16 * * 3\"\n    - cron: \"25 13 * * 4\"\n    - cron: \"25 14 * * 4\"\n    - cron: \"25 15 * * 4\"\n    - cron: \"45 15 * * 4\"\n    - cron: \"25 16 * * 4\"\n    - cron: \"25 13 * * 5\"\n    - cron: \"25 14 * * 5\"\n    - cron: \"25 15 * * 5\"\n    - cron: \"45 15 * * 5\"\n    # Beijing next-day 00:25 final recovery for GitHub scheduler delay.\n    - cron: \"25 16 * * 5\"\n"
+        ],
+        [
+          998,
+          35,
+          "# A reusable workflow cannot start while its caller holds the same group.\n  # Scheduled callers therefore use a unique bridge-only group; the called P0\n  # owns decision-auction-main-writer.  Manual legacy replay keeps that lock.\n  # Manual legacy compatibility contract: group: decision-auction-main-writer\n  group: ${{ github.event_name == 'schedule' && format('dc20-p0-scheduler-bridge-{0}', github.run_id) || 'decision-auction-main-writer' }}"
+        ],
+        [
+          1069,
+          0,
+          "  primary_d_schedule_bridge:\n    name: Invoke Action-independent primary D publication\n    if: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' }}\n    permissions:\n      actions: read\n      contents: write\n      pages: write\n      id-token: write\n    uses: ./.github/workflows/run_primary_d_daily.yml\n\n"
+        ]
+      ]
+    },
+    ".github/workflows/run_primary_d_daily.yml": {
+      "sha256": "f3d54b9de45d6a93b19cc68852380d75772bf057708cba2b19fa7209481a5694",
+      "base_sha256": "adac7138f01822c41fd9f0165ba6dfa59fcd74f1983f4a2753947354bb445551",
+      "inverse": [
+        [
+          391,
+          81,
+          "workflow_call:\n  workflow_run:\n    workflows:\n      - DC2.0 · Test Decision Core\n      - DC2.0 · Tushare Health Check\n    branches:\n      - main\n    types:\n      - completed"
+        ],
+        [
+          4258,
+          89,
+          ""
+        ],
+        [
+          19847,
+          0,
+          "                          },\n                      },\n                  },\n                  '335484130': {\n                      'name': 'DC2.0 · Legacy Full Research Replay (Manual)',\n                      'path': '.github/workflows/run_decision_daily.yml',\n                      'schedules': {\n                          *{\n                              f'{minute} {hour} * * {weekday}'\n                              for weekday in range(1, 6)\n                              for hour, minute in (\n                                  (13, 25),\n                                  (14, 25),\n                                  (15, 25),\n                                  (15, 45),\n                                  (16, 25),\n                              )\n"
+        ],
+        [
+          47773,
+          50,
+          ""
+        ],
+        [
+          48276,
+          50,
+          ""
+        ]
+      ]
+    },
+    ".github/workflows/verify_decision_observations.yml": {
+      "sha256": "77ec0231822e3984ad167ea9d5f58f188eb49920bbee4a2ada4048c60811e6d7",
+      "base_sha256": "73f745b6fc7f520d28cc0fd094784fe158aaacb2a54998ed2d2826875c3c9199",
+      "inverse": [
+        [
+          48,
+          81,
+          "schedule:\n    # Keep every weekday/slot identity distinct so github.event.schedule\n    # remains unambiguous even when GitHub starts a run on another date.\n    - cron: \"15 8 * * 1\"\n    - cron: \"45 8 * * 1\"\n    - cron: \"15 9 * * 1\"\n    - cron: \"45 9 * * 1\"\n    - cron: \"15 8 * * 2\"\n    - cron: \"45 8 * * 2\"\n    - cron: \"15 9 * * 2\"\n    - cron: \"45 9 * * 2\"\n    - cron: \"15 8 * * 3\"\n    - cron: \"45 8 * * 3\"\n    - cron: \"15 9 * * 3\"\n    - cron: \"45 9 * * 3\"\n    - cron: \"15 8 * * 4\"\n    - cron: \"45 8 * * 4\"\n    - cron: \"15 9 * * 4\"\n    - cron: \"45 9 * * 4\"\n    - cron: \"15 8 * * 5\"\n    - cron: \"45 8 * * 5\"\n    - cron: \"15 9 * * 5\"\n    - cron: \"45 9 * * 5\""
+        ]
+      ]
+    },
+    "forward/model_inventory.json": {
+      "sha256": "818c26e276adf0bcf519e07709c2be0e70154bc42db8231872793e428fc2651c",
+      "base_sha256": "474092a522374fabefc379ef53cc75ae4bc8c763d790a76212e3f7ce5a5e5747",
+      "inverse": [
+        [
+          4938,
+          63,
+          "90eb3063ba031fd982d3885fb0ddaf5a3abc45bbb37b80d487df4cc6657c2a2"
+        ]
+      ]
+    },
+    "models/decision_model_freeze.json": {
+      "sha256": "a7be87bd2fbeb05f9c46aee42414b869b7d57802d933c2df0e9fef6982c85783",
+      "base_sha256": "90eb3063ba031fd982d3885fb0ddaf5a3abc45bbb37b80d487df4cc6657c2a23",
+      "inverse": [
+        [
+          25205,
+          181,
+          "2a5f230bf6fc725598d7edc600c11df86815b660f22d90a425ac8ac211e5500c\",\n    \".github/workflows/run_primary_d_daily.yml\": \"adac7138f01822c41fd9f0165ba6dfa59fcd74f1983f4a2753947354bb445551"
+        ],
+        [
+          25947,
+          63,
+          "3f745b6fc7f520d28cc0fd094784fe158aaacb2a54998ed2d2826875c3c9199"
+        ],
+        [
+          49870,
+          63,
+          "330d582be0bd0055833f2c7de7030bc73ebc5955a5e573b3bc95385f3ca6056"
+        ],
+        [
+          51457,
+          64,
+          "a9639e490bf618f8358f3407e09afe7b678867069801a2793188fd932bdefc83"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_formal_shadow_summary.py": {
+      "sha256": "9b1418f61a76649f3c15ddd454a0e98dcb9a1da43c676483f52801e5e9b50765",
+      "base_sha256": "825f466c089945de03399708649c65ff19f7c6dd2f8e1e19240127eb5c7a350d",
+      "inverse": [
+        [
+          1060,
+          64,
+          "8e445361942099162d02c24f5eecff19f0e92d94af946a32504df66ef747ce5d"
+        ]
+      ]
+    },
+    "src/top10decision/decision/candidate_profit_publication.py": {
+      "sha256": "8a24e34b0f668993702a4fb9b992da4d47ca6ae2da2bce349ad80f236cef30d0",
+      "base_sha256": "11afec59a3147b2a66d988b11673a02ae47eb6df239ff19ad00c6e58f1b41b7e",
+      "inverse": [
+        [
+          5481,
+          64,
+          "ef8bfbe7e44cf2cec9233e29d5063089280c10a9c9c52869af52e0cad8ecb686"
+        ]
+      ]
+    },
+    "tests/test_daily_workflow_retirement.py": {
+      "sha256": "1585e21a6895cfc1cc704d7c422103b8937ba83c5c4d627d8e9101991e73e164",
+      "base_sha256": "ada952830fd963210adea20faaec6978b66211b4db81018567bfa91f11a714b2",
+      "inverse": [
+        [
+          5205,
+          405,
+          "legacy_named_p0_scheduler_bridge_and_current_delivery_remain_available():\n    bridge = _workflow(\"run_decision_daily.yml\")\n    assert bridge[\"on\"][\"schedule\"]\n    assert bridge[\"jobs\"][\"primary_d_schedule_bridge\"][\"uses\"] == \"./.github/workflows/run_primary_d_daily.yml\"\n    assert _workflow(\"run_primary_d_daily.yml\")[\"on\"][\"schedule\"]"
+        ]
+      ]
+    },
+    "tests/test_late_research_ui_source_profiles.py": {
+      "sha256": "0cf2ef26960bec97ffcf1f967c3251723cdbdad00b2c111bd63d0bf7ddf43daf",
+      "base_sha256": "069d1e35d9809cd08ae8c57b3e272d57fef7a50920c1df9d64b90e220e663be4",
+      "inverse": [
+        [
+          1098,
+          1,
+          "4"
+        ],
+        [
+          1207,
+          68,
+          ""
+        ]
+      ]
+    },
+    "tests/test_list_detail_source_profiles.py": {
+      "sha256": "4da674e4d7ff8c162ab57a352b535906ce6852ef56c0c68fe8c5eb2029c99b18",
+      "base_sha256": "1d1a4c3f7137daa775af703ac7bd8b53f665fff065f40f7a3a96acab7d450938",
+      "inverse": [
+        [
+          1086,
+          1,
+          "4"
+        ],
+        [
+          1195,
+          68,
+          ""
+        ]
+      ]
+    },
+    "tests/test_pages_transport_continuation.py": {
+      "sha256": "f1d0ac7f59e478651ca6a51131334d59fc925703b3170255b9b0ee2263fb2cb4",
+      "base_sha256": "7a56ea113b144e8ef98f28adbf2b0054b3aaf7cb655a958971190d7f742c99cc",
+      "inverse": [
+        [
+          247,
+          17,
+          ""
+        ],
+        [
+          1075,
+          121,
+          "manifest = (gh.CODE_ROOT / m.MANIFEST_PATH).read_bytes("
+        ],
+        [
+          1313,
+          4,
+          ""
+        ]
+      ]
+    },
+    "tests/test_pages_transport_source_profiles.py": {
+      "sha256": "89abdd0acf5866c6b42366076a202d94ce63538b3852d98a97ca7bbf5741ca76",
+      "base_sha256": "2f95981ca55463e02f5c62b740e8fbe49126a554a7678b507f13a7b7c0a7d0e3",
+      "inverse": [
+        [
+          1318,
+          185,
+          "PAGES_QUEUE_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())\n    assert len(continuation.RELIABILITY_PROFILES) == 14"
+        ],
+        [
+          1611,
+          68,
+          ""
+        ],
+        [
+          9928,
+          4,
+          "2:"
+        ],
+        [
+          10277,
+          49,
+          "), ('20261211', '20261213"
+        ],
+        [
+          13899,
+          3733,
+          ""
+        ]
+      ]
+    },
+    "tests/test_primary_three_rank_p0.py": {
+      "sha256": "d21d3ef06a83daddd87c45e16ded4eef0d548d499a74e15300011274770cf272",
+      "base_sha256": "d330d582be0bd0055833f2c7de7030bc73ebc5955a5e573b3bc95385f3ca6056",
+      "inverse": [
+        [
+          29124,
+          36,
+          "staggered_evening_slots_and_established_bridge"
+        ],
+        [
+          29547,
+          223,
+          "expected_bridge = {\n        f\"{minute} {hour} * * {weekday}\"\n        for weekday in range(1, 6)\n        for hour, minute in (\n            (13, 25),\n            (14, 25),\n            (15, 25),\n            (15, 45),\n            (16, 25),\n        )\n    }\n    assert set(re.findall(r'cron: \"([^\"]+)\"', header)) == expected_direct\n    assert set(re.findall(r'cron: \"([^\"]+)\"', full_daily_header)) == expected_bridge\n    assert len(re.findall(r'cron: \"([^\"]+)\"', header)) == len(expected_direct)\n    assert len(re.findall(r'cron: \"([^\"]+)\"', full_daily_header)) == len(\n        expected_bridge\n    )\n    assert not any(\"1-5\" in cron for cron in expected_direct | expected_bridge)"
+        ],
+        [
+          29820,
+          44,
+          ""
+        ],
+        [
+          29942,
+          212,
+          "identities[\"335484130\"][\"schedules\"] == expected_bridge\n    assert \"workflow_call:\" in header"
+        ],
+        [
+          30273,
+          54,
+          "for hour, minute in (\" in workflow\n    assert \"uses: ./.github/workflows/run_primary_d_daily.yml\""
+        ],
+        [
+          30452,
+          4,
+          ""
+        ],
+        [
+          32514,
+          115,
+          "in workflow\n    assert \"DC2.0 · Test Decision Core\" in header\n    assert \"DC2.0 · Tushare Health Check\""
+        ]
+      ]
+    },
+    "tests/test_rc25_source_review.py": {
+      "sha256": "e482717a5583fc25462691c00b8cd0c91e9647b16f821fcbd5d1f65e2f49f0db",
+      "base_sha256": "6eef354d9b5d4fde232000e4e1f4d1f5c40d263405d4059411105ac8d1adb898",
+      "inverse": [
+        [
+          2023,
+          62,
+          "(root / manifest).read_bytes("
+        ],
+        [
+          2323,
+          1799,
+          "(root / inventory).read_bytes()) == "
+        ]
+      ]
+    },
+    "tests/test_reliability_runtime_profiles.py": {
+      "sha256": "3c70827b740c3a93eccc65d98651c7028965a98a4651d450957529874c959bf7",
+      "base_sha256": "1feb7825cb0fce96f7378263a090b6bd8bf006655bdbee2fe472dcbe018c50a4",
+      "inverse": [
+        [
+          3764,
+          64,
+          "PAGES_QUEUE_P0_CODE_PROFILE\n    original = continuation.RELIABILITY"
+        ],
+        [
+          3978,
+          45,
+          ""
+        ],
+        [
+          4990,
+          11,
+          ""
+        ],
+        [
+          5102,
+          68,
+          ""
+        ],
+        [
+          8192,
+          65,
+          ""
+        ]
+      ]
+    },
+    "tests/test_settlement_noop_source_review.py": {
+      "sha256": "9ed0e46c17d4da198db86d4e939c6630f8c342077775328d4b11559fa0112537",
+      "base_sha256": "e822bfb5544de752ab0645d0ae82d76022a4bfd68b6a4f3f2d50496783721125",
+      "inverse": [
+        [
+          3609,
+          257,
+          "return raw"
+        ]
+      ]
+    },
+    "tests/test_writer_workflow_hardening.py": {
+      "sha256": "7df629ad95a17e4cb89ff49c1ba7ad81c85af1c78d86e8dd2dc213814cbc333b",
+      "base_sha256": "a9639e490bf618f8358f3407e09afe7b678867069801a2793188fd932bdefc83",
+      "inverse": [
+        [
+          10717,
+          51,
+          "established_daily_identity_bridges_schedule_without_running_legacy_compute"
+        ],
+        [
+          11193,
+          39,
+          "in header\n    expected_bridge = {\n        f\"{minute} {hour} * * {weekday}\"\n        for weekday in range(1, 6)\n        for hour, minute in (\n            (13, 25),\n            (14, 25),\n            (15, 25),\n            (15, 45),\n            (16, 25),\n        )\n    }\n    scheduled = re.findall(r'cron: \"([^\"]+)\"', header)\n    assert len(scheduled) == 25\n    assert set(scheduled) == expected_bridge"
+        ],
+        [
+          11580,
+          163,
+          "dc20-p0-scheduler-bridge-{0}\" in daily\n    assert \"|| 'decision-auction-main-writer'"
+        ],
+        [
+          11802,
+          0,
+          "    bridge = daily[daily.index(\"  primary_d_schedule_bridge:\") : daily.index(\"\\n  compute:\")]\n    assert \"github.event_name == 'schedule'\" in bridge\n    assert \"uses: ./.github/workflows/run_primary_d_daily.yml\" in bridge\n    assert \"secrets: inherit\" not in bridge\n    assert \"contents: write\" in bridge\n    assert \"pages: write\" in bridge\n    assert \"id-token: write\" in bridge\n"
+        ],
+        [
+          101515,
+          0,
+          "2 if name == \"run_decision_daily.yml\" else "
+        ],
+        [
+          119206,
+          163,
+          "scheduled = re.findall(r'cron: \"([^\"]+)\"', header)\n    assert len(scheduled) == 20\n    assert len(scheduled) == len(set(scheduled))\n    assert set(scheduled) == {\n        f\"{minute} {hour} * * {weekday}\"\n        for weekday in range(1, 6)\n        for hour in (8, 9)\n        for minute in (15, 45)\n    }\n    assert \"15,45 8-9 * * 1-5\" not in header"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_legacy_workflow.py": {
+      "sha256": "3c6a34a8fed63a3a4cb4e3f29a1a8adbffd2d9a1dba66134244d1ad403a80bed",
+      "base_sha256": "a374e44fc9ca81da1906256ebc71c8bb0fb8f4ae38618c525caae1cd41ada085",
+      "inverse": [
+        [
+          1082,
+          64,
+          "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence.py": {
+      "sha256": "1e64234d67142c391d4c01425f926406cb40d2d11ecf8c5607ea8390dabe0905",
+      "base_sha256": "d42883d09c19face5be3c9530922a3f57d961224b68c2a8d5bc44e078596224e",
+      "inverse": [
+        [
+          776,
+          64,
+          "c972d25aafca2d1a329e20b5ca91c6b738d467bcd7c44c52be660d882c4788a5"
+        ],
+        [
+          5549,
+          170,
+          ""
+        ],
+        [
+          5933,
+          31,
+          ""
+        ],
+        [
+          24447,
+          140,
+          ""
+        ],
+        [
+          27782,
+          31,
+          ""
+        ],
+        [
+          39750,
+          13,
+          "14\", \"PAGES_QUEU"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_evidence_publication.py": {
+      "sha256": "24782d6502a0e961659110a54bb448974002dbddb87388fc0628e06647b49b99",
+      "base_sha256": "ef8bfbe7e44cf2cec9233e29d5063089280c10a9c9c52869af52e0cad8ecb686",
+      "inverse": [
+        [
+          645,
+          64,
+          "d42883d09c19face5be3c9530922a3f57d961224b68c2a8d5bc44e078596224e"
+        ],
+        [
+          1028,
+          62,
+          "fbc8fb9d3e5d0b8b5d0f929a9591d02028e3f4905932bf604d7e4faec60123"
+        ],
+        [
+          52315,
+          2958,
+          ""
+        ],
+        [
+          55491,
+          223,
+          ""
+        ],
+        [
+          60023,
+          39,
+          ""
+        ],
+        [
+          62099,
+          39,
+          ""
+        ],
+        [
+          63343,
+          126,
+          ""
+        ],
+        [
+          69105,
+          13,
+          "14\", \"PAGES_QUEU"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_observer.py": {
+      "sha256": "4ca7038f2ad4f08e2392fa101d4649ae115d7a7c922a71872fad85e7d4faca8e",
+      "base_sha256": "4cfbc8fb9d3e5d0b8b5d0f929a9591d02028e3f4905932bf604d7e4faec60123",
+      "inverse": [
+        [
+          565,
+          64,
+          "d42883d09c19face5be3c9530922a3f57d961224b68c2a8d5bc44e078596224e"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_p0_continuation.py": {
+      "sha256": "69739c61f99dda33c4952f6580138022d331bac19f31701f997db21d79731708",
+      "base_sha256": "972b8fcb3366f99ed91794d23bc22d8d8451d041deac95e60a6fc8d2d3f4f4d4",
+      "inverse": [
+        [
+          29423,
+          1758,
+          ""
+        ],
+        [
+          34268,
+          26,
+          ""
+        ],
+        [
+          43456,
+          234,
+          "gh.date(identity.get(\"signal_date\")) >= \"20261214\", \"PAGES_QUEU"
+        ],
+        [
+          69068,
+          57,
+          "s PAGES_QUEUE_P0_CODE_PROFILE"
+        ],
+        [
+          75411,
+          257,
+          ""
+        ],
+        [
+          78121,
+          212,
+          "queue or prior_query:\n        archived = PRE_PAGES_QUEUE_IMPORT_PROFILE if prior_queue else PRE_PATH_QUERY_IMPORT_PROFILE"
+        ],
+        [
+          78479,
+          89,
+          "PRE_PAGES_QUEUE_CONTINUATION_PINS"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_p0_github.py": {
+      "sha256": "04490da8db2bad294114e45eaf03a41e41cb2442ee86b79367c5b217b272cc28",
+      "base_sha256": "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3",
+      "inverse": [
+        [
+          1541,
+          64,
+          "972b8fcb3366f99ed91794d23bc22d8d8451d041deac95e60a6fc8d2d3f4f4d4"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_publication.py": {
+      "sha256": "e5ad1754c48206cf8ae3af1704019585224ffdf4e1195e8890f700125c36f0de",
+      "base_sha256": "c972d25aafca2d1a329e20b5ca91c6b738d467bcd7c44c52be660d882c4788a5",
+      "inverse": [
+        [
+          620,
+          64,
+          "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3"
+        ],
+        [
+          1160,
+          198,
+          "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3',\n 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '972b8fcb3366f99ed91794d23bc22d8d8451d041deac95e60a6fc8d2d3f4f4d4"
+        ],
+        [
+          1554,
+          64,
+          "c617153ac4472937c55b55936d649d6e50dd4d4fe467012699fb8296eaa1a35c"
+        ],
+        [
+          2828,
+          64,
+          "a374e44fc9ca81da1906256ebc71c8bb0fb8f4ae38618c525caae1cd41ada085"
+        ],
+        [
+          89631,
+          6300,
+          ""
+        ],
+        [
+          96091,
+          795,
+          ""
+        ],
+        [
+          134511,
+          103,
+          ""
+        ],
+        [
+          135699,
+          68,
+          ""
+        ],
+        [
+          140631,
+          224,
+          ""
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_settlement_workflow.py": {
+      "sha256": "8eebe9737e050d6a3a5c59920e28ac67460d8e3e2b16369688e1d5e839b2c34f",
+      "base_sha256": "89005fbd9c265091dcda7c3d2007961b4ac5b8075b6c946017fbc1390d8f9788",
+      "inverse": [
+        [
+          1420,
+          64,
+          "ef8bfbe7e44cf2cec9233e29d5063089280c10a9c9c52869af52e0cad8ecb686"
+        ],
+        [
+          1827,
+          64,
+          "8e445361942099162d02c24f5eecff19f0e92d94af946a32504df66ef747ce5d"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_statistics.py": {
+      "sha256": "91dbe6ec6ae3aa16216ea0bf270cf2054ee2b65225605a44d8671a2ddd2c87c5",
+      "base_sha256": "8e445361942099162d02c24f5eecff19f0e92d94af946a32504df66ef747ce5d",
+      "inverse": [
+        [
+          852,
+          64,
+          "ef8bfbe7e44cf2cec9233e29d5063089280c10a9c9c52869af52e0cad8ecb686"
+        ]
+      ]
+    },
+    "work/profit_1000_upgrade/candidate_natural_workflow.py": {
+      "sha256": "8990d81aeb09aedf53ad8ae803b7d38a18bd44d6e1990524d4a298f7ac1a1b58",
+      "base_sha256": "c617153ac4472937c55b55936d649d6e50dd4d4fe467012699fb8296eaa1a35c",
+      "inverse": [
+        [
+          1082,
+          64,
+          "65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3"
+        ]
+      ]
+    }
+  }
+}

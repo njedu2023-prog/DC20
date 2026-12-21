@@ -1,8 +1,9 @@
 name: DC20 · T 收盘三档退出研究
 on:
   schedule:
-    - cron: '0,38 14 * * 1-5' # 22:00 Shanghai and 22:38 catch-up
-    - cron: '45 23 * * 1-5' # next morning 07:45 Shanghai
+    - cron: '25 14 * * 1-5' # independent study at 22:25 Shanghai
+    - cron: '5 15 * * 1-5' # 23:05 catch-up
+    - cron: '5 0 * * 2-6' # 08:05 Shanghai after a weekday close
   workflow_dispatch: {}
   push:
     branches: [main]

@@ -249,7 +249,7 @@ def test_daily_uses_one_session_bound_target_for_exact_sources_and_all_computati
     assert 'if [ -n "${TRADE_DATE}" ]' not in after_session
 
 
-def test_established_daily_identity_bridges_schedule_without_running_legacy_compute() -> None:
+def test_legacy_replay_is_manual_and_cannot_invoke_direct_p0() -> None:
     daily = _text("run_decision_daily.yml")
     pages = _text("deploy_dc20_pages.yml")
     header = daily.split("\npermissions:", 1)[0]
@@ -259,21 +259,7 @@ def test_established_daily_identity_bridges_schedule_without_running_legacy_comp
         1,
     )[1].split("- name: Require persisted Auction action", 1)[0]
 
-    assert "schedule:" in header
-    expected_bridge = {
-        f"{minute} {hour} * * {weekday}"
-        for weekday in range(1, 6)
-        for hour, minute in (
-            (13, 25),
-            (14, 25),
-            (15, 25),
-            (15, 45),
-            (16, 25),
-        )
-    }
-    scheduled = re.findall(r'cron: "([^"]+)"', header)
-    assert len(scheduled) == 25
-    assert set(scheduled) == expected_bridge
+    assert "schedule:" not in header and "cron:" not in header
     assert "workflow_dispatch:" in header
     assert "Legacy Full Research Replay (Manual)" in header
     pages_header = pages.split("\npermissions:", 1)[0]
@@ -281,16 +267,10 @@ def test_established_daily_identity_bridges_schedule_without_running_legacy_comp
     assert "cron:" not in pages_header
     assert 'cron: "30 13 * * 1-5"' not in pages
     assert 'cron: "30 14 * * 1-5"' not in pages
-    assert "dc20-p0-scheduler-bridge-{0}" in daily
-    assert "|| 'decision-auction-main-writer'" in daily
+    assert "primary_d_schedule_bridge" not in daily
+    assert "uses: ./.github/workflows/run_primary_d_daily.yml" not in daily
+    assert "group: decision-auction-main-writer" in daily
     assert "cancel-in-progress: false" in daily
-    bridge = daily[daily.index("  primary_d_schedule_bridge:") : daily.index("\n  compute:")]
-    assert "github.event_name == 'schedule'" in bridge
-    assert "uses: ./.github/workflows/run_primary_d_daily.yml" in bridge
-    assert "secrets: inherit" not in bridge
-    assert "contents: write" in bridge
-    assert "pages: write" in bridge
-    assert "id-token: write" in bridge
     assert "github.event_name == 'workflow_dispatch'" in compute
     assert "github.event_name == 'schedule'" not in compute.split("\n    steps:", 1)[0]
     assert "actions: read" in compute
@@ -2411,7 +2391,7 @@ def test_publish_jobs_are_single_commit_exact_base_cas() -> None:
     for name in WRITERS:
         text = _text(name)
         publish = text[text.index("\n  publish:") :]
-        expected_write_permissions = 2 if name == "run_decision_daily.yml" else 1
+        expected_write_permissions = 1
         assert text.count("contents: write") == expected_write_permissions, name
         assert text.count("git commit -m") == 1, name
         assert text.count("git push ") == 1, name
@@ -2816,16 +2796,9 @@ def test_verify_scheduled_target_is_bound_to_nominal_slot_across_beijing_midnigh
 ) -> None:
     text = _text("verify_decision_observations.yml")
     header = text[: text.index("\njobs:")]
-    scheduled = re.findall(r'cron: "([^"]+)"', header)
-    assert len(scheduled) == 20
-    assert len(scheduled) == len(set(scheduled))
-    assert set(scheduled) == {
-        f"{minute} {hour} * * {weekday}"
-        for weekday in range(1, 6)
-        for hour in (8, 9)
-        for minute in (15, 45)
-    }
-    assert "15,45 8-9 * * 1-5" not in header
+    assert "schedule:" not in header and "cron:" not in header
+    assert "workflow_dispatch:" in header
+    # Keep the immutable historical event resolver test below.
     session = text.split("- name: Resolve strict exchange session", 1)[1].split(
         "- name: Resolve immutable market upstream commit", 1
     )[0]

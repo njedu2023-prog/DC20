@@ -1,0 +1,43 @@
+name: DC20 · 正式榜与结算时序核验
+on:
+  schedule:
+    # Shanghai 20:16, 20:45, 21:43, 23:12 and 08:02 on trading weekdays.
+    - cron: '16,45 12 * * 1-5'
+    - cron: '43 13 * * 1-5'
+    - cron: '12 15 * * 1-5'
+    - cron: '2 0 * * 1-5'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc20_delivery_clock.yml'
+      - 'scripts/check_dc20_delivery_clock.py'
+      - 'scripts/check_candidate_profit_freshness.py'
+      - 'tests/test_dc20_delivery_clock.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/market/trade_cal_sse.csv
+            /scripts/check_dc20_delivery_clock.py
+            /scripts/check_candidate_profit_freshness.py
+            /tests/test_dc20_delivery_clock.py
+            /outputs/decision/primary_d_runtime_index.json
+            /outputs/decision/three_rank_top10_????????.json
+            /outputs/decision/candidate_profit_v1/
+            /work/profit_1000_upgrade/candidate_natural_journal/*/*/manifest.json
+      - name: Check date, evidence and late-settlement cases offline
+        run: python3 -B -m unittest discover -s tests -p test_dc20_delivery_clock.py -v
+      - name: Compare current P0, Ridge, RC25, settlement and public files
+        if: github.event_name != 'push'
+        run: python3 -B scripts/check_dc20_delivery_clock.py

@@ -1,29 +1,7 @@
 name: Verify Decision Top10 Observations
 
 on:
-  schedule:
-    # Keep every weekday/slot identity distinct so github.event.schedule
-    # remains unambiguous even when GitHub starts a run on another date.
-    - cron: "15 8 * * 1"
-    - cron: "45 8 * * 1"
-    - cron: "15 9 * * 1"
-    - cron: "45 9 * * 1"
-    - cron: "15 8 * * 2"
-    - cron: "45 8 * * 2"
-    - cron: "15 9 * * 2"
-    - cron: "45 9 * * 2"
-    - cron: "15 8 * * 3"
-    - cron: "45 8 * * 3"
-    - cron: "15 9 * * 3"
-    - cron: "45 9 * * 3"
-    - cron: "15 8 * * 4"
-    - cron: "45 8 * * 4"
-    - cron: "15 9 * * 4"
-    - cron: "45 9 * * 4"
-    - cron: "15 8 * * 5"
-    - cron: "45 8 * * 5"
-    - cron: "15 9 * * 5"
-    - cron: "45 9 * * 5"
+  # Historical observations remain available for explicit manual verification only.
   workflow_dispatch:
     inputs:
       dry_run:

@@ -7,15 +7,7 @@ run-name: >-
       'DC2.0 · Publish Primary D List (P0)' }}
 
 on:
-  workflow_call:
-  workflow_run:
-    workflows:
-      - DC2.0 · Test Decision Core
-      - DC2.0 · Tushare Health Check
-    branches:
-      - main
-    types:
-      - completed
+  # One production identity. Tests, health checks and legacy replay never start P0.
   schedule:
     # Each trigger identity encodes one UTC weekday and one exact slot.  Do not
     # collapse these to 1-5: a delayed Friday run created on Monday must still
@@ -131,6 +123,7 @@ jobs:
     if: >-
       ${{
         github.ref == 'refs/heads/main' &&
+        (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
         (
           github.event_name != 'workflow_run' ||
           (
@@ -412,23 +405,6 @@ jobs:
                               f'15 {hour} * * {weekday}'
                               for weekday in range(1, 6)
                               for hour in (13, 14, 15, 16)
-                          },
-                      },
-                  },
-                  '335484130': {
-                      'name': 'DC2.0 · Legacy Full Research Replay (Manual)',
-                      'path': '.github/workflows/run_decision_daily.yml',
-                      'schedules': {
-                          *{
-                              f'{minute} {hour} * * {weekday}'
-                              for weekday in range(1, 6)
-                              for hour, minute in (
-                                  (13, 25),
-                                  (14, 25),
-                                  (15, 25),
-                                  (15, 45),
-                                  (16, 25),
-                              )
                           },
                       },
                   },
@@ -885,7 +861,7 @@ jobs:
 
       - name: Explain blocked primary generation without granting publication
         id: primary_diagnostics
-        if: ${{ failure() && steps.primary_generation.outcome == 'failure' }}
+        if: ${{ failure() && steps.primary_generation.outcome == 'failure' && steps.target.outputs.non_trading_day != 'true' }}
         env:
           SIGNAL_DATE: ${{ steps.target.outputs.signal_date }}
         run: |
@@ -895,7 +871,7 @@ jobs:
             --expected-run-attempt "${GITHUB_RUN_ATTEMPT}"
 
       - name: Preserve blocked primary identity diagnostics
-        if: ${{ failure() && steps.primary_diagnostics.outcome == 'success' }}
+        if: ${{ failure() && steps.primary_diagnostics.outcome == 'success' && steps.target.outputs.non_trading_day != 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: primary-d-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}

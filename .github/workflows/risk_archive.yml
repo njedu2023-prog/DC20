@@ -2,8 +2,9 @@ name: DC20 · Archive independent risk observations
 
 on:
   schedule:
-    # Beijing 22:47 and 07:27 the next morning. No dependency on the Pages job.
+    # Beijing 22:47, a second check after the 23:20 fallback, and 07:27.
     - cron: "47 14 * * *"
+    - cron: "53 15 * * 1-5"
     - cron: "27 23 * * *"
   workflow_dispatch:
 

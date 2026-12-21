@@ -105,11 +105,12 @@ def test_manual_diagnostic_and_replay_do_not_restore_natural_reader_identity():
     assert "FORWARD_SCHEDULE" not in (ACTIVE / "test_forward_rebuild.yml").read_text()
 
 
-def test_legacy_named_p0_scheduler_bridge_and_current_delivery_remain_available():
-    bridge = _workflow("run_decision_daily.yml")
-    assert bridge["on"]["schedule"]
-    assert bridge["jobs"]["primary_d_schedule_bridge"]["uses"] == "./.github/workflows/run_primary_d_daily.yml"
-    assert _workflow("run_primary_d_daily.yml")["on"]["schedule"]
+def test_direct_p0_only_and_historical_replays_manual_only():
+    legacy = _workflow("run_decision_daily.yml")
+    assert set(legacy["on"]) == {"workflow_dispatch"}
+    assert "primary_d_schedule_bridge" not in legacy["jobs"]
+    assert set(_workflow("verify_decision_observations.yml")["on"]) == {"workflow_dispatch"}
+    assert set(_workflow("run_primary_d_daily.yml")["on"]) == {"schedule", "workflow_dispatch"}
     for name in (
         "research_candidate_natural_forward.yml", "research_candidate_natural_observer.yml",
         "publish_candidate_profit.yml", "profit_research.yml",

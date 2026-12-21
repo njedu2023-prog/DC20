@@ -13,12 +13,12 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    # Asia/Shanghai 19:52, 20:04, 20:46, 21:24, 21:48, 22:48, 23:32 and next morning 07:52.
+    # Asia/Shanghai 19:52, 20:04, 20:46, 21:24, 21:48, 22:48, 23:18, 23:32 and next morning 07:52.
     - cron: '52 11,23 * * 1-5'
     - cron: '4,46 12 * * 1-5'
     - cron: '24 13 * * 1-5'
     - cron: '48 13,14 * * 1-5'
-    - cron: '32 15 * * 1-5'
+    - cron: '18,32 15 * * 1-5'
 
 permissions:
   contents: read

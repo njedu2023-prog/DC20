@@ -83,7 +83,10 @@ def inverse(item, raw):
 
 def source_before_settlement_noop(path, raw):
     if path not in CHANGED:
-        return raw
+        # This early audit reads live worktree bytes directly. Authenticate this
+        # scheduling delta before applying its own historical source checks.
+        from tests.top1_paper_source_delta import before_schedule
+        return before_schedule(path, raw)
     assert raw_source(path) == raw
     item = next(v for v in review()['source_changes'] if v['path'] == path)
     return inverse(item, raw)

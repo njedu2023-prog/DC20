@@ -189,6 +189,20 @@ PRE_RANK_LEDGER_CONTINUATION_PINS = {'work/profit_1000_upgrade/candidate_natural
  'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '8bac12a1d68fe5a840a83bda50412b34a05cfaa57556230280307d4239f83bb0'}
 # Independent Pages deployment queue handling takes effect from D20261214.
 PAGES_QUEUE_P0_CODE_PROFILE = {**RANK_LEDGER_P0_CODE_PROFILE, MANIFEST_PATH: 'c23a63beaf768aebcc140a0c20cdfb5a5a25d49c'}
+# From D20261222 only the direct P0 scheduler may generate a new natural D.
+SCHEDULE_P0_CODE_PROFILE = {**PAGES_QUEUE_P0_CODE_PROFILE,
+    MANIFEST_PATH: '3851e7fcb3260c502a60174765ab40d6fa1ee047',
+    '.github/workflows/run_primary_d_daily.yml': 'fece4eff1048fe9d9775c5f2c2084d5a1421c13a'}
+PRE_SCHEDULE_IMPORT_PROFILE = {'importer_sha256': '65c70e4cc594d0ccaa01ec0c1ea4b1190801dac8b2a0833cac876a300d5c9bf3',
+ 'source_adapter_sha256': 'bc3387e0ee59b785a94f2f925b234c1175cdfaa3f02c1c92e3a6707595a5facd',
+ 'source_adapter_dependency_sha256': {'scripts/publish_primary_three_rank.py': '1ce33bbb5546f503c6bae28daf52000cb264237c7aa00237939b87330131cba0',
+                                      'work/profit_1000_upgrade/candidate_d_feature_projection.py': 'aabe73a52482626ab71b042cf4a7c4a1548e6131b7b231707d2d30d29348188f',
+                                      'work/profit_1000_upgrade/candidate_live_feature_math.py': '922686579ade03fb3818dfa27f015bf5888f61199bfce08e35d5fd6dbceebc68',
+                                      'src/top10decision/decision/d_close_features.py': 'c46b7cabcab833f4dce4c984ee570a8bc3da861d00c43a95dcc45d6c17b4221e',
+                                      'src/top10decision/decision/three_rank.py': 'f39196f352c2b110c3aa2a4e2f94730d1bdded3a0d70f107ae577700fe577d3a',
+                                      'src/top10decision/decision/suspension_evidence_registry.py': 'efeb7d53abf2cf7138c1853a45e1a8a5b82ded8ec28bda4f1700fcad1c7dffa9'}}
+PRE_SCHEDULE_CONTINUATION_PINS = {'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '972b8fcb3366f99ed91794d23bc22d8d8451d041deac95e60a6fc8d2d3f4f4d4',
+ 'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '8bac12a1d68fe5a840a83bda50412b34a05cfaa57556230280307d4239f83bb0'}
 PRE_PATH_QUERY_IMPORT_PROFILE = {'importer_sha256': '9b95c3f81718089ce7bba43ccc4b41f303bca39461393ca7abd8db11f2e5292c',
  'source_adapter_dependency_sha256': {'scripts/publish_primary_three_rank.py': '1ce33bbb5546f503c6bae28daf52000cb264237c7aa00237939b87330131cba0',
                                       'src/top10decision/decision/d_close_features.py': 'c46b7cabcab833f4dce4c984ee570a8bc3da861d00c43a95dcc45d6c17b4221e',
@@ -207,7 +221,7 @@ PRE_PAGES_QUEUE_IMPORT_PROFILE = {'importer_sha256': 'ce632c7cec2afa663fbe776417
  'source_adapter_sha256': 'bc3387e0ee59b785a94f2f925b234c1175cdfaa3f02c1c92e3a6707595a5facd'}
 PRE_PAGES_QUEUE_CONTINUATION_PINS = {'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '5822dde47b789226aba20db384a6ae65ba1d141b798563933f749b08a60c01ef',
  'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '8bac12a1d68fe5a840a83bda50412b34a05cfaa57556230280307d4239f83bb0'}
-RELIABILITY_PROFILES = (RELIABILITY_P0_CODE_PROFILE, TOP1_PAPER_P0_CODE_PROFILE, TOP1_COUNT_P0_CODE_PROFILE, TOP1_RATE_P0_CODE_PROFILE, TOP1_MONTH_P0_CODE_PROFILE, TOP1_FILL_NOTE_P0_CODE_PROFILE, TOP1_START_DATE_P0_CODE_PROFILE, TOP1_CURVE_P0_CODE_PROFILE, LATE_RESEARCH_UI_P0_CODE_PROFILE, LIST_DETAIL_UI_P0_CODE_PROFILE, PAGES_TRANSPORT_P0_CODE_PROFILE, PAGES_READINESS_P0_CODE_PROFILE, RANK_LEDGER_P0_CODE_PROFILE, PAGES_QUEUE_P0_CODE_PROFILE)
+RELIABILITY_PROFILES = (RELIABILITY_P0_CODE_PROFILE, TOP1_PAPER_P0_CODE_PROFILE, TOP1_COUNT_P0_CODE_PROFILE, TOP1_RATE_P0_CODE_PROFILE, TOP1_MONTH_P0_CODE_PROFILE, TOP1_FILL_NOTE_P0_CODE_PROFILE, TOP1_START_DATE_P0_CODE_PROFILE, TOP1_CURVE_P0_CODE_PROFILE, LATE_RESEARCH_UI_P0_CODE_PROFILE, LIST_DETAIL_UI_P0_CODE_PROFILE, PAGES_TRANSPORT_P0_CODE_PROFILE, PAGES_READINESS_P0_CODE_PROFILE, RANK_LEDGER_P0_CODE_PROFILE, PAGES_QUEUE_P0_CODE_PROFILE, SCHEDULE_P0_CODE_PROFILE)
 RELIABILITY_RUNTIME_CODE_BINDINGS = [{'path': 'scripts/primary_failure_diagnostics.py',
   'sha256': '4d89fe7325bbf52ba3296f390e2987ecba5b3e160514d0b55000a0a3e27d2ac8',
   'git_blob_sha1': '8d69e8c3ae0f3bb20cfcd9386ed0821ef33b028d',
@@ -362,7 +376,9 @@ def validate_code_profiles(gh, reads, base_tree, cas_tree, deployed_tree, identi
     if profile is RANK_LEDGER_P0_CODE_PROFILE:
         require("20261125" <= gh.date(identity.get("signal_date")) <= "20261211", "RANK_LEDGER_PROFILE_ACTIVATION_DATE_REQUIRED")
     if profile is PAGES_QUEUE_P0_CODE_PROFILE:
-        require(gh.date(identity.get("signal_date")) >= "20261214", "PAGES_QUEUE_PROFILE_ACTIVATION_DATE_REQUIRED")
+        require("20261214" <= gh.date(identity.get("signal_date")) <= "20261221", "PAGES_QUEUE_PROFILE_ACTIVATION_DATE_REQUIRED")
+    if profile is SCHEDULE_P0_CODE_PROFILE:
+        require(gh.date(identity.get("signal_date")) >= "20261222", "SCHEDULE_PROFILE_ACTIVATION_DATE_REQUIRED")
     if profile in RELIABILITY_PROFILES:
         require(gh.date(identity.get("signal_date")) >= "20261111", "RELIABILITY_PROFILE_ACTIVATION_DATE_REQUIRED")
     deployed_profile = profile
@@ -739,7 +755,7 @@ def verify_pair(gh, client, *, original_run_id, original_cas_commit, reuse_run_i
     if independent_pages:
         workflow_bytes = reads.blob(deployed_tree, PAGES_WORKFLOW_PATH)
         pinned = gh.parse_json(reads.blob(deployed_tree, MANIFEST_PATH))["pinned_files"]
-        expected_sha = (PAGES_WORKFLOW_SHA256 if code_profile is PAGES_QUEUE_P0_CODE_PROFILE
+        expected_sha = (PAGES_WORKFLOW_SHA256 if code_profile in (PAGES_QUEUE_P0_CODE_PROFILE, SCHEDULE_P0_CODE_PROFILE)
             else PRE_PAGES_QUEUE_WORKFLOW_SHA256)
         require(pinned.get(PAGES_WORKFLOW_PATH) == gh.sha256(workflow_bytes) == expected_sha,
             "PUSH_PAGES_REVIEWED_PUBLIC_VERIFIER_REQUIRED")
@@ -820,6 +836,9 @@ def validate_import_receipt(gh, imported):
         "successful_publication_git_sha": "successful_publication_git_sha",
         "expected_p0_sha256": "expected_p0_sha256", "source_file_bindings": "source_file_bindings",
         "original_file_count": "original_file_count", "observed_p0_cas_job_completed_at": "observed_p0_cas_job_completed_at"}
+    prior_schedule = imported.get("importer_sha256") == PRE_SCHEDULE_IMPORT_PROFILE["importer_sha256"]
+    if prior_schedule:
+        require("20261214" <= gh.date(imported.get("signal_date")) <= "20261221", "PRE_SCHEDULE_CONTINUATION_IMPORT_DATE_CHANGED")
     prior_queue = imported.get("importer_sha256") == PRE_PAGES_QUEUE_IMPORT_PROFILE["importer_sha256"]
     prior_query = imported.get("importer_sha256") == PRE_PATH_QUERY_IMPORT_PROFILE["importer_sha256"]
     if prior_queue:
@@ -851,10 +870,11 @@ def validate_import_receipt(gh, imported):
     previous = imported.get("importer_sha256") == PRE_NEXT_DAY_IMPORTER_SHA
     if previous:
         require(gh.date(imported.get("signal_date")) <= "20261106", "PRE_NEXT_DAY_CONTINUATION_IMPORT_DATE_CHANGED")
-    if prior_queue or prior_query:
-        archived = PRE_PAGES_QUEUE_IMPORT_PROFILE if prior_queue else PRE_PATH_QUERY_IMPORT_PROFILE
+    if prior_schedule or prior_queue or prior_query:
+        archived = (PRE_SCHEDULE_IMPORT_PROFILE if prior_schedule else
+                    PRE_PAGES_QUEUE_IMPORT_PROFILE if prior_queue else PRE_PATH_QUERY_IMPORT_PROFILE)
         require(all(imported.get(k) == proof.get(v) for k, v in pairs.items())
-            and imported.get("continuation_dependency_sha256") == PRE_PAGES_QUEUE_CONTINUATION_PINS
+            and imported.get("continuation_dependency_sha256") == (PRE_SCHEDULE_CONTINUATION_PINS if prior_schedule else PRE_PAGES_QUEUE_CONTINUATION_PINS)
             and all(imported.get(k) == v for k, v in archived.items()),
             "CONTINUATION_IMPORT_PROOF_OR_CURRENT_CODE_MISMATCH")
     else:

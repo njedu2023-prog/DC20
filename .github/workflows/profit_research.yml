@@ -28,6 +28,8 @@ on:
       - scripts/profit_research_comparison.py
       - scripts/profit_research_operations.py
       - scripts/profit_research_delivery.py
+      - scripts/check_candidate_profit_freshness.py
+      - tests/test_profit_research_freshness.py
       - scripts/research_pages_handoff.py
       - tests/test_profit_research_delivery.py
       - tests/test_profit_research_pages_handoff.py
@@ -75,6 +77,7 @@ jobs:
       head: ${{ steps.publish.outputs.head }}
       signal_date: ${{ steps.bind.outputs.signal_date }}
       source_revision: ${{ steps.bind.outputs.source_revision }}
+      journal_ahead: ${{ steps.freshness.outputs.journal_ahead }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -92,6 +95,19 @@ jobs:
           echo "RESEARCH_RUN_STARTED_AT_UTC=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
           echo "source_revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           python scripts/profit_research_delivery.py bind >> "$GITHUB_OUTPUT"
+      # The first public view may have been built before settlement. Check
+      # the exact post-writer checkout, without changing that first freeze.
+      - name: Compare the published summary with original settlement journals
+        id: freshness
+        if: github.event_name == 'workflow_run' || github.event_name == 'schedule'
+        run: |
+          rc=0
+          python3 scripts/check_candidate_profit_freshness.py || rc=$?
+          case "$rc" in
+            0) echo "journal_ahead=false" >> "$GITHUB_OUTPUT" ;;
+            3) echo "journal_ahead=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12.13"
@@ -135,6 +151,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/publish_profit_research.py
+  # A fourth workflow_run hop from P0 is not delivered. Request exactly
+  # one registered publisher run; its workflow_dispatch cannot re-enter
+  # this path. No checkout, data writes, secrets or polling the child here.
+  sync_summary:
+    needs: [accumulate, verify_public]
+    if: >-
+      needs.accumulate.outputs.journal_ahead == 'true' && !cancelled() &&
+      github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      (github.event_name == 'workflow_run' || github.event_name == 'schedule')
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Request a verified summary refresh on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/publish_candidate_profit.yml/dispatches" \
+            --input - <<< '{"ref":"main","inputs":{"dry_run":false}}'
   deploy:
     needs: accumulate
     if: needs.accumulate.outputs.head != ''

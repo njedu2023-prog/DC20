@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from tests.top1_paper_source_delta import before_pages, before_readiness, before_rank_ledger, before_pages_queue
+from tests.top1_paper_source_delta import before_pages, before_readiness, before_rank_ledger, before_pages_queue, before_schedule
 from work.profit_1000_upgrade import candidate_natural_p0_continuation as m
 from work.profit_1000_upgrade import candidate_natural_p0_github as gh
 from work.profit_1000_upgrade.test_candidate_natural_p0_continuation import call, fixture, pages_zip
@@ -18,9 +18,10 @@ SUCCESSOR = dict(reuse_run_id='22222', deployed_head='1' * 40)
 
 def test_pages_queue_changes_only_the_deployment_wait_state_and_its_manifest_pin():
     workflow = (gh.CODE_ROOT / DEPLOY).read_bytes()
-    manifest = (gh.CODE_ROOT / m.MANIFEST_PATH).read_bytes()
+    raw_manifest = (gh.CODE_ROOT / m.MANIFEST_PATH).read_bytes()
+    manifest = before_schedule(m.MANIFEST_PATH, raw_manifest)
     prior_workflow = before_pages_queue(DEPLOY, workflow)
-    prior_manifest = before_pages_queue(m.MANIFEST_PATH, manifest)
+    prior_manifest = before_pages_queue(m.MANIFEST_PATH, raw_manifest)
     assert gh.git_blob(prior_manifest) == m.RANK_LEDGER_P0_CODE_PROFILE[m.MANIFEST_PATH]
     assert gh.git_blob(manifest) == m.PAGES_QUEUE_P0_CODE_PROFILE[m.MANIFEST_PATH]
     active = b"const active = new Set(['deployment_in_progress',"

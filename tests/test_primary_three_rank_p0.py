@@ -752,7 +752,7 @@ def test_hard_pool_cannot_be_published_as_a_fake_empty_inference() -> None:
         )
 
 
-def test_primary_workflow_owns_staggered_evening_slots_and_established_bridge() -> None:
+def test_primary_workflow_owns_exclusive_evening_slots_and_recovery() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     full_daily = FULL_DAILY_WORKFLOW.read_text(encoding="utf-8")
     header = workflow.split("\npermissions:", 1)[0]
@@ -762,34 +762,20 @@ def test_primary_workflow_owns_staggered_evening_slots_and_established_bridge() 
         for weekday in range(1, 6)
         for hour in (13, 14, 15, 16)
     }
-    expected_bridge = {
-        f"{minute} {hour} * * {weekday}"
-        for weekday in range(1, 6)
-        for hour, minute in (
-            (13, 25),
-            (14, 25),
-            (15, 25),
-            (15, 45),
-            (16, 25),
-        )
-    }
-    assert set(re.findall(r'cron: "([^"]+)"', header)) == expected_direct
-    assert set(re.findall(r'cron: "([^"]+)"', full_daily_header)) == expected_bridge
-    assert len(re.findall(r'cron: "([^"]+)"', header)) == len(expected_direct)
-    assert len(re.findall(r'cron: "([^"]+)"', full_daily_header)) == len(
-        expected_bridge
-    )
-    assert not any("1-5" in cron for cron in expected_direct | expected_bridge)
+    scheduled = re.findall(r'cron: "([^"]+)"', header)
+    assert set(scheduled) == expected_direct and len(scheduled) == len(expected_direct)
+    assert "schedule:" not in full_daily_header and "cron:" not in full_daily_header
     identities = _workflow_schedule_identities()
+    assert set(identities) == {"343703608"}
     assert identities["343703608"]["schedules"] == expected_direct
-    assert identities["335484130"]["schedules"] == expected_bridge
-    assert "workflow_call:" in header
+    assert "workflow_call:" not in header and "workflow_run:" not in header
+    assert "workflow_dispatch:" in header
+    assert "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&" in workflow
     assert "for weekday in range(1, 6)" in workflow
     assert "for hour in (13, 14, 15, 16)" in workflow
-    assert "for hour, minute in (" in workflow
-    assert "uses: ./.github/workflows/run_primary_d_daily.yml" in full_daily
+    assert "uses: ./.github/workflows/run_primary_d_daily.yml" not in full_daily
     assert "github.event_name == 'workflow_dispatch'" in full_daily
-    assert "dc20-p0-scheduler-bridge-{0}" in full_daily
+    assert "dc20-p0-scheduler-bridge-{0}" not in full_daily
     assert "secrets: inherit" not in full_daily
     assert "group: decision-auction-main-writer" in workflow
     assert "cancel-in-progress: false" in workflow
@@ -822,9 +808,9 @@ def test_primary_workflow_owns_staggered_evening_slots_and_established_bridge() 
     assert "P0 scheduled run crossed the T 09:20 safety boundary" in workflow
     assert "shanghai.hour not in {0, 21, 22, 23}" not in workflow
     assert "signal_day -= timedelta(days=1)" not in workflow
-    assert "'343703608'" in workflow and "'335484130'" in workflow
-    assert "DC2.0 · Test Decision Core" in header
-    assert "DC2.0 · Tushare Health Check" in header
+    assert "'343703608'" in workflow and "'335484130'" not in workflow
+    assert "DC2.0 · Test Decision Core" not in header
+    assert "DC2.0 · Tushare Health Check" not in header
     assert "github.event.workflow_run.workflow_id == 335484132" in workflow
     assert "github.event.workflow_run.workflow_id == 335582723" in workflow
     assert "P0 workflow_run upstream API identity drifted" in workflow

@@ -20,12 +20,12 @@ import zlib
 
 ROOT = Path(__file__).absolute().parents[2]
 CAPTURE_PATH = "work/profit_1000_upgrade/candidate_natural_evidence.py"
-CAPTURE_SHA = 'd42883d09c19face5be3c9530922a3f57d961224b68c2a8d5bc44e078596224e'
+CAPTURE_SHA = '1e64234d67142c391d4c01425f926406cb40d2d11ecf8c5607ea8390dabe0905'
 WORKFLOW_PATH = ".github/workflows/research_candidate_natural_observer.yml"
 WORKFLOW_NAME = "DC20 · Preserve natural candidate publication (research)"
 OBSERVER_PATH = "work/profit_1000_upgrade/candidate_natural_observer.py"
 WRITER_PATH = "work/profit_1000_upgrade/candidate_natural_evidence_git.py"
-OBSERVER_SHA = '4cfbc8fb9d3e5d0b8b5d0f929a9591d02028e3f4905932bf604d7e4faec60123'
+OBSERVER_SHA = '4ca7038f2ad4f08e2392fa101d4649ae115d7a7c922a71872fad85e7d4faca8e'
 WORKFLOW_SHA = "6d9b48e1a74e8b1bca8edfb00395b125c86095df946567742b5cde73a7994b4b"
 WRITER_SHA = '87c2412ba43bc74d9dd002a260b5ba575e78260c536a4aa36ebfc612167e3f8e'
 JOBS = ("Validate publication evidence preservation", "Verify and preserve original publication evidence")
@@ -551,9 +551,43 @@ PRE_PAGES_QUEUE_OBSERVER_PROFILE = ('7392a02498421f24cf5503262427833f862e348f170
   '.github/workflows/research_candidate_natural_observer.yml': 'bed0f4ffccc979e2f8a18bb8f9f96e2234971130',
   'work/profit_1000_upgrade/candidate_natural_evidence_git.py': 'b6676d6c500fab8a721848de70ce2adcac91e920'})
 
+PRE_SCHEDULE_OBSERVER_PROFILE = ('4cfbc8fb9d3e5d0b8b5d0f929a9591d02028e3f4905932bf604d7e4faec60123',
+ {'work/profit_1000_upgrade/candidate_natural_p0_github.py': 'a5cd24f238101d44bd9ed1ed31c19aca0e182a8a',
+  'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '5fa5f1b62848208fd6028654a980504adcbb80e3',
+  'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '9b5a1b9f20f284a4881595bfcc791a4633ed677f',
+  'work/profit_1000_upgrade/candidate_natural_workflow.py': '71bbfeafb33fcb600ef7f2fe64de2a12e386792b',
+  '.github/workflows/research_candidate_natural_forward.yml': 'cf76a94754adc75d9dfe6aa29a801c473c905b58',
+  'requirements-dev.lock': '892183b9e5c4ed2e1c1899589b8793f556b32136',
+  'work/profit_1000_upgrade/candidate_natural_forward.py': '93d685b99cb0e94a78ab47dd2d055ad571b21648',
+  'work/profit_1000_upgrade/candidate_natural_forward_registration.json': '5a81dad5e229b0c19d744ece4b984acf1db3a219',
+  'work/profit_1000_upgrade/candidate_natural_model/evaluation.json': '2546af3bfab7ece915d43c86ffa5779b3e19e2a0',
+  'work/profit_1000_upgrade/candidate_eligible_forward.py': '5c64354ec32d9cf55a1b90f0e430b388eceea7c0',
+  'work/profit_1000_upgrade/candidate_eligible_forward_registration.json': '9affd7b1ec43f11ea4b760df0a6f233fddb95b12',
+  'work/profit_1000_upgrade/candidate_eligible_pool.py': '3855dbedf6e4b6c85454c50d95a22cc128d52273',
+  'work/profit_1000_upgrade/candidate_snapshot_versions.py': 'd33896a270c9359fc4fa00dc192005906903061e',
+  'work/profit_1000_upgrade/candidate_legacy_workflow.py': 'a460b3f9c2148dd5320a1898565156f0460fe01b',
+  'scripts/candidate_runtime_preflight.py': 'dfa65d534b65a3b9f00d7dfff2f6c5c0fee281d7',
+  'work/profit_1000_upgrade/candidate_d_source_adapter.py': '13efdec85080f2a5ae25a98ab0251a24ee613f3a',
+  'work/profit_1000_upgrade/candidate_forward_predict.py': 'e69a1792ca8c35cd73deffac53f772d47bcb432c',
+  'forward/storage.py': '7e622895c32455123d71244ae491a7302b9b2abe',
+  'scripts/publish_primary_three_rank.py': '2a730786322ffa4d697804c9d17f5c55d3c5a0a8',
+  'work/profit_1000_upgrade/candidate_d_feature_projection.py': '0e11d8291ef7fde857ea3dd0afb1aadd7f277dbe',
+  'work/profit_1000_upgrade/candidate_live_feature_math.py': '4c38f38adae98d8f3a8a9eb4bd0c72b0e2bd5e04',
+  'src/top10decision/decision/d_close_features.py': 'caf8bb44beb93f2d78f9e24af706bbf0b1157ee7',
+  'src/top10decision/decision/three_rank.py': 'cf18b86656e71eff5a38e0e57d35494db172528f',
+  'src/top10decision/decision/suspension_evidence_registry.py': 'ff88c1442dee7586adb14e6d00047408aeac53f8',
+  'work/profit_1000_upgrade/candidate_natural_evidence.py': 'cbb40a8c1c5af9e036375ad9b10cf6c2416fba2a',
+  'work/profit_1000_upgrade/candidate_natural_observer.py': '2c386554dddc1dd67cb4046c05390d1cbba96dc8',
+  '.github/workflows/research_candidate_natural_observer.yml': 'bed0f4ffccc979e2f8a18bb8f9f96e2234971130',
+  'work/profit_1000_upgrade/candidate_natural_evidence_git.py': 'b6676d6c500fab8a721848de70ce2adcac91e920'})
+
+
 def _observer_profile(manifest):
     contract = (manifest.get("capture_code_sha256"), manifest.get("publication_verifier_sha256"))
     require(contract in capture.capture_contracts(), "EXACT_CAPTURE_PROFILE_REQUIRED")
+    if contract == capture.PRE_SCHEDULE_CAPTURE_CONTRACT:
+        require("20261214" <= gh.date(manifest.get("signal_date")) <= "20261221", "PRE_SCHEDULE_OBSERVER_DATE_CHANGED")
+        return PRE_SCHEDULE_OBSERVER_PROFILE
     if contract == capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT:
         require(gh.date(manifest.get("signal_date")) == "20261211", "PRE_PAGES_QUEUE_OBSERVER_DATE_CHANGED")
         return PRE_PAGES_QUEUE_OBSERVER_PROFILE
@@ -619,7 +653,7 @@ def _context(context, run, manifest, observation):
         writer_sha = '87c2412ba43bc74d9dd002a260b5ba575e78260c536a4aa36ebfc612167e3f8e'
     elif historical:
         writer_sha = HISTORICAL_OBSERVER_WRITER_SHA
-    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT, capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):
+    elif contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_SCHEDULE_CAPTURE_CONTRACT, capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT, capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT):
         writer_sha = WRITER_SHA
     else:
         writer_sha = PRE_RELIABILITY_OBSERVER_WRITER_SHA
@@ -642,7 +676,7 @@ def _context(context, run, manifest, observation):
 def match_observer_code(code_tree, published_tree, local, manifest):
     """An old capsule keeps its exact old observer contract, without rewriting it."""
     _, overrides = _observer_profile(manifest)
-    if overrides and (manifest.get("capture_code_sha256"), manifest.get("publication_verifier_sha256")) not in (capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT, capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT, capture.D11_CAPTURE_CONTRACT, capture.PRE_RELIABILITY_CAPTURE_CONTRACT, capture.PRE_SUSPENSION_CAPTURE_CONTRACT, capture.PRE_NEXT_DAY_CAPTURE_CONTRACT, capture.PRE_HARDENING_CAPTURE_CONTRACT, capture.HISTORICAL_CAPTURE_CONTRACT, capture.PRE_BOUNDARY_CAPTURE_CONTRACT, capture.PRE_CONTINUATION_CAPTURE_CONTRACT, capture.PRE_CONTROLLED_CAPTURE_CONTRACT):
+    if overrides and (manifest.get("capture_code_sha256"), manifest.get("publication_verifier_sha256")) not in (capture.PRE_SCHEDULE_CAPTURE_CONTRACT, capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT, capture.PRE_PATH_QUERY_CAPTURE_CONTRACT, capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT, capture.PRE_READINESS_CAPTURE_CONTRACT, capture.PRE_PAGES_CAPTURE_CONTRACT, capture.PRE_DETAIL_CAPTURE_CONTRACT, capture.PRE_UI_CAPTURE_CONTRACT, capture.D11_CAPTURE_CONTRACT, capture.PRE_RELIABILITY_CAPTURE_CONTRACT, capture.PRE_SUSPENSION_CAPTURE_CONTRACT, capture.PRE_NEXT_DAY_CAPTURE_CONTRACT, capture.PRE_HARDENING_CAPTURE_CONTRACT, capture.HISTORICAL_CAPTURE_CONTRACT, capture.PRE_BOUNDARY_CAPTURE_CONTRACT, capture.PRE_CONTINUATION_CAPTURE_CONTRACT, capture.PRE_CONTROLLED_CAPTURE_CONTRACT):
         require(code_tree.get(publication.COORDINATOR_PATH, {}).get("sha")
             == publication.LEGACY_COORDINATOR_BINDING["git_blob_sha1"],
             "HISTORICAL_CAPTURE_REQUIRES_ORIGINAL_COORDINATOR")
@@ -650,7 +684,8 @@ def match_observer_code(code_tree, published_tree, local, manifest):
     current = contract in ((capture.SELF_SHA, capture.PUBLICATION_SHA), capture.PRE_CONTINUATION_CAPTURE_CONTRACT)
     old_importer = next(b["git_blob_sha1"] for b in publication.HISTORICAL_CODE_BINDINGS
         if b["path"] == publication.IMPORTER_PATH)
-    expected_importer = (PRE_PAGES_QUEUE_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
+    expected_importer = (PRE_SCHEDULE_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
+        if contract == capture.PRE_SCHEDULE_CAPTURE_CONTRACT else PRE_PAGES_QUEUE_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
         if contract == capture.PRE_PAGES_QUEUE_CAPTURE_CONTRACT else PRE_PATH_QUERY_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
         if contract == capture.PRE_PATH_QUERY_CAPTURE_CONTRACT else PRE_RANK_LEDGER_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
         if contract == capture.PRE_RANK_LEDGER_CAPTURE_CONTRACT else PRE_READINESS_OBSERVER_PROFILE[1][publication.IMPORTER_PATH]
@@ -725,7 +760,7 @@ def verify_published_evidence(*, evidence_commit, observer_run_id, github_client
     manifest = capture.verify_materials(manifest_raw, bodies, expected_manifest_sha256=context["manifest_sha256"])
     require(manifest["test_transport_injected"] is False, "SYNTHETIC_CAPSULE_CANNOT_ISSUE_PUBLICATION")
     if reads.actual and (manifest["capture_code_sha256"], manifest["publication_verifier_sha256"]) == (capture.SELF_SHA, capture.PUBLICATION_SHA):
-        require(gh.date(manifest["signal_date"]) >= "20261214", "PAGES_QUEUE_OBSERVER_DATE_CHANGED")
+        require(gh.date(manifest["signal_date"]) >= "20261222", "SCHEDULE_OBSERVER_DATE_CHANGED")
     observation = gh.parse_json(bodies[manifest["native_observation"]["path"]])
     _context(context, run, manifest, observation)
     day = manifest["signal_date"]; require(ack.get("signal_date") == day, "ACK_DAY_CHANGED")

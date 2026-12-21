@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: '10 13 * * 1-5' # 21:10 Asia/Shanghai
     - cron: '37 13,14 * * 1-5' # 21:37 and 22:37 Shanghai, verify before retry
-    - cron: '37 23 * * 1-5' # next morning 07:37 Shanghai, including Saturday
+    - cron: '37 23 * * 0-5' # 07:37 Mon-Sat Shanghai, including a Monday check for Friday
   workflow_dispatch: {}
   push:
     branches: [main]

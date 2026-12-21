@@ -40,9 +40,41 @@ def test_pages_queue_recovers_all_predecessors_and_only_repins_pages():
                                            b"'deployment_queued', 'deployment_in_progress', 'syncing_files'")
     pins = json.loads(prior[manifest])
     pins["pinned_files"][deploy] = sha256(updated).hexdigest()
-    raw = (root / manifest).read_bytes()
+    raw = audit.before_schedule(manifest, (root / manifest).read_bytes())
     assert json.loads(raw) == pins
     expected = json.loads(prior[inventory])
     entry, = (a for a in expected["assets"] if a["path"] == manifest)
     entry.update(sha256=sha256(raw).hexdigest(), bytes=len(raw))
-    assert json.loads((root / inventory).read_bytes()) == expected
+    assert json.loads(audit.before_schedule(inventory, (root / inventory).read_bytes())) == expected
+
+
+
+def test_schedule_review_preserves_all_historical_sources_and_model_parameters():
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    manifest = "models/decision_model_freeze.json"
+    inventory = "forward/model_inventory.json"
+    pins = {".github/workflows/run_primary_d_daily.yml", ".github/workflows/run_decision_daily.yml",
+            ".github/workflows/verify_decision_observations.yml",
+            "tests/test_primary_three_rank_p0.py", "tests/test_writer_workflow_hardening.py"}
+    prior = {}
+    for path, record in audit._parse(audit._read(audit.SCHEDULE), audit.SCHEDULE).items():
+        assert path in pins | {manifest, inventory} or (
+            path.startswith(("tests/", "work/profit_1000_upgrade/candidate_", "src/top10decision/decision/candidate_"))
+            and path.endswith(".py") and ".." not in Path(path).parts)
+        current = (root / path).read_bytes()
+        prior[path] = audit.before_schedule(path, current)
+        assert sha256(prior[path]).hexdigest() == record["base_sha256"]
+        with pytest.raises(AssertionError):
+            audit.before_schedule(path, current + b"\n")
+    expected = json.loads(prior[manifest])
+    for path in pins:
+        assert expected["pinned_files"][path] == sha256(prior[path]).hexdigest()
+        expected["pinned_files"][path] = sha256((root / path).read_bytes()).hexdigest()
+    raw = (root / manifest).read_bytes()
+    assert json.loads(raw) == expected
+    inventory_expected = json.loads(prior[inventory])
+    entry, = (a for a in inventory_expected["assets"] if a["path"] == manifest)
+    entry.update(sha256=sha256(raw).hexdigest(), bytes=len(raw))
+    assert json.loads((root / inventory).read_bytes()) == inventory_expected

@@ -212,7 +212,22 @@ STUDY_REHEARSAL = (
 )
 
 
+SCHEDULE = (
+    'models/decision_source_surface_review_20261222_schedule.json',
+    '7bb45152c760eca355e115f91fc5cd2605acc2b7af5d50e913aadc514ea6cd7f',
+    '837b3ebc655bbb21fb27c194efa824f16ed8e05c',
+    '5bfc0a5c635c0988967b03fa9a7fb3d7f70952e8',
+)
+
+
+def before_schedule(path, raw):
+    if path not in _paths(SCHEDULE):
+        return raw
+    return _restore(path, raw, _read(SCHEDULE), SCHEDULE)
+
+
 def before_rank_budget(path, raw):
+    raw = before_schedule(path, raw)
     if path in _paths(STUDY_REHEARSAL):
         raw = _restore(path, raw, _read(STUDY_REHEARSAL), STUDY_REHEARSAL)
     if path not in _paths(RANK_BUDGET):
