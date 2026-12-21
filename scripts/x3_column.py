@@ -4,23 +4,51 @@ import re
 
 HEADER = 'X 风除'
 OFF = 'X3 仅观察最终盈1，本行不适用'
+# All rows share the same paint definitions. The paths in a row have no IDs.
+PAINT = (
+    '<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none">'
+    '<defs><linearGradient id="dc20-x3-silver" x2="0" y2="1">'
+    '<stop stop-color="#fafcfe"/><stop offset=".48" stop-color="#e8edf2"/>'
+    '<stop offset="1" stop-color="#c6d0dc"/></linearGradient>'
+    '<linearGradient id="dc20-x3-ruby" x1=".28" y1="0" x2=".62" y2="1">'
+    '<stop stop-color="#ff5145"/><stop offset=".55" stop-color="#e01d2d"/>'
+    '<stop offset="1" stop-color="#a80824"/></linearGradient></defs></svg>'
+)
+SHIELD = (
+    '<svg class="x3-shield" width="24" height="27" viewBox="0 0 32 36" aria-hidden="true" focusable="false">'
+    '<path class="x3-face" d="M14.6 1.9Q16 1.4 17.4 1.9L28.1 5.6Q29.5 6.1 29.5 7.7V16'
+    'C29.5 24.5 24.3 30 17.1 33.8Q16 34.4 14.9 33.8C7.7 30 2.5 24.5 2.5 16V7.7'
+    'Q2.5 6.1 3.9 5.6Z"/>'
+    '<path class="x3-lip" fill="#fff" d="M3.85 16V8Q3.85 7 4.8 6.7L15.1 3.15Q16 2.85 16.9 3.15'
+    'L27.2 6.7Q28.15 7 28.15 8V16L27 8.5Q27 8 26.4 7.8L16.8 4.5Q16 4.2 15.2 4.5'
+    'L5.6 7.8Q5 8 5 8.5Z"/>'
+    '<path class="x3-glint" fill="#fff" d="M3.85 16V8L16 3.7L28.15 8L4.25 19.5Q3.85 17.6 3.85 16Z"/>'
+    '<path class="x3-letter" d="M7.75 9.5H13L16 13.6L19 9.5H24.25L18.65 16.4L24.35 23.5H19.05'
+    'L16 19.25L12.95 23.5H7.65L13.35 16.4Z"/></svg>'
+)
 CELL = (f'<td class="dc20-x3-cell" data-field="x3"><button type="button" class="x3-icon" '
-        f'data-state="outside" title="{OFF}" aria-label="{OFF}"></button></td>')
+        f'data-state="outside" title="{OFF}" aria-label="{OFF}">{SHIELD}</button></td>')
 
 # Inline in both daily pages. Neither page adds a script dependency, waits for X3,
 # nor sends any stock identifiers to the feed. The existing sort owns the rows.
 VIEW = r"""<style id="dc20-x3-style">
 #stagePanel .three-rank-table .dc20-x3-cell { text-align:center; min-width:54px; white-space:nowrap; padding-inline:5px }
-#stagePanel .x3-icon { display:inline-grid; place-items:center; vertical-align:middle; cursor:help;
-  width:28px; height:28px; padding:0; border:0; color:#65717d; background:transparent; border-radius:50% }
-#stagePanel .x3-icon::before { content:""; grid-area:1/1; width:20px; height:20px;
-  border-radius:50%; background:#e4e8ec; box-shadow:inset 0 0 0 1px #c8d0d8 }
-#stagePanel .x3-icon::after { content:""; grid-area:1/1; width:13px; height:13px; transform:rotate(45deg);
-  background:linear-gradient(currentColor,currentColor) center/100% 2.4px no-repeat,
-             linear-gradient(currentColor,currentColor) center/2.4px 100% no-repeat }
-#stagePanel .x3-icon[data-state="red"] { color:white }
-#stagePanel .x3-icon[data-state="red"]::before { background:#cf2331; box-shadow:0 0 0 3px #ffe0e4 }
-#stagePanel .x3-icon:focus-visible { outline:2px solid #276a65 }
+#stagePanel .x3-icon { display:inline-grid; place-items:center; vertical-align:middle; cursor:pointer;
+  box-sizing:border-box; width:30px; height:30px; padding:0; border:0; border-radius:6px;
+  background:transparent; color:#637184; box-shadow:none; touch-action:manipulation }
+#stagePanel .x3-icon .x3-shield { display:block; width:24px; height:27px; pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgb(33 49 68 / .11)) }
+#stagePanel .x3-face { fill:url(#dc20-x3-silver) #e4e9ef; stroke:#9ba9b8; stroke-width:1.25 }
+#stagePanel .x3-lip { opacity:.9 }
+#stagePanel .x3-glint { opacity:.12 }
+#stagePanel .x3-letter { fill:#637184 }
+#stagePanel .x3-icon[data-state="red"] .x3-shield { filter:drop-shadow(0 1px 1.2px rgb(156 0 24 / .24)) }
+#stagePanel .x3-icon[data-state="red"] .x3-face { fill:url(#dc20-x3-ruby) #d3162c; stroke:#b10c22 }
+#stagePanel .x3-icon[data-state="red"] .x3-lip { opacity:.46 }
+#stagePanel .x3-icon[data-state="red"] .x3-glint { opacity:.09 }
+#stagePanel .x3-icon[data-state="red"] .x3-letter { fill:white }
+@media (hover:hover) { #stagePanel .x3-icon:hover .x3-shield { transform:translateY(-1px) } }
+#stagePanel .x3-icon:focus-visible { outline:2px solid #276a65; outline-offset:1px }
 #dc20-x3-note { position:fixed; z-index:1000; bottom:calc(18px + env(safe-area-inset-bottom)); left:50%;
   transform:translateX(-50%); max-width:calc(100vw - 48px); width:max-content; border-radius:8px;
   padding:9px 12px; font:14px/1.5 system-ui,sans-serif; background:#263640; color:white; pointer-events:none }
@@ -164,6 +192,7 @@ def add_x3_column(raw: bytes, side: str) -> bytes:
         return raw
     try:
         html = {'formal': _formal, 'full': _full}[side](raw.decode('utf-8'))
+        html = _once(html, '</body>', PAINT + '</body>')
         return _once(html, '</head>', VIEW.replace('__SIDE__', side) + '\n</head>').encode('utf-8')
     except ValueError:
         print('::warning::X3 display skipped due to a daily template change', side)

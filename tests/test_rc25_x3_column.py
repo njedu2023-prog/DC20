@@ -7,10 +7,23 @@ import pytest
 from scripts.rc25.pages import render
 from scripts.rc25.risk_column import add_risk_column
 from scripts.rc25.risk_detail import add_detail_risk
-from scripts.x3_column import CELL, VIEW, add_x3_column
+from scripts.x3_column import CELL, PAINT, SHIELD, VIEW, add_x3_column
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_vector_shield_has_no_duplicate_ids_and_a_named_button():
+    import xml.etree.ElementTree as ET
+    glyph = ET.fromstring(SHIELD)
+    assert glyph.attrib['viewBox'] == '0 0 32 36'
+    assert glyph.attrib['aria-hidden'] == 'true'
+    assert glyph.find("path[@class='x3-letter']") is not None
+    assert not list(glyph.iterfind('.//*[@id]'))
+    assert 'aria-label=' in CELL and 'x3-icon::before' not in VIEW
+    for paint in ('dc20-x3-silver', 'dc20-x3-ruby'):
+        assert PAINT.count('id="' + paint + '"') == 1
+        assert 'url(#' + paint + ')' in VIEW
 
 
 def test_formal_x3_binds_the_frozen_rc25_seat_and_keeps_historical_reconstructions_grey():
@@ -19,6 +32,7 @@ def test_formal_x3_binds_the_frozen_rc25_seat_and_keeps_historical_reconstructio
     raw = add_detail_risk(add_risk_column(baseline)).encode()
     page = add_x3_column(raw, 'formal')
     html = page.decode()
+    assert html.count(PAINT) == 1
     assert html.count('X 风除') == html.count(CELL) == 3
     assert 'R5</small></th><th scope="col" class="dc20-x3-cell"' in html
     assert CELL + '<td class="left" data-field="industry">' in html
@@ -34,6 +48,7 @@ def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
     raw = (ROOT / 'full-pool' / (entry + '.html')).read_bytes()
     page = add_x3_column(raw, 'full')
     html = page.decode()
+    assert html.count(PAINT) == 1
     assert html.count(CELL) == 1
     assert "'X 风除','行业','晋级'" in html and '${risk(r,true)}</td>' + CELL in html
     assert 'colspan="16">当日无符合条件' in html
