@@ -407,6 +407,8 @@ def stage(root, site, read, write, encode, *, daily_navigation=None):
         html = _prioritize_daily_reads(html, revision["signal_date"])
     from scripts.daily_brand import daily_brand
     html = daily_brand(html, "formal")
+    from scripts.x3_column import add_x3_column
+    html = add_x3_column(html, "formal")
     revision["rc25_release"] = {k:doc[k] for k in ("model_id","enabled","effective_from_signal_date","lock_sha256")}
     revision["rc25_release"].update(url=PATH, sha256=policy.digest(raw), html_sha256=policy.digest(html),
             template_sha256=BASE_HTML, signal_days=len(days), rejected_days=rejected)

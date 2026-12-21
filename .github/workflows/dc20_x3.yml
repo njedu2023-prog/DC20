@@ -1,0 +1,189 @@
+name: DC20 · X3 双版盈1观察与结算
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc20_x3.yml'
+      - 'scripts/x3/**'
+      - 'scripts/x3_column.py'
+      - 'tests/test_rc25_x3_column.py'
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ['DC20 · Publish active candidate profit', 'DC20 · 全池独立运行', 'DC2.0 · Deploy Decision Pages']
+    types: [completed]
+    branches: [main]
+  schedule:
+    # Asia/Shanghai 19:52, 20:04, 20:46, 21:24, 21:48, 22:48, 23:32 and next morning 07:52.
+    - cron: '52 11,23 * * 1-5'
+    - cron: '4,46 12 * * 1-5'
+    - cron: '24 13 * * 1-5'
+    - cron: '48 13,14 * * 1-5'
+    - cron: '32 15 * * 1-5'
+
+permissions:
+  contents: read
+concurrency:
+  group: dc20-x3-observations
+  cancel-in-progress: false
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  collect:
+    if: >-
+      github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request' &&
+      (github.event.workflow_run.path == '.github/workflows/publish_candidate_profit.yml' ||
+       github.event.workflow_run.path == '.github/workflows/full_pool_daily.yml' ||
+       github.event.workflow_run.path == '.github/workflows/deploy_dc20_pages.yml')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    outputs:
+      changed: ${{ steps.stage.outputs.changed }}
+      issues: ${{ steps.daily.outputs.issues }}
+      check: ${{ steps.guard.outputs.run }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/x3/
+            /requirements.lock
+            /data/market/trade_cal_sse.csv
+            /outputs/decision/candidate_profit_v1/
+            /outputs/decision/profit_research/labels/
+            /data/market/raw/2026/202612*/daily.csv
+            /data/market/raw/2026/202612*/stk_auction.csv
+            /data/market/raw/2026/202612*/_sync_meta.json
+            /data/market/raw/2026/202612*/stk_limit.csv
+            /data/market/raw/2026/202612*/limit_list_d.csv
+            /data/market/raw/202[7-9]/*/daily.csv
+            /data/market/raw/202[7-9]/*/stk_auction.csv
+            /data/market/raw/202[7-9]/*/_sync_meta.json
+            /data/market/raw/202[7-9]/*/stk_limit.csv
+            /data/market/raw/202[7-9]/*/limit_list_d.csv
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+      - id: guard
+        name: Check SSE date and D-night window
+        run: python scripts/x3/daily.py guard
+      - id: branch
+        if: steps.guard.outputs.run == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/x3/channel.py lookup
+      - name: Restore versioned observations
+        if: steps.branch.outputs.parent != ''
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ steps.branch.outputs.parent }}
+          path: .x3/store
+          persist-credentials: false
+      - name: Read full-pool independently
+        id: pool
+        continue-on-error: true
+        if: steps.guard.outputs.run == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: full-pool-data
+          path: .x3/pool
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /latest.json
+            /audit.json
+      - name: Isolate an unavailable full-pool branch
+        if: steps.pool.outcome == 'failure'
+        run: |
+          if [ -e .x3/pool ]; then mv .x3/pool .x3/pool-unavailable; fi
+          echo "::warning::Full-pool input unavailable, continue with the formal board"
+      - name: Install locked X3 dependencies
+        if: steps.guard.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          grep -A1 --no-group-separator -E '^(numpy|pandas|python-dateutil|six|threadpoolctl|requests|urllib3|charset-normalizer|certifi|idna)==' requirements.lock > "$RUNNER_TEMP/x3.lock"
+          python -m pip install --require-hashes --only-binary=:all: --no-deps -r "$RUNNER_TEMP/x3.lock"
+      - name: Test frozen rule, boundaries, ledger and immutable channel
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: python -m unittest discover -v -s scripts/x3 -p 'test_*.py'
+      - name: Observe final seats and reconcile due exits
+        if: steps.guard.outputs.run == 'true'
+        id: daily
+        env:
+          MARKET_TOKEN: ${{ github.token }}
+          X3_PARENT: ${{ steps.branch.outputs.parent }}
+        run: python scripts/x3/daily.py daily
+      - name: Verify archive against its current parent
+        if: steps.guard.outputs.run == 'true'
+        id: stage
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          X3_PARENT: ${{ steps.branch.outputs.parent }}
+        run: python scripts/x3/channel.py stage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.stage.outputs.changed == 'true'
+        with:
+          name: x3-${{ github.run_id }}
+          path: delivery/
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: collect
+    if: needs.collect.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/x3/channel.py
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: x3-${{ github.run_id }}
+          path: delivery
+      - name: Append to x3-data and read back every Git object ID
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/x3/channel.py publish
+  supervise:
+    needs: [collect, publish]
+    if: >-
+      always() && !cancelled() && needs.collect.result == 'success' &&
+      needs.collect.outputs.check == 'true' && needs.publish.result != 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/x3/daily.py
+            /scripts/x3/ledger.py
+            /scripts/x3/forward_seats/
+      - name: Check both Pages entries after deployment
+        if: github.event_name != 'push'
+        run: python3 -B scripts/x3/daily.py pages
+      - name: Report overdue data after publishing the available version
+        if: needs.collect.outputs.issues != ''
+        env:
+          ISSUES: ${{ needs.collect.outputs.issues }}
+        run: |
+          echo "::error::X3 overdue evidence ($ISSUES), inspect collect summary and x3-data/audit.json"
+          exit 1

@@ -175,6 +175,8 @@ def _mount_full_pool(root, site):
         from scripts.dc20_exit.core import overlay
         from scripts.daily_brand import daily_brand
         page = daily_brand(overlay(root, raw, "full"), "full")
+        from scripts.x3_column import add_x3_column
+        page = add_x3_column(page, "full")
         stage("index.html", page)
         stage("daily.html", page)
         print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(page).hexdigest()})", file=sys.stderr)

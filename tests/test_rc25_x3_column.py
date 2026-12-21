@@ -1,0 +1,79 @@
+"""No network. Check the two published board shapes and the exact X3 identity gate."""
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from scripts.rc25.pages import render
+from scripts.rc25.risk_column import add_risk_column
+from scripts.rc25.risk_detail import add_detail_risk
+from scripts.x3_column import CELL, VIEW, add_x3_column
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_formal_x3_binds_the_frozen_rc25_seat_and_keeps_historical_reconstructions_grey():
+    original = (ROOT / 'decision.html').read_text(encoding='utf-8')
+    baseline = render(original, dict(enabled=True, monitor=None, lock_sha256='c'*64))
+    raw = add_detail_risk(add_risk_column(baseline)).encode()
+    page = add_x3_column(raw, 'formal')
+    html = page.decode()
+    assert html.count('X 风除') == html.count(CELL) == 3
+    assert 'R5</small></th><th scope="col" class="dc20-x3-cell"' in html
+    assert CELL + '<td class="left" data-field="industry">' in html
+    assert 'x3Recorded:rc.frozen_at_utc' in html
+    assert html.count('window.dc20X3?.(table, contract.signal_date, profitView.x3Recorded)') == 1
+    assert add_x3_column(page, 'formal') == page
+    drift = raw.replace(b'void displayRiskBands(table, contract);', b'')
+    assert add_x3_column(drift, 'formal') == drift
+
+
+@pytest.mark.parametrize('entry', ['index', 'rescue'])
+def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
+    raw = (ROOT / 'full-pool' / (entry + '.html')).read_bytes()
+    page = add_x3_column(raw, 'full')
+    html = page.decode()
+    assert html.count(CELL) == 1
+    assert "'X 风除','行业','晋级'" in html and '${risk(r,true)}</td>' + CELL in html
+    assert 'colspan="16">当日无符合条件' in html
+    assert "days[index].forward ? days[index].recorded : null" in html
+    if entry == 'index':
+        assert "[[8,'promotion_rank'],[10,'rank']]" in html
+    assert raw.split(b'id="seed">')[1].split(b'</script>')[0] == page.split(b'id="seed">')[1].split(b'</script>')[0]
+    assert add_x3_column(page, 'full') == page
+
+
+def test_x3_marker_requires_single_matching_verified_final_seat():
+    js = VIEW.split('<script id="dc20-x3">')[1].split('</script>')[0].replace('__SIDE__', 'formal')
+    fixture = r"""
+    const assert = require('node:assert/strict');
+    const vm = require('node:vm');
+    const payload = require('node:fs').readFileSync(0, 'utf8');
+    const r = {d:'20261221', side:'formal', code:'603360.SH', stage:2, seat:1,
+      recorded:'2026-12-21T11:39:05+00:00', eligible:true, flag:true, reason:'triggered'};
+    async function test(patch, expected, duplicate=false, schema={}) {
+      const button = {isConnected:true, dataset:{}, setAttribute(){}};
+      const row = {dataset:{code:r.code}, querySelector:q=>q==='.x3-icon'?button:{textContent:'2→3'}};
+      const body = {querySelectorAll:q=>q==='tr[data-profit-rank="1"]'?[row]:[]};
+      const rows = [{...r, ...patch}];
+      if (duplicate) rows.push(r);
+      const window = {addEventListener(){}};
+      vm.runInNewContext(payload, {window, document:{addEventListener(){}}, AbortController, setTimeout, clearTimeout,
+        setInterval(){}, fetch:async()=>({ok:true,json:async()=>({rows, version:1, model:'X3', ...schema})})});
+      window.dc20X3(body,r.d,'2026-12-21T19:39:05+08:00');
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(button.dataset.state, expected);
+    }
+    (async()=>{
+      await test({},'red');
+      await test({flag:false,reason:'below_threshold'},'clear');
+      for (const patch of [{side:'full'}, {stage:3}, {d:'20261222'}, {seat:2}, {eligible:false}, {flag:1},
+           {code:'600000.SH'}, {recorded:'2026-12-21T11:40:05Z'}, {reason:'below_threshold'}])
+        await test(patch,'missing');
+      await test({},'missing',true);
+      await test({},'missing',false,{model:'X3.1'});
+      await test({},'missing',false,{version:2});
+    })().catch(e=>{ console.error(e); process.exitCode=1; });
+    """
+    subprocess.run(['node', '-e', fixture], input=js.encode(), check=True, timeout=15)
