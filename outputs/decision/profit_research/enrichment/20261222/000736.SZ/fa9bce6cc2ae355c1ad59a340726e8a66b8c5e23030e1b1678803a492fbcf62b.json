@@ -1,0 +1,163 @@
+{
+  "first_collected_at_utc": "2026-12-22T11:50:00.436070+00:00",
+  "first_collected_revision": "3f5298f1f34c1195d59219eaf3a41b21d7d1ac37",
+  "payload": {
+    "collection_kind": "BEFORE_ENTRY_COLLECTION",
+    "collector_code_sha256": "5f9963c6839e44171aacbaebb64e881fa562e41ae704f4970412291c61966c89",
+    "field_sources": {
+      "limit_last_time_minutes": {
+        "collection_kind": "BEFORE_ENTRY_COLLECTION",
+        "observed_at_utc": "2026-12-22T11:49:58.803385+00:00",
+        "point_in_time_independently_verified": false,
+        "raw_cache_written": false,
+        "raw_sha256": "9a45d1cf6002bf38b73e75ff3786541a82fc2473d41a0157ebe92a8bd41e7e80",
+        "request_receipt": {
+          "api": "repository_csv",
+          "fields": [
+            "trade_date",
+            "ts_code",
+            "last_time"
+          ],
+          "params": {
+            "path": "data/market/raw/2026/20261222/limit_list_d.csv",
+            "trade_date": "20261222",
+            "ts_code": "000736.SZ"
+          }
+        },
+        "source_event_date": "20261222",
+        "source_id": "repository:limit_list_d",
+        "source_path": "data/market/raw/2026/20261222/limit_list_d.csv",
+        "source_timestamp_before_entry": true,
+        "timezone": "Asia/Shanghai"
+      },
+      "minute_first_30m_return": {
+        "collection_kind": "BEFORE_ENTRY_COLLECTION",
+        "observed_at_utc": "2026-12-22T11:50:00.435796+00:00",
+        "point_in_time_independently_verified": false,
+        "raw_cache_written": false,
+        "raw_sha256": "3bd65fb3dda6207815764d820f0a972b99ee0492f01f6a2ee44947b7a3abb2d7",
+        "request_receipt": {
+          "api": "stk_mins",
+          "fields": [
+            "ts_code",
+            "trade_time",
+            "open",
+            "close",
+            "high",
+            "low",
+            "vol",
+            "amount"
+          ],
+          "params": {
+            "end_date": "2026-12-22 15:00:00",
+            "freq": "1min",
+            "start_date": "2026-12-22 09:30:00",
+            "ts_code": "000736.SZ"
+          }
+        },
+        "source_event_date": "20261222",
+        "source_id": "tushare:stk_mins",
+        "source_timestamp_before_entry": true,
+        "timezone": "Asia/Shanghai"
+      },
+      "minute_last_30m_return": {
+        "collection_kind": "BEFORE_ENTRY_COLLECTION",
+        "observed_at_utc": "2026-12-22T11:50:00.435796+00:00",
+        "point_in_time_independently_verified": false,
+        "raw_cache_written": false,
+        "raw_sha256": "3bd65fb3dda6207815764d820f0a972b99ee0492f01f6a2ee44947b7a3abb2d7",
+        "request_receipt": {
+          "api": "stk_mins",
+          "fields": [
+            "ts_code",
+            "trade_time",
+            "open",
+            "close",
+            "high",
+            "low",
+            "vol",
+            "amount"
+          ],
+          "params": {
+            "end_date": "2026-12-22 15:00:00",
+            "freq": "1min",
+            "start_date": "2026-12-22 09:30:00",
+            "ts_code": "000736.SZ"
+          }
+        },
+        "source_event_date": "20261222",
+        "source_id": "tushare:stk_mins",
+        "source_timestamp_before_entry": true,
+        "timezone": "Asia/Shanghai"
+      },
+      "minute_realized_vol": {
+        "collection_kind": "BEFORE_ENTRY_COLLECTION",
+        "observed_at_utc": "2026-12-22T11:50:00.435796+00:00",
+        "point_in_time_independently_verified": false,
+        "raw_cache_written": false,
+        "raw_sha256": "3bd65fb3dda6207815764d820f0a972b99ee0492f01f6a2ee44947b7a3abb2d7",
+        "request_receipt": {
+          "api": "stk_mins",
+          "fields": [
+            "ts_code",
+            "trade_time",
+            "open",
+            "close",
+            "high",
+            "low",
+            "vol",
+            "amount"
+          ],
+          "params": {
+            "end_date": "2026-12-22 15:00:00",
+            "freq": "1min",
+            "start_date": "2026-12-22 09:30:00",
+            "ts_code": "000736.SZ"
+          }
+        },
+        "source_event_date": "20261222",
+        "source_id": "tushare:stk_mins",
+        "source_timestamp_before_entry": true,
+        "timezone": "Asia/Shanghai"
+      }
+    },
+    "field_status": {
+      "limit_last_time_minutes": "AVAILABLE",
+      "minute_first_30m_return": "AVAILABLE",
+      "minute_last_30m_return": "AVAILABLE",
+      "minute_realized_vol": "AVAILABLE"
+    },
+    "formula_version": "d_minute_full_session_log_std_windows_v2",
+    "minute_quality": {
+      "excluded_outside_session_bars": 0,
+      "first_window": "09:30<=bar_time<=10:00; first observed regular bar open to 10:00 close",
+      "formula_version": "d_minute_full_session_log_std_windows_v2",
+      "last_window": "15:00 close / 14:30 close - 1; exact 30-minute interval",
+      "missing_required_bars": 0,
+      "required_minute_bars": 240,
+      "session_complete": true,
+      "timezone": "Asia/Shanghai",
+      "valid_minute_bars": 241,
+      "volatility_definition": "population std of consecutive regular-session log close returns, including lunch transition; not annualized"
+    },
+    "missing_reasons": {
+      "limit_last_time_minutes": null,
+      "minute_first_30m_return": null,
+      "minute_last_30m_return": null,
+      "minute_realized_vol": null
+    },
+    "point_in_time_independently_verified": false,
+    "production_inputs_modified": false,
+    "rule_version": "d_minute_full_session_log_std_windows_v2",
+    "schema_version": "dc20_research_enrichment_v1",
+    "signal_date": "20261222",
+    "ts_code": "000736.SZ",
+    "values": {
+      "limit_last_time_minutes": 570.0,
+      "minute_first_30m_return": 0.0022883295194506825,
+      "minute_last_30m_return": 0.0,
+      "minute_realized_vol": 0.0
+    }
+  },
+  "payload_sha256": "fa9bce6cc2ae355c1ad59a340726e8a66b8c5e23030e1b1678803a492fbcf62b"
+}

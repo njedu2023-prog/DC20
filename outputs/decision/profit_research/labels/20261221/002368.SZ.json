@@ -1,0 +1,82 @@
+{
+  "actual_execution_claimed": false,
+  "actual_exit_date": null,
+  "as_of_date": "20261222",
+  "basis": "COUNTERFACTUAL_NATIVE_POLICY",
+  "collector_test_only": false,
+  "entry_observation": {
+    "auction_request_receipt_observed": true,
+    "auction_trade_observed": true,
+    "capacity_amount": 48907131.64,
+    "capacity_reason": "PRICE_VOLUME_AMOUNT_ARITHMETIC_CONSISTENT",
+    "daily_open_cent_match": true,
+    "entry_price": 17.33,
+    "entry_price_source": "TUSHARE_STK_AUCTION",
+    "entry_qualification_status": "CANONICAL_PRICE_OBSERVED",
+    "reported_auction_amount": 48907131.64,
+    "t_opening_limit_up_observed": true
+  },
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "label_available_date": "20261222",
+  "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "net_return": 0.0,
+  "proxy_fill": 0,
+  "raw_provider_data_public": false,
+  "request_receipts": [
+    {
+      "api": "daily",
+      "date": "20261222",
+      "fetched_at": "2026-12-22T11:50:29.604720+00:00",
+      "response_sha256": "d4278747c26044b6bb436079541dc0e043f5a06268bc70d466ff6acbd52fb2e5",
+      "ts_code": "002368.SZ"
+    },
+    {
+      "api": "stk_limit",
+      "date": "20261222",
+      "fetched_at": "2026-12-22T11:50:31.199235+00:00",
+      "response_sha256": "8bf6572b9299fca60bc5492e1152c00179ea9184258d4d8d7db2dc6a68f172f5",
+      "ts_code": "002368.SZ"
+    },
+    {
+      "api": "stk_auction",
+      "date": "20261222",
+      "fetched_at": "2026-12-22T11:50:32.719541+00:00",
+      "response_sha256": "e53c445def49089f0b99cff34731dc41786c8dc6a25f5068de31ef8ad961326c",
+      "ts_code": "002368.SZ"
+    }
+  ],
+  "round_trip_cost_rate": 0.0045,
+  "schema_version": "dc20_research_counterfactual_label_v1",
+  "signal_date": "20261221",
+  "snapshot_sha256": "a173276e51037c8e52330cc19b1d56bfad78891d90b022eec509302c2bd9a3c3",
+  "source_bindings": [
+    {
+      "path": "data/market/raw/2026/20261222/daily.csv",
+      "sha256": "7ae9093980a6fca7b538b25cc23fdfb9d2040324dfd3f288a01783762f11a48c"
+    },
+    {
+      "path": "data/market/raw/2026/20261222/stk_limit.csv",
+      "sha256": "8deeb41867cdc3cd06070b477404f24b3854ab6e486a12fe2d83b2f5e5798c99"
+    },
+    {
+      "path": "data/market/trade_cal_sse.csv",
+      "sha256": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+    },
+    {
+      "path": "data/research/canonical_auction_price_v3/2026/20261222/stk_auction.data.json",
+      "sha256": "a3162a65981dd904c7219035885db1cddab4921ec9f6f729ce3d52b322a0f520"
+    },
+    {
+      "path": "data/research/canonical_auction_price_v3/2026/20261222/stk_auction.meta.json",
+      "sha256": "25dedda44275342a39ade62678e45b7c726561bf5b4a9c379e3b269d4b4bc93e"
+    },
+    {
+      "path": "research_inputs/candidate_natural_forward/day_20261221.json",
+      "sha256": "a173276e51037c8e52330cc19b1d56bfad78891d90b022eec509302c2bd9a3c3"
+    }
+  ],
+  "source_revision": "3f5298f1f34c1195d59219eaf3a41b21d7d1ac37",
+  "status": "NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED",
+  "ts_code": "002368.SZ"
+}
