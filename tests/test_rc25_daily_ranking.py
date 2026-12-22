@@ -23,7 +23,9 @@ def test_verified_profit_order_badges_and_clicks():
     const assert = require('node:assert/strict');
     const html = require('node:fs').readFileSync(0, 'utf8');
     const {extractFunction} = require('./scripts/build_profit_paper_account.cjs');
-    const code = ['candidateUnifiedProfitView','unifiedProfitView','renderThreeRankWatchlist',
+    const notices = html.match(/    const fullDayNotices = new Map\(\[[\s\S]*?\]\);/)[0];
+    const code = notices+'\n'+['candidateUnifiedProfitView','unifiedProfitView','renderThreeRankWatchlist',
+      'dailyQuoteCells',
       'escapeHtml','finiteNumber','verifiedPathDisplay','beijingDateTimeText','pathClass',
       'truthClass','pct','number','valueTone','signedPct','continuationLabel','threeRankTruthStatusLabel',
       'dateText','canonicalYmd','threeRankTruthClock'].map(name => extractFunction(html, name)).join('\n');
@@ -107,6 +109,10 @@ def test_verified_profit_order_badges_and_clicks():
     assert.equal(cell('FINAL_NO_FILL_PROXY',null,'未买入'),'未买入');
     assert.equal(cell('PENDING_EXIT_PROXY',null,'封板延持'),'封板延持');
     assert.equal(cell('OBSERVATION_INVALID',null,'校验失败'),'校验失败');
+    verified = {continuation_status_label:'待核验', t_quote_issue:'缺行情', t_close_change:null};
+    render({},c);
+    assert.match(body.innerHTML,/data-field="t-promotion"[^>]*>待核验<\/td>/);
+    assert.match(body.innerHTML,/data-field="t-close-change"[^>]*>待核验<\/td>/);
     for (const [when,text] of [['17T14:59','等待 T 2026-12-17'],['17T15:00','等待 T+1 2026-12-18'],
                                ['18T15:00','到期数据待更新']]) {
       Date.now=()=>Date.parse('2026-12-'+when+':00+08:00');
