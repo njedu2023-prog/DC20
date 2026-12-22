@@ -131,7 +131,7 @@ def freeze(side, src, prepared, timestamp, *, production=None, suspended=()):
     records, market, minutes, errors = prepared
     pool = {x['code']:x for x in src['stocks']}
     require(len(pool) == len(records)+len(errors) and set(errors) <= pool.keys(), 'COVERAGE')
-    require(not suspended or (side == 'formal' and set(suspended) <= errors.keys()
+    require(not suspended or (side in SIDES and set(suspended) <= errors.keys()
             and all((t,c) in halts.NOTICES for c in suspended)), 'UNVERIFIED_HALT')
     rows = {}
     weights = production[2] if production else None
@@ -193,7 +193,7 @@ def check_day(plan):
         require(code == r['code'] and re.fullmatch(r'\d{6}\.(SH|SZ)', code)
                 and r['active'] is (r['state']=='ACTIVE'), 'PLAN_BINDING')
         if 'halt' in r:
-            require(plan['side']=='formal' and (plan['t'],code) in halts.NOTICES and
+            require(plan['side'] in SIDES and (plan['t'],code) in halts.NOTICES and
                     r['halt']==halts.receipt(plan['t'],code) and r['state']=='NO_FILL' and
                     r['shares']==0 and not any(k in r for k in ('prices_fen','entry_fen','close_fen')),
                     'INVALID_HALT_RECEIPT')

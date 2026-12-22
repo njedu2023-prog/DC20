@@ -127,14 +127,14 @@ def check_evidence(book, d, data):
         x=data_row['x']
         if 'halt' in day['rows'][c] or 'halt' in data_row:
             from . import halts
-            require(day['side']=='formal' and (day['t'], c) in halts.NOTICES and
+            require(day['side'] in SIDES and (day['t'], c) in halts.NOTICES and
                     day['rows'][c]['state']=='NO_FILL' and
                     data_row.get('halt')==day['rows'][c].get('halt')==halts.receipt(day['t'],c) and
                     x is None and data_row['shadow'] is None and 'missing' not in data_row,
                     'HALT_EVIDENCE')
             if day['rows'][c].get('halt_archive') or data_row.get('halt_archive'):
                 revision = data_row.get('revision')
-                require(day['rows'][c].get('halt_archive') is data_row.get('halt_archive') is True
+                require(day['side']=='formal' and day['rows'][c].get('halt_archive') is data_row.get('halt_archive') is True
                         and 'recovered_at' in data_row and isinstance(revision,dict)
                         and isinstance(revision.get('halt_archive'),dict)
                         and re.fullmatch('[0-9a-f]{40}',revision.get('main','')), 'HALT_ARCHIVE_PROOF')

@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 import io
 import json
 
-from .core import digest, require
+from .core import SIDES, digest, require
 
 # Only the listed T session is covered, not the announcement or resumption day.
 # Keep the source and PDF digest in the immutable per-stock receipt.
@@ -38,7 +38,7 @@ def _supported(tables, d, t, code):
 
 def confirmed(side, source, client, errors):
     """Require complete, already-validated D/T tables, no T bar, auction fill or limit hit."""
-    if side != "formal":
+    if side not in SIDES:
         return set()
     d, t = source["d"], source["t"]
     # Market.prepare populates these only after date, uniqueness and size checks.

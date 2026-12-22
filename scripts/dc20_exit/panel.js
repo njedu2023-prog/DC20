@@ -77,7 +77,9 @@ const dc20Exit = (() => {
       const show = active || (valid && ['BASE','HOLD'].includes(r.state));
       // A verified T-day halt rules out an entry. This is display-only and
       // must never mask an actual plan, a settled amount or a roster mismatch.
-      const suspended = book.side==='formal' && halted===true && !Number.isFinite(base) &&
+      const fullHalt = book.side==='full' && day?.side==='full' && r.state==='NO_FILL' &&
+        r.shares===0 && r.halt?.code===code && r.halt.t===t && !prices;
+      const suspended = ((book.side==='formal' && halted===true) || fullHalt) && !Number.isFinite(base) &&
         ['WAIT','MISSING','UNKNOWN','NO_FILL'].includes(r.state) && !book.ledger?.[d]?.[code]?.combo;
       const title = suspended ? '停牌未买入' : r.state==='WAIT' ? wait : !active ? titles[r.state] :
         r.check==='HIT' ? '第'+hit.leg+'档模拟成交' : r.check==='MISS' ? '未命中 · '+titles.BASE :
