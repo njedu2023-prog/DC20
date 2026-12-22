@@ -57,7 +57,7 @@ const dc20Exit = (() => {
       now < stamp(t,'22:00') ? '待晚间更新' : '待更新';
     const ready = day && day.d===d && day.t===t && day.u===u && day.rows;
     const plans = new Map();
-    for (const [code,name,rank,base,baseState] of rows) {
+    for (const [code,name,rank,base,baseState,halted] of rows) {
       let r = ready && day.rows[code];
       const prices = r?.prices_fen;
       const valid = Array.isArray(prices) && prices.length===3 && prices.every(fen) &&
@@ -75,10 +75,14 @@ const dc20Exit = (() => {
           (r.state!=='ACTIVE' && (r.active===true || hit))) r={state:'MISMATCH'};
       const active = r.state==='ACTIVE';
       const show = active || (valid && ['BASE','HOLD'].includes(r.state));
-      const title = r.state==='WAIT' ? wait : !active ? titles[r.state] :
+      // A verified T-day halt rules out an entry. This is display-only and
+      // must never mask an actual plan, a settled amount or a roster mismatch.
+      const suspended = book.side==='formal' && halted===true && !Number.isFinite(base) &&
+        ['WAIT','MISSING','UNKNOWN','NO_FILL'].includes(r.state) && !book.ledger?.[d]?.[code]?.combo;
+      const title = suspended ? '停牌未买入' : r.state==='WAIT' ? wait : !active ? titles[r.state] :
         r.check==='HIT' ? '第'+hit.leg+'档模拟成交' : r.check==='MISS' ? '未命中 · '+titles.BASE :
         r.check==='REVIEW' || due ? '挂价待核' : ended ? '等待复核' : titles.ACTIVE;
-      plans.set(code,{r,code,name,rank,base,baseState,active,show,title,line:account(day,r),
+      plans.set(code,{r,code,name,rank,base,baseState,active,show,title,suspended,line:account(day,r),
         canCopy: active && !ended && r.check==='PENDING'});
     }
     const enabled = [...plans.values()].filter(p=>p.active).length;
@@ -102,6 +106,7 @@ const dc20Exit = (() => {
       (ready ? '<button type="button" data-x3="csv">退出计划 CSV</button>' : '')+'</div></div>';
     function cell(code) {
       const p=plans.get(code),{r}=p;
+      if (p.suspended) return '<td data-field="exit-plan" title="T 日全天停牌，不生成三档退出价">不适用</td>';
       const title=esc(p.title);
       const inside=!p.active ? title :
         '<span class="x3-grid">'+r.prices_fen.map((v,i)=>
@@ -114,6 +119,7 @@ const dc20Exit = (() => {
     }
     function net(code) {
       const p=plans.get(code),r=p.r;
+      if (p.suspended) return '<span class="truth-badge no-fill">停牌未买入</span>';
       if (p.line.combo) {
         const n=p.line.combo.net_return;
         return '<strong title="组合模拟 · '+fmt(String(p.line.combo.date))+' 退出" class="'+

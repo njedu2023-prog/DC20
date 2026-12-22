@@ -15,7 +15,7 @@ function cohort(rank, profit=false) {
     ...(profit?{limitVerified:2,limitHits:1,limitRate:.5}:{})};
 }
 
-function fixture({mutate,fetcher,timers}={}) {
+function fixture({mutate,fetcher,timers,script=source}={}) {
   const bindings={window_sha256:"1".repeat(64),candidate_index_sha256:"2".repeat(64),candidate_activation_sha256:"3".repeat(64),primary_rows_sha256:"4".repeat(64)};
   const payload={schema_version:"dc20_next_day_statistics_v1",report_signal_date:"20261106",as_of_date:"20261106",
     promotion_start_signal_date:"20260910",profit_start_signal_date:"20260914",engine_sha256:"5".repeat(64),bindings:{...bindings},
@@ -37,7 +37,7 @@ function fixture({mutate,fetcher,timers}={}) {
     location,window:{location,addEventListener(){}},document:{getElementById:node,querySelectorAll:()=>[],addEventListener(){}},
     fetch:async(url,options)=>{calls.push({url,options});return fetcher?fetcher(url,options,bytes,calls.length):{ok:true,arrayBuffer:async()=>bytes}},
     fixtureLoaded:loaded,fixtureActive:active,fixtureRevision:revision};
-  vm.createContext(context);vm.runInContext(source,context);
+  vm.createContext(context);vm.runInContext(script,context);
   vm.runInContext("state.currentCompactStatisticsWindow=fixtureLoaded;state.candidateProfitActivation=fixtureActive;state.publishedRevision=fixtureRevision;state.compactStatisticsWindowLoad={status:'ready'};renderCompactDashboard=()=>{globalThis.dashboardRenders=(globalThis.dashboardRenders||0)+1};renderProfitNextDayStatistics=()=>{globalThis.profitRenders=(globalThis.profitRenders||0)+1};",context);
   return {context,loaded,active,revision,payload,bytes,calls,node,run:code=>vm.runInContext(code,context)};
 }
@@ -148,4 +148,80 @@ test("stalled transport is aborted within the per-attempt deadline and remains b
   await f.run("refreshNextDayMarketStatistics(fixtureLoaded,()=>true)");
   assert.equal(f.calls.length,2);assert.ok(f.calls.every(call=>call.options.signal.aborted));
   assert.equal(f.loaded.marketPerformance.status,"unavailable");assert.match(f.loaded.marketPerformance.reason,/超时/);
+});
+
+// The published formal viewer is assembled *after* the immutable template check.
+// Exercise that projection with a real frozen roster, never a synthetic zero bar.
+const root=path.join(__dirname,"..");
+const projected=require("node:child_process").execFileSync("python3",["-B","-c",[
+  "from pathlib import Path",
+  "from scripts.rc25.daily_ranking import daily_ranking",
+  "from scripts.dc20_exit.ui import attach",
+  "page=daily_ranking(Path('decision.html').read_text(encoding='utf8'))",
+  "print(attach(page,'formal',{'side':'formal','version':1,'start':'20261217','days':{'20261217':{}}}))"
+].join("\n")],{cwd:root,encoding:"utf8",maxBuffer:3000000});
+const formalScript=projected.match(/<script>([\s\S]*?)<\/script>/)[1].replace("initialize(false).catch(showError);","");
+function formalBoard(day="20261221") {
+  const f=fixture({script:formalScript});
+  const c=JSON.parse(fs.readFileSync(path.join(root,"outputs/decision","three_rank_top10_"+day+".json")));
+  f.context.board={signal_date:c.signal_date,exec_date:c.exec_date,exit_date:c.exit_date,three_rank:c};
+  f.context.readQuote=file=>{
+    f.calls.push(file);
+    return fs.readFileSync(path.join(root,file));
+  };
+  f.context.queueMicrotask=()=>{};
+  f.run("Date.now=()=>Date.parse('2026-12-22T21:00:00+08:00'); fetchPublishedBytes=readQuote");
+  return f;
+}
+
+test("formal D 12/21: a suspended member leaves seven T results intact and no fabricated exit",async()=>{
+  const f=formalBoard();
+  await f.run("refreshCurrentThreeRankTTruth(board)");
+  const q=f.run("state.currentThreeRankTTruth");
+  assert.equal(q.status,"PARTIAL");assert.equal(q.rows.length,8);
+  assert.equal(q.rows.filter(r=>r.continuation_limit_up_hit===1).length,2);
+  assert.equal(q.rows.filter(r=>r.continuation_limit_up_hit===0).length,5);
+  const cells=f.run(`board.three_rank.rows.map(({ts_code})=>{
+    const row=threeRankRowTruth(board.three_rank,ts_code,state.currentThreeRankTTruth,null);
+    return dailyQuoteCells({ts_code,...row},board.three_rank);
+  })`);
+  assert.equal(cells.filter(c=>c.includes("%")).length,7);
+  assert.match(cells[0],/晋级涨停[\s\S]*\+10\.04%/);
+  assert.match(cells[7],/未晋级[\s\S]*\+2\.90%/);
+  assert.match(cells[6],/1225737099\.PDF[^>]*>停牌<\/a>[\s\S]*>—<\/td>/);
+  const view=f.run(`dc20Exit("20261221","20261222","20261223",
+    [["603360.SH","百傲化学",1,null,"",true],["002724.SZ","海洋王",2,null,"",false]])`);
+  assert.match(view.cell("603360.SH"),/不适用/);assert.match(view.net("603360.SH"),/停牌未买入/);
+  assert.match(view.cell("002724.SZ"),/待晚间更新/);
+});
+
+test("formal: pre-close and wrong-date files cannot leak results into the list",async()=>{
+  const f=formalBoard("20261222");
+  assert.equal((await f.run("loadCurrentThreeRankTTruth(board)")).status,"PENDING_T");
+  assert.equal(f.calls.length,0);
+  f.run("Date.now=()=>Date.parse('2026-12-23T14:59:59+08:00')");
+  assert.equal((await f.run("loadCurrentThreeRankTTruth(board)")).status,"PENDING_T_CLOSE");
+  assert.equal(f.calls.length,0);
+  f.run("Date.now=()=>Date.parse('2026-12-23T15:00:00+08:00'); fetchPublishedBytes=p=>readQuote(p.replace('20261223','20261222'))");
+  await assert.rejects(f.run("loadCurrentThreeRankTTruth(board)"),/日期与冻结exec_date不一致/);
+});
+
+test("formal: absent, repeated, invalid and disputed quotes stay local to the affected cells",()=>{
+  const f=formalBoard();
+  const get=f.run("resolveDailyQuotes");
+  const bars=["A","A","B","C","D","E","F"].map(ts_code=>({ts_code,close:"11",pre_close:"10"}));
+  bars[2].close="0";bars[3].pre_close="";
+  const limits=["A","B","C","D","D","F"].map(ts_code=>({ts_code,up_limit:"11"}));
+  const rows=get(["A","B","C","D","E","F","603360.SH"],"20261223",bars,limits);
+  assert.deepEqual(copy(rows.map(r=>r.continuation_limit_up_hit)),[null,null,1,null,null,1,null]);
+  assert.deepEqual(copy(rows.map(r=>r.t_close_change!=null)),[false,false,false,true,true,true,false]);
+  assert.equal(rows[6].suspension_notice,undefined);
+  const quotes={status:"PARTIAL",rows};
+  const observed={status:"READY",rows:[{ts_code:"C",continuation_limit_up_hit:0,actual_net_return:.1},
+    {ts_code:"F",continuation_limit_up_hit:1,actual_net_return:.2}]};
+  f.run("checkDailyQuoteAgreement")(quotes,observed);
+  assert.equal(quotes.rows[2].validation_status,"INVALID_T_TRUTH");
+  assert.equal(observed.rows[0].actual_net_return,null);
+  assert.equal(observed.rows[1].actual_net_return,.2);
+  assert.equal(quotes.rows[5].continuation_limit_up_hit,1);
 });

@@ -1,5 +1,47 @@
 """Apply display preferences to the verified daily list, leaving frozen ranks intact."""
+from pathlib import Path
+
 from .policy import require
+
+
+def _isolate_t_quotes(html: str) -> str:
+    """Patch the signed template at publication, before the final page is hashed."""
+    def replace_block(start, end, replacement):
+        nonlocal html
+        require(html.count(start) == 1, "T_QUOTE_START_" + start[:32])
+        left = html.index(start)
+        right = html.index(end, left + len(start))
+        html = html[:left] + replacement + html[right:]
+
+    helpers = Path(__file__).with_name("t_quote_rows.js").read_text(encoding="utf-8")
+    # Keep the source, clock, CSV schema, date, and file digest checks in the template.
+    replace_block("      const uniqueByCode = (rows, label) => {",
+                  "      return {\n        ...base,\n        status: \"READY\",\n        daily_path:",
+                  "      const rows = resolveDailyQuotes(codes, execDate, dailyRows, limitRows);\n")
+    replace_block('        if (tTruth?.status === "READY" && observed?.status === "READY") {',
+                  '      } catch (error) {',
+                  '        checkDailyQuoteAgreement(tTruth, observed);\n')
+    replace_block('          <td class="${finiteNumber(row.continuation_limit_up_hit) === 1 ? "positive" : ""}" data-field="t-promotion"',
+                  '          <td><strong class="${valueTone(row.actual_net_return)}">',
+                  '          ${dailyQuoteCells(row, contract)}\n')
+    loader = '    async function loadCurrentThreeRankTTruth(currentThreeRank) {'
+    old = '        continuation_status_label: hit == null ? threeRankTruthStatusLabel(tStatus, contract) : continuationLabel(hit),'
+    for anchor, updated in (
+        (loader, helpers + "\n" + loader),
+        ('        status: "READY",\n        daily_path: dailyPath,',
+         '        status: rows.some(r => r.quote_issue) ? "PARTIAL" : "READY",\n        daily_path: dailyPath,'),
+        ('const tRow = tTruth?.status === "READY" ? tTruth.rows.find',
+         'const tRow = clock.t_status === "MATURE" && ["READY","PARTIAL"].includes(tTruth?.status) ? tTruth.rows.find'),
+        ('const observationRow = observation?.status === "READY" ? observation.rows.find',
+         'const observationRow = ["READY","PARTIAL"].includes(observation?.status) ? observation.rows.find'),
+        (old, '''        t_suspension_notice: tRow?.suspension_notice || null,
+        t_quote_issue: tRow?.quote_issue || null,
+        continuation_status_label: hit != null ? continuationLabel(hit) : tRow?.suspension_notice ? "停牌" :
+          tRow?.quote_issue ? "待核验" : threeRankTruthStatusLabel(tStatus, contract),'''),
+    ):
+        require(html.count(anchor) == 1, "T_QUOTE_ANCHOR_" + anchor[:32])
+        html = html.replace(anchor, updated, 1)
+    return html
 
 
 def _daily_display(html: str) -> str:
@@ -64,4 +106,4 @@ def daily_ranking(html: str) -> str:
     ):
         require(html.count(original) == 1, "TEMPLATE_DAILY_RANKING_" + original)
         html = html.replace(original, updated, 1)
-    return _daily_display(html)
+    return _daily_display(_isolate_t_quotes(html))

@@ -19,7 +19,7 @@ def _formal(html, setup):
     anchor = "      const poolSize = Number(contract.promotion_pool_size || fixedRows.length);"
     html = _once(html, anchor, '''      const exitView = typeof dc20Exit !== 'function' ? null :
         dc20Exit(contract.signal_date, contract.exec_date, contract.exit_date,
-          fixedRows.map(r => [r.ts_code, r.name, r.mixed_profit_rank, r.actual_net_return, r.validation_status_label]),
+          fixedRows.map(r => [r.ts_code, r.name, r.mixed_profit_rank, r.actual_net_return, r.validation_status_label, Boolean(r.t_suspension_notice)]),
           Boolean(state.dailyRequestedDate) || state.index > 0);
 ''' + anchor)
     html = _once(html, '<th scope="col">T收盘</th>', '<th scope="col">T收盘</th>${exitView?.head || ""}')
