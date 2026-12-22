@@ -240,3 +240,83 @@ class FormalHaltTests(TestCase):
             book['features'][U] = core.digest(core.encode(proof))
             with self.assertRaisesRegex(ValueError, 'HALT_EVIDENCE'):
                 store.check_evidence(book, U, proof)
+
+    def test_auction_placeholder_is_not_a_trade(self):
+        from scripts.dc20_exit import halts
+        c = '603360.SH'
+        client = Client()
+        auction = {}
+        client._tables = {(U, 'daily'): {c: {}}, (NEXT, 'daily'): {},
+                          (NEXT, 'limit_list_d'): {}, (NEXT, 'stk_auction'): auction}
+        check = lambda: halts.confirmed('formal', dict(d=U,t=NEXT), client, {c: 'INVALID'})
+        auction[c] = dict(vol='0', amount='0.0', price=None)
+        self.assertEqual(check(), {c})
+        for value in (None, '', 'nan', '1', -1, False):
+            for name in ('vol', 'amount'):
+                auction[c] = dict(vol=0, amount=0)
+                auction[c][name] = value
+                self.assertFalse(check())
+        auction[c] = dict(vol=0, amount=0)
+        client._tables[NEXT, 'daily'][c] = {}
+        self.assertFalse(check())
+
+    def test_archived_notice_retry_preserves_frozen_peers_and_rejects_bad_proof(self):
+        from scripts.dc20_exit import halts
+        c = '603360.SH'
+        roster = core.roster(U, NEXT, LAST, [dict(code=A, name='正常', rank=2, stage=2),
+                                             dict(code=c, name='停牌', rank=1, stage=2)])
+        archive = {}
+        def build(day, names, trade=False):
+            files = []
+            prefix = f'data/market/raw/{day[:4]}/{day}/'
+            for name in names:
+                path = prefix + name + '.csv'
+                codes = [f'{i:06d}.SZ' for i in range(1, 2501)] if name != 'limit_list_d' else []
+                if day == U or (trade and name == 'stk_auction'):
+                    codes.append(c)
+                raw = ('ts_code,trade_date,vol,amount\n' +
+                       ''.join(f'{x},{day},2,30\n' for x in codes)).encode()
+                archive[path] = raw
+                files.append(dict(name=name, dated_path=path, source_trade_date=day,
+                                  success=True, date_scoped=True, sha256=core.digest(raw), bytes=len(raw)))
+            archive[prefix + '_sync_meta.json'] = core.encode(dict(trade_date=day, resolved_trade_date=day,
+                strict_dated_source=True, required_failures=[], write_failures=[], files=files))
+        build(U, ['daily'])
+        names = ['daily', 'limit_list_d', 'stk_auction']
+        build(NEXT, names, trade=True)
+        with self.assertRaisesRegex(ValueError, 'HALT_ARCHIVE_CONFLICT'):
+            halts.archive_proof(U, NEXT, [c], archive.__getitem__)
+        build(NEXT, names)
+        client = Client()
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'formal'
+            seed(folder, client, 'formal')
+            prepared = client.prepare(U, NEXT, LAST, [roster['stocks'][0]])
+            prepared[3][c] = 'FEATURE_INPUT_INVALID'
+            with patch.object(client, 'prepare', return_value=prepared):
+                issues, files = edition.run('formal',folder,client,lambda d:roster,clock=lambda:core.at(NEXT,22))
+            self.assertEqual(issues, ['missing '+U+' 1'])
+            before, old = store.read_book(folder,'formal'), store.read(files[0])
+            def retry():
+                return edition.run('formal', folder, client, lambda d:roster, clock=lambda:core.at(NEXT,23),
+                                   revision=dict(main='a'*40), archive=archive.__getitem__)
+            path = f'data/market/raw/2026/{NEXT}/daily.csv'
+            with patch.object(client, 'prepare', side_effect=AssertionError('refitting peer')):
+                with patch.dict(archive, {path:archive[path][:-1]}):
+                    self.assertEqual(retry(), (['freeze '+U+' ValueError'], []))
+                    self.assertEqual(store.read_book(folder,'formal'),before)
+                issues, files = retry()
+                self.assertEqual(issues, [])
+                self.assertEqual(retry(), ([], []))
+            book, proof = store.read_book(folder,'formal'), store.read(files[0])
+            store.check_evidence(book,U,proof)
+            self.assertEqual(book['days'][U]['rows'][c]['state'],'NO_FILL')
+            self.assertEqual(book['ledger'][U][c]['state'],'NO_FILL')
+            self.assertIsNone(book['ledger'][U][c]['combo'])
+            self.assertEqual(book['days'][U]['rows'][A],before['days'][U]['rows'][A])
+            self.assertEqual(book['ledger'][U][A],before['ledger'][U][A])
+            self.assertEqual(proof['rows'][A],old['rows'][A])
+            proof['rows'][c]['revision']['halt_archive'][path]='0'*64
+            book['features'][U]=core.digest(core.encode(proof))
+            with self.assertRaisesRegex(ValueError,'HALT_ARCHIVE_BINDING'):
+                store.check_evidence(book,U,proof)

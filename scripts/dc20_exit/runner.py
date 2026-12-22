@@ -20,7 +20,7 @@ def reconcile(head, base, side):
     require(diff['status']=='ahead' and len(files)<300, 'STALE_PARENT')
     protected = ['scripts/dc20_exit/', 'exit-plans/'+side+'/', '.github/workflows/dc20_', 'requirements.lock']
     if side == 'formal':
-        protected += ['scripts/rc25/','outputs/decision/candidate_profit_v1/',
+        protected += ['scripts/rc25/','data/market/raw/','outputs/decision/candidate_profit_v1/',
                       'outputs/decision/three_rank_top10_']
     for item in files:
         for key in ('filename','previous_filename'):
@@ -53,12 +53,16 @@ def check_changes(side, mode, folder, old, paths, clock):
         store.check_evidence(new,d,store.read(folder/'features'/(d+'.json')))
 
 
-def remote_read(path, head):
+def remote_bytes(path, head):
     meta=api('/contents/'+str(path)+'?ref='+head)
     require(meta['type']=='file' and meta['sha'], 'NO_PARENT')
     raw=api('/git/blobs/'+meta['sha'])
     require(raw['sha']==meta['sha'] and raw['encoding']=='base64', 'PARENT_BLOB')
-    return json.loads(base64.b64decode(raw['content']))
+    return base64.b64decode(raw['content'])
+
+
+def remote_read(path, head):
+    return json.loads(remote_bytes(path, head))
 
 
 def publish(side,mode,paths):
@@ -124,7 +128,11 @@ def main():
                 return core.formal('.',d)
             return core.full(Path('pool-source/latest.json').read_bytes(),d)
         revision=dict(main=os.getenv('GITHUB_SHA'),pool=os.getenv('POOL_SHA') if side=='full' else None)
-        issues,changed=edition.run(side,folder,Market(),source,revision=revision)
+        archive = None
+        if side=='formal' and args.publish:
+            def archive(path):
+                return remote_bytes(path, revision['main'])
+        issues,changed=edition.run(side,folder,Market(),source,revision=revision,archive=archive)
     else:
         from . import retrain
         store.production(folder,side)

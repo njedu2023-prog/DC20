@@ -132,6 +132,17 @@ def check_evidence(book, d, data):
                     data_row.get('halt')==day['rows'][c].get('halt')==halts.receipt(day['t'],c) and
                     x is None and data_row['shadow'] is None and 'missing' not in data_row,
                     'HALT_EVIDENCE')
+            if day['rows'][c].get('halt_archive') or data_row.get('halt_archive'):
+                revision = data_row.get('revision')
+                require(day['rows'][c].get('halt_archive') is data_row.get('halt_archive') is True
+                        and 'recovered_at' in data_row and isinstance(revision,dict)
+                        and isinstance(revision.get('halt_archive'),dict)
+                        and re.fullmatch('[0-9a-f]{40}',revision.get('main','')), 'HALT_ARCHIVE_PROOF')
+                hashes = revision['halt_archive']
+                paths = {f"data/market/raw/{day[k][:4]}/{day[k]}/{name}.csv" for k, name in
+                         (('d','daily'),('t','daily'),('t','stk_auction'),('t','limit_list_d'))}
+                require(hashes.keys()==paths and all(re.fullmatch('[0-9a-f]{64}',v) for v in hashes.values())
+                        and digest(encode(hashes))==data_row['inputs_sha256'], 'HALT_ARCHIVE_BINDING')
         no_features = day['rows'][c]['state']=='MISSING' or 'halt' in day['rows'][c]
         require(data_row['rank']==r['rank']==day['rows'][c]['rank'] and data_row['stage']==r['stage']
                 and ((x is None and no_features) or

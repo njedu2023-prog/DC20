@@ -52,7 +52,7 @@ def _evidence(folder, plan, src, prepared, revision, issues):
     return store.evidence(plan, src, prepared, revision=revision)
 
 
-def _plan(book, folder, client, source, slot, clock, revision, issues):
+def _plan(book, folder, client, source, slot, clock, revision, issues, archive=None):
     side = book['side']
     d, t, u = slot
     prior = book['days'].get(d)
@@ -71,18 +71,40 @@ def _plan(book, folder, client, source, slot, clock, revision, issues):
     else:
         require(not path.exists(), 'UNTRACKED_FEATURES')
 
-    prepared = client.prepare(d, t, u, src['stocks'])
+    pending = {c for c, row in prior['rows'].items() if row['state'] == 'MISSING'} if prior else set()
+    archived = (side == 'formal' and archive is not None and bool(pending) and
+                all((t, c) in halts.NOTICES and original['rows'][c].get('missing') == 'FEATURE_INPUT_INVALID'
+                    for c in pending))
+    if archived:
+        hashes = halts.archive_proof(d, t, pending, archive)
+        revision = dict(revision, halt_archive=hashes)
+        # Only the missing subset is passed through freeze; never recompute the
+        # ranking, feature vectors, predictions or shadow results of its peers.
+        src = core.roster(d, t, u, [r for r in src['stocks'] if r['code'] in pending])
+        prepared = ([], [], [], dict.fromkeys(pending, 'SUSPENDED'))
+        suspended = pending
+    else:
+        prepared = client.prepare(d, t, u, src['stocks'])
+        suspended = halts.confirmed(side, src, client, prepared[3])
+        # An observed conflict must never become an archive-only retry.
+        tables = getattr(client, '_tables', {})
+        for c in prepared[3]:
+            if side == 'formal' and (t, c) in halts.NOTICES and c not in suspended and tables:
+                prepared[3][c] = 'HALT_LIVE_UNVERIFIED'
     stamp = clock().astimezone(CN)
     require(at(t, 22) <= stamp < at(u, 9), 'CLOSED_WINDOW')
-    day = core.freeze(side, src, prepared, stamp, production=production,
-                      suspended=halts.confirmed(side, src, client, prepared[3]))
-    data = _evidence(folder, day, src, prepared, revision, issues)
+    day = core.freeze(side, src, prepared, stamp, production=production, suspended=suspended)
+    data = (store.evidence(day, src, prepared, revision=revision) if archived else
+            _evidence(folder, day, src, prepared, revision, issues))
     if prior:
         # Never reprice earlier rows or replace their feature or shadow evidence.
         repaired = deepcopy(prior)
         for c, r in day['rows'].items():
             if prior['rows'][c]['state'] == 'MISSING' and r['state'] != 'MISSING':
-                receipt = dict(recovered_at=day['frozen_at'], inputs_sha256=day['inputs_sha256'])
+                receipt = dict(recovered_at=day['frozen_at'],
+                               inputs_sha256=digest(encode(hashes)) if archived else day['inputs_sha256'])
+                if archived:
+                    receipt['halt_archive'] = True
                 repaired['rows'][c] = dict(r, **receipt)
                 original['rows'][c] = dict(data['rows'][c], **receipt, revision=revision)
         repaired['plan_sha256'] = core.lock_hash(repaired)
@@ -96,14 +118,15 @@ def _plan(book, folder, client, source, slot, clock, revision, issues):
     current = deepcopy(book)
     current['days'][d] = day
     current['features'][d] = digest(encode(data))
-    current['names'][d] = {r['code']: r['name'] for r in src['stocks']}
+    if not prior:
+        current['names'][d] = {r['code']: r['name'] for r in src['stocks']}
     store.check_evidence(current, d, data)
     current['ledger'][d] = ledger.update(day, book['ledger'].get(d), client, stamp)
     store.transition(book, store.seal(current), clock())
     return current, path, data
 
 
-def run(side, folder, client, source, clock=nightly.now, revision=None):
+def run(side, folder, client, source, clock=nightly.now, revision=None, archive=None):
     """Return safe issue strings and the exact local files for one atomic commit."""
     folder = Path(folder)
     old = store.read_book(folder, side)
@@ -130,7 +153,7 @@ def run(side, folder, client, source, clock=nightly.now, revision=None):
         issues.append('calendar ' + type(exc).__name__)
     if slot:
         try:
-            pending = _plan(book, folder, client, source, slot, clock, revision, issues)
+            pending = _plan(book, folder, client, source, slot, clock, revision, issues, archive)
             if pending:
                 book = pending[0]
         except (ValueError, OSError, KeyError, TypeError, IndexError, ArithmeticError, RuntimeError) as exc:
