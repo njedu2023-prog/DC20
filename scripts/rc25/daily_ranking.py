@@ -1,5 +1,8 @@
 """Apply display preferences to the verified daily list, leaving frozen ranks intact."""
+import json
 from pathlib import Path
+
+from scripts.dc20_exit.halts import NOTICES
 
 from .policy import require
 
@@ -14,6 +17,9 @@ def _isolate_t_quotes(html: str) -> str:
         html = html[:left] + replacement + html[right:]
 
     helpers = Path(__file__).with_name("t_quote_rows.js").read_text(encoding="utf-8")
+    notices = [[t + "/" + code, item["url"]] for (t, code), item in sorted(NOTICES.items())]
+    require(helpers.count("/*FULL_DAY_NOTICES*/") == 1, "T_NOTICE_ANCHOR")
+    helpers = helpers.replace("/*FULL_DAY_NOTICES*/", json.dumps(notices).replace("<", r"\u003c"))
     # Keep the source, clock, CSV schema, date, and file digest checks in the template.
     replace_block("      const uniqueByCode = (rows, label) => {",
                   "      return {\n        ...base,\n        status: \"READY\",\n        daily_path:",

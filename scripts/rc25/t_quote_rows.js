@@ -1,8 +1,6 @@
     // Display evidence only. Full-day notices are keyed by exact T and exchange code.
     // No entry here can supply a price, amend a frozen roster or settle a position.
-    const fullDayNotices = new Map([
-      ["20261222/603360.SH", "https://static.cninfo.com.cn/finalpage/2026-12-22/1225737099.PDF#page=1"]
-    ]);
+    const fullDayNotices = new Map(/*FULL_DAY_NOTICES*/);
 
     function resolveDailyQuotes(codes, execDate, dailyRows, limitRows) {
       // The caller already verified both files and their trading dates. Keep a

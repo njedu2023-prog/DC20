@@ -97,7 +97,9 @@ def evidence(day, src, prepared, model=None, revision=None):
         code=item['code']
         record=day['rows'][code]
         value=dict(stage=item['stage'],rank=record['rank'],x=vectors.get(code),shadow=None)
-        if record['state']=='MISSING':
+        if 'halt' in record:
+            value['halt']=record['halt']
+        elif record['state']=='MISSING':
             reason=prepared[3][code]
             value['missing']=reason if re.fullmatch('[A-Z_0-9]{1,64}',reason) else 'INVALID_INPUT'
         elif (model and model['known'] < day['t'] and record['state'] in ('ACTIVE','BASE','HOLD')):
@@ -123,11 +125,19 @@ def check_evidence(book, d, data):
         c=r['code']
         data_row=data['rows'][c]
         x=data_row['x']
+        if 'halt' in day['rows'][c] or 'halt' in data_row:
+            from . import halts
+            require(day['side']=='formal' and (day['t'], c) in halts.NOTICES and
+                    day['rows'][c]['state']=='NO_FILL' and
+                    data_row.get('halt')==day['rows'][c].get('halt')==halts.receipt(day['t'],c) and
+                    x is None and data_row['shadow'] is None and 'missing' not in data_row,
+                    'HALT_EVIDENCE')
+        no_features = day['rows'][c]['state']=='MISSING' or 'halt' in day['rows'][c]
         require(data_row['rank']==r['rank']==day['rows'][c]['rank'] and data_row['stage']==r['stage']
-                and ((x is None and day['rows'][c]['state']=='MISSING') or
+                and ((x is None and no_features) or
                      (isinstance(x,list) and len(x)==100 and None not in x[47:]
                       and all(v is None or type(v) in (float,int) and math.isfinite(v) for v in x)
-                      and day['rows'][c]['state']!='MISSING')), 'FEATURE_BINDING')
+                      and not no_features)), 'FEATURE_BINDING')
         require(('recovered_at' in data_row)==('recovered_at' in day['rows'][c]),'REPAIR_RECEIPT')
         if 'recovered_at' in data_row:
             require(data_row['recovered_at']==day['rows'][c]['recovered_at'] and

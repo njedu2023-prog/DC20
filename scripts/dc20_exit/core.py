@@ -122,7 +122,8 @@ def lock_hash(day):
     return digest(encode(body))
 
 
-def freeze(side, src, prepared, timestamp, *, production=None):
+def freeze(side, src, prepared, timestamp, *, production=None, suspended=()):
+    from . import halts
     from .inference import predict, MODEL_VERSION, MODEL_SHA256
     d,t,u = (src[k] for k in ('d','t','u'))
     valid_dates(d, t, u)
@@ -130,6 +131,8 @@ def freeze(side, src, prepared, timestamp, *, production=None):
     records, market, minutes, errors = prepared
     pool = {x['code']:x for x in src['stocks']}
     require(len(pool) == len(records)+len(errors) and set(errors) <= pool.keys(), 'COVERAGE')
+    require(not suspended or (side == 'formal' and set(suspended) <= errors.keys()
+            and all((t,c) in halts.NOTICES for c in suspended)), 'UNVERIFIED_HALT')
     rows = {}
     weights = production[2] if production else None
     for rec, pred in zip(records, predict(records, market, minutes, weights=weights), strict=True):
@@ -140,6 +143,8 @@ def freeze(side, src, prepared, timestamp, *, production=None):
         rows[code] = snapshot(rec,pred)
     for code in errors:
         rows[code] = dict(code=code, rank=pool[code]['rank'], state='MISSING', active=False, result=None)
+        if code in suspended:
+            rows[code].update(state='NO_FILL', shares=0, halt=halts.receipt(t, code))
     require(rows.keys() == pool.keys(), 'MISSING_STOCK')
     plan = dict(d=d, t=t, u=u, side=side, frozen_at=timestamp.isoformat(timespec='seconds'),
                 model=MODEL_VERSION, model_sha256=MODEL_SHA256, roster_sha256=digest(encode(src)),
@@ -179,6 +184,7 @@ def fill(row, session):
 
 
 def check_day(plan):
+    from . import halts
     valid_dates(plan['d'],plan['t'],plan['u'])
     require(at(plan['t'],15) <= datetime.fromisoformat(plan['frozen_at']) < at(plan['u'],9),
             'PLAN_TIME')
@@ -186,6 +192,11 @@ def check_day(plan):
     for code,r in plan['rows'].items():
         require(code == r['code'] and re.fullmatch(r'\d{6}\.(SH|SZ)', code)
                 and r['active'] is (r['state']=='ACTIVE'), 'PLAN_BINDING')
+        if 'halt' in r:
+            require(plan['side']=='formal' and (plan['t'],code) in halts.NOTICES and
+                    r['halt']==halts.receipt(plan['t'],code) and r['state']=='NO_FILL' and
+                    r['shares']==0 and not any(k in r for k in ('prices_fen','entry_fen','close_fen')),
+                    'INVALID_HALT_RECEIPT')
         if r['active']:
             q, p, c = r['shares'], r['prices_fen'], r['close_fen']
             require(r['capacity']=='VERIFIED' and r['category']!='偏强' and

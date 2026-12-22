@@ -182,3 +182,61 @@ class EditionTests(TestCase):
         fresh = store.read(self.folder / 'features' / f'{U}.json')
         self.assertIsNone(fresh['rows'][A]['shadow'])
         self.assertEqual(store.read(self.path)['rows'][A]['shadow'], saved)
+
+
+class FormalHaltTests(TestCase):
+    """An issuer notice alone cannot turn a feed failure into a no-fill."""
+
+    def test_halt_is_scoped_to_a_verified_formal_session(self):
+        from scripts.dc20_exit import halts, retrain
+        code = '603360.SH'
+        roster = core.roster(U, NEXT, LAST, [
+            dict(code=A, name='正常', rank=2, stage=2),
+            dict(code=code, name='百傲化学', rank=1, stage=2)])
+        client = Client()
+        client._tables = {(U, 'daily'): {code: {}, A: {}}, (NEXT, 'daily'): {A: {}},
+                          (NEXT, 'limit_list_d'): {}, (NEXT, 'stk_auction'): {A: {}}}
+        errors = {code: 'FEATURE_INPUT_INVALID'}
+        self.assertEqual(halts.confirmed('formal', roster, client, errors), {code})
+        self.assertFalse(halts.confirmed('full', roster, client, errors))
+        self.assertFalse(halts.confirmed('formal', dict(roster, t=LAST), client, errors))
+        self.assertFalse(halts.confirmed('formal', roster, client, {B: 'WAITING'}))
+        self.assertFalse(halts.confirmed('formal', roster, Client(), errors))
+        for table in ('daily', 'limit_list_d', 'stk_auction'):
+            key = (NEXT, table)
+            original = client._tables.pop(key)
+            self.assertFalse(halts.confirmed('formal', roster, client, errors))
+            client._tables[key] = {code: {}, **original}
+            self.assertFalse(halts.confirmed('formal', roster, client, errors))
+            client._tables[key] = original
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'formal'
+            seed(folder, client, 'formal')
+            records, market, intraday, _ = client.prepare(U, NEXT, LAST, [roster['stocks'][0]])
+            prepared = (records, market, intraday, errors)
+            before = core.freeze('formal', roster, prepared, core.at(NEXT, 22))
+            self.assertEqual(before['rows'][code]['state'], 'MISSING')
+            with patch.object(client, 'prepare', return_value=prepared):
+                issues, files = edition.run('formal', folder, client, lambda d: roster,
+                                            clock=lambda: core.at(NEXT, 22))
+            self.assertEqual(issues, [])
+            self.assertEqual(len(files), 2)
+            book = store.read_book(folder, 'formal')
+            day = book['days'][U]
+            self.assertEqual(before['rows'][A], day['rows'][A])
+            blocked = day['rows'][code]
+            self.assertEqual(blocked['state'], 'NO_FILL')
+            self.assertNotIn('prices_fen', blocked)
+            self.assertEqual(blocked['shares'], 0)
+            self.assertEqual(book['ledger'][U][code]['state'], 'NO_FILL')
+            self.assertIsNone(book['ledger'][U][code]['combo'])
+            proof = store.read(files[0])
+            store.check_evidence(book, U, proof)
+            self.assertIsNone(proof['rows'][code]['x'])
+            self.assertFalse(any(k == U+'/'+code for _, k, _ in retrain._forward(folder, 'formal')))
+            self.assertEqual(edition.run('formal', folder, client, lambda d: self.fail('refreeze'),
+                                         clock=lambda: core.at(NEXT, 23)), ([], []))
+            proof['rows'][code]['halt']['pdf_sha256'] = '0'*64
+            book['features'][U] = core.digest(core.encode(proof))
+            with self.assertRaisesRegex(ValueError, 'HALT_EVIDENCE'):
+                store.check_evidence(book, U, proof)

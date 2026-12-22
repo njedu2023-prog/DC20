@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import re
 
-from . import core, ledger, nightly, store
+from . import core, halts, ledger, nightly, store
 from .core import CN, at, digest, encode, require
 
 
@@ -74,7 +74,8 @@ def _plan(book, folder, client, source, slot, clock, revision, issues):
     prepared = client.prepare(d, t, u, src['stocks'])
     stamp = clock().astimezone(CN)
     require(at(t, 22) <= stamp < at(u, 9), 'CLOSED_WINDOW')
-    day = core.freeze(side, src, prepared, stamp, production=production)
+    day = core.freeze(side, src, prepared, stamp, production=production,
+                      suspended=halts.confirmed(side, src, client, prepared[3]))
     data = _evidence(folder, day, src, prepared, revision, issues)
     if prior:
         # Never reprice earlier rows or replace their feature or shadow evidence.
