@@ -3,8 +3,14 @@ on:
   schedule:
     - cron: '10 13 * * 1-5' # 21:10 Asia/Shanghai
     - cron: '37 13,14 * * 1-5' # 21:37 and 22:37 Shanghai, verify before retry
+    - cron: '37 16,19 * * 1-5' # 00:37 and 03:37 next day, same D
     - cron: '37 23 * * 0-5' # 07:37 Mon-Sat Shanghai, including a Monday check for Friday
   workflow_dispatch: {}
+  # Extra wake-up only. Never download upstream artifacts or execute its checkout.
+  workflow_run:
+    workflows: ['DC20 · 全池版退出计划、结算与重训']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -14,7 +20,15 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dc20-full-pool-data
+  # Validation and ignored upstream events must not replace a queued delivery.
+  group: >-
+    ${{ (github.event_name == 'push' ||
+        (github.event_name == 'workflow_run' &&
+          (github.event.workflow_run.conclusion != 'success' ||
+           github.event.workflow_run.head_repository.full_name != github.repository ||
+           github.event.workflow_run.path != '.github/workflows/dc20_full_exits.yml' ||
+           (github.event.workflow_run.event != 'schedule' && github.event.workflow_run.event != 'workflow_dispatch')))) &&
+        format('dc20-full-pool-check-{0}', github.run_id) || 'dc20-full-pool-data' }}
   cancel-in-progress: false
 env:
   OPENBLAS_NUM_THREADS: '1'
@@ -25,7 +39,14 @@ env:
 
 jobs:
   forecast:
-    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.path == '.github/workflows/dc20_full_exits.yml' &&
+         (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     outputs:
@@ -47,7 +68,7 @@ jobs:
           mkdir work
           tar -xzf runtime.tgz --no-same-owner -C work
           cmp work/requirements.txt full-pool/requirements.txt
-          cp full-pool/calendar_extension.py work/
+          cp full-pool/calendar_extension.py full-pool/entry_suspensions.py work/
       - name: Restore only the full-pool account
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -85,7 +106,7 @@ jobs:
         if: steps.guard.outputs.compute == 'true'
         run: python -B full-pool/channel.py stage work delivery
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: steps.guard.outputs.compute == 'true'
+        if: github.event_name != 'push' && steps.guard.outputs.compute == 'true'
         with:
           name: full-pool-data-${{ github.run_id }}
           if-no-files-found: error
@@ -98,7 +119,7 @@ jobs:
             delivery/audit.json
   publish:
     needs: forecast
-    if: needs.forecast.outputs.compute == 'true'
+    if: github.event_name != 'push' && needs.forecast.outputs.compute == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:

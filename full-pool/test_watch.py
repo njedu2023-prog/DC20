@@ -1,7 +1,8 @@
 """Fixed clock checks. No network, training, or publication."""
 import unittest
 from datetime import datetime
-from watch import ZONE, needed, target
+from watch import ZONE, needed, target, due
+from entry_suspensions import with_entry_evidence
 
 CAL = ["20260914", "20261216", "20261217", "20261218", "20261221", "20261222"]
 
@@ -43,6 +44,24 @@ class TimerTest(unittest.TestCase):
         self.row["state"] = "UNKNOWN"
         self.assertTrue(self.check_due())
 
+    def test_due_across_delivery_paths(self):
+        def at(day, hour, minute, event="workflow_dispatch"):
+            return due(self.state, self.audit, CAL, datetime(2026,12,day,hour,minute,tzinfo=ZONE), event)
+        for event in ("schedule", "workflow_dispatch", "workflow_run"):
+            self.assertFalse(at(17,22,37,event))  # already delivered
+            self.assertFalse(at(18,18,0,event))   # before D evening
+            self.assertTrue(at(18,21,20,event))
+            self.assertTrue(at(19,0,37,event))
+            self.assertTrue(at(19,3,37,event))
+            self.assertTrue(at(21,9,14,event))    # Friday through Monday
+            with self.assertRaisesRegex(ValueError, "09:15"):
+                at(21,9,15,event)
+        self.assertFalse(at(18,21,19,"workflow_run"))
+        self.assertTrue(at(18,21,10,"schedule"))
+        self.audit["gaps"] = 1
+        self.row["reason"] = "PENDING_EXIT_MISSING_MINUTES"
+        self.assertTrue(at(18,10,0))  # existing frozen signal, settlement only
+
     def test_history(self):
         self.book["days"].pop(1)
         self.audit["days"] = 2
@@ -61,6 +80,51 @@ class TimerTest(unittest.TestCase):
         self.assertTrue(self.check_due("20261221"))
         self.audit["asof"] = self.book["asof"] = "20261221"
         self.assertFalse(self.check_due("20261221"))
+
+
+class EntryEvidenceTest(unittest.TestCase):
+    def setUp(self):
+        self.t, self.code = "20261222", "603360.SH"
+        self.sources = {}
+        self.tables = {k: {"other": {}} for k in ("daily", "stk_auction", "daily_basic")}
+        self.tables["stock_basic"] = {self.code: {"name": "百傲化学"}}
+        self.tables["stk_limit"] = {self.code: {"trade_date": self.t}}
+        self.original = dict(t=self.t, observed_through=self.t, code=self.code, state="UNKNOWN",
+                             reason="MISSING_T_DAILY_OR_LIMIT", net_fen=None, net_return=None)
+        self.solve = with_entry_evidence(lambda *args: self.original.copy())
+
+    def table(self, date, key):
+        self.assertEqual(date, self.t)
+        return self.tables[key]
+
+    def outcome(self):
+        return self.solve("20261221", self.code, self.t, self)
+
+    def test_proven_full_day(self):
+        result = self.outcome()
+        self.assertEqual((result["state"], result["reason"], result["known_date"]),
+                         ("NO_FILL", "NO_FILL_SUSPENDED", self.t))
+        self.assertIsNone(result["net_fen"])
+        self.assertIsNone(result["net_return"])
+        self.assertEqual(len(self.sources), 1)
+
+    def test_no_inference_from_gaps_or_conflicts(self):
+        for key in ("daily", "stk_auction", "daily_basic"):
+            self.tables[key][self.code] = {}
+            self.assertEqual(self.outcome(), self.original)
+            del self.tables[key][self.code]
+        self.tables["stk_limit"].clear()
+        self.assertEqual(self.outcome(), self.original)
+        self.assertFalse(self.sources)
+
+    def test_unrelated_and_existing_outcomes_untouched(self):
+        for change in (dict(t="20261223"), dict(state="SETTLED"), dict(reason="MISSING_T_AUCTION"),
+                       dict(entry_price=13.13), dict(reason="VERIFIED_SUSPENSION_NO_LEDGER_BRIDGE")):
+            old = self.original
+            self.original = dict(old, **change)
+            self.assertEqual(self.outcome(), self.original)
+            self.original = old
+        self.assertFalse(self.sources)
 
 
 if __name__ == "__main__":

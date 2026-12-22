@@ -97,6 +97,8 @@ def install(e,feeds,raw):
 
 def prepare(e,commit):
     import feeds
+    from entry_suspensions import with_entry_evidence
+    feeds.settlement.settle = with_entry_evidence(feeds.settlement.settle)
     sync=feeds.market_sync
     extra=approved(sync,commit)
     if extra:install(e,feeds,extra)

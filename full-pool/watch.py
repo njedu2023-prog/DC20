@@ -71,24 +71,34 @@ def needed(state, audit, cal, expected):
             or bool(summary["gaps"] or unresolved))
 
 
+def due(state, audit, cal, now, event):
+    expected = target(cal, now)
+    stamp = now.astimezone(ZONE).strftime("%Y%m%d%H%M%S")
+    if expected is None or (event == "workflow_run" and stamp < expected + "212000"):
+        print("Outside the delivery window", stamp)
+        return False
+    compute = needed(state, audit, cal, expected)
+    if expected > cal[-3]:
+        print("::warning::SSE calendar extension required for new signals; settlements only")
+    elif compute and audit["d"] < expected:
+        t = cal[cal.index(expected) + 1]
+        channel.check(stamp < t + "091500", "Missing D past T 09:15; no late freeze " + expected)
+    print("Checked target", expected, "stored", audit, "run:", compute)
+    return compute
+
+
 def main():
-    # Push is replay only. Manual dispatch remains available for explicit repair.
+    # Push exercises replay/render only. All delivery paths check inside the lock.
     compute = True
-    if os.environ["GITHUB_EVENT_NAME"] == "schedule":
+    event = os.environ["GITHUB_EVENT_NAME"]
+    channel.check(event in {"push", "schedule", "workflow_dispatch", "workflow_run"}, "unexpected event")
+    if event != "push":
         delivery = Path("delivery")
         parent = channel.sha((delivery / "parent").read_text().strip())
         cal = sessions(Path("work"), (delivery / "source").read_text().strip())
-        expected = target(cal, datetime.now(ZONE))
-        if expected is None:
-            print("Delayed timer deferred until 21:10 Shanghai time")
-            compute = False
-        else:
-            state, audit = channel.verify(channel.remote(parent))
-            compute = needed(state, audit, cal, expected)
-            channel.check(parent == channel.head(), "data moved while checking")
-            print("Checked", parent, "target", expected, "stored", audit, "run:", compute)
-            if expected > cal[-3]:
-                print("::warning::SSE calendar extension required for new signals; settlements only")
+        state, audit = channel.verify(channel.remote(parent))
+        compute = due(state, audit, cal, datetime.now(ZONE), event)
+        channel.check(parent == channel.head(), "data moved while checking")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         print("compute=" + str(compute).lower(), file=out)
 
