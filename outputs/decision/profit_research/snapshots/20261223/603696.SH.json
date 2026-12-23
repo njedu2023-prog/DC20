@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261224",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.029069767441866,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.015422077922077948,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.6923076923076923,
+      "five_year_streak_runup": 0.21023181454836148,
+      "focus_pool_size": 4.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 4,
+      "ret_10d": 0.3481745325022261,
+      "ret_2d": 0.21023181454836148,
+      "ret_5d": 0.27013422818791955,
+      "stage2_pool_size": 4.0,
+      "stage3_pool_size": 0.0,
+      "stage_pool_share": 1.0,
+      "volatility_20d": 0.04875266666374879,
+      "volatility_5d": 0.04114820447474646,
+      "volume_ratio": 1.9190906454612198
+    },
+    "frozen_at": "2026-12-23T12:10:34.055173+00:00",
+    "industry": "调味发酵",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "安记食品",
+    "profit_eligible": true,
+    "profit_rank": 2,
+    "promotion_rank": 4,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261225",
+    "score": -0.005839593739219703,
+    "signal_date": "20261223",
+    "ts_code": "603696.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261223.json",
+      "sha256": "0490ea8d83b671f5ed6cd2b302f788578461759d275c8b1ede8ca1b6139bf96b"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261223.json",
+      "sha256": "f71a9f28557feecae431eb2697304401eacd823e95911d22c97f78a66da3d61f"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261223.json",
+      "sha256": "f16129420dd3f064ebf2c14b2a5376c4eab01887f65262c3b2345cf359030fc9"
+    }
+  ]
+}
