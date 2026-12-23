@@ -37,6 +37,8 @@ permissions:
 
 concurrency:
   group: dc20-active-candidate-${{ github.event_name == 'push' && github.run_id || 'public-view' }}
+  # A settlement follow-up must not be replaced by a later timer or refresh.
+  queue: max
   cancel-in-progress: false
 
 env:
@@ -119,6 +121,35 @@ jobs:
           path: ${{ runner.temp }}/dc20-active-candidate-${{ github.run_id }}
           retention-days: 90
           if-no-files-found: warn
+  wake_x3:
+    # The RC25 file has passed publication and its final read-back. Wake X3
+    # independently of the much slower dashboard and without any source checkout.
+    needs: publish
+    # If dispatch is temporarily unavailable the timed X3 checks still run.
+    # Neither the Pages deployment nor the research refresh depends on this job.
+    continue-on-error: true
+    if: >-
+      github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'push' && github.run_attempt == 1 &&
+      (github.event_name != 'workflow_dispatch' || inputs.dry_run == false) &&
+      needs.publish.outputs.published == 'true' && needs.publish.outputs.commit_sha != ''
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Wake the independent X3 observer after verified publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROZEN_HEAD: ${{ needs.publish.outputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          echo "Verified candidate revision $FROZEN_HEAD" >> "$GITHUB_STEP_SUMMARY"
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/dc20_x3.yml/dispatches" \
+            --input - <<< '{"ref":"main"}'; then
+            echo "::warning::X3 dispatch failed. Check the next scheduled observation."
+            exit 1
+          fi
   deploy:
     needs: publish
     if: needs.publish.outputs.published == 'true'

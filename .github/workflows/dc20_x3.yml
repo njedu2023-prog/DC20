@@ -9,25 +9,27 @@ on:
       - 'tests/test_rc25_x3_column.py'
   workflow_dispatch: {}
   workflow_run:
-    workflows: ['DC20 · Publish active candidate profit', 'DC20 · 全池独立运行', 'DC2.0 · Deploy Decision Pages']
+    # Formal publication dispatches directly after RC25, without waiting for
+    # research. Full pool ends at verified publication. Pages is a recovery hook.
+    workflows: ['DC20 · 全池独立运行', 'DC2.0 · Deploy Decision Pages']
     types: [completed]
     branches: [main]
   schedule:
-    # Asia/Shanghai 19:52, 20:04, 20:46, 21:24, 21:48, 22:48, 23:18, 23:32 and next morning 07:52.
-    - cron: '52 11,23 * * 1-5'
-    - cron: '4,46 12 * * 1-5'
-    - cron: '24 13 * * 1-5'
-    - cron: '48 13,14 * * 1-5'
-    - cron: '18,32 15 * * 1-5'
+    # Beijing retries after the 20:35 / 21:37 / 22:37 slots, plus late and morning checks.
+    - cron: '52 12,23 * * 1-5'  # 20:52, next morning 07:52
+    - cron: '48 13,14 * * 1-5'  # 21:48, 22:48
+    - cron: '18,32 15 * * 1-5'  # 23:18, 23:32
 
 permissions:
   contents: read
 concurrency:
-  # A skipped upstream must not replace the pending observation. All
-  # eligible runs still share the same lock, including the submit step.
+  # Keep the current-parent check and write serialized on x3-data. Never
+  # let a skipped parent or a validation push take a production queue slot.
   group: >-
-    ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' &&
-        format('dc20-x3-ignored-{0}', github.run_id) || 'dc20-x3-observations' }}
+    ${{ (github.event_name == 'push' || (github.event_name == 'workflow_run' &&
+         (github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.event == 'push'))) &&
+         format('dc20-x3-ignored-{0}', github.run_id) || 'dc20-x3-observations' }}
+  queue: max
   cancel-in-progress: false
 env:
   OPENBLAS_NUM_THREADS: '1'
@@ -46,8 +48,8 @@ jobs:
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.event != 'pull_request' &&
-      (github.event.workflow_run.path == '.github/workflows/publish_candidate_profit.yml' ||
-       github.event.workflow_run.path == '.github/workflows/full_pool_daily.yml' ||
+      github.event.workflow_run.event != 'push' &&
+      (github.event.workflow_run.path == '.github/workflows/full_pool_daily.yml' ||
        github.event.workflow_run.path == '.github/workflows/deploy_dc20_pages.yml')))
     runs-on: ubuntu-24.04
     timeout-minutes: 22
@@ -66,6 +68,8 @@ jobs:
             /requirements.lock
             /data/market/trade_cal_sse.csv
             /outputs/decision/candidate_profit_v1/
+            /outputs/decision/primary_d_runtime_index.json
+            /outputs/decision/three_rank_top10_????????.json
             /outputs/decision/profit_research/labels/
             /data/market/raw/2026/202612*/daily.csv
             /data/market/raw/2026/202612*/stk_auction.csv
@@ -81,6 +85,7 @@ jobs:
         with:
           python-version: '3.12.13'
       - id: guard
+        if: github.event_name != 'push'
         name: Check SSE date and D-night window
         run: python scripts/x3/daily.py guard
       - id: branch
@@ -114,7 +119,7 @@ jobs:
           if [ -e .x3/pool ]; then mv .x3/pool .x3/pool-unavailable; fi
           echo "::warning::Full-pool input unavailable, continue with the formal board"
       - name: Install locked X3 dependencies
-        if: steps.guard.outputs.run == 'true'
+        if: github.event_name == 'push' || steps.guard.outputs.run == 'true'
         run: |
           set -euo pipefail
           grep -A1 --no-group-separator -E '^(numpy|pandas|python-dateutil|six|threadpoolctl|requests|urllib3|charset-normalizer|certifi|idna)==' requirements.lock > "$RUNNER_TEMP/x3.lock"
@@ -146,7 +151,7 @@ jobs:
           retention-days: 3
   publish:
     needs: collect
-    if: needs.collect.outputs.changed == 'true'
+    if: github.event_name != 'push' && needs.collect.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:

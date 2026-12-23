@@ -1,9 +1,9 @@
 name: DC20 · 正式榜与结算时序核验
 on:
   schedule:
-    # Shanghai 20:16, 20:45, 21:43, 23:12 and 08:02 on trading weekdays.
-    - cron: '16,45 12 * * 1-5'
-    - cron: '43 13 * * 1-5'
+    # Shanghai 20:50, 21:43, 22:43, 23:12 and 08:02 on trading weekdays.
+    - cron: '50 12 * * 1-5'
+    - cron: '43 13,14 * * 1-5'
     - cron: '12 15 * * 1-5'
     - cron: '2 0 * * 1-5'
   workflow_dispatch: {}

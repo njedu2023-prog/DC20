@@ -44,8 +44,8 @@ class DeliveryClockTest(unittest.TestCase):
         self.assertIsNone(window(20))
 
     def test_no_early_check(self):
-        self.assertIsNone(window(21,20,15))
-        self.assertEqual(window(21,20,16), ('20261221','20261222','20261223'))
+        self.assertIsNone(window(21,20,49))
+        self.assertEqual(window(21,20,50), ('20261221','20261222','20261223'))
 
     def test_calendar_integrity(self):
         for day, missing in [(23,None),(21,22),(18,19),(25,None)]:

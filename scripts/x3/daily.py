@@ -9,9 +9,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from urllib.request import urlopen
 
-import ledger as L
+if __package__:
+    from . import ledger as L
+else:
+    import ledger as L
 
 HERE = Path(__file__).resolve().parent
 CAL = Path('data/market/trade_cal_sse.csv')
@@ -82,26 +86,77 @@ def signed(side, day):
     return any((STORE / k / side / (day + '.json')).exists() for k in ('freeze', 'no_seat'))
 
 
+def verified_seat(side, day, upcoming, clock):
+    """Check the frozen D inputs before spending time on any X3 factors."""
+    L.require(side in L.SIDES and clock.astimezone(L.BJ).strftime('%Y%m%d') == day,
+              '仅限本交易日登记')
+    if side == 'full':
+        audit, _ = L.read(POOL / 'audit.json')
+        if L.date(audit['d']) < day:
+            raise FileNotFoundError('全池尚未发布当日数据')
+    seat, rows, source = L.select_source(Path('.'), POOL, side, day)
+    L.require([seat['t'], seat['u']] == upcoming and
+              L.close(day) <= L.instant(seat['recorded']) <= clock, '冻结日期或时刻不符')
+    L.require(sorted(r['promotion_rank'] for r in rows) == list(range(1, len(rows) + 1)),
+              '晋级名次不连续')
+    if side == 'formal':
+        pointer, _ = L.read(L.BASE.parent / 'primary_d_runtime_index.json')
+        p0, digest = L.read(L.BASE.parent / f'three_rank_top10_{day}.json')
+        index, _ = L.read(L.BASE / 'index.json')
+        binding = L.one(index['days'], signal_date=day)
+        L.require(index['enabled'] is True and index['latest_signal_date'] ==
+                  pointer['latest_signal_date'] == p0['signal_date'] == day and
+                  [p0['exec_date'], p0['exit_date']] == upcoming and
+                  digest == pointer['latest_three_rank_json_sha256'] == binding['p0_file_sha256'] and
+                  p0['models']['promotion']['status'] == 'READY', '晋级来源、日期或指纹不符')
+        L.require(sorted((r['ts_code'], r['promotion_rank']) for r in p0['rows']) ==
+                  sorted((r['code'], r['promotion_rank']) for r in rows), '晋级名单与盈利来源不符')
+        frozen, _ = L.read(L.BASE / f'day_{day}.json')
+        L.require(frozen['rc25']['ridge_snapshot_sha256'] == source['snapshot_sha256'],
+                  'RC25 与 Ridge 快照不符')
+    else:
+        # The full-pool archive has its own rank fields, not the formal decision codes.
+        L.require(audit['d'] == day and 'RC25' in source['model'] and 'Ridge' in source['model'],
+                  '全池当日榜单或模型不符')
+        pairs = sorted((r['base_rank'], r['rank']) for r in rows
+                       if r['base_rank'] is not None or r['rank'] is not None)
+        base = list(range(1, len(pairs) + 1))
+        allowed = [base]
+        if len(base) >= 3:
+            allowed.append([1, 3, 2, *base[3:]])
+        L.require([a for a, _ in pairs] == base and [b for _, b in pairs] in allowed,
+                  '全池 Ridge 与 RC25 最终名次不符')
+    return seat
+
+
 def observe(day, upcoming, common):
-    waiting = [s for s in L.SIDES if not signed(s, day)]
-    if not waiting:
-        return
     if len(upcoming) < 2:
         report('::error::SSE 日历尚不能确定 T 和 T+1，禁止产生新预警。')
+        return
+    ready = []
+    clock = datetime.now(L.BJ)
+    for side in L.SIDES:
+        if signed(side, day):
+            continue
+        try:
+            seat = verified_seat(side, day, upcoming, clock)
+        except FileNotFoundError:
+            report(f'{side} 等待 {day} 冻结名单。')
+        except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+                ArithmeticError, EOFError, zlib.error) as exc:
+            report(f'::warning::{side} {day} 冻结未通过核验，其他版本继续。{type(exc).__name__}')
+        else:
+            ready.append(side)
+            report(f"{side} {day} 已核验最终席位 {seat.get('code') or '无盈1'}。")
+    if not ready:
         return
     try:
         run('engine.py', '--day', day, '--calendar', CAL, '--cache', STORE / 'cache', '--out', CALC)
     except subprocess.CalledProcessError:
         report('::warning::当日行情或分钟证据未齐，保留原始记录，等待重试。')
         return
-    for side in waiting:
-        if side == 'formal' and not (L.BASE / ('day_' + day + '.json')).exists():
-            report('正式版等待当晚名单。')
-            continue
+    for side in ready:
         try:
-            if side == 'full' and json.loads((POOL / 'latest.json').read_bytes())['asof'] != day:
-                report('全池版等待当晚名单。')
-                continue
             run('ledger.py', *common, '--day', day, '--side', side, '--calc', CALC)
         except (subprocess.CalledProcessError, OSError, KeyError, ValueError):
             report('::warning::' + side + ' 未取得可登记的当夜记录，其他版本继续。')

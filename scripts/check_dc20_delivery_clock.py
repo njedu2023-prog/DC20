@@ -31,7 +31,7 @@ def session(rows, now):
     if today not in active:
         return None
     # A late morning retry must not demand a new list just after the close.
-    if 1500 <= local.hour * 100 + local.minute < 2016:
+    if 1500 <= local.hour * 100 + local.minute < 2050:
         return None
     i = active.index(today) - int(local.hour < 15)
     require(0 <= i and i+2 < len(active), "D/T/U calendar extension required")
