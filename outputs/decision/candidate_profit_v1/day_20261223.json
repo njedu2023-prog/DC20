@@ -1,0 +1,272 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 4,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": -0.0048480253427265335,
+      "net_return": null,
+      "promotion_rank": 3,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002101.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.005839593739219703,
+      "net_return": null,
+      "promotion_rank": 4,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "603696.SH"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000795.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002918.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002101.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603696.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261224",
+  "exit_date": "20261225",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-24T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 4,
+  "original_rows": [
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "金属新材",
+      "name": "英洛华",
+      "promotion_rank": 1,
+      "ts_code": "000795.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "家居用品",
+      "name": "蒙娜丽莎",
+      "promotion_rank": 2,
+      "ts_code": "002918.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "广东鸿图",
+      "promotion_rank": 3,
+      "ts_code": "002101.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "调味发酵",
+      "name": "安记食品",
+      "promotion_rank": 4,
+      "ts_code": "603696.SH"
+    }
+  ],
+  "p0_file_sha256": "0490ea8d83b671f5ed6cd2b302f788578461759d275c8b1ede8ca1b6139bf96b",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261223.json",
+    "sha256": "0490ea8d83b671f5ed6cd2b302f788578461759d275c8b1ede8ca1b6139bf96b"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-23T12:10:34.055173+00:00",
+  "prediction_generated_at_utc": "2026-12-23T12:10:34.026248+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-23T12:22:26.977567+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "000795.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002918.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "c3e9024d41543203d34dc3b039320970ba7ce7e5",
+    "evidence_manifest_sha256": "ae84668f5873c42da88f6b71351db0b6c905030afb12979fcb17fffd07e2d214",
+    "observer_run_id": 51328887073,
+    "publication_observation_sha256": "098990f483e30d4ae27d384db9e65e5f351a62a933f894bf404f6f0002c401bb"
+  },
+  "rc25": {
+    "confirmation": false,
+    "decision": "KEEP_SECOND",
+    "final_codes": [
+      "002101.SZ",
+      "603696.SH",
+      "002918.SZ",
+      "000795.SZ"
+    ],
+    "frozen_at_utc": "2026-12-23T12:22:27.968792+00:00",
+    "inputs": {
+      "data/market/raw/2026/20261222/_sync_meta.json": "97df6e3f7ba2042644067958aedf52ff1cc8355d82313c2651022938bcb5ff71",
+      "data/market/raw/2026/20261222/limit_list_d.csv": "9a45d1cf6002bf38b73e75ff3786541a82fc2473d41a0157ebe92a8bd41e7e80",
+      "data/market/raw/2026/20261223/_sync_meta.json": "1ac1bf48f10fd866d56ca0d4a5fb32d7980ab917c15f876f1b0a4eb48e269fdd",
+      "data/market/raw/2026/20261223/daily.csv": "17dc8922e1bed4e8a19dd958b7f4634a199d80728c5b1932c1666ab7ab16b688",
+      "data/market/raw/2026/20261223/limit_list_d.csv": "36ec8cf0dcbe96b54ce17318edf6f0c22c4ca91b8f74ce3077212af1047c3732",
+      "data/market/trade_cal_sse.csv": "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+    },
+    "leader": "603696.SH",
+    "lock_sha256": "981bdfb5e3fa9d3f9b6d05bba35e07328bb8bdc0fbc22d9fefd56d49e3461177",
+    "model_id": "hunter1_rc25_v1",
+    "observation_T": [
+      "002101.SZ",
+      "603696.SH"
+    ],
+    "predictions": {
+      "000795.SZ": {
+        "edge": 0.0041441800571567905,
+        "fill": 0.9494380522076173,
+        "forest": -2.4273891998137972e-06,
+        "pay": 0.004690477511354051,
+        "risk": 0.19689692706530662,
+        "tail": -0.036276540714957554,
+        "win": 0.4508389885219241
+      },
+      "002101.SZ": {
+        "edge": -0.00888718472844198,
+        "fill": 0.847484072418741,
+        "forest": -0.014023147790560792,
+        "pay": -0.008308533764164152,
+        "risk": 0.28187989015101866,
+        "tail": -0.039253466312932216,
+        "win": 0.3838745490394169
+      },
+      "002918.SZ": {
+        "edge": -0.020217153552345914,
+        "fill": 0.5368602410794572,
+        "forest": -0.027527055115113448,
+        "pay": -0.04141857950734809,
+        "risk": 0.41294551126030427,
+        "tail": -0.03678428204644143,
+        "win": 0.2988666749041768
+      },
+      "603696.SH": {
+        "edge": -0.008740345781074898,
+        "fill": 0.9451553653148069,
+        "forest": -0.012245746496547118,
+        "pay": -0.009463193167601563,
+        "risk": 0.21157495677513108,
+        "tail": -0.03934475382048829,
+        "win": 0.41381717693722675
+      }
+    },
+    "reason": null,
+    "ridge_snapshot_sha256": "f16129420dd3f064ebf2c14b2a5376c4eab01887f65262c3b2345cf359030fc9",
+    "signal_date": "20261223",
+    "weights_sha256": "a9f92584c0954d183c928deaa50011b01ca163ee88d77c25bd0e801fc33f5bec"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0048480253427265335,
+      "industry": "汽车零部件",
+      "name": "广东鸿图",
+      "promotion_rank": 3,
+      "ts_code": "002101.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.005839593739219703,
+      "industry": "调味发酵",
+      "name": "安记食品",
+      "promotion_rank": 4,
+      "ts_code": "603696.SH"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.008059919228217173,
+      "industry": "家居用品",
+      "name": "蒙娜丽莎",
+      "promotion_rank": 2,
+      "ts_code": "002918.SZ"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.009693915281366691,
+      "industry": "金属新材",
+      "name": "英洛华",
+      "promotion_rank": 1,
+      "ts_code": "000795.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261223",
+  "snapshot_file_sha256": "f16129420dd3f064ebf2c14b2a5376c4eab01887f65262c3b2345cf359030fc9",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261223.json",
+    "sha256": "f16129420dd3f064ebf2c14b2a5376c4eab01887f65262c3b2345cf359030fc9"
+  },
+  "source_main_sha": "c3e9024d41543203d34dc3b039320970ba7ce7e5",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
