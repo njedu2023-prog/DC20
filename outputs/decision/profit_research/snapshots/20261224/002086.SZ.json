@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261225",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.97109826589596,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": 0.09012131715771243,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.5,
+      "five_year_streak_runup": 0.20985691573926868,
+      "focus_pool_size": 8.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 8,
+      "ret_10d": 0.14608433734939763,
+      "ret_2d": 0.20985691573926868,
+      "ret_5d": 0.12573964497041423,
+      "stage2_pool_size": 7.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.875,
+      "volatility_20d": 0.07464305908717792,
+      "volatility_5d": 0.08481862199373948,
+      "volume_ratio": 1.137268794122355
+    },
+    "frozen_at": "2026-12-24T11:44:40.590406+00:00",
+    "industry": "农产品加",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "东方海洋",
+    "profit_eligible": true,
+    "profit_rank": 6,
+    "promotion_rank": 8,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261228",
+    "score": -0.010178322835784244,
+    "signal_date": "20261224",
+    "ts_code": "002086.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261224.json",
+      "sha256": "3ef0ec903b394769637731b4af356f9115cb97e9950b4bc78e94dd0790b857ad"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261224.json",
+      "sha256": "9ce7ea13b4897eb7d8a398d2c7eea223b9bb50560f25bf870f2785aca67aef12"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261224.json",
+      "sha256": "2e887c55be13baf9c89a85508bea43a7edb8d7c04870279da49ec771a31d9e06"
+    }
+  ]
+}
