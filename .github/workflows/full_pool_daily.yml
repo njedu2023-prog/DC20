@@ -36,6 +36,8 @@ env:
   OMP_NUM_THREADS: '1'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTHONUNBUFFERED: '1'
+  # Official SSE 2027 holidays; checksum validation also covers the local fallback.
+  FULL_POOL_CALENDAR_FILE: ${{ github.workspace }}/full-pool/calendars/sse-2027.csv
 
 jobs:
   forecast:
@@ -69,6 +71,7 @@ jobs:
           tar -xzf runtime.tgz --no-same-owner -C work
           cmp work/requirements.txt full-pool/requirements.txt
           cp full-pool/calendar_extension.py full-pool/entry_suspensions.py work/
+          python -B full-pool/test_calendar.py work/DC20/r5_release/site/data/market/trade_cal_sse.csv
       - name: Restore only the full-pool account
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -77,7 +80,7 @@ jobs:
         id: guard
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 }}
+          FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 || '65eb9971c16489348b19bf14a0d071b2f068e4f2a8abcd9776a201bb84b424fa' }}
           FULL_POOL_CALENDAR_PATH: ${{ vars.FULL_POOL_CALENDAR_PATH }}
         run: |
           set -euo pipefail
@@ -97,7 +100,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-          FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 }}
+          FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 || '65eb9971c16489348b19bf14a0d071b2f068e4f2a8abcd9776a201bb84b424fa' }}
           FULL_POOL_CALENDAR_PATH: ${{ vars.FULL_POOL_CALENDAR_PATH }}
         run: |
           set -euo pipefail
@@ -140,3 +143,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -B full-pool/channel.py publish work delivery
+
