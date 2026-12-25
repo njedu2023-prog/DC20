@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261228",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.991809991809982,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": -0.08021877848678216,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.46153846153846156,
+      "five_year_streak_runup": 0.3310208126858276,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 5,
+      "ret_10d": 0.23437499999999978,
+      "ret_2d": 0.20990990990991,
+      "ret_5d": 0.3470411233701103,
+      "stage2_pool_size": 4.0,
+      "stage3_pool_size": 2.0,
+      "stage_pool_share": 0.3333333333333333,
+      "volatility_20d": 0.06602744470040339,
+      "volatility_5d": 0.07211943584692568,
+      "volume_ratio": 2.410429519911916
+    },
+    "frozen_at": "2026-12-25T11:42:10.608860+00:00",
+    "industry": "通信设备",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "恒宝股份",
+    "profit_eligible": true,
+    "profit_rank": 2,
+    "promotion_rank": 5,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261229",
+    "score": -0.007942295309305233,
+    "signal_date": "20261225",
+    "ts_code": "002104.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261225.json",
+      "sha256": "9287699f795cccf11e615c83515462d3d90902557a3d47496d15c1cc20c05a66"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261225.json",
+      "sha256": "b73c23a3c398a0c34191a3906b538240052af632b176bd8be87f4ddec721a71d"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261225.json",
+      "sha256": "6d382ac3fd1ae6484113ed065595744489a839ed5087e78bdaea9c39a1e4fa3b"
+    }
+  ]
+}

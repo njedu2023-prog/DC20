@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261228",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.000000000000005,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": 0.0014306151645206988,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.2222222222222222,
+      "five_year_streak_runup": 0.2100000000000002,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 6,
+      "ret_10d": 0.2717717717717718,
+      "ret_2d": 0.2100000000000002,
+      "ret_5d": 0.23469387755102034,
+      "stage2_pool_size": 4.0,
+      "stage3_pool_size": 2.0,
+      "stage_pool_share": 0.6666666666666666,
+      "volatility_20d": 0.052580708493307836,
+      "volatility_5d": 0.07104669755025261,
+      "volume_ratio": 0.7843053762845712
+    },
+    "frozen_at": "2026-12-25T11:42:10.608860+00:00",
+    "industry": "软件开发",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "天融信",
+    "profit_eligible": true,
+    "profit_rank": 4,
+    "promotion_rank": 6,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261229",
+    "score": -0.014761760091585597,
+    "signal_date": "20261225",
+    "ts_code": "002212.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261225.json",
+      "sha256": "9287699f795cccf11e615c83515462d3d90902557a3d47496d15c1cc20c05a66"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261225.json",
+      "sha256": "b73c23a3c398a0c34191a3906b538240052af632b176bd8be87f4ddec721a71d"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261225.json",
+      "sha256": "6d382ac3fd1ae6484113ed065595744489a839ed5087e78bdaea9c39a1e4fa3b"
+    }
+  ]
+}
