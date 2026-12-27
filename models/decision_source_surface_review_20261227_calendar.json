@@ -141,6 +141,27 @@
         ]
       ]
     },
+    "scripts/rehearse_daily_publication.py": {
+      "sha256": "16e4efb1d575b8543801bb3b4bd2b97278d6fa8f523e4326495fdfb80ce67c34",
+      "base_sha256": "880243b0626dcfea67d32fc40541036bb61e2a5de58c1d19158b2debef124ee2",
+      "inverse": [
+        [
+          6107,
+          1033,
+          ""
+        ],
+        [
+          7502,
+          579,
+          "turn {'signal_date': expected_day, 'source_head': source_head,\n            'directories': list(BUSINESS_DIRECTORIES), 'copied_files': copied_files}"
+        ],
+        [
+          11257,
+          289,
+          ""
+        ]
+      ]
+    },
     "scripts/settle_primary_observations.py": {
       "sha256": "7f0304c9ee2d6f3571172cc51c5184351e44ec23369ca02138c171dc57bbdb12",
       "base_sha256": "babc38875bbf7a7365dd770ad9299a6b82392553175d9b048bdc1378bb8aae59",
@@ -350,6 +371,17 @@
           18428,
           31,
           "CALENDAR_SHA256"
+        ]
+      ]
+    },
+    "tests/test_publication_rehearsal_fixture.py": {
+      "sha256": "4b41f70af6d3d85c26a35203ca363adaacb1636d915e7e15e5d49729acb0aa68",
+      "base_sha256": "5d205b6fc5ab6f7775b1b241b339df9a2ad7897c8c7e73b80214cd8879b248bd",
+      "inverse": [
+        [
+          18386,
+          1777,
+          ""
         ]
       ]
     },

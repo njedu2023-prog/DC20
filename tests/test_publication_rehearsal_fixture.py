@@ -350,3 +350,37 @@ def test_publication_comparison_rejects_incompatible_fixture_or_changed_business
         assert result['signal_date'] == '20261110' and result['repaired_commit'] == 'c'*40
         assert result['baseline_build_seconds'] == result['cleaned_build_seconds'] == 12
         assert result['build_seconds_saved'] == 0
+
+
+@pytest.mark.parametrize('case', ['original', 'released', 'prefix', 'tail', 'fixture'])
+def test_exact_20261110_calendar_rehearsal(tmp_path, monkeypatch, case):
+    day, head = '20261110', '65d4e0c1d80c177645eff1d1bbd53fee71cffda9'
+    current = checkout(tmp_path.resolve()/'current', day, 'new')
+    source = checkout(tmp_path.resolve()/'source', day, 'old')
+    calendar = 'data/market/trade_cal_sse.csv'
+    live = (Path(__file__).resolve().parents[1]/calendar).read_bytes()
+    old = live[:61411]
+    released = old if case == 'original' else live
+    if case == 'prefix':
+        released = b'x' + live[1:]
+    if case == 'tail':
+        released = live + b'x'
+    (current/calendar).write_bytes(released)
+    (source/calendar).write_bytes(old + (b'x' if case == 'fixture' else b''))
+    original = inventory(source)
+    monkeypatch.setattr(rehearsal.subprocess, 'check_output',
+                        lambda cmd, **kwargs: head if 'rev-parse' in cmd else '')
+    if case in ('prefix', 'tail', 'fixture'):
+        before = inventory(current)
+        with pytest.raises(ValueError, match='SSE calendar'):
+            rehearsal.stage_business_inputs(current, source, day, head)
+        assert inventory(current) == before
+    else:
+        report = rehearsal.stage_business_inputs(current, source, day, head)
+        assert (current/calendar).read_bytes() == released
+        assert ('calendar' in report) == (case == 'released')
+        if case == 'released':
+            assert report['calendar']['fixture_sha256'] == rehearsal.digest(source/calendar)
+            assert report['calendar']['runtime_sha256'] == rehearsal.digest(current/calendar)
+        assert (current/'models/decision_model_freeze.json').read_text() == 'new'
+    assert inventory(source) == original

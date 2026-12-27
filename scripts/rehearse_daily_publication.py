@@ -118,6 +118,21 @@ def stage_business_inputs(root, source_root, expected_day, expected_source_head=
     pointer = json.loads((source/'outputs/decision/primary_d_runtime_index.json').read_bytes())
     if pointer.get('latest_signal_date') != expected_day:
         raise ValueError('Fixture pointer does not match the explicit historical D')
+    # The 20261110 fixture includes the original SSE training calendar.
+    # Keep the newer runtime seal only for a byte-identical historical prefix
+    # and the approved, calendar-only 2027 extension. Never repin the model.
+    calendar = Path('data/market/trade_cal_sse.csv')
+    runtime = None
+    if expected_day == '20261110' and source_head == '65d4e0c1d80c177645eff1d1bbd53fee71cffda9':
+        historical = (source / calendar).read_bytes()
+        current = (root / calendar).read_bytes()
+        if hashlib.sha256(historical).hexdigest() != '150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748':
+            raise ValueError('Unexpected SSE calendar in fixed historical fixture')
+        if current != historical:
+            if (not current.startswith(historical) or hashlib.sha256(current).hexdigest() !=
+                    'f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031'):
+                raise ValueError('Unreviewed SSE calendar extension in rehearsal')
+            runtime = current
     copied_files = 0
     for relative in BUSINESS_DIRECTORIES:
         destination, origin = root/relative, source/relative
@@ -126,8 +141,16 @@ def stage_business_inputs(root, source_root, expected_day, expected_source_head=
         if origin.exists():
             shutil.copytree(origin, destination)
             copied_files += sum(path.is_file() for path in destination.rglob('*'))
-    return {'signal_date': expected_day, 'source_head': source_head,
-            'directories': list(BUSINESS_DIRECTORIES), 'copied_files': copied_files}
+    report = {'signal_date': expected_day, 'source_head': source_head,
+              'directories': list(BUSINESS_DIRECTORIES), 'copied_files': copied_files}
+    if runtime is not None:
+        target = root / calendar
+        if target.read_bytes() != historical:
+            raise ValueError('Historical SSE calendar changed while copying')
+        target.write_bytes(runtime)
+        report['calendar'] = {'fixture_sha256': hashlib.sha256(historical).hexdigest(),
+                              'runtime_sha256': digest(target), 'historical_bytes': len(historical)}
+    return report
 
 
 def digest(path):
@@ -180,6 +203,10 @@ def run(root, out, *, source_root=None, expected_signal_date=None, expected_sour
             if path.is_file():
                 business_inputs[str(path.relative_to(root))] = digest(path)
     input_signature = hashlib.sha256(json.dumps(business_inputs,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    # Check the deployed calendar again after the isolated build. Its release
+    # digest is separate from the matched historical business-data inventory.
+    if fixture and 'calendar' in fixture:
+        protected['data/market/trade_cal_sse.csv'] = fixture['calendar']['runtime_sha256']
     env = os.environ.copy()
     env.pop('LEGACY_PROFIT_ARCHIVED', None)
     # No publishing credentials are passed into the isolated build.
