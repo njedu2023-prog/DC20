@@ -24,7 +24,7 @@ import zlib
 
 ROOT = Path(__file__).absolute().parents[2]
 PUBLICATION_PATH = "work/profit_1000_upgrade/candidate_natural_publication.py"
-PUBLICATION_SHA = '17148419d681f3be5e6636f64978a2d461f6da917f6ee61d934e8f5335cc8da1'
+PUBLICATION_SHA = '0a65349c3167c52f5ef9a7992169146c90fc7f0daf343fc4ff57d62226472641'
 LEGACY_CAPTURE_CONTRACT = (
     "d40677e35ecbb8c255c1b039e0eee03b66e97eaa2dccc973ac69b514c0de7dd3",
     "c4f9da536573e5aab82d66c5424c4c72f80e01f649da2a531ee400f2eb029322",

@@ -19,7 +19,7 @@ SCHEMA = "dc20_candidate_natural_bound_statistics_v1"
 OUTCOMES_SHA = '76d7fe68c1ef9ae3780bd9f4b1e671195e0685ace4b3c1cda9e1e1aef3cee3d1'
 LEGACY_OUTCOMES_SHA = "5949be11309eebba1a3d5f45be9b56d4469b1d6e51f2c416960c9920699d7c18"
 PUBLICATION_MODULE = "work.profit_1000_upgrade.candidate_natural_evidence_publication"
-PUBLICATION_SHA = '0e6d5d7150ecc78dffc9d434c561c9fc783a7e42b78df085b34a66f9baffa5fc'
+PUBLICATION_SHA = '80a4a467d47fb5c6b0f40988c6d546dd87befd23859bf36456b6ab2baff81202'
 
 GROUPS = ("candidate_top1", "candidate_top2", "promotion_top1", "promotion_top2")
 DAY_FIELDS = frozenset({"signal_date", "snapshot_raw", "expected_snapshot_sha256",

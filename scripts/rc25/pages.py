@@ -21,7 +21,7 @@ from .risk_detail import add_detail_risk, annotate_supplements
 from .rc25_ledger import build_ledger, SETTLED, NO_FILL
 
 PATH = "outputs/decision/candidate_profit_v1/rc25.json"
-BASE_HTML = "789c92d5e0878661ee5c49bd482b91950c1562fbb3d5732d53a638c737df35d9"
+BASE_HTML = "8a541b56836548e505848d17996bc0152eab27a8e454ffd6cdb72d3af32675e0"
 LABELS = {"KEEP_SECOND": "保留原第二名", "CONFIRMED_THIRD": "原第三名通过双重确认，升至盈2",
           "FALLBACK_D": "输入未通过校验，沿用 Ridge", "INSUFFICIENT_POOL": "不足三只，保留原排序"}
 

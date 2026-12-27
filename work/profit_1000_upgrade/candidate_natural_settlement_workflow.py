@@ -31,11 +31,11 @@ SNAPSHOT_PREFIX = "work/profit_1000_upgrade/candidate_natural_forward/"
 EVIDENCE_PREFIX = "work/profit_1000_upgrade/candidate_natural_evidence/"
 JOURNAL_PREFIX = "work/profit_1000_upgrade/candidate_natural_journal/"
 PINS = {'candidate_natural_daily': 'e26c42b2383ed9a369a0edde5437a8f8f8bba797bea9134f904bab68a8941449',
- 'candidate_natural_evidence_publication': '0e6d5d7150ecc78dffc9d434c561c9fc783a7e42b78df085b34a66f9baffa5fc',
+ 'candidate_natural_evidence_publication': '80a4a467d47fb5c6b0f40988c6d546dd87befd23859bf36456b6ab2baff81202',
  'candidate_natural_journal': '2b8c18728ddbbebd42074f0d6c80ec43d8ec3bf24a5c79e022b0d50b48de9b1e',
  'candidate_natural_journal_git': '4c52b1725bdd4b5933bea118a62c03fe92414b1bd08358bcc46c225e00f884e5',
  'candidate_natural_outcome_collect': 'b4fb26a8c97beb6c70b347684c3f2e58231ee15a0e41d3900dc49a9bec833b14',
- 'candidate_natural_statistics': '320a719ebff40a804fb0ab77316af789700f226d493e8fc60c3283c2713036db'}
+ 'candidate_natural_statistics': '50730273f028d1c3eeafec9bfe8bb69889da5fa06b1374e5967a130067dc58c8'}
 FLAGS = {"research_only": True, "production_activation_allowed": False,
     "source_authority_issued": False, "natural_outcome_admission_issued": False,
     "actual_execution_claimed": False, "actual_capacity_verified": False,

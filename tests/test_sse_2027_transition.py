@@ -106,3 +106,34 @@ def test_old_and_new_proof_profiles_never_mix():
         continuation.validate_code_profiles(issuer.gh,None,tree,tree,tree,{'signal_date':valid})
         with pytest.raises(ValueError):
             continuation.validate_code_profiles(issuer.gh,None,tree,tree,tree,{'signal_date':invalid})
+
+
+def test_browser_authenticates_full_release_before_taking_historical_prefix():
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node required for the real browser functions")
+    html = (ROOT/"decision.html").read_text()
+    start = html.index("    async function frozenSseBytes(")
+    end = html.index("\n    }",html.index("    async function sha256Hex(",start))+6
+    source = html[start:end]
+    subprocess.run([node, "-"], check=True, cwd=ROOT, input=source+r"""
+globalThis.crypto ??= require('node:crypto').webcrypto;
+const assert=require('node:assert/strict');
+(async()=>{
+  const raw=new Uint8Array(require('node:fs').readFileSync('data/market/trade_cal_sse.csv'));
+  const live=await sha256Hex(raw);
+  const old='150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748';
+  const prefix=await frozenSseBytes(raw,old);
+  assert.equal(await sha256Hex(prefix),old);
+  assert.equal(await frozenSseBytes(raw,live),raw);
+  assert.equal(await frozenSseBytes(prefix,old),prefix);
+  await assert.rejects(frozenSseBytes(prefix,live));
+  for (const pos of [12,raw.length-4]) {
+    const broken=raw.slice();broken[pos]^=1;
+    await assert.rejects(frozenSseBytes(broken,old));
+    await assert.rejects(frozenSseBytes(broken,live));
+  }
+})().catch(e=>{console.error(e);process.exitCode=1});
+""", text=True)

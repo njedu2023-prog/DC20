@@ -20,12 +20,12 @@ import zlib
 
 ROOT = Path(__file__).absolute().parents[2]
 CAPTURE_PATH = "work/profit_1000_upgrade/candidate_natural_evidence.py"
-CAPTURE_SHA = '9f9835fb691bac5baa8893fb1857ea43cec8d829bd8caf2483050ebe150fb8ae'
+CAPTURE_SHA = '0d4b89513e27c88a839d478305eb8f3b9fee5aead338e49b3a8262730d77f857'
 WORKFLOW_PATH = ".github/workflows/research_candidate_natural_observer.yml"
 WORKFLOW_NAME = "DC20 · Preserve natural candidate publication (research)"
 OBSERVER_PATH = "work/profit_1000_upgrade/candidate_natural_observer.py"
 WRITER_PATH = "work/profit_1000_upgrade/candidate_natural_evidence_git.py"
-OBSERVER_SHA = '3dad233dcbc8a4242123544af81b4c2641d48539b6996897a10dc28b194f980e'
+OBSERVER_SHA = '04d01eadab253ed2f39bc6574e34d9ab6c5cecf12c0d41acd5a10881a8a997be'
 WORKFLOW_SHA = "6d9b48e1a74e8b1bca8edfb00395b125c86095df946567742b5cde73a7994b4b"
 WRITER_SHA = '87c2412ba43bc74d9dd002a260b5ba575e78260c536a4aa36ebfc612167e3f8e'
 JOBS = ("Validate publication evidence preservation", "Verify and preserve original publication evidence")

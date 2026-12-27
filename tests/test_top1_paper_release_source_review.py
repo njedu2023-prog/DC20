@@ -309,7 +309,7 @@ def test_rank_ledger_sources_restore_committed_base_and_only_repin_the_rendered_
     pins, prior = now.pop('pinned_files'), old.pop('pinned_files')
     assert now == old and pins.keys() == prior.keys()
     assert {p for p in pins if pins[p] != prior[p]} == {'decision.html'}
-    assert pins['decision.html'] == sha((ROOT / 'decision.html').read_bytes())
+    assert pins['decision.html'] == sha(count_delta.before_calendar('decision.html', (ROOT / 'decision.html').read_bytes()))
     current_inventory = (ROOT / INVENTORY).read_bytes()
     expected = json.loads(count_delta.before_rank_ledger(INVENTORY, current_inventory))
     entry, = (a for a in expected['assets'] if a['path'] == MANIFEST)

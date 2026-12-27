@@ -2520,10 +2520,18 @@
       const bindings = windowPayload.source_files;
       executableProfitExpect(Array.isArray(bindings), "模拟账户行情清单不可用");
       const calendar = bindings.filter(b => b.path === "data/market/trade_cal_sse.csv");
-      executableProfitExpect(calendar.length === 1 && calendar[0].sha256 === summary.calendar_sha256,
+      executableProfitExpect(calendar.length === 1 && (calendar[0].sha256 === summary.calendar_sha256
+        || (calendar[0].sha256 === "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+          && summary.calendar_sha256 === "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+          && summary.as_of_date < "20261228")),
         "模拟账户交易日历与正式账本不一致");
-      const calendarBytes = await fetchPagesOnlyPath(calendar[0].path, "bytes");
+      let calendarBytes = await fetchPagesOnlyPath(calendar[0].path, "bytes");
       executableProfitExpect(await sha256Hex(calendarBytes) === calendar[0].sha256, "模拟账户交易日历SHA不一致");
+      // This function also runs in the standalone account builder.
+      if (calendar[0].sha256 !== summary.calendar_sha256) {
+        calendarBytes = calendarBytes.slice(0, 61411);
+        executableProfitExpect(await sha256Hex(calendarBytes) === summary.calendar_sha256, "模拟账户历史日历SHA不一致");
+      }
       const dates = parseStrictCsvBytes(calendarBytes, ["cal_date", "is_open"], "模拟账户交易日历")
         .filter(r => String(r.is_open) === "1" && r.cal_date >= "20260914" && r.cal_date <= summary.as_of_date)
         .map(r => r.cal_date).sort();
@@ -4685,6 +4693,19 @@
       if (passCount < 0 || passCount > totalCount || typeof score !== "number" || !Number.isFinite(score)) return false;
       const expected = Math.round((1000 * passCount) / totalCount) / 10;
       return Math.abs(score - expected) < 1e-9;
+    }
+
+    // A frozen receipt is verified against its own bytes. For an extended
+    // file both the complete release and the historical prefix must match.
+    async function frozenSseBytes(bytes, expected) {
+      const old = "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748", live = "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031";
+      const actual = await sha256Hex(bytes);
+      if (actual === expected && (actual === old || actual === live)) return bytes;
+      if (actual === live && expected === old) {
+        const prefix = bytes.slice(0, 61411);
+        if (await sha256Hex(prefix) === old) return prefix;
+      }
+      throw new Error("交易日历SHA256不一致");
     }
 
     async function sha256Hex(bytes) {
@@ -7574,7 +7595,8 @@
         && o.csv_path === `outputs/decision/three_rank_top10_${entry.signal_date}.csv` && isSha256(o.csv_sha256), "历史D receipt日期、输出或无Action边界无效");
       const cal = receipt.inputs?.calendar;
       executableProfitExpect(cal?.path === "data/market/trade_cal_sse.csv" && cal.exchange === "SSE" && cal.signal_date_is_open === true && isSha256(cal.sha256), "历史D交易日历绑定缺失");
-      const [jsonBytes, csvBytes, calendarBytes] = await Promise.all([fetchPublishedBytes(o.json_path), fetchPublishedBytes(o.csv_path), fetchPublishedBytes(cal.path)]);
+      const [jsonBytes, csvBytes, calendarSource] = await Promise.all([fetchPublishedBytes(o.json_path), fetchPublishedBytes(o.csv_path), fetchPublishedBytes(cal.path)]);
+      const calendarBytes = await frozenSseBytes(calendarSource, cal.sha256);
       executableProfitExpect(await sha256Hex(jsonBytes) === o.json_sha256 && await sha256Hex(csvBytes) === o.csv_sha256
         && await sha256Hex(calendarBytes) === cal.sha256, "历史D名单或交易日历SHA256不一致");
       const sessions = parseStrictCsvBytes(calendarBytes, ["exchange", "cal_date", "is_open"], "SSE交易日历").filter(row => row.exchange === "SSE");

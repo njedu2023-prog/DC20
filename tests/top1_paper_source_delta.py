@@ -222,7 +222,7 @@ SCHEDULE = (
 
 CALENDAR = (
     'models/decision_source_surface_review_20261227_calendar.json',
-    '5f79b148138701a7725e950043235361b67ababa23397950c44496aceaec8463',
+    '0f4981acabb495835e1822a16b49d13451ecee814533ed7787499552ec182f83',
     'f6f6b89561332c9256dd23c0e7b8945aab47d802',
     '01921ab65817a19db062aaf949fd3a8a1025a28d',
 )

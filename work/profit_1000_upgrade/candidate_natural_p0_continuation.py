@@ -195,7 +195,7 @@ SCHEDULE_P0_CODE_PROFILE = {**PAGES_QUEUE_P0_CODE_PROFILE,
     '.github/workflows/run_primary_d_daily.yml': 'fece4eff1048fe9d9775c5f2c2084d5a1421c13a'}
 # SSE extension effective on the first D after the 2026-12-25 close.
 CALENDAR_P0_CODE_PROFILE = {**SCHEDULE_P0_CODE_PROFILE,
-    MANIFEST_PATH: '4d2cf88bad92b4cec0335be782b5809973004cdb',
+    MANIFEST_PATH: 'bd964c6c3583b506917147cbe43c057511d909cd',
     'src/top10decision/decision/model_freeze.py': '5729a4e21979e0d296906b79c5dc0ac2e2a9491f'}
 PRE_CALENDAR_IMPORT_PROFILE = {'importer_sha256': '04490da8db2bad294114e45eaf03a41e41cb2442ee86b79367c5b217b272cc28',
  'source_adapter_sha256': 'bc3387e0ee59b785a94f2f925b234c1175cdfaa3f02c1c92e3a6707595a5facd',

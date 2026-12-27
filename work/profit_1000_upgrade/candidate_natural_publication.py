@@ -18,16 +18,16 @@ import zlib
 
 ROOT = Path(__file__).absolute().parents[2]
 IMPORTER_PATH = "work/profit_1000_upgrade/candidate_natural_p0_github.py"
-IMPORTER_SHA = 'bf0464814ec3c467246bbcb3c5d5dececfad4a717cf67114d985974a7fd2b341'
+IMPORTER_SHA = '35c9b4c9af55e544ec70270f7874813bf5160e381b7eb8d11804ec458465e2b7'
 WORKFLOW_PATH = ".github/workflows/research_candidate_natural_forward.yml"
 WORKFLOW_NAME = "DC20 · Fixed candidate natural forward (research)"
 WORKFLOW_ID = 357010624
 COORDINATOR_PATH = "work/profit_1000_upgrade/candidate_natural_workflow.py"
 CONTINUATION_ONLY_FILES = {'work/profit_1000_upgrade/candidate_p0_generation_artifact.py', 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py'}
-FIXED_FILES = {'work/profit_1000_upgrade/candidate_natural_p0_github.py': 'bf0464814ec3c467246bbcb3c5d5dececfad4a717cf67114d985974a7fd2b341',
- 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': '055f6ddcce7da83b69701dbf6249d16026b112f6cc948bf4666f3e285f339ab2',
+FIXED_FILES = {'work/profit_1000_upgrade/candidate_natural_p0_github.py': '35c9b4c9af55e544ec70270f7874813bf5160e381b7eb8d11804ec458465e2b7',
+ 'work/profit_1000_upgrade/candidate_natural_p0_continuation.py': 'f5a4afd594d0bd08531a4b38111243294dd8e826516fa99c779bbdceeba5d25f',
  'work/profit_1000_upgrade/candidate_p0_generation_artifact.py': '8bac12a1d68fe5a840a83bda50412b34a05cfaa57556230280307d4239f83bb0',
- 'work/profit_1000_upgrade/candidate_natural_workflow.py': '49a86895036c2b7d8eac3bc01f31c47bd62962f601f677a2ac8f1ad930f3683a',
+ 'work/profit_1000_upgrade/candidate_natural_workflow.py': 'a1d47fafba95ae15f4ab3b6391a1fb5b940b77aa3f91c0ce6c33ba5364273793',
  '.github/workflows/research_candidate_natural_forward.yml': '894e01252a7c5117dcba2d8804e320cde7e9e871baa7d11c19a3bf9cbcc3dd77',
  'requirements-dev.lock': '773ce43677ceff7e5829252816ba017738011ff60a389d60f0435b96264005f2',
  'work/profit_1000_upgrade/candidate_natural_forward.py': '8de5b0df96d9824e0232d3bf5adeb7784e870586ae74d508f86dd8e97e4ec4a1',
@@ -37,7 +37,7 @@ FIXED_FILES = {'work/profit_1000_upgrade/candidate_natural_p0_github.py': 'bf046
  'work/profit_1000_upgrade/candidate_eligible_forward_registration.json': 'c6c5973a9378e0df90facd30796bdba9128904d1deb69040ebf428cfbb3277fc',
  'work/profit_1000_upgrade/candidate_eligible_pool.py': '86d8fbb049afc5cbc207e3bb9adc83481023abb345a69029e5c661be5a6edd23',
  'work/profit_1000_upgrade/candidate_snapshot_versions.py': '755fdcfe6e3778f83ead35d747e993155bf34b6c86ab87e37b49d5dfa89a8fd6',
- 'work/profit_1000_upgrade/candidate_legacy_workflow.py': '50219c9a534b1237bae139dcb88f1f7e6a983568121554e3f2f91bb39987b25b',
+ 'work/profit_1000_upgrade/candidate_legacy_workflow.py': '9e4abbe705d269dbf3ed30b4d99e137f53e765dd09e39bd088f3c4405da1a195',
  'scripts/candidate_runtime_preflight.py': '8a075639cc0e6539ff0586eb06a0929982fbfd8cd9377d2dbf8cbc8f4a1a1b69'}
 # Reviewed original profile; current code guards remain independently pinned.
 HISTORICAL_CODE_BINDINGS = [{'path': '.github/workflows/research_candidate_natural_forward.yml',
