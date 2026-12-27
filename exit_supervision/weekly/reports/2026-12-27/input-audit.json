@@ -1,0 +1,1002 @@
+{
+  "formal": {
+    "production_history_unchanged": {
+      "production.npz": "ba12097a09e09bc12089f7ed664bba63130e76e6247b5c4d9a5a33ed19ca0a1a",
+      "production.json": "be7a4e11636b53dda9708fdff009cc0ffa959ddec94cce24f8d252ff04936535",
+      "history.json": "45236535d63fd657526b82ddfe2b6a7cc5503cb08bed5dd0cd74bbd96059d18d",
+      "history.json.gz": "b9e6b00206fc60e0db34744aec25988df46482988cdd3f0705771f376ab78940"
+    },
+    "book_sha256": "9a57778cecc7555764c1947526a51cd28b30b9aef35b5f35e947db53fce9e076",
+    "training_rows": 343,
+    "training_days": 61,
+    "old": "a2c4bfe2373eced976631700e1ef169e6c365d474fa7c437b65f44ec127f5945",
+    "new": "16e2e152f4ab0a209cb972a566d80c718d2c5104a3438e4e70326dc4a41dc305",
+    "added_since_preview": 24,
+    "receipt": "a155776bf61f5ec46140ddcfc14225eeefd44300a822f9311f6f2cec88ff391a",
+    "known": "20261225",
+    "sample_sha256": "3e97995c7f756d1cba656857f8292bbe6e10d998ff5aa12bef96e6457d04713c",
+    "inputs": {
+      "boundary": [
+        "20261223/000795.SZ",
+        "20261223/603696.SH"
+      ],
+      "history_receipt_sha256": "45236535d63fd657526b82ddfe2b6a7cc5503cb08bed5dd0cd74bbd96059d18d",
+      "through": "2026-12-25T19:27:53+08:00"
+    },
+    "shadow_only": true,
+    "days": {
+      "20261217": {
+        "t": "20261218",
+        "u": "20261221",
+        "roster_sha256": "930a1cd58e4efd7c452910e1d83a37bf150500d32e85aed041484e31c43159a0",
+        "states": {
+          "SETTLED": 4,
+          "NO_FILL": 1,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "600877.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": "locked-20261218",
+          "roster": {
+            "d": "20261217",
+            "stocks": [
+              {
+                "code": "000586.SZ",
+                "name": "汇源通信",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "002045.SZ",
+                "name": "国光电器",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002467.SZ",
+                "name": "二六三",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "600877.SH",
+                "name": "电科芯片",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "601777.SH",
+                "name": "千里科技",
+                "rank": 2,
+                "stage": 2
+              },
+              {
+                "code": "603728.SH",
+                "name": "鸣志电器",
+                "rank": 1,
+                "stage": 2
+              }
+            ],
+            "t": "20261218",
+            "u": "20261221"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261218": {
+        "t": "20261221",
+        "u": "20261222",
+        "roster_sha256": "c7a99963bd4c537901811e8691cb9a284f828ee7f897268d9fe39ba71105b18a",
+        "states": {
+          "NO_FILL": 2,
+          "SETTLED": 7,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "603578.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "67b37fb0e298af73f801ebaeddf7026f3bde46b6",
+            "pool": null
+          },
+          "roster": {
+            "d": "20261218",
+            "stocks": [
+              {
+                "code": "000573.SZ",
+                "name": "粤宏远Ａ",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "000586.SZ",
+                "name": "汇源通信",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "000881.SZ",
+                "name": "中广核技",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "001317.SZ",
+                "name": "三羊马",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "002045.SZ",
+                "name": "国光电器",
+                "rank": 1,
+                "stage": 3
+              },
+              {
+                "code": "002368.SZ",
+                "name": "太极股份",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "002583.SZ",
+                "name": "海能达",
+                "rank": 10,
+                "stage": 2
+              },
+              {
+                "code": "002660.SZ",
+                "name": "茂硕电源",
+                "rank": 9,
+                "stage": 2
+              },
+              {
+                "code": "002724.SZ",
+                "name": "海洋王",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "603578.SH",
+                "name": "三星新材",
+                "rank": 2,
+                "stage": 2
+              }
+            ],
+            "t": "20261221",
+            "u": "20261222"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261221": {
+        "t": "20261222",
+        "u": "20261223",
+        "roster_sha256": "4b9ff69b11c9057899a8fbc1d5bee77376b0db00fea25080f89a8f1f587623d4",
+        "states": {
+          "NO_FILL": 5,
+          "SETTLED": 3
+        },
+        "pending": [],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "e308e161d02a1ada28bc5f32236a96e8f9966b12",
+            "pool": null
+          },
+          "roster": {
+            "d": "20261221",
+            "stocks": [
+              {
+                "code": "000573.SZ",
+                "name": "粤宏远Ａ",
+                "rank": 3,
+                "stage": 3
+              },
+              {
+                "code": "000796.SZ",
+                "name": "凯撒旅业",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "000888.SZ",
+                "name": "峨眉山Ａ",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "002368.SZ",
+                "name": "太极股份",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "002583.SZ",
+                "name": "海能达",
+                "rank": 6,
+                "stage": 3
+              },
+              {
+                "code": "002724.SZ",
+                "name": "海洋王",
+                "rank": 2,
+                "stage": 3
+              },
+              {
+                "code": "603360.SH",
+                "name": "百傲化学",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "603578.SH",
+                "name": "三星新材",
+                "rank": 4,
+                "stage": 3
+              }
+            ],
+            "t": "20261222",
+            "u": "20261223"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261222": {
+        "t": "20261223",
+        "u": "20261224",
+        "roster_sha256": "6664ff22c2088a19e9b34a33533ae79510bf622a7296be07024d8551af6c4366",
+        "states": {
+          "SETTLED": 8,
+          "NO_FILL": 1,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "603293.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "a8319caac6d4e676ec510939feb69481dfaace59",
+            "pool": null
+          },
+          "roster": {
+            "d": "20261222",
+            "stocks": [
+              {
+                "code": "000525.SZ",
+                "name": "红太阳",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "000736.SZ",
+                "name": "中交发展",
+                "rank": 9,
+                "stage": 2
+              },
+              {
+                "code": "000796.SZ",
+                "name": "凯撒旅业",
+                "rank": 10,
+                "stage": 3
+              },
+              {
+                "code": "001325.SZ",
+                "name": "元创股份",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002482.SZ",
+                "name": "广田集团",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "603080.SH",
+                "name": "新疆火炬",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "603293.SH",
+                "name": "埃泰克",
+                "rank": 5,
+                "stage": 2
+              },
+              {
+                "code": "603712.SH",
+                "name": "七一二",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "603777.SH",
+                "name": "来伊份",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "605118.SH",
+                "name": "力鼎光电",
+                "rank": 2,
+                "stage": 2
+              }
+            ],
+            "t": "20261223",
+            "u": "20261224"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261223": {
+        "t": "20261224",
+        "u": "20261225",
+        "roster_sha256": "e6492113ef8c5e8f4f69f139f0611cbcd5f014e155b61e5d0cd77160b88ea443",
+        "states": {
+          "SETTLED": 2,
+          "PENDING": 1,
+          "NO_FILL": 1
+        },
+        "pending": [
+          {
+            "code": "002101.SZ",
+            "state": "PENDING"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "bea2e2013273f084c0de98a791be8392afba7057",
+            "pool": null
+          },
+          "roster": {
+            "d": "20261223",
+            "stocks": [
+              {
+                "code": "000795.SZ",
+                "name": "英洛华",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "002101.SZ",
+                "name": "广东鸿图",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "002918.SZ",
+                "name": "蒙娜丽莎",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "603696.SH",
+                "name": "安记食品",
+                "rank": 2,
+                "stage": 2
+              }
+            ],
+            "t": "20261224",
+            "u": "20261225"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261224": {
+        "t": "20261225",
+        "u": "20261228",
+        "roster_sha256": "1d9b2d3f31775c88a790c13191553fb3ea7016b542a1605e328d6c542f606c25",
+        "states": {
+          "PENDING": 6,
+          "NO_FILL": 2
+        },
+        "pending": [
+          {
+            "code": "002005.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002017.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002086.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002969.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "603122.SH",
+            "state": "PENDING"
+          },
+          {
+            "code": "603221.SH",
+            "state": "PENDING"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "526738901780854e409b7a522f39d0307dbac28a",
+            "pool": null
+          },
+          "roster": {
+            "d": "20261224",
+            "stocks": [
+              {
+                "code": "002005.SZ",
+                "name": "德豪润达",
+                "rank": 2,
+                "stage": 2
+              },
+              {
+                "code": "002017.SZ",
+                "name": "东信和平",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "002086.SZ",
+                "name": "东方海洋",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "002101.SZ",
+                "name": "广东鸿图",
+                "rank": 7,
+                "stage": 3
+              },
+              {
+                "code": "002104.SZ",
+                "name": "恒宝股份",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002969.SZ",
+                "name": "嘉美包装",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "603122.SH",
+                "name": "合富中国",
+                "rank": 5,
+                "stage": 2
+              },
+              {
+                "code": "603221.SH",
+                "name": "爱丽家居",
+                "rank": 8,
+                "stage": 2
+              }
+            ],
+            "t": "20261225",
+            "u": "20261228"
+          },
+          "frozen_at": null
+        }
+      }
+    }
+  },
+  "full": {
+    "production_history_unchanged": {
+      "production.npz": "ba12097a09e09bc12089f7ed664bba63130e76e6247b5c4d9a5a33ed19ca0a1a",
+      "production.json": "cc28bc74e89a389b28ed17d8ab69d38df35d1ef5b03f9cbc8a6377cff1e02a63",
+      "history.json": "841b5d929814b1778b8c6c3da36a8ad7b197709f6d50e67bc96248fb997aafb3",
+      "history.json.gz": "b80395df5b6520cb9596ce75216f7b3a85ad82c18ded52f53c585d357174a805"
+    },
+    "book_sha256": "bc1e0db5b6c8c4399d47ee4160a06ee244a620aa277c454c95a6169358fb7bc6",
+    "training_rows": 539,
+    "training_days": 66,
+    "old": "00d1057af6b23d84b6fc6903aa4f9e84a1f3d581c0fbdb3b05e58023a9831c74",
+    "new": "c09c7e1dc803305765f98a5ee322a7f8c615a370a8ca6af612d312a401db2e23",
+    "added_since_preview": 24,
+    "receipt": "5f370454f5cd63c1d758f9fbdf3d2f103a3d36711a7e59be6643d2e23576b344",
+    "known": "20261225",
+    "sample_sha256": "d7cc307bfc8a34479c4f34558e7b9e7f2c1acb7d65152ec3e9d319da8da7ceb6",
+    "inputs": {
+      "boundary": [
+        "20261223/000795.SZ",
+        "20261223/603696.SH"
+      ],
+      "history_receipt_sha256": "841b5d929814b1778b8c6c3da36a8ad7b197709f6d50e67bc96248fb997aafb3",
+      "through": "2026-12-25T19:28:39+08:00"
+    },
+    "shadow_only": true,
+    "days": {
+      "20261217": {
+        "t": "20261218",
+        "u": "20261221",
+        "roster_sha256": "930a1cd58e4efd7c452910e1d83a37bf150500d32e85aed041484e31c43159a0",
+        "states": {
+          "SETTLED": 4,
+          "NO_FILL": 1,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "600877.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": "locked-20261218",
+          "roster": {
+            "d": "20261217",
+            "stocks": [
+              {
+                "code": "000586.SZ",
+                "name": "汇源通信",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "002045.SZ",
+                "name": "国光电器",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002467.SZ",
+                "name": "二六三",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "600877.SH",
+                "name": "电科芯片",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "601777.SH",
+                "name": "千里科技",
+                "rank": 2,
+                "stage": 2
+              },
+              {
+                "code": "603728.SH",
+                "name": "鸣志电器",
+                "rank": 1,
+                "stage": 2
+              }
+            ],
+            "t": "20261218",
+            "u": "20261221"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261218": {
+        "t": "20261221",
+        "u": "20261222",
+        "roster_sha256": "683be7b55463ed146e428a847e7af70c902b488205d922ce61f3743fe465f591",
+        "states": {
+          "NO_FILL": 2,
+          "SETTLED": 7,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "603578.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "67b37fb0e298af73f801ebaeddf7026f3bde46b6",
+            "pool": "49ba0957df887be7ffecdc1a3652fb0fe3b75b2f"
+          },
+          "roster": {
+            "d": "20261218",
+            "stocks": [
+              {
+                "code": "000573.SZ",
+                "name": "粤宏远Ａ",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "000586.SZ",
+                "name": "汇源通信",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "000881.SZ",
+                "name": "中广核技",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "001317.SZ",
+                "name": "三羊马",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "002045.SZ",
+                "name": "国光电器",
+                "rank": 2,
+                "stage": 3
+              },
+              {
+                "code": "002368.SZ",
+                "name": "太极股份",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "002583.SZ",
+                "name": "海能达",
+                "rank": 10,
+                "stage": 2
+              },
+              {
+                "code": "002660.SZ",
+                "name": "茂硕电源",
+                "rank": 9,
+                "stage": 2
+              },
+              {
+                "code": "002724.SZ",
+                "name": "海洋王",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "603578.SH",
+                "name": "三星新材",
+                "rank": 1,
+                "stage": 2
+              }
+            ],
+            "t": "20261221",
+            "u": "20261222"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261221": {
+        "t": "20261222",
+        "u": "20261223",
+        "roster_sha256": "4b9ff69b11c9057899a8fbc1d5bee77376b0db00fea25080f89a8f1f587623d4",
+        "states": {
+          "NO_FILL": 5,
+          "SETTLED": 3
+        },
+        "pending": [],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "cac99264e8e1bf10c3f27d026bf5e0f7591fa1b1",
+            "pool": "4b897dd2b1cda9a3096f5ce7658f9de9f833f36d"
+          },
+          "roster": {
+            "d": "20261221",
+            "stocks": [
+              {
+                "code": "000573.SZ",
+                "name": "粤宏远Ａ",
+                "rank": 3,
+                "stage": 3
+              },
+              {
+                "code": "000796.SZ",
+                "name": "凯撒旅业",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "000888.SZ",
+                "name": "峨眉山Ａ",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "002368.SZ",
+                "name": "太极股份",
+                "rank": 5,
+                "stage": 3
+              },
+              {
+                "code": "002583.SZ",
+                "name": "海能达",
+                "rank": 6,
+                "stage": 3
+              },
+              {
+                "code": "002724.SZ",
+                "name": "海洋王",
+                "rank": 2,
+                "stage": 3
+              },
+              {
+                "code": "603360.SH",
+                "name": "百傲化学",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "603578.SH",
+                "name": "三星新材",
+                "rank": 4,
+                "stage": 3
+              }
+            ],
+            "t": "20261222",
+            "u": "20261223"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261222": {
+        "t": "20261223",
+        "u": "20261224",
+        "roster_sha256": "6664ff22c2088a19e9b34a33533ae79510bf622a7296be07024d8551af6c4366",
+        "states": {
+          "SETTLED": 8,
+          "NO_FILL": 1,
+          "UNKNOWN": 1
+        },
+        "pending": [
+          {
+            "code": "603293.SH",
+            "state": "UNKNOWN"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "a8319caac6d4e676ec510939feb69481dfaace59",
+            "pool": "4dc7448df51acbdb8f06bb2a56f2cba369678ed1"
+          },
+          "roster": {
+            "d": "20261222",
+            "stocks": [
+              {
+                "code": "000525.SZ",
+                "name": "红太阳",
+                "rank": 7,
+                "stage": 2
+              },
+              {
+                "code": "000736.SZ",
+                "name": "中交发展",
+                "rank": 9,
+                "stage": 2
+              },
+              {
+                "code": "000796.SZ",
+                "name": "凯撒旅业",
+                "rank": 10,
+                "stage": 3
+              },
+              {
+                "code": "001325.SZ",
+                "name": "元创股份",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002482.SZ",
+                "name": "广田集团",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "603080.SH",
+                "name": "新疆火炬",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "603293.SH",
+                "name": "埃泰克",
+                "rank": 5,
+                "stage": 2
+              },
+              {
+                "code": "603712.SH",
+                "name": "七一二",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "603777.SH",
+                "name": "来伊份",
+                "rank": 8,
+                "stage": 2
+              },
+              {
+                "code": "605118.SH",
+                "name": "力鼎光电",
+                "rank": 2,
+                "stage": 2
+              }
+            ],
+            "t": "20261223",
+            "u": "20261224"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261223": {
+        "t": "20261224",
+        "u": "20261225",
+        "roster_sha256": "e6492113ef8c5e8f4f69f139f0611cbcd5f014e155b61e5d0cd77160b88ea443",
+        "states": {
+          "SETTLED": 2,
+          "PENDING": 1,
+          "NO_FILL": 1
+        },
+        "pending": [
+          {
+            "code": "002101.SZ",
+            "state": "PENDING"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "ce4593152ffa3efd26d817ac627f0412bad0c045",
+            "pool": "c80ce8df4e0d590d2454017e2b650644d653d163"
+          },
+          "roster": {
+            "d": "20261223",
+            "stocks": [
+              {
+                "code": "000795.SZ",
+                "name": "英洛华",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "002101.SZ",
+                "name": "广东鸿图",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "002918.SZ",
+                "name": "蒙娜丽莎",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "603696.SH",
+                "name": "安记食品",
+                "rank": 2,
+                "stage": 2
+              }
+            ],
+            "t": "20261224",
+            "u": "20261225"
+          },
+          "frozen_at": null
+        }
+      },
+      "20261224": {
+        "t": "20261225",
+        "u": "20261228",
+        "roster_sha256": "1d9b2d3f31775c88a790c13191553fb3ea7016b542a1605e328d6c542f606c25",
+        "states": {
+          "PENDING": 6,
+          "NO_FILL": 2
+        },
+        "pending": [
+          {
+            "code": "002005.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002017.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002086.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "002969.SZ",
+            "state": "PENDING"
+          },
+          {
+            "code": "603122.SH",
+            "state": "PENDING"
+          },
+          {
+            "code": "603221.SH",
+            "state": "PENDING"
+          }
+        ],
+        "source": {
+          "source": null,
+          "revision": {
+            "main": "526738901780854e409b7a522f39d0307dbac28a",
+            "pool": "e365e1f0071e820893a43c1b1fbde80d5e9a4a7e"
+          },
+          "roster": {
+            "d": "20261224",
+            "stocks": [
+              {
+                "code": "002005.SZ",
+                "name": "德豪润达",
+                "rank": 2,
+                "stage": 2
+              },
+              {
+                "code": "002017.SZ",
+                "name": "东信和平",
+                "rank": 1,
+                "stage": 2
+              },
+              {
+                "code": "002086.SZ",
+                "name": "东方海洋",
+                "rank": 6,
+                "stage": 2
+              },
+              {
+                "code": "002101.SZ",
+                "name": "广东鸿图",
+                "rank": 7,
+                "stage": 3
+              },
+              {
+                "code": "002104.SZ",
+                "name": "恒宝股份",
+                "rank": 3,
+                "stage": 2
+              },
+              {
+                "code": "002969.SZ",
+                "name": "嘉美包装",
+                "rank": 4,
+                "stage": 2
+              },
+              {
+                "code": "603122.SH",
+                "name": "合富中国",
+                "rank": 5,
+                "stage": 2
+              },
+              {
+                "code": "603221.SH",
+                "name": "爱丽家居",
+                "rank": 8,
+                "stage": 2
+              }
+            ],
+            "t": "20261225",
+            "u": "20261228"
+          },
+          "frozen_at": null
+        }
+      }
+    }
+  }
+}

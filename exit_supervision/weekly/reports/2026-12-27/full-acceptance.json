@@ -1,0 +1,352 @@
+{
+  "target_date": "2026-12-27",
+  "side": "full",
+  "mode": "train",
+  "trigger": "workflow_dispatch",
+  "reason": "No due Sunday schedule run in repository-wide Connector history and signed-in Chrome workflow history before dispatch.",
+  "run_id": 52050586504,
+  "run_url": "https://github.com/njedu2023-prog/DC20/actions/runs/52050586504",
+  "input_sha": "5f6ec7959272eddf9fea4e21cd046324de6f3307",
+  "result_commit": "562f4a04451623bf597e2be75bdec2a82aa427d4",
+  "fixed_report_sha": "562f4a04451623bf597e2be75bdec2a82aa427d4",
+  "receipt_blob": "d9d04d7ee627bfa9d7c0cd0894fe077f4e53a30e",
+  "receipt_sha256": "5f370454f5cd63c1d758f9fbdf3d2f103a3d36711a7e59be6643d2e23576b344",
+  "model_sha256": "c09c7e1dc803305765f98a5ee322a7f8c615a370a8ca6af612d312a401db2e23",
+  "shadow_only": true,
+  "rows": 539,
+  "days": 66,
+  "through": "2026-12-25T19:28:39+08:00",
+  "run": {
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-27T03:27:23Z",
+    "updated_at": "2026-12-27T03:34:01Z"
+  },
+  "jobs": [
+    {
+      "id": 160940453302,
+      "name": "plan",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 52050586504,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install pinned NumPy only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Offline tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Rebuild and compare saved full weights and walk-forward amounts without writes",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Refit full challenger from mature positions only",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Read the frozen pool independently",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Freeze full and update its three simulated exit paths",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 160940622648,
+      "name": "pages / deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 52050586504,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify exact reusable-writer deployment revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Set up pinned Python runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install exact hash-locked Decision runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Validate frozen Decision trust root before projection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Refresh primary observation projection from exact deployment sources",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Load explicit daily delivery isolation policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Validate optional legacy-profit relative research chain",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Run actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Build isolated DC2.0 Decision site",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Build independent compact statistics window",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Clear failed auxiliary statistics bindings",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13
+        },
+        {
+          "name": "Bind active candidate ranking and independent versioned summary",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Set up pinned simulated-account runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Generate lightweight next-day market statistics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Clear failed auxiliary next-day statistics bindings",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17
+        },
+        {
+          "name": "Generate and bind simulated account with the main publication",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Clear failed auxiliary account bindings",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19
+        },
+        {
+          "name": "Run actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Read back the uploaded Pages artifact",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Wait for uploaded Pages bytes after an unsuccessful read",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 22
+        },
+        {
+          "name": "Retry reading the same Pages artifact",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23
+        },
+        {
+          "name": "Deploy DC2.0 Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Verify public DC2.0 Pages revision",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Verify public active candidate activation and versioned ledger",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Verify public lightweight next-day statistics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Verify public simulated account and publication binding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Verify public compact statistics window",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Verify public primary-profit bundle when present",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 30
+        },
+        {
+          "name": "Report isolated auxiliary delivery outcomes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Post Set up pinned simulated-account runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 60
+        },
+        {
+          "name": "Post Set up pinned Python runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 61
+        },
+        {
+          "name": "Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 62
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 63
+        }
+      ]
+    },
+    {
+      "id": 160940623819,
+      "name": "watch",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 52050586504,
+      "logs_url": null,
+      "steps": null
+    }
+  ],
+  "log_excerpt": [
+    "2026-12-27T03:27:30.6322697Z   MODE: train",
+    "2026-12-27T03:27:36.5299447Z   MODE: train",
+    "2026-12-27T03:27:43.0225931Z   MODE: train",
+    "2026-12-27T03:27:46.1116074Z   MODE: train",
+    "2026-12-27T03:27:49.8677152Z Ran 49 tests in 3.295s",
+    "2026-12-27T03:27:49.8677692Z OK",
+    "2026-12-27T03:27:49.9015248Z   MODE: train",
+    "2026-12-27T03:27:55.0363306Z full shadow only 539 positions 66 signal dates c09c7e1dc803305765f98a5ee322a7f8c615a370a8ca6af612d312a401db2e23",
+    "2026-12-27T03:27:55.0364439Z full train changed ['exit-plans/full/models/c09c7e1dc803305765f98a5ee322a7f8c615a370a8ca6af612d312a401db2e23.json', 'exit-plans/full/training.json']"
+  ],
+  "verdict": "继续观察",
+  "production_unchanged": true,
+  "local_replay": "PASS"
+}
