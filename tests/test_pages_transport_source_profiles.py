@@ -25,11 +25,11 @@ def test_pages_successor_preserves_all_previous_profiles():
     assert new[continuation.MANIFEST_PATH] == '60867ebc3aad5b3512ab3b9d53f7035ba2b9c366'
     assert continuation.PAGES_READINESS_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == '50ebe85f96e6a8673327bc3e0c24208e3064ed04'
     assert continuation.RANK_LEDGER_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == 'a27cc12720debc53e69129d92f51fdd8ce13b543'
-    assert continuation.SCHEDULE_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())
-    assert len(continuation.RELIABILITY_PROFILES) == 15
+    assert continuation.CALENDAR_P0_CODE_PROFILE[continuation.MANIFEST_PATH] == gh.git_blob((publication.ROOT / continuation.MANIFEST_PATH).read_bytes())
+    assert len(continuation.RELIABILITY_PROFILES) == 16
     for profile in continuation.RELIABILITY_PROFILES:
         entries = tree(profile)
-        day = '20261222' if profile is continuation.SCHEDULE_P0_CODE_PROFILE else '20261214' if profile is continuation.PAGES_QUEUE_P0_CODE_PROFILE else '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261123'
+        day = '20261228' if profile is continuation.CALENDAR_P0_CODE_PROFILE else '20261222' if profile is continuation.SCHEDULE_P0_CODE_PROFILE else '20261214' if profile is continuation.PAGES_QUEUE_P0_CODE_PROFILE else '20261125' if profile is continuation.RANK_LEDGER_P0_CODE_PROFILE else '20261124' if profile in (new, old, continuation.PAGES_READINESS_P0_CODE_PROFILE) else '20261123'
         matched, transition = continuation.validate_code_profiles(gh, None, entries, entries, entries,
             {'signal_date': day})
         assert matched == profile and transition is None
@@ -153,7 +153,7 @@ def test_rank_ledger_preserves_d24_and_requires_new_d_for_new_profile():
 
 def test_pages_queue_activation_does_not_reopen_rank_ledger_days():
     old, new = continuation.RANK_LEDGER_P0_CODE_PROFILE, continuation.PAGES_QUEUE_P0_CODE_PROFILE
-    assert continuation.RELIABILITY_PROFILES[-3:-1] == (old, new)
+    assert continuation.RELIABILITY_PROFILES[-4:-2] == (old, new)
     assert set(old) == set(new)
     assert {p for p in old if old[p] != new[p]} == {continuation.MANIFEST_PATH}
     for profile, valid, invalid, error in (

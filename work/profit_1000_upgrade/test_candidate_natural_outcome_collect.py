@@ -225,6 +225,13 @@ def test_previous_single_attempt_writer_profile_still_accepted(tmp_path,monkeypa
         binding.update(sha256=c.sha(body),bytes=len(body))
     value["requests"]=deepcopy(value["request_history"])
     value["budget"].pop("maximum_attempts_per_request_per_asof")
+    # Restore the same legacy calendar in both the receipt and its bound file.
+    value["source_bundle"]["calendar"]["sha256"]=c.labels.settlement.LEGACY_CALENDAR_SHA256
+    bundle=c.natural.storage.encoded(value["source_bundle"])
+    (path.parent/"source_bundle.json").write_bytes(bundle)
+    for binding in [value["source_bundle_file"], *value["output_file_bindings"]]:
+        if binding["path"]=="source_bundle.json":
+            binding.update(sha256=c.sha(bundle),bytes=len(bundle))
     value["writer_sha256"],value["outcomes_wrapper_sha256"]=c.SINGLE_ATTEMPT_COLLECTION_PROFILE
     value.pop("receipt_sha256");value["receipt_sha256"]=c.natural.scorer.canonical_sha(value)
     path.write_bytes(c.natural.storage.encoded(value))

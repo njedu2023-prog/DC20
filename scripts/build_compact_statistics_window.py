@@ -362,7 +362,7 @@ def promotion_section(sources, signal_date, dates, closed):
             raise WindowSourceError("invalid P0 generation timestamp") from exc
         deadline = datetime.strptime(t, "%Y%m%d").replace(hour=9, minute=25, tzinfo=ZoneInfo("Asia/Shanghai"))
         require(generated.tzinfo is not None and generated < deadline, "P0 was not frozen before T09:25")
-        require(receipt.get("inputs", {}).get("calendar", {}).get("sha256") == settlement.CALENDAR_SHA256, "P0 calendar changed")
+        require(receipt.get("inputs", {}).get("calendar", {}).get("sha256") == settlement.frozen_calendar_sha(d), "P0 calendar changed")
         frozen_rows = {row["ts_code"]: row for row in frozen["rows"]}
         require(len(frozen_rows) == len(group), "P0 member count mismatch")
         require(len({row.get("promotion_rank") for row in group}) == len(group), "duplicate promotion rank")

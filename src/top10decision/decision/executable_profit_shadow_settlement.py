@@ -35,9 +35,17 @@ CONTRACT_PATH = Path(
     "models/decision_executable_profit_forward_settlement_contract.json"
 )
 CALENDAR_PATH = Path("data/market/trade_cal_sse.csv")
-CALENDAR_SHA256 = (
-    "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
-)
+LEGACY_CALENDAR_SHA256 = "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"
+CALENDAR_SHA256 = "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+LEGACY_CALENDAR_BYTES = 61411
+
+
+def frozen_calendar_sha(day: str) -> str:
+    # Original D freezes use the bytes available at generation, never today's file.
+    return LEGACY_CALENDAR_SHA256 if day < "20261228" else CALENDAR_SHA256
+
+
+
 VERIFICATION_ROOT = Path("data/decision_executable_profit/forward/verifications")
 SETTLEMENT_ROOT = Path("data/decision_executable_profit/forward/settlements")
 STATISTICS_PATH = Path(
@@ -311,7 +319,7 @@ def _load_contract(repo_root: Path) -> dict[str, Any]:
         "settlement contract identity drifted",
     )
     _expect(
-        contract.get("calendar", {}).get("sha256") == CALENDAR_SHA256,
+        contract.get("calendar", {}).get("sha256") == LEGACY_CALENDAR_SHA256,
         "settlement calendar contract drifted",
     )
     _expect(
@@ -1172,7 +1180,7 @@ def build_t_verification(
         "exec_date": exec_date,
         "exit_date": exit_date,
         "selection": _selection_binding(selection_path, selection, selected),
-        "calendar": {"path": CALENDAR_PATH.as_posix(), "sha256": CALENDAR_SHA256},
+        "calendar": {"path": CALENDAR_PATH.as_posix(), "sha256": frozen_calendar_sha(signal_date)},
         "source_files": source_files,
         "rows": rows,
         "boundaries": {
@@ -1346,7 +1354,7 @@ def validate_t_verification(payload: Mapping[str, Any]) -> None:
                         and row["auction_daily_open_conflict"] is False
                         and row["shadow_capacity_accepted"] is not False,
                         "v2 proxy fill bypassed frozen entry gates")
-    _expect(payload.get("calendar") == {"path": CALENDAR_PATH.as_posix(), "sha256": CALENDAR_SHA256}, "T verification calendar drifted")
+    _expect(payload.get("calendar") == {"path": CALENDAR_PATH.as_posix(), "sha256": frozen_calendar_sha(payload["signal_date"])}, "T verification calendar drifted")
     boundaries = payload.get("boundaries", {})
     _expect(
         boundaries.get("official_trade_action_allowed") is False

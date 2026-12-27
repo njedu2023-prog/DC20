@@ -27,7 +27,7 @@ from urllib import request
 
 ROOT = Path(__file__).absolute().parents[2]
 OUTCOMES_PATH = Path(__file__).with_name("candidate_natural_outcomes.py")
-OUTCOMES_SHA = '51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4'
+OUTCOMES_SHA = '76d7fe68c1ef9ae3780bd9f4b1e671195e0685ace4b3c1cda9e1e1aef3cee3d1'
 LEGACY_OUTCOMES_SHA = "5949be11309eebba1a3d5f45be9b56d4469b1d6e51f2c416960c9920699d7c18"
 LEGACY_COLLECTOR_SHA = "1d9addaa1aecaf1082023c28ab26b23b8ee5ab79d5fd7b9fd24f55e1320d9ced"
 # The original single-attempt writer remains readable for every frozen profile.
@@ -257,6 +257,8 @@ PRE_RELIABILITY_COLLECTION_PROFILE = ('a27ad648b3e597996ac8a25f346b690934fe85833
 
 def accepted_outcome_writers(frozen):
     writers = {OUTCOMES_SHA}
+    if frozen["signal_date"] < "20261228":
+        writers.add("51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4")
     if outcomes.is_pre_reliability_snapshot_profile(frozen):
         writers.add(PRE_RELIABILITY_COLLECTION_PROFILE[1])
     if outcomes.is_pre_boundary_snapshot_profile(frozen):
@@ -282,6 +284,10 @@ def previous_state(path, expected, outcome_path, outcome_expected, *, frozen, co
     if path is None: return {}, [], {}, None
     receipt = natural._json(read_bound(path, expected, states)); outcomes._seal(receipt, "receipt_sha256")
     pairs = {(SELF_SHA, OUTCOMES_SHA)}
+    if frozen["signal_date"] < "20261228":
+        pairs.add(("18c027f93ae692b50f2ec294327554555ecdb1ca376598ef75df46d5a23a4b65", "51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4"))
+    else:
+        require(receipt["writer_sha256"] == SELF_SHA, "PRIOR_COLLECTION_IDENTITY_CHANGED")
     if outcomes.is_pre_reliability_snapshot_profile(frozen):
         pairs.update((PRE_RELIABILITY_COLLECTION_PROFILE, SINGLE_ATTEMPT_COLLECTION_PROFILE))
     if outcomes.is_pre_boundary_snapshot_profile(frozen):
@@ -305,7 +311,9 @@ def previous_state(path, expected, outcome_path, outcome_expected, *, frozen, co
     bundle = receipt["source_bundle"]
     planned, _, _ = outcomes._bundle(bundle, codes, t=frozen["exec_date"], t1=frozen["exit_date"],
         asof=receipt["as_of_date"], dates=dates)
-    require(bundle["calendar"]["sha256"] == labels.settlement.CALENDAR_SHA256, "PRIOR_CALENDAR_CHANGED")
+    prior_calendar = (labels.settlement.CALENDAR_SHA256 if receipt["writer_sha256"] == SELF_SHA
+        else labels.settlement.LEGACY_CALENDAR_SHA256)
+    require(bundle["calendar"]["sha256"] == prior_calendar, "PRIOR_CALENDAR_CHANGED")
     history = receipt["request_history"]
     require(type(history) is list and len(history) <= 4096, "BOUNDED_REQUEST_HISTORY_REQUIRED")
     identities = {}; allowed = {"source_bundle.json"}
@@ -418,7 +426,7 @@ def previous_state(path, expected, outcome_path, outcome_expected, *, frozen, co
                 and row["promotion_rank"] == original["promotion_rank"] and row["exec_date"] == frozen["exec_date"]
                 and row["scheduled_exit_date"] == frozen["exit_date"], "NATIVE_OUTCOME_IDENTITY_CHANGED")
             available = {b["path"]: b["sha256"] for b in bundle["by_code"][code]["bindings"]}
-            available[str(labels.settlement.CALENDAR_PATH)] = labels.settlement.CALENDAR_SHA256
+            available[str(labels.settlement.CALENDAR_PATH)] = prior_calendar
             available["research_inputs/candidate_natural_forward/day_" + frozen["signal_date"] + ".json"] = frozen["file_sha256"]
             require(all(available.get(b["path"]) == b["sha256"] for b in report["source_files"]), "PRIOR_OUTCOME_SOURCE_CHANGED")
     return blobs, history, bundle["by_code"], observed
@@ -488,7 +496,7 @@ def collect_natural_outcome_sources(snapshot_path, output_root, *, expected_snap
     require(expected_calendar_sha256 == labels.settlement.CALENDAR_SHA256, "PINNED_CALENDAR_REQUIRED")
     raw_calendar = read_bound(calendar_path, expected_calendar_sha256, states)
     cal_binding = [b for b in frozen["D_source_evidence"]["source_file_bindings"] if b["receipt_path"] == str(labels.settlement.CALENDAR_PATH)]
-    require(len(cal_binding) == 1 and cal_binding[0]["sha256"] == expected_calendar_sha256, "CALENDAR_MUST_MATCH_FROZEN_D")
+    require(len(cal_binding) == 1 and cal_binding[0]["sha256"] in (expected_calendar_sha256, labels.settlement.frozen_calendar_sha(frozen["signal_date"])), "CALENDAR_MUST_MATCH_FROZEN_D")
     with tempfile.TemporaryDirectory(prefix="dc20-natural-calendar-") as temporary:
         cal = Path(temporary) / labels.settlement.CALENDAR_PATH
         cal.parent.mkdir(parents=True); cal.write_bytes(raw_calendar)

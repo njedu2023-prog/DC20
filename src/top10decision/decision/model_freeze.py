@@ -1458,6 +1458,16 @@ def validate_production_three_rank_contract(
                 path,
                 f"{context}.training_source[{path!r}]",
             )
+            # The immutable training input is the exact reviewed byte prefix.
+            # Validate both seals independently. Never accept an arbitrary append.
+            if (path == THREE_RANK_TRAINING_CALENDAR_PATH
+                    and pinned.get(path) == "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+                    and digest == "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748"):
+                content = (root_path / path).read_bytes()
+                if (hashlib.sha256(content).hexdigest() != pinned[path]
+                        or hashlib.sha256(content[:61411]).hexdigest() != digest):
+                    _fail("SSE training prefix or runtime extension drifted")
+                continue
             if pinned.get(path) != digest:
                 _fail(
                     f"{context} training source hash differs from pinned_files: {path}"

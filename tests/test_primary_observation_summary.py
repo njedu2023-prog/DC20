@@ -366,7 +366,7 @@ def _write_projection_fixture(tmp_path, monkeypatch, *, sealed=False, minute_mod
     monkeypatch.setattr(projection, "build_primary_d_runtime_index", lambda *args, **kwargs: {"fixture": True})
     base = tmp_path / "outputs/decision"
     base.mkdir(parents=True)
-    receipt = {"inputs": {"calendar": {"sha256": projection.CALENDAR_SHA256}},
+    receipt = {"inputs": {"calendar": {"sha256": projection.frozen_calendar_sha("20260910")}},
                "generation_mode": "NATURAL", "prospective": True, "forward_eligible": True,
                "not_forward_generated": False}
     (base / "primary_d_receipt_20260910.json").write_text(json.dumps(receipt))

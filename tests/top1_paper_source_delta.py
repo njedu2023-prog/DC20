@@ -220,7 +220,22 @@ SCHEDULE = (
 )
 
 
+CALENDAR = (
+    'models/decision_source_surface_review_20261227_calendar.json',
+    '5f79b148138701a7725e950043235361b67ababa23397950c44496aceaec8463',
+    'f6f6b89561332c9256dd23c0e7b8945aab47d802',
+    '01921ab65817a19db062aaf949fd3a8a1025a28d',
+)
+
+
+def before_calendar(path, raw):
+    if path not in _paths(CALENDAR):
+        return raw
+    return _restore(path, raw, _read(CALENDAR), CALENDAR)
+
+
 def before_schedule(path, raw):
+    raw = before_calendar(path, raw)
     if path not in _paths(SCHEDULE):
         return raw
     return _restore(path, raw, _read(SCHEDULE), SCHEDULE)

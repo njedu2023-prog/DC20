@@ -76,7 +76,10 @@ def _label(root, day, summary, code, dates):
     _require(all(re.fullmatch("[0-9a-f]{64}", sha) for sha in files.values())
              and files[f"research_inputs/candidate_natural_forward/day_{d}.json"]
              == day["snapshot_file_sha256"]
-             and files["data/market/trade_cal_sse.csv"] == summary["calendar_sha256"])
+             and (files["data/market/trade_cal_sse.csv"] == summary["calendar_sha256"]
+                  or (day["signal_date"] < "20261228"
+                      and summary["calendar_sha256"] == "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+                      and files["data/market/trade_cal_sse.csv"] == "150a3e29ebd6e050d55caee1df218ef5dcfc3542053d8a7478d6be50d09fd748")))
     receipts = set()
     for r in lab["request_receipts"]:
         _require(r["ts_code"] == code and t <= r["date"] <= lab["as_of_date"]

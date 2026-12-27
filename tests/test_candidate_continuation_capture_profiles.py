@@ -54,6 +54,11 @@ def test_original_d28_observer_pair_is_readable_without_mixed_code_trees():
     local, _ = issuer.code_guard()
     original = {p: {"type": "blob", "mode": "100644",
                    "sha": overrides.get(p, issuer.gh.git_blob(raw))} for p, raw in local.items()}
+    # Use the original publication tree. Today's importer is a different profile.
+    with pytest.raises(ValueError, match="OBSERVER_PUBLICATION_PROFILE_MISMATCH"):
+        issuer.match_observer_code(original, original, local, manifest)
+    for binding in issuer.publication.PRE_CONTROLLED_CODE_BINDINGS:
+        original[binding["path"]]["sha"] = binding["git_blob_sha1"]
     issuer.match_observer_code(original, original, local, manifest)
     for path in (issuer.CAPTURE_PATH, issuer.OBSERVER_PATH, issuer.publication.IMPORTER_PATH):
         changed = deepcopy(original)

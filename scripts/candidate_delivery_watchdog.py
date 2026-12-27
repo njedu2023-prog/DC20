@@ -736,7 +736,10 @@ def inspect(client, now, *, wakeup_day=None):
     receipt = document(receipt_raw)
     require(receipt.get('signal_date') == day and receipt.get('exec_date') == trade and receipt.get('exit_date') == exit_day
             and receipt.get('primary_status') == 'READY' and receipt.get('generation_mode') == 'NATURAL', 'CURRENT_NATURAL_P0_REQUIRED')
-    require(receipt.get('inputs', {}).get('calendar', {}).get('sha256') == digest(calendar), 'P0_CALENDAR_BINDING_CHANGED')
+    expected_digest = digest(calendar)
+    if day < '20261228' and expected_digest == 'f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031':
+        expected_digest = digest(calendar[:61411])
+    require(receipt.get('inputs', {}).get('calendar', {}).get('sha256') == expected_digest, 'P0_CALENDAR_BINDING_CHANGED')
     p0_raw = client.file(f'outputs/decision/three_rank_top10_{day}.json', head)
     require(digest(p0_raw) == receipt['outputs']['json_sha256'], 'P0_BYTES_CHANGED')
     p0 = document(p0_raw)

@@ -28,8 +28,8 @@ PINS = {'work/profit_1000_upgrade/candidate_natural_forward.py': '8de5b0df96d982
  'work/profit_1000_upgrade/minute_truth.py': '69f2eb9fe2ceb1579a59d5247a3f1ddc72b80d251abbed9fe69e06e0d83df268',
  'src/top10decision/decision/shadow_exit_1000.py': '23d1e693bbf4e38771b107f434aab7cd40f82855e0f480e391d819778e05c5af',
  'src/top10decision/decision/shadow_exit_minute_truth.py': '0cdd36ed69e734ab8c59bb3b44a5bf27cc702a9ce67879a225f4a94d1d14ee65',
- 'src/top10decision/decision/executable_profit_shadow_settlement.py': 'acb2cf0a74d5fe7849a1b480b512834916954d3c43ce4f71534c1cccdf92ea12',
- 'src/top10decision/decision/executable_profit_shadow.py': '872a761235c52be0126f15e0e75b1d1ab855881a5657f7ebe82083fc0182d16c'}
+ 'src/top10decision/decision/executable_profit_shadow_settlement.py': '2c9e3876b3b2fe0ac7b643a68f40f7c8f5b71a7d473675ec549b1350d213f1d7',
+ 'src/top10decision/decision/executable_profit_shadow.py': '89742b4c35f1915a353eb8dad2a8c3ac9126d4b70aae9f11c61995c8cf91555c'}
 
 
 HISTORICAL_REPORT_PROFILE = ('bfd1efc6351bd5928c4cd5bb1afec161517d374942fa5173686ceb4fe0162b77',
@@ -149,9 +149,17 @@ def is_pre_reliability_snapshot_profile(frozen):
         runner.HISTORICAL_SNAPSHOT_PROFILE)
     return any({k: frozen.get(k) for k in expected} == expected for expected in expected_profiles)
 
+PRE_CALENDAR_REPORT_PROFILE = ('51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4', {**PINS,
+    'src/top10decision/decision/executable_profit_shadow_settlement.py': 'acb2cf0a74d5fe7849a1b480b512834916954d3c43ce4f71534c1cccdf92ea12', 'src/top10decision/decision/executable_profit_shadow.py': '872a761235c52be0126f15e0e75b1d1ab855881a5657f7ebe82083fc0182d16c'})
+
+
 def validate_report_profile(report, frozen):
     """Read one possible writer/snapshot pair; current writers may continue old days."""
     profiles = [(SELF_SHA, PINS)]
+    if frozen["signal_date"] < "20261228":
+        profiles.append(PRE_CALENDAR_REPORT_PROFILE)
+    elif report.get("writer_sha256") != SELF_SHA:
+        raise ValueError("UNREGISTERED_OUTCOME_WRITER_PROFILE")
     if is_pre_reliability_snapshot_profile(frozen):
         profiles.append(PRE_RELIABILITY_REPORT_PROFILE)
     if is_pre_boundary_snapshot_profile(frozen):
@@ -346,7 +354,7 @@ def evaluate_natural_outcomes(snapshot_path, output_root, *, expected_snapshot_s
     require(calendar["sha256"] == labels.settlement.CALENDAR_SHA256, "PINNED_SETTLEMENT_CALENDAR_REQUIRED")
     original_calendar = [b for b in frozen["D_source_evidence"]["source_file_bindings"]
         if b["receipt_path"] == str(labels.settlement.CALENDAR_PATH)]
-    require(len(original_calendar) == 1 and original_calendar[0]["sha256"] == calendar["sha256"],
+    require(len(original_calendar) == 1 and original_calendar[0]["sha256"] in (calendar["sha256"], labels.settlement.frozen_calendar_sha(frozen["signal_date"])),
         "OUTCOME_CALENDAR_MUST_MATCH_FROZEN_D")
     calendar_path = natural._path(calendar["origin_path"])
     calendar_raw, calendar_identity = natural._read(calendar_path)

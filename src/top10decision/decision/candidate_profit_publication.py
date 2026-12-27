@@ -135,7 +135,7 @@ def activation_identity(activation):
 def _dependencies():
     # These original modules remain research-only and frozen. Their own guards
     # check the complete unchanged source/model/label chain.
-    pins = {'candidate_natural_outcomes': '51afe34ca10a496c65a8e416f75db0c2ff23cd88203b81075609ed99fccf91f4', 'candidate_natural_evidence_publication': '24782d6502a0e961659110a54bb448974002dbddb87388fc0628e06647b49b99'}
+    pins = {'candidate_natural_outcomes': '76d7fe68c1ef9ae3780bd9f4b1e671195e0685ace4b3c1cda9e1e1aef3cee3d1', 'candidate_natural_evidence_publication': '0e6d5d7150ecc78dffc9d434c561c9fc783a7e42b78df085b34a66f9baffa5fc'}
     for name, expected in pins.items():
         path = ROOT / "work/profit_1000_upgrade" / (name + ".py")
         require(path.is_file() and path.stat().st_nlink == 1

@@ -401,11 +401,21 @@ def _load_contract(repo_root: Path) -> tuple[Path, dict[str, Any]]:
     return path, contract
 
 
+def _legacy_sse_bytes(path: Path) -> bytes:
+    """Archived P1 must continue to see the exact calendar used at freeze."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() == "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031":
+        raw = raw[:61411]
+    _expect(hashlib.sha256(raw).hexdigest() == EXPECTED_CALENDAR_SHA256,
+            "strict SSE calendar SHA drifted")
+    return raw
+
+
 def _open_dates(repo_root: Path) -> tuple[Path, list[str]]:
     path = _safe_file(repo_root, CALENDAR_PATH, label="strict SSE calendar")
-    _expect(_sha256(path) == EXPECTED_CALENDAR_SHA256, "strict SSE calendar SHA drifted")
+    raw = _legacy_sse_bytes(path)
     try:
-        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        with io.StringIO(raw.decode("utf-8-sig"), newline="") as handle:
             rows = list(csv.DictReader(handle))
     except (OSError, UnicodeError, csv.Error) as exc:
         raise PrimaryProfitForwardShadowError("strict SSE calendar is invalid") from exc
@@ -777,7 +787,7 @@ def build_primary_profit_forward_shadow(
             "three_rank": copy.deepcopy(original_bindings["three_rank"]),
             "calendar": {
                 "path": CALENDAR_PATH.as_posix(),
-                "sha256": _sha256(calendar_path),
+                "sha256": hashlib.sha256(_legacy_sse_bytes(calendar_path)).hexdigest(),
                 "exchange": "SSE",
             },
             "model": {
@@ -1082,7 +1092,7 @@ def validate_primary_profit_forward_shadow(
             _expect(isinstance(binding, Mapping), f"{label} binding missing")
             path = _safe_file(repo_root, Path(str(binding.get(path_key) or "")), label=label)
             _expect(_sha256(path) == binding.get(sha_key), f"{label} SHA drifted")
-        _expect(_sha256(calendar_path) == sources["calendar"].get("sha256"), "calendar binding SHA drifted")
+        _expect(hashlib.sha256(_legacy_sse_bytes(calendar_path)).hexdigest() == sources["calendar"].get("sha256"), "calendar binding SHA drifted")
         model_path = _safe_file(repo_root, Path(str(model_source["path"])), label="sealed model")
         _expect(_sha256(model_path) == model_source["artifact_sha256"], "sealed model binding SHA drifted")
         dated = _load_dated_primary_mixed_projection(repo_root, signal_date)

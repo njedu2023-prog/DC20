@@ -25,7 +25,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from scripts.publish_primary_three_rank import build_primary_d_runtime_index
 from top10decision.decision.executable_profit_shadow_settlement import (
-    CALENDAR_PATH, CALENDAR_SHA256, COST_RATE, _find_market_file, _market_rows,
+    CALENDAR_PATH, CALENDAR_SHA256, frozen_calendar_sha, COST_RATE, _find_market_file, _market_rows,
     _strict_open_dates, _validate_adjacent_dates,
 )
 
@@ -356,7 +356,7 @@ def build(root, asof):
         contract = json.loads((base / f"three_rank_top10_{d}.json").read_text())
         t, t1 = contract["exec_date"], contract["exit_date"]
         _validate_adjacent_dates(dates, d, t, t1)
-        if receipt["inputs"]["calendar"]["sha256"] != CALENDAR_SHA256:
+        if receipt["inputs"]["calendar"]["sha256"] != frozen_calendar_sha(d):
             raise ValueError("P0 calendar binding changed")
         generated = datetime.fromisoformat(contract["generated_at_utc"].replace("Z", "+00:00"))
         deadline = datetime.strptime(t, "%Y%m%d").replace(hour=9, minute=25, tzinfo=ZoneInfo("Asia/Shanghai"))

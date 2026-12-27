@@ -26,7 +26,7 @@ PREFIX = 'work/profit_1000_upgrade/candidate_natural_forward/'
 MODEL_PATH = ROOT / 'work/profit_1000_upgrade/candidate_natural_model/evaluation.json'
 RUNNER_SHA = '8de5b0df96d9824e0232d3bf5adeb7784e870586ae74d508f86dd8e97e4ec4a1'
 # Independently reviewed original-source importer, including no unknown-file reads.
-IMPORTER_SHA = '04490da8db2bad294114e45eaf03a41e41cb2442ee86b79367c5b217b272cc28'
+IMPORTER_SHA = 'bf0464814ec3c467246bbcb3c5d5dececfad4a717cf67114d985974a7fd2b341'
 SELF_SHA = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 

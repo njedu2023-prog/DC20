@@ -72,9 +72,9 @@ def test_schedule_review_preserves_all_historical_sources_and_model_parameters()
     for path in pins:
         assert expected["pinned_files"][path] == sha256(prior[path]).hexdigest()
         expected["pinned_files"][path] = sha256((root / path).read_bytes()).hexdigest()
-    raw = (root / manifest).read_bytes()
+    raw = audit.before_calendar(manifest, (root / manifest).read_bytes())
     assert json.loads(raw) == expected
     inventory_expected = json.loads(prior[inventory])
     entry, = (a for a in inventory_expected["assets"] if a["path"] == manifest)
     entry.update(sha256=sha256(raw).hexdigest(), bytes=len(raw))
-    assert json.loads((root / inventory).read_bytes()) == inventory_expected
+    assert json.loads(audit.before_calendar(inventory, (root / inventory).read_bytes())) == inventory_expected

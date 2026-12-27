@@ -23,7 +23,7 @@ DAY_SCHEMA = "dc20_candidate_formal_profit_day_v1"
 ACTIVATION_ID = "dc20_profit_ridge_999666_auction_exit1000_v1"
 MODEL_SHA = "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589"
 EFFECTIVE_D = "20260914"
-STATISTICS_SHA = '91dbe6ec6ae3aa16216ea0bf270cf2054ee2b65225605a44d8671a2ddd2c87c5'
+STATISTICS_SHA = '320a719ebff40a804fb0ab77316af789700f226d493e8fc60c3283c2713036db'
 GROUPS = ("candidate_top1", "candidate_top2")
 FLAGS = {
     "actual_execution_claimed": False,
@@ -389,6 +389,11 @@ def validate_summary(summary, activation_config, *, allow_test_only=False, calen
         statistics._same(summary.get(key), value, "SUMMARY_POLICY_CHANGED:" + key)
     asof = statistics.natural.scorer._date(summary.get("as_of_date"), "summary_asof")
     calendar = _validation_calendar() if calendar_raw is None else calendar_raw
+    # A published pre-extension summary was sealed against the original prefix.
+    settlement = statistics.labels.settlement
+    if (summary.get("calendar_sha256") == settlement.LEGACY_CALENDAR_SHA256
+            and sha(calendar) == settlement.CALENDAR_SHA256):
+        calendar = calendar[:settlement.LEGACY_CALENDAR_BYTES]
     dates = statistics._calendar(calendar, summary.get("calendar_sha256"))
     expected = [day for day in dates if EFFECTIVE_D <= day <= asof]
     require(asof in dates and summary.get("signal_dates") == expected,
