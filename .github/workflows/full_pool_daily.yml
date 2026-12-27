@@ -1,7 +1,7 @@
 name: DC20 · 全池独立运行
 on:
   schedule:
-    - cron: '10 13 * * 1-5' # 21:10 Asia/Shanghai
+    - cron: '17 13 * * 1-5' # 21:17 Shanghai fallback after 21:10 Codex dispatch
     - cron: '37 13,14 * * 1-5' # 21:37 and 22:37 Shanghai, verify before retry
     - cron: '37 16,19 * * 1-5' # 00:37 and 03:37 next day, same D
     - cron: '37 23 * * 0-5' # 07:37 Mon-Sat Shanghai, including a Monday check for Friday
