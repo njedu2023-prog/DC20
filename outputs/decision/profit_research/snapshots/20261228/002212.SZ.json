@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 3,
+    "eligibility_reason": null,
+    "exec_date": "20261229",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.035419126328213,
+      "five_year_board_stage_delta": 0.01536931145140541,
+      "five_year_pre_streak_1d_return": 0.0014306151645206988,
+      "five_year_recent_20d_rate": 0.4755062335651054,
+      "five_year_recent_60d_rate": 0.3844656534183247,
+      "five_year_stock_prior_rate": 0.2222222222222222,
+      "five_year_streak_runup": 0.3314285714285714,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 1,
+      "ret_10d": 0.4164133738601823,
+      "ret_2d": 0.21038961038961035,
+      "ret_5d": 0.2344370860927154,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.16666666666666666,
+      "volatility_20d": 0.05429816620382941,
+      "volatility_5d": 0.07101129826715151,
+      "volume_ratio": 2.0309605292307964
+    },
+    "frozen_at": "2026-12-28T11:25:27.257812+00:00",
+    "industry": "软件开发",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "天融信",
+    "profit_eligible": true,
+    "profit_rank": 1,
+    "promotion_rank": 1,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261230",
+    "score": -0.009472553954332446,
+    "signal_date": "20261228",
+    "ts_code": "002212.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261228.json",
+      "sha256": "660110e4007be37e456493cd4791d29693e2df8dd965105931333fdd1b73bc87"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261228.json",
+      "sha256": "d3942d42ece18c5a2456a555790e5aaa15f86460d5816e40cdb0191cef0aa912"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261228.json",
+      "sha256": "00063976456961068d395bd47b9d3d899ef3ce18fb28bcde6abed7f21e02a8cd"
+    }
+  ]
+}

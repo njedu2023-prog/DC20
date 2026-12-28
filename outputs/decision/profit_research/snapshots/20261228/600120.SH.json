@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261229",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.062893081761016,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.014018691588784993,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.5,
+      "five_year_streak_runup": 0.20967741935483875,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 4,
+      "ret_10d": 0.11702127659574457,
+      "ret_2d": 0.20967741935483875,
+      "ret_5d": 0.13636363636363624,
+      "stage2_pool_size": 5.0,
+      "stage3_pool_size": 1.0,
+      "stage_pool_share": 0.8333333333333334,
+      "volatility_20d": 0.053607584798835387,
+      "volatility_5d": 0.06288596725447922,
+      "volume_ratio": 0.9051788680386523
+    },
+    "frozen_at": "2026-12-28T11:25:27.257812+00:00",
+    "industry": "多元金融",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "浙江东方",
+    "profit_eligible": true,
+    "profit_rank": 3,
+    "promotion_rank": 4,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261230",
+    "score": -0.012407440011565882,
+    "signal_date": "20261228",
+    "ts_code": "600120.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261228.json",
+      "sha256": "660110e4007be37e456493cd4791d29693e2df8dd965105931333fdd1b73bc87"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261228.json",
+      "sha256": "d3942d42ece18c5a2456a555790e5aaa15f86460d5816e40cdb0191cef0aa912"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261228.json",
+      "sha256": "00063976456961068d395bd47b9d3d899ef3ce18fb28bcde6abed7f21e02a8cd"
+    }
+  ]
+}
