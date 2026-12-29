@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261230",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 10.015898251192366,
+      "five_year_board_stage_delta": 0.0013772420934590746,
+      "five_year_pre_streak_1d_return": -0.03703703703703709,
+      "five_year_recent_20d_rate": 0.338939167283733,
+      "five_year_recent_60d_rate": 0.24235436090013712,
+      "five_year_stock_prior_rate": 0.2222222222222222,
+      "five_year_streak_runup": 0.2097902097902098,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 2,
+      "ret_10d": 0.17487266553480474,
+      "ret_2d": 0.2097902097902098,
+      "ret_5d": 0.1107544141252006,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 0.0,
+      "stage_pool_share": 1.0,
+      "volatility_20d": 0.03973229751264567,
+      "volatility_5d": 0.06291893388630786,
+      "volume_ratio": 3.0533151131041665
+    },
+    "frozen_at": "2026-12-29T11:32:56.715967+00:00",
+    "industry": "服装家纺",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "欣贺股份",
+    "profit_eligible": true,
+    "profit_rank": 3,
+    "promotion_rank": 2,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261231",
+    "score": -0.007888833892546791,
+    "signal_date": "20261229",
+    "ts_code": "003016.SZ"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261229.json",
+      "sha256": "de68d8b07907a6d688f1d714c8280c17fa2e1935dd49baa7334b684fe98aa3c5"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261229.json",
+      "sha256": "ab912ee8b876e9b6c2bc055dd24f8c76df1f220113853c7812f94e50f7da6016"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261229.json",
+      "sha256": "687a2364f3e472a6d6298f5b8eef5a6c007af195c92d56a8075651a3adb6e25b"
+    }
+  ]
+}

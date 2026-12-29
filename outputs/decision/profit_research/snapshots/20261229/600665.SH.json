@@ -1,0 +1,56 @@
+{
+  "record": {
+    "board_stage": 2,
+    "eligibility_reason": null,
+    "exec_date": "20261230",
+    "feature_snapshot_present": true,
+    "features": {
+      "d_pct_change": 9.84251968503937,
+      "five_year_board_stage_delta": -0.0017906024634350426,
+      "five_year_pre_streak_1d_return": 0.013157894736842257,
+      "five_year_recent_20d_rate": 0.3100063946396115,
+      "five_year_recent_60d_rate": 0.2758866679864216,
+      "five_year_stock_prior_rate": 0.36363636363636365,
+      "five_year_streak_runup": 0.20779220779220786,
+      "focus_pool_size": 6.0,
+      "path_change": null,
+      "promotion_probability": null,
+      "promotion_rank": 1,
+      "ret_10d": 0.125,
+      "ret_2d": 0.20779220779220786,
+      "ret_5d": 0.14814814814814814,
+      "stage2_pool_size": 6.0,
+      "stage3_pool_size": 0.0,
+      "stage_pool_share": 1.0,
+      "volatility_20d": 0.04030548622005477,
+      "volatility_5d": 0.06109378499033736,
+      "volume_ratio": 2.5536486172425508
+    },
+    "frozen_at": "2026-12-29T11:32:56.715967+00:00",
+    "industry": "房地产开发",
+    "model_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+    "name": "天地源",
+    "profit_eligible": true,
+    "profit_rank": 6,
+    "promotion_rank": 1,
+    "provenance": "FORMAL_FROZEN_REFERENCE",
+    "scheduled_exit_date": "20261231",
+    "score": -0.013150487376974246,
+    "signal_date": "20261229",
+    "ts_code": "600665.SH"
+  },
+  "source_bindings": [
+    {
+      "path": "outputs/decision/three_rank_top10_20261229.json",
+      "sha256": "de68d8b07907a6d688f1d714c8280c17fa2e1935dd49baa7334b684fe98aa3c5"
+    },
+    {
+      "path": "outputs/decision/candidate_profit_v1/day_20261229.json",
+      "sha256": "ab912ee8b876e9b6c2bc055dd24f8c76df1f220113853c7812f94e50f7da6016"
+    },
+    {
+      "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261229.json",
+      "sha256": "687a2364f3e472a6d6298f5b8eef5a6c007af195c92d56a8075651a3adb6e25b"
+    }
+  ]
+}
