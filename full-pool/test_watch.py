@@ -19,11 +19,11 @@ class TimerTest(unittest.TestCase):
         return needed(self.state, self.audit, CAL, d)
 
     def test_timer(self):
-        for hour, minute in [(21, 10), (21, 37), (22, 37)]:
+        for hour, minute in [(21, 15), (21, 37), (22, 37)]:
             self.assertEqual(target(CAL, datetime(2026,12,17,hour,minute,tzinfo=ZONE)), "20261217")
         self.assertEqual(target(CAL, datetime(2026,12,18,7,37,tzinfo=ZONE)), "20261217")
-        self.assertIsNone(target(CAL, datetime(2026,12,18,21,9,tzinfo=ZONE)))
-        self.assertEqual(target(CAL, datetime(2026,12,19,21,10,tzinfo=ZONE)), "20261218")
+        self.assertIsNone(target(CAL, datetime(2026,12,18,21,14,tzinfo=ZONE)))
+        self.assertEqual(target(CAL, datetime(2026,12,19,21,15,tzinfo=ZONE)), "20261218")
         with self.assertRaises(ValueError):
             target(CAL, datetime(2026,12,23,7,37,tzinfo=ZONE))
 
@@ -32,6 +32,41 @@ class TimerTest(unittest.TestCase):
         self.assertTrue(self.check_due("20261218"))
         with self.assertRaises(ValueError):
             self.check_due("20261216")
+
+    def test_aligned_start_boundary(self):
+        before = datetime(2026,12,18,21,14,59,tzinfo=ZONE)
+        start = datetime(2026,12,18,21,15,0,tzinfo=ZONE)
+        self.assertIsNone(target(CAL, before))
+        self.assertEqual(target(CAL, start), "20261218")
+        for event in ("schedule", "workflow_dispatch", "workflow_run"):
+            self.assertFalse(due(self.state, self.audit, CAL, before, event))
+            # The same-minute GitHub/Codex wake-ups must skip an existing delivery.
+            delivered = datetime(2026,12,17,21,15,0,tzinfo=ZONE)
+            self.assertFalse(due(self.state, self.audit, CAL, delivered, event))
+        for event in ("schedule", "workflow_dispatch"):
+            self.assertTrue(due(self.state, self.audit, CAL, start, event))
+        self.assertFalse(due(self.state, self.audit, CAL,
+                             datetime(2026,12,18,21,19,59,tzinfo=ZONE), "workflow_run"))
+        self.assertTrue(due(self.state, self.audit, CAL,
+                            datetime(2026,12,18,21,20,0,tzinfo=ZONE), "workflow_run"))
+
+    def test_weekend_target_and_freeze_cutoff(self):
+        for day, hour, minute in ((18,21,15), (19,0,37), (19,3,37), (21,8,10)):
+            self.assertEqual(target(CAL, datetime(2026,12,day,hour,minute,tzinfo=ZONE)),
+                             "20261218")
+        for event in ("schedule", "workflow_dispatch", "workflow_run"):
+            self.assertTrue(due(self.state, self.audit, CAL,
+                                datetime(2026,12,21,9,14,59,tzinfo=ZONE), event))
+            with self.assertRaisesRegex(ValueError, "09:15"):
+                due(self.state, self.audit, CAL,
+                    datetime(2026,12,21,9,15,0,tzinfo=ZONE), event)
+        # The cutoff blocks a late new freeze, not repairs to an existing signal.
+        self.book["days"].append(dict(d="20261218", t="20261221", scheduled_exit="20261222"))
+        self.book["asof"] = "20261218"
+        self.audit.update(days=4, d="20261218", asof="20261218", gaps=1)
+        self.row["reason"] = "PENDING_EXIT_MISSING_MINUTES"
+        self.assertTrue(due(self.state, self.audit, CAL,
+                            datetime(2026,12,21,9,15,0,tzinfo=ZONE), "workflow_dispatch"))
 
     def test_evidence(self):
         self.row["reason"] = "PENDING_EXIT_MISSING_MINUTES"
@@ -57,7 +92,7 @@ class TimerTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "09:15"):
                 at(21,9,15,event)
         self.assertFalse(at(18,21,19,"workflow_run"))
-        self.assertTrue(at(18,21,10,"schedule"))
+        self.assertTrue(at(18,21,15,"schedule"))
         self.audit["gaps"] = 1
         self.row["reason"] = "PENDING_EXIT_MISSING_MINUTES"
         self.assertTrue(at(18,10,0))  # existing frozen signal, settlement only
