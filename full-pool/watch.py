@@ -32,9 +32,9 @@ def target(cal, now):
     stamp = now.astimezone(ZONE).strftime("%Y%m%d%H%M%S")
     channel.check(stamp[:8] <= cal[-1], "SSE calendar expired")
     # A very late timer must not pre-freeze another day's newly closed market.
-    if stamp[:8] in cal and "150000" <= stamp[8:] < "211500":
+    if stamp[:8] in cal and "150000" <= stamp[8:] < "191000":
         return None
-    return max(d for d in cal if d + "211500" <= stamp)
+    return max(d for d in cal if d + "191000" <= stamp)
 
 
 def inspect(state, audit, cal):
