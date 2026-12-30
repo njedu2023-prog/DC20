@@ -179,10 +179,11 @@ def _mount_full_pool(root, site):
 
         page = daily_brand(overlay(root, raw, "full"), "full")
         page = add_x3_column(page, "full")
-        page = add_industry_heat(root, page, "full")
-        stage("index.html", page)
-        stage("daily.html", page)
-        print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(page).hexdigest()})", file=sys.stderr)
+        # Both daily entries show the same score circles. Auxiliary views use the original packet.
+        daily_page = add_industry_heat(root, page, "full")
+        stage("index.html", daily_page)
+        stage("daily.html", daily_page)
+        print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(daily_page).hexdigest()})", file=sys.stderr)
 
         # Both auxiliary entry points boot independently. Only copy the verified
         # full-pool feed reader, backup packet and (for lab) research renderer.

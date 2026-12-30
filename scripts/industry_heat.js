@@ -263,20 +263,21 @@
       const item = items.find(s => s.name === name && s.codes.has(code));
       if (!item) {
         cell.title = items.length ? '当日代码与行业未匹配，不显示热度' : '当日涨停池待核验';
-        const missing = el('span','dc-heat-missing',name+' / — /');
+        const missing = el('span','dc-heat-missing',name+' —');
         missing.dataset.industry = name;
         cell.replaceChildren(missing);
         continue;
       }
       cell.removeAttribute('title');
-      const chip = button('dc-heat-badge', name + ' / ', ()=>show(d,items,item));
-      chip.append(el('b','',item.score), ' /');
+      const chip = button('dc-heat-badge', null, ()=>show(d,items,item));
+      const score = el('b','dc-heat-score',item.score);
+      score.style.setProperty('--heat-score', item.score);
+      chip.append(el('span','dc-heat-name',name), score);
       chip.dataset.industry = name;
       chip.dataset.score = item.score;
       chip.title = name + ' · 热度 ' + item.score + ' · ' + counts(item);
       chip.setAttribute('aria-label',chip.title + '，查看行业热力图');
       chip.setAttribute('aria-haspopup','dialog');
-      chip.style.setProperty('--heat-score', item.score);
       cell.replaceChildren(chip);
       const stock = row.querySelector('.company-line') || row.cells[1];
       const mark = stock.querySelector('.rank-profit')?.textContent || '';
