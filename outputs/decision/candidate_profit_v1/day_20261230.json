@@ -1,0 +1,379 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 7,
+  "candidate_slots": [
+    {
+      "board_stage": 2,
+      "candidate_rank": 1,
+      "candidate_score": -0.0028401888126004422,
+      "net_return": null,
+      "promotion_rank": 4,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "003029.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": 2,
+      "candidate_score": -0.004106244797966375,
+      "net_return": null,
+      "promotion_rank": 6,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "605255.SH"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600665.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000402.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "000590.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "605255.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002439.SZ"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20261231",
+  "exit_date": "20270104",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2026-12-31T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 7,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "房地产开发",
+      "name": "天地源",
+      "promotion_rank": 1,
+      "ts_code": "600665.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "计算机设",
+      "name": "中新赛克",
+      "promotion_rank": 2,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "房地产开发",
+      "name": "金 融 街",
+      "promotion_rank": 3,
+      "ts_code": "000402.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "软件开发",
+      "name": "吉大正元",
+      "promotion_rank": 4,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "中药Ⅱ",
+      "name": "古汉医药",
+      "promotion_rank": 5,
+      "ts_code": "000590.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "天普股份",
+      "promotion_rank": 6,
+      "ts_code": "605255.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "软件开发",
+      "name": "启明星辰",
+      "promotion_rank": 7,
+      "ts_code": "002439.SZ"
+    }
+  ],
+  "p0_file_sha256": "f6c27bbb0c34bb08b07bd0f25e9c37560c365da1f8ea92740080ff2f3381066d",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261230.json",
+    "sha256": "f6c27bbb0c34bb08b07bd0f25e9c37560c365da1f8ea92740080ff2f3381066d"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-30T11:29:16.749934+00:00",
+  "prediction_generated_at_utc": "2026-12-30T11:29:16.726751+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-30T11:39:59.365225+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "600665.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002912.SZ"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "13918df8ecbdbb0f5373859d07ed8c0632128183",
+    "evidence_manifest_sha256": "0a93e469c498245fbc25d31b96a38d0b8c2e218075425788243472b9cb0b164a",
+    "observer_run_id": 52740683885,
+    "publication_observation_sha256": "9764cced50afb346fb30721a68a5c51b022ea6563844b6774e4f34eed2b86748"
+  },
+  "rc25": {
+    "confirmation": false,
+    "decision": "KEEP_SECOND",
+    "final_codes": [
+      "003029.SZ",
+      "605255.SH",
+      "002439.SZ",
+      "002912.SZ",
+      "000590.SZ",
+      "600665.SH",
+      "000402.SZ"
+    ],
+    "frozen_at_utc": "2026-12-30T11:40:00.305495+00:00",
+    "inputs": {
+      "data/market/raw/2026/20261228/_sync_meta.json": "1e8bc463723c8f77a9b891857e664949d63b4eff5bb9f0632a9cdcec8fefdd4b",
+      "data/market/raw/2026/20261228/limit_list_d.csv": "a709487987c1f1808b54b2d6c4ef1cdd4beab4f99c0ca6fa3499676f6324ec41",
+      "data/market/raw/2026/20261229/_sync_meta.json": "85f133f6046a79381ed12471f10a7cc46cfedb24e1f8a96c59c98c251ea45b9d",
+      "data/market/raw/2026/20261229/limit_list_d.csv": "5dc0f0b3243a9f042c770c99f3b87a52d2398d2236d9655be3d04d9d2ce1e464",
+      "data/market/raw/2026/20261230/_sync_meta.json": "b0410b23f40f54835aebaf450dd6cc11388381b8eb8f2589fe069ae32bd583bf",
+      "data/market/raw/2026/20261230/daily.csv": "3406ef84970218a9aaaa6b14c216b5a7c7fa209771c7b6ea3145f1a2611e9224",
+      "data/market/raw/2026/20261230/limit_list_d.csv": "dd644c85b5bda5bdfaccb933fcd989b2018bbffa642e6d17b12decfbc16b0b28",
+      "data/market/trade_cal_sse.csv": "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+    },
+    "leader": "605255.SH",
+    "lock_sha256": "981bdfb5e3fa9d3f9b6d05bba35e07328bb8bdc0fbc22d9fefd56d49e3461177",
+    "model_id": "hunter1_rc25_v1",
+    "observation_T": [
+      "003029.SZ",
+      "605255.SH"
+    ],
+    "predictions": {
+      "000402.SZ": {
+        "edge": 0.001629840625783037,
+        "fill": 0.8775625324659927,
+        "forest": -0.010369212050472327,
+        "pay": 0.012442979926506805,
+        "risk": 0.14722903106468163,
+        "tail": -0.03690636115839101,
+        "win": 0.40838644537828833
+      },
+      "000590.SZ": {
+        "edge": -0.01668781920016113,
+        "fill": 0.47898250192407815,
+        "forest": -0.030978324268670938,
+        "pay": -0.03966952976564458,
+        "risk": 0.38545620505277034,
+        "tail": -0.033093848316689066,
+        "win": 0.2974895672982499
+      },
+      "002439.SZ": {
+        "edge": -0.006431066895216541,
+        "fill": 0.9552786002267584,
+        "forest": 0.0024003031042384173,
+        "pay": -0.0033822711993985004,
+        "risk": 0.18418615129927318,
+        "tail": -0.03730340075699738,
+        "win": 0.4320934507388921
+      },
+      "002912.SZ": {
+        "edge": -0.004411839019408587,
+        "fill": 0.3464002966023887,
+        "forest": -0.007807204586448302,
+        "pay": -0.02458232145030157,
+        "risk": 0.31023719286564516,
+        "tail": -0.01217431913011259,
+        "win": 0.37245988127663593
+      },
+      "003029.SZ": {
+        "edge": -0.01171295211639176,
+        "fill": 0.7919335784386827,
+        "forest": -0.015018880598730968,
+        "pay": -0.011380005213458487,
+        "risk": 0.25521633399550625,
+        "tail": -0.03891946563624582,
+        "win": 0.42428230054270694
+      },
+      "600665.SH": {
+        "edge": -0.013990010117824175,
+        "fill": 0.5428498013115534,
+        "forest": -0.0228411720379662,
+        "pay": -0.03840936893952267,
+        "risk": 0.420604209736132,
+        "tail": -0.037512577077558,
+        "win": 0.3253985535344527
+      },
+      "605255.SH": {
+        "edge": -0.009828597198990078,
+        "fill": 0.9682565156970279,
+        "forest": 3.676088368710886e-05,
+        "pay": -0.010405167206053934,
+        "risk": 0.14437552702609696,
+        "tail": -0.039594922664756664,
+        "win": 0.4227372245841919
+      }
+    },
+    "reason": null,
+    "ridge_snapshot_sha256": "486a4d657cab8ed292ce8456a63a0e70715d189b56bccb153a51d52351aee558",
+    "signal_date": "20261230",
+    "weights_sha256": "a9f92584c0954d183c928deaa50011b01ca163ee88d77c25bd0e801fc33f5bec"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0028401888126004422,
+      "industry": "软件开发",
+      "name": "吉大正元",
+      "promotion_rank": 4,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.004106244797966375,
+      "industry": "汽车零部件",
+      "name": "天普股份",
+      "promotion_rank": 6,
+      "ts_code": "605255.SH"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.004807285103512685,
+      "industry": "软件开发",
+      "name": "启明星辰",
+      "promotion_rank": 7,
+      "ts_code": "002439.SZ"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.009470314777625893,
+      "industry": "计算机设",
+      "name": "中新赛克",
+      "promotion_rank": 2,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.0132799641622219,
+      "industry": "中药Ⅱ",
+      "name": "古汉医药",
+      "promotion_rank": 5,
+      "ts_code": "000590.SZ"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.02064027220015526,
+      "industry": "房地产开发",
+      "name": "天地源",
+      "promotion_rank": 1,
+      "ts_code": "600665.SH"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.023456672951039405,
+      "industry": "房地产开发",
+      "name": "金 融 街",
+      "promotion_rank": 3,
+      "ts_code": "000402.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261230",
+  "snapshot_file_sha256": "486a4d657cab8ed292ce8456a63a0e70715d189b56bccb153a51d52351aee558",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261230.json",
+    "sha256": "486a4d657cab8ed292ce8456a63a0e70715d189b56bccb153a51d52351aee558"
+  },
+  "source_main_sha": "13918df8ecbdbb0f5373859d07ed8c0632128183",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
