@@ -1,0 +1,149 @@
+.dc-heat-icon {
+  display:inline-grid; flex:none; grid-template-columns:1fr 1fr; gap:1.5px; width:1.14em; height:1.14em;
+}
+.dc-heat-icon i { background:linear-gradient(145deg,#ff6a51,#ed1717); border-radius:22% }
+.dc-heat-icon i:nth-child(2) { opacity:.77 }
+.dc-heat-icon i:nth-child(3) { opacity:.86 }
+#stagePanel .dc-heat-open {
+  display:inline-flex; align-items:center; gap:7px; margin-left:10px; position:relative;
+  color:#066b54; font-weight:650; white-space:nowrap;
+}
+#stagePanel .dc-heat-open::before {
+  content:""; position:absolute; left:-10px; height:70%; width:1px; background:#cfddd9;
+}
+#stagePanel .dc-heat-help {
+  vertical-align:1px; border:1px solid #768682; color:#5a7069; background:transparent;
+  border-radius:50%; width:13px; height:13px; min-height:0; padding:0; margin-left:5px;
+  font:700 10px/11px system-ui; cursor:help; text-align:center;
+}
+#stagePanel .dc-heat-badge, #stagePanel .dc-heat-missing {
+  display:inline-flex; align-items:center; justify-content:space-between; min-width:101px;
+  width:106px; gap:4px; text-align:left; white-space:nowrap; box-sizing:border-box;
+  margin:0; padding:2px 6px; border:1px solid transparent; border-radius:5px;
+  font-family:inherit; font-size:12px; font-weight:650;
+  line-height:1.25; color:var(--heat-ink,#536661); background:var(--heat-bg,#f0f4f3);
+  font-variant-numeric:tabular-nums; letter-spacing:0; min-height:0; height:21px;
+}
+#stagePanel .dc-heat-badge { cursor:pointer; max-width:100% }
+#stagePanel .dc-heat-badge b { font:inherit; font-weight:750 }
+#stagePanel .dc-heat-badge:hover { box-shadow:inset 0 0 0 1px currentColor }
+#stagePanel .three-rank-table tbody tr.dc-heat-match td {
+  background:#fff2d7; box-shadow:inset 0 1px #efd2a2,inset 0 -1px #efd2a2;
+}
+body:has(#dc-heat[open]) { overflow:hidden }
+#dc-heat::backdrop { background:rgba(14,23,23,.58); backdrop-filter:blur(3px) }
+#dc-heat {
+  margin:auto; padding:0; border:none; border-radius:16px; background:#fff; color:#171f1d;
+  width:min(888px,96vw); max-width:96vw; max-height:94vh; max-height:94dvh;
+  overflow:auto; overscroll-behavior:contain; box-shadow:0 14px 85px #07151042;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;
+  font-variant-numeric:tabular-nums; text-align:left;
+}
+#dc-heat *, #dc-heat *::before, #dc-heat *::after { box-sizing:border-box }
+#dc-heat button {
+  background:none; color:inherit; font:inherit; text-align:center; cursor:pointer;
+  min-width:0; min-height:0; border:none; padding:0; margin:0; border-radius:0;
+}
+#dc-heat button:focus-visible, #stagePanel .dc-heat-badge:focus-visible { outline:2px solid #006047; outline-offset:2px }
+#dc-heat .dh-top, #dc-heat .dh-line, #dc-heat .dh-tabs, #dc-heat .dh-pages, #dc-heat .dh-detail {
+  display:flex; align-items:center; gap:10px;
+}
+#dc-heat .dh-top {
+  padding:12px 20px; border-bottom:1px solid #dce5e2; position:sticky; z-index:2; top:0;
+  background:white; font-size:20px; white-space:nowrap;
+}
+#dc-heat .dh-date {
+  border-left:1px solid #d9e2df; margin-left:4px; padding-left:14px; font-size:15px; color:#58645f;
+}
+#dc-heat .dh-tabs {
+  background:#f4f6f5; box-shadow:inset 0 0 0 1px #dee5e2; padding:2px; gap:1px;
+  border-radius:8px; margin-left:auto; color:#576461; font-size:14px; font-weight:600;
+}
+#dc-heat .dh-tabs button { padding:5px 14px; border-radius:6px }
+#dc-heat .dh-tabs [aria-pressed=true] { background:#056448; color:white }
+#dc-heat .dh-close { font:26px/30px system-ui; width:30px; margin-left:6px; border-radius:6px }
+#dc-heat .dh-close:hover, #dc-heat .dh-pages button:hover { background:#f0f6f3 }
+#dc-heat .dh-body { padding:0 18px 12px }
+#dc-heat .dh-line { padding:12px 3px; color:#596760 }
+#dc-heat .dh-line strong { font-size:17px; color:#182420 }
+#dc-heat .dh-range { font-size:14px; font-weight:600 }
+#dc-heat .dh-area { margin-left:auto; font-size:13px }
+#dc-heat .dh-pages button { width:22px; font-size:18px; border:1px solid #d4dedb; border-radius:5px }
+#dc-heat .dh-pages button:disabled { opacity:.4 }
+#dc-heat .dh-map { position:relative; height:clamp(300px,45vh,360px) }
+#dc-heat .dc-heat-tile {
+  container-type:size; position:absolute; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; overflow:hidden; line-height:1.18;
+  border:1.5px solid #fff; border-radius:4px; background:var(--heat-bg); color:var(--heat-ink);
+}
+#dc-heat .dc-heat-tile:hover { filter:brightness(.965) }
+#dc-heat .dc-heat-tile[aria-pressed=true]::after {
+  content:""; position:absolute; inset:4px; border-radius:2px; border:2px solid white;
+  box-shadow:0 0 0 1px #6e201724;
+}
+#dc-heat .dc-heat-tile:focus-visible { outline-offset:-3px; z-index:1 }
+#dc-heat .dc-heat-tile strong {
+  font-size:clamp(10px,min(15.6cqw,18cqh),32px); white-space:nowrap; font-weight:700;
+}
+#dc-heat .dc-heat-tile b { font-size:clamp(16px,min(23cqw,26cqh),46px); margin:2px 0; font-weight:760 }
+#dc-heat .dc-heat-tile span { font-size:clamp(10px,min(14cqw,15cqh),18px); white-space:nowrap }
+#dc-heat .dc-heat-tile.dh-tiny span { display:none }
+#dc-heat .dc-heat-tile.dh-tiny strong { font-size:clamp(10px,16cqw,12px) }
+#dc-heat .dc-heat-tile.dh-narrow strong { white-space:normal; max-width:90%; text-wrap:balance }
+#dc-heat .dc-heat-tile.dh-tiny b { font-size:15px; margin:0 }
+#dc-heat .dh-empty { display:grid; place-items:center; height:100%; color:#61716c; background:#f6f9f8 }
+#dc-heat .dh-detail { padding:16px 4px 4px; gap:18px; color:#55635f; font-size:13px }
+#dc-heat .dh-detail:empty { display:none }
+#dc-heat .dh-desc { min-width:158px; max-width:200px }
+#dc-heat .dh-desc strong {
+  display:flex; align-items:center; gap:9px; line-height:1.05; color:#131917; font-size:19px; margin-bottom:8px;
+}
+#dc-heat .dh-desc strong::before { content:""; width:3px; height:19px; background:#e02117; border-radius:2px }
+#dc-heat .dh-desc b { color:#df1614; font-size:24px }
+#dc-heat .dh-trend { width:21%; text-align:center; font-size:12px }
+#dc-heat .dh-trend svg { display:block; max-height:46px; width:100% }
+#dc-heat .dh-stocks { flex:1; min-width:0; border-left:1px solid #dce3e1; padding:4px 0 4px 22px }
+#dc-heat .dh-names { overflow:auto; max-height:72px }
+#dc-heat .dh-names div { display:flex; gap:6px; align-items:center; color:#17211c; font-size:16px; margin-top:3px; font-weight:650 }
+#dc-heat .dh-names small { font-size:13px; color:#60706b; font-weight:450 }
+#dc-heat .dh-names b { font-size:12px; color:#904000; border:1px solid #ffb559; border-radius:4px; background:#fff5e4; padding:0 4px }
+#dc-heat .dh-goto { color:#006147; border:1px solid #156949; background:#eff8f4; padding:7px 13px; font-size:15px; font-weight:650; border-radius:7px }
+#dc-heat .dh-goto:hover { background:#daeee4 }
+#dc-heat .dh-info { margin:6px 4px 0; color:#5a6e66; font-size:12px; background:none; border:none; padding:0 }
+#dc-heat .dh-info summary { width:max-content; cursor:pointer; font:inherit; color:inherit; padding:0 }
+#dc-heat .dh-info[open] summary { margin-bottom:5px }
+@media(max-width:740px) {
+  #dc-heat .dh-top { font-size:16px; padding:10px 12px; gap:6px }
+  #dc-heat .dh-body { padding:0 9px 10px }
+  #dc-heat .dh-line { gap:7px; padding:9px 2px }
+  #dc-heat .dh-line strong { font-size:15px }
+  #dc-heat .dh-range, #dc-heat .dh-area { font-size:12px }
+  #dc-heat .dh-map { height:clamp(340px,49vh,430px) }
+  #dc-heat .dh-tabs button { padding:5px 9px; font-size:13px }
+  #dc-heat .dh-detail { flex-wrap:wrap; gap:10px; padding:12px 4px 4px }
+  #dc-heat .dh-trend { width:39%; margin-left:auto }
+  #dc-heat .dh-desc { max-width:55%; min-width:0; font-size:12px }
+  #dc-heat .dh-desc strong { font-size:16px; margin-bottom:5px }
+  #dc-heat .dh-stocks { flex:1 1 60%; border:0; padding:0 }
+  #dc-heat .dh-goto { font-size:13px; padding:6px 9px }
+  #dc-heat .dh-names div { font-size:14px; gap:4px }
+  #dc-heat .dh-names small { font-size:12px }
+}
+@media(max-width:525px) {
+  #stagePanel .dc-heat-open { margin-left:0; gap:4px }
+  #stagePanel .dc-heat-open::before { display:none }
+  #dc-heat .dh-top { padding:8px 8px 8px 12px; align-items:flex-start }
+  #dc-heat .dc-heat-icon { margin-top:2px; height:17px; width:17px }
+  #dc-heat .dh-date { position:absolute; bottom:6px; left:12px; font-size:12px; border:none; margin:0; padding:0 }
+  #dc-heat .dh-tabs { margin-block:4px }
+  #dc-heat .dh-close { margin:4px 0 0; width:25px }
+  #dc-heat .dc-heat-tile strong { font-size:clamp(10px,min(15.6cqw,17cqh),18px) }
+  #dc-heat .dc-heat-tile span { font-size:clamp(10px,min(12cqw,15cqh),13px) }
+  #dc-heat .dc-heat-tile[aria-pressed=true]::after { inset:2px; border-width:1.5px }
+}
+
+@media(max-width:355px) {
+  #dc-heat .dh-tabs button { padding:5px 6px; font-size:12px }
+  #dc-heat .dh-top { gap:4px; font-size:15px }
+  #dc-heat .dh-line:has(.dh-pages button) .dh-area { display:none }
+}
