@@ -47,9 +47,26 @@ def test_complete_market_not_just_list_and_no_forward_fill(tmp_path):
     assert data["days"]["20261225"] == [["乙行业", 1, 0, 0, "000001.SZ", 100]]
     assert data["days"][D] == [
         ["甲行业", 2, 1, 0, "000001.SZ 000002.SZ", 100],
-        ["乙行业", 1, 1, 0, "000003.SZ", 67],
-        ["丙行业", 1, 0, 1, "000004.SZ", 33],
+        ["丙行业", 1, 0, 1, "000004.SZ", 50],
+        ["乙行业", 1, 1, 0, "000003.SZ", 50],
     ]
+
+
+def test_equal_breadth_equal_heat_regardless_of_streaks(tmp_path):
+    # Same shape as D 2026-12-16, including three sectors with two U stocks
+    # and respectively zero, one or two multi-board names.
+    groups = {"汽车零部件": [1, 1, 2], "房地产开发": [2, 3], "电机Ⅱ": [2, 1],
+              "软件开发": [1, 1], "半导体": [2]}
+    rows = []
+    for name, levels in groups.items():
+        for level in levels:
+            rows.append(f"{D},{len(rows)+1:06d}.SZ,{name},U,11,11,{level}")
+    pool(tmp_path, rows[::-1])
+    result = market_history(tmp_path)["days"][D]
+    assert [row[1] for row in result] == [3, 2, 2, 2, 1]
+    assert [row[-1] for row in result] == [100, 67, 67, 67, 33]
+    assert sum(row[1] for row in result) == 10
+    assert sum(row[2] for row in result) == 5
 
 
 @pytest.mark.parametrize("fault", ["mixed", "wrong_receipt", "missing", "tamper", "duplicate", "bad_close"])
@@ -91,6 +108,7 @@ def test_real_templates_preserve_x3_and_repaint_on_sort(tmp_path, entry):
     assert after.count(b"window.dc20X3?.(") == before.count(b"window.dc20X3?.(") == 1
     assert add_industry_heat(tmp_path, after, side) == after
     packet = json.loads(re.search(rb'id="dc-heat-data">(.*?)</script>', after)[1])
+    assert packet["edition"] == ("正式版" if side == "formal" else "全池版")
     assert packet["names"][packet["days"][D][0][0]] == "甲行业"
     if side == "full":
         assert before.split(b'id="seed">')[1].split(b"</script>")[0] == after.split(

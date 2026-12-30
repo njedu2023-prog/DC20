@@ -47,101 +47,108 @@ body:has(#dc-heat[open]) { overflow:hidden }
   display:flex; align-items:center; gap:10px;
 }
 #dc-heat .dh-top {
-  padding:12px 20px; border-bottom:1px solid #dce5e2; position:sticky; z-index:2; top:0;
+  padding:15px 24px; position:sticky; z-index:2; top:0;
   background:white; font-size:20px; white-space:nowrap;
 }
 #dc-heat .dh-date {
-  border-left:1px solid #d9e2df; margin-left:4px; padding-left:14px; font-size:15px; color:#58645f;
+  border-left:1px solid #d9e2df; margin-left:4px; padding-left:14px; font-size:14px; color:#62716b;
 }
+#dc-heat .dh-close { font:24px/32px system-ui; width:32px; margin-left:auto; border-radius:50%; color:#56655e; background:#f3f6f5 }
+#dc-heat .dh-close:hover, #dc-heat .dh-pages button:enabled:hover { background:#e9f0ed }
+#dc-heat .dh-body { padding:0 24px 14px }
+#dc-heat .dh-stats {
+  display:grid; grid-template-columns:repeat(3,1fr); padding:17px 0;
+  background:#f5f8f7; border:1px solid #e7eeeb; border-radius:12px; color:#43554f;
+}
+#dc-heat .dh-stats:empty, #dc-heat .dh-pages:empty { display:none }
+#dc-heat .dh-stats div { display:flex; align-items:baseline; justify-content:center; gap:5px; white-space:nowrap }
+#dc-heat .dh-stats div+div { border-left:1px solid #dbe4e1 }
+#dc-heat .dh-stats b { margin-left:8px; font-size:30px; line-height:1.1; color:#162c25; letter-spacing:-.03em }
+#dc-heat .dh-stats div:first-child b { color:#c31824 }
+#dc-heat .dh-stats small { font-size:13px }
+#dc-heat .dh-line { padding:18px 0 12px; color:#62726b; font-size:13px }
+#dc-heat .dh-line strong { font-size:16px; color:#182420 }
 #dc-heat .dh-tabs {
-  background:#f4f6f5; box-shadow:inset 0 0 0 1px #dee5e2; padding:2px; gap:1px;
-  border-radius:8px; margin-left:auto; color:#576461; font-size:14px; font-weight:600;
+  background:#f3f6f5; padding:3px; gap:1px; border-radius:8px;
+  color:#4c615a; font-size:13px; font-weight:600; margin-left:6px;
 }
-#dc-heat .dh-tabs button { padding:5px 14px; border-radius:6px }
-#dc-heat .dh-tabs [aria-pressed=true] { background:#056448; color:white }
-#dc-heat .dh-close { font:26px/30px system-ui; width:30px; margin-left:6px; border-radius:6px }
-#dc-heat .dh-close:hover, #dc-heat .dh-pages button:hover { background:#f0f6f3 }
-#dc-heat .dh-body { padding:0 18px 12px }
-#dc-heat .dh-line { padding:12px 3px; color:#596760 }
-#dc-heat .dh-line strong { font-size:17px; color:#182420 }
-#dc-heat .dh-range { font-size:14px; font-weight:600 }
-#dc-heat .dh-area { margin-left:auto; font-size:13px }
-#dc-heat .dh-pages button { width:22px; font-size:18px; border:1px solid #d4dedb; border-radius:5px }
-#dc-heat .dh-pages button:disabled { opacity:.4 }
-#dc-heat .dh-map { position:relative; height:clamp(300px,45vh,360px) }
+#dc-heat .dh-tabs button { padding:5px 13px; border-radius:6px }
+#dc-heat .dh-tabs [aria-pressed=true] { background:#09674f; color:white }
+#dc-heat .dh-range { margin-left:auto }
+#dc-heat .dh-pages { gap:8px; color:#273b34 }
+#dc-heat .dh-pages button { width:30px; font:21px/28px system-ui; border:1px solid #d4dedb; border-radius:7px }
+#dc-heat .dh-pages button:disabled { opacity:.4; cursor:default }
+#dc-heat .dh-map { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
 #dc-heat .dc-heat-tile {
-  container-type:size; position:absolute; display:flex; flex-direction:column;
-  justify-content:center; align-items:center; overflow:hidden; line-height:1.18;
-  border:1.5px solid #fff; border-radius:4px; background:var(--heat-bg); color:var(--heat-ink);
+  position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  min-height:clamp(80px,11vh,100px); gap:5px; padding:10px 5px; border-radius:9px; line-height:1.25;
+  background:var(--heat-bg); color:var(--heat-ink); overflow-wrap:anywhere;
 }
-#dc-heat .dc-heat-tile:hover { filter:brightness(.965) }
+#dc-heat .dc-heat-tile strong { font-size:16px; font-weight:650 }
+#dc-heat .dh-up { font-size:13px; font-weight:500 }
+#dc-heat .dh-up b { font-size:28px; font-weight:720; line-height:1.1 }
+#dc-heat .dc-heat-tile:hover { box-shadow:inset 0 0 0 2px #9810203b }
 #dc-heat .dc-heat-tile[aria-pressed=true]::after {
-  content:""; position:absolute; inset:4px; border-radius:2px; border:2px solid white;
-  box-shadow:0 0 0 1px #6e201724;
+  content:""; position:absolute; inset:3px; border-radius:7px; border:2px solid currentColor; opacity:.8;
 }
-#dc-heat .dc-heat-tile:focus-visible { outline-offset:-3px; z-index:1 }
-#dc-heat .dc-heat-tile strong {
-  font-size:clamp(10px,min(15.6cqw,18cqh),32px); white-space:nowrap; font-weight:700;
-}
-#dc-heat .dc-heat-tile b { font-size:clamp(16px,min(23cqw,26cqh),46px); margin:2px 0; font-weight:760 }
-#dc-heat .dc-heat-tile span { font-size:clamp(10px,min(14cqw,15cqh),18px); white-space:nowrap }
-#dc-heat .dc-heat-tile.dh-tiny span { display:none }
-#dc-heat .dc-heat-tile.dh-tiny strong { font-size:clamp(10px,16cqw,12px) }
-#dc-heat .dc-heat-tile.dh-narrow strong { white-space:normal; max-width:90%; text-wrap:balance }
-#dc-heat .dc-heat-tile.dh-tiny b { font-size:15px; margin:0 }
-#dc-heat .dh-empty { display:grid; place-items:center; height:100%; color:#61716c; background:#f6f9f8 }
-#dc-heat .dh-detail { padding:16px 4px 4px; gap:18px; color:#55635f; font-size:13px }
+#dc-heat .dh-empty { grid-column:1/-1; display:grid; place-items:center; min-height:130px; color:#61716c; background:#f6f9f8 }
+#dc-heat .dh-detail { margin-top:18px; padding:15px 0 9px; border-top:1px solid #e1e9e5; gap:20px; color:#55635f; font-size:13px }
 #dc-heat .dh-detail:empty { display:none }
-#dc-heat .dh-desc { min-width:158px; max-width:200px }
+#dc-heat .dh-desc { max-width:215px }
 #dc-heat .dh-desc strong {
-  display:flex; align-items:center; gap:9px; line-height:1.05; color:#131917; font-size:19px; margin-bottom:8px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px; color:#18231f; font-size:17px; margin-bottom:5px;
 }
-#dc-heat .dh-desc strong::before { content:""; width:3px; height:19px; background:#e02117; border-radius:2px }
-#dc-heat .dh-desc b { color:#df1614; font-size:24px }
-#dc-heat .dh-trend { width:21%; text-align:center; font-size:12px }
+#dc-heat .dh-points { font-size:13px; font-weight:500; color:#bd1823; white-space:nowrap }
+#dc-heat .dh-points b { font-weight:700; font-size:16px }
+#dc-heat .dh-trend { width:18%; text-align:center; font-size:12px }
 #dc-heat .dh-trend svg { display:block; max-height:46px; width:100% }
 #dc-heat .dh-stocks { flex:1; min-width:0; border-left:1px solid #dce3e1; padding:4px 0 4px 22px }
 #dc-heat .dh-names { overflow:auto; max-height:72px }
 #dc-heat .dh-names div { display:flex; gap:6px; align-items:center; color:#17211c; font-size:16px; margin-top:3px; font-weight:650 }
 #dc-heat .dh-names small { font-size:13px; color:#60706b; font-weight:450 }
 #dc-heat .dh-names b { font-size:12px; color:#904000; border:1px solid #ffb559; border-radius:4px; background:#fff5e4; padding:0 4px }
-#dc-heat .dh-goto { color:#006147; border:1px solid #156949; background:#eff8f4; padding:7px 13px; font-size:15px; font-weight:650; border-radius:7px }
+#dc-heat .dh-goto { color:#006147; border:1px solid #156949; background:#eff8f4; padding:7px 13px; font-size:14px; font-weight:650; border-radius:7px }
 #dc-heat .dh-goto:hover { background:#daeee4 }
 #dc-heat .dh-info { margin:6px 4px 0; color:#5a6e66; font-size:12px; background:none; border:none; padding:0 }
 #dc-heat .dh-info summary { width:max-content; cursor:pointer; font:inherit; color:inherit; padding:0 }
 #dc-heat .dh-info[open] summary { margin-bottom:5px }
 @media(max-width:740px) {
-  #dc-heat .dh-top { font-size:16px; padding:10px 12px; gap:6px }
-  #dc-heat .dh-body { padding:0 9px 10px }
-  #dc-heat .dh-line { gap:7px; padding:9px 2px }
+  #dc-heat .dh-top { font-size:17px; padding:10px 13px; gap:7px }
+  #dc-heat .dh-body { padding:0 12px 11px }
+  #dc-heat .dh-stats { padding:10px 0; font-size:13px }
+  #dc-heat .dh-stats b { font-size:24px; margin-left:2px }
+  #dc-heat .dh-line { gap:6px; padding:12px 0 9px }
   #dc-heat .dh-line strong { font-size:15px }
-  #dc-heat .dh-range, #dc-heat .dh-area { font-size:12px }
-  #dc-heat .dh-map { height:clamp(340px,49vh,430px) }
-  #dc-heat .dh-tabs button { padding:5px 9px; font-size:13px }
-  #dc-heat .dh-detail { flex-wrap:wrap; gap:10px; padding:12px 4px 4px }
-  #dc-heat .dh-trend { width:39%; margin-left:auto }
-  #dc-heat .dh-desc { max-width:55%; min-width:0; font-size:12px }
-  #dc-heat .dh-desc strong { font-size:16px; margin-bottom:5px }
+  #dc-heat .dh-map { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+  #dc-heat .dc-heat-tile { min-height:75px; gap:4px }
+  #dc-heat .dc-heat-tile strong { font-size:15px }
+  #dc-heat .dh-up b { font-size:24px }
+  #dc-heat .dh-tabs button { padding:6px 10px }
+  #dc-heat .dh-detail { flex-wrap:wrap; gap:10px; margin-top:12px; padding:10px 0 4px }
+  #dc-heat .dh-trend { width:36%; margin-left:auto }
+  #dc-heat .dh-desc { max-width:62%; font-size:12px }
+  #dc-heat .dh-desc strong { font-size:16px; margin-bottom:4px; gap:6px }
   #dc-heat .dh-stocks { flex:1 1 60%; border:0; padding:0 }
-  #dc-heat .dh-goto { font-size:13px; padding:6px 9px }
+  #dc-heat .dh-goto { font-size:13px; padding:7px 9px }
   #dc-heat .dh-names div { font-size:14px; gap:4px }
   #dc-heat .dh-names small { font-size:12px }
 }
 @media(max-width:525px) {
   #stagePanel .dc-heat-open { margin-left:0; gap:4px }
   #stagePanel .dc-heat-open::before { display:none }
-  #dc-heat .dh-top { padding:8px 8px 8px 12px; align-items:flex-start }
-  #dc-heat .dc-heat-icon { margin-top:2px; height:17px; width:17px }
-  #dc-heat .dh-date { position:absolute; bottom:6px; left:12px; font-size:12px; border:none; margin:0; padding:0 }
-  #dc-heat .dh-tabs { margin-block:4px }
-  #dc-heat .dh-close { margin:4px 0 0; width:25px }
-  #dc-heat .dc-heat-tile strong { font-size:clamp(10px,min(15.6cqw,17cqh),18px) }
-  #dc-heat .dc-heat-tile span { font-size:clamp(10px,min(12cqw,15cqh),13px) }
-  #dc-heat .dc-heat-tile[aria-pressed=true]::after { inset:2px; border-width:1.5px }
-}
-
-@media(max-width:355px) {
-  #dc-heat .dh-tabs button { padding:5px 6px; font-size:12px }
-  #dc-heat .dh-top { gap:4px; font-size:15px }
-  #dc-heat .dh-line:has(.dh-pages button) .dh-area { display:none }
+  #dc-heat .dh-date { font-size:12px; margin-left:2px; padding-left:9px }
+  #dc-heat .dh-stats div { flex-wrap:wrap; gap:3px }
+  #dc-heat .dh-stats span { flex-basis:100%; text-align:center; font-size:12px }
+  #dc-heat .dh-line strong { display:none }
+  #dc-heat .dh-tabs { margin:0; font-size:12px }
+  #dc-heat .dh-range { font-size:12px }
+  #dc-heat .dh-pages { gap:6px; font-size:12px }
+  #dc-heat .dh-pages:not(:empty) { margin-left:auto }
+  #dc-heat .dh-line:has(.dh-pages button) .dh-range { display:none }
+  #dc-heat .dc-heat-tile { min-height:clamp(63px,9.6vh,80px); padding:7px 4px; border-radius:7px }
+  #dc-heat .dc-heat-tile strong { font-size:clamp(12px,3.7vw,15px) }
+  #dc-heat .dh-up { font-size:12px }
+  #dc-heat .dh-up::before { content:"涨停 " }
+  #dc-heat .dh-up b { font-size:22px }
+  #dc-heat .dc-heat-tile[aria-pressed=true]::after { inset:2px; border-radius:5px; border-width:1.5px }
 }

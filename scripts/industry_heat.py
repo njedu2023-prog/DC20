@@ -53,16 +53,15 @@ def _day(root: Path, folder: Path) -> list:
     if not seen:
         raise ValueError("empty limit pool")
 
-    # Each confirmed consecutive board adds one, irrespective of its length.
-    # Missing lengths count towards breadth only. Equal weights give equal heat.
+    # Every code contributes once. Streaks are a subset, never a bonus.
     result = []
     for name, members in groups.items():
         runs = sum(level is not None and level >= 2 for _, level in members)
         unknown = sum(level is None for _, level in members)
         result.append([name, len(members), runs, unknown, " ".join(sorted(c for c, _ in members))])
-    result.sort(key=lambda a: (-(a[1] + a[2]), -a[1], a[0]))
-    peak = result[0][1] + result[0][2]
-    return [row + [max(1, (200 * (row[1] + row[2]) + peak) // (2 * peak))] for row in result]
+    result.sort(key=lambda a: (-a[1], a[0]))
+    peak = result[0][1]
+    return [row + [max(1, (200 * row[1] + peak) // (2 * peak))] for row in result]
 
 
 def market_history(root: Path) -> dict:
@@ -116,6 +115,7 @@ def add_industry_heat(root: Path, raw: bytes, side: str) -> bytes:
         css = Path(__file__).with_suffix(".css").read_text(encoding="utf-8")
         js = Path(__file__).with_suffix(".js").read_text(encoding="utf-8")
         history = market_history(Path(root))
+        history["edition"] = "正式版" if side == "formal" else "全池版"
         names = {}
         for rows in history["days"].values():
             for row in rows:

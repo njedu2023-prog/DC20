@@ -179,7 +179,7 @@ def _mount_full_pool(root, site):
 
         page = daily_brand(overlay(root, raw, "full"), "full")
         page = add_x3_column(page, "full")
-        # Both daily entries show the same score circles. Auxiliary views use the original packet.
+        # Both daily entries use market-wide counts, with membership from this edition only.
         daily_page = add_industry_heat(root, page, "full")
         stage("index.html", daily_page)
         stage("daily.html", daily_page)

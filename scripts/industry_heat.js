@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const history = JSON.parse(document.getElementById('dc-heat-data').textContent);
-  const rule = 'D 日收盘涨停家数＋其中已确认连板家数，除以当日全市场最高值，折算为 100 分制。连板次数缺失只计涨停。';
+  const rule = '热度分＝本行业涨停家数 ÷ 当日涨停最多行业的家数 × 100，四舍五入，最低 1 分。连板已计入涨停，不重复加分。';
   const date = d => d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6);
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -22,16 +22,16 @@
     return node;
   }
   function paintTile(node, score) {
-    const stops = [[0,255,246,242],[30,255,223,213],[55,255,181,164],
-      [75,255,129,107],[85,208,48,39],[100,208,10,14]];
+    const stops = [[0,255,246,243],[33,255,229,222],[55,255,191,174],
+      [70,255,150,130],[85,241,107,91],[86,214,50,46],[100,198,19,31]];
     const i = stops.findIndex(s => s[0] >= score);
     const a = stops[i-1], b = stops[i];
     const rgb = b.slice(1).map((v,k) => Math.round(a[k+1] + (v-a[k+1])*(score-a[0])/(b[0]-a[0])));
     node.style.setProperty('--heat-bg', 'rgb(' + rgb.join(',') + ')');
-    node.style.setProperty('--heat-ink', score >= 84 ? '#fff' : '#35140e');
+    node.style.setProperty('--heat-ink', score >= 86 ? '#fff' : '#35140e');
   }
   function counts(s) {
-    return '涨停 ' + s.up + ' 家 · 连板 ' + s.run + ' 家' + (s.pending ? ' · 连板待核 ' + s.pending + ' 家' : '');
+    return '涨停 ' + s.up + ' 家，其中连板 ' + s.run + ' 家' + (s.pending ? ' · 连板待核 ' + s.pending + ' 家' : '');
   }
   function trend(d, item) {
     const index = history.sessions.indexOf(d);
@@ -72,38 +72,21 @@
     return wrap;
   }
 
-  // Squarify adjacent ranks in strips. Favor slightly wider cells for Chinese labels.
-  function layout(entries, x, y, w, h) {
-    const total = entries.reduce((sum, e) => sum + e.up, 0);
-    const vertical = w > h * 1.22;
-    const length = vertical ? h : w;
-    const width = vertical ? w : h;
-    let sum = 0, take = 0, min = Infinity, max = 0, best = Infinity;
-    for (const item of entries) {
-      const next = sum + item.up;
-      min = Math.min(min, item.up);
-      max = Math.max(max, item.up);
-      const ratio = width * next * next / (total * length) * (vertical ? 1/1.22 : 1.22);
-      const worst = Math.max(ratio / min, max / ratio);
-      if (worst > best) break;
-      best = worst;
-      sum = next;
-      take++;
-    }
-    const size = width * sum / total;
-    let pos = 0;
-    for (const {tile,up} of entries.slice(0,take)) {
-      const span = length * up / sum;
-      const tw = vertical ? size : span, th = vertical ? span : size;
-      Object.assign(tile.style, {left:(vertical ? x : x+pos)+'px', top:(vertical ? y+pos : y)+'px',
-        width:tw+'px', height:th+'px'});
-      tile.classList.toggle('dh-tiny', tw < 57 || th < 61);
-      tile.classList.toggle('dh-narrow', tw < 65 && th > 65);
-      pos += span;
-    }
-    if (take === entries.length) return;
-    if (vertical) layout(entries.slice(take), x+size, y, w-size, h);
-    else layout(entries.slice(take), x, y+size, w, h-size);
+  // Use the entire verified session, before filtering or paging. A missing
+  // receipt must never be displayed as a market with zero limit-ups.
+  function marketSummary(items) {
+    const bar = el('div','dh-stats');
+    if (!items.length) return bar;
+    const total = key => items.reduce((n,item) => n + item[key], 0);
+    const stat = (label, number, unit) => {
+      const cell = el('div');
+      cell.append(el('span','',label), el('b','',number), el('small','',unit));
+      bar.append(cell);
+    };
+    stat('市场涨停总数', total('up'), '家');
+    stat(total('pending') ? '已确认连板' : '其中连板', total('run'), '家');
+    stat('覆盖行业', items.length, '个');
+    return bar;
   }
 
   let active;
@@ -120,34 +103,44 @@
     const tabs = el('div','dh-tabs');
     const close = button('dh-close', '×', () => dialog.close());
     close.setAttribute('aria-label','关闭行业热力图');
-    top.append(icon(), title, el('span','dh-date',date(d)), tabs, close);
+    top.append(icon(), title, el('span','dh-date',date(d)), close);
     const info = el('details','dh-info');
-    info.append(el('summary','','热度口径'), el('span','',rule + ' 榜内筛选沿用全市场分值，热度不参与排名。'));
+    const pending = items.reduce((n,item) => n + item.pending, 0);
+    const note = '按 DC20 当日收盘涨停池统计，每只股票只计一次。' +
+      (pending ? '有 ' + pending + ' 家连板状态待核验。' : '') +
+      '仅看榜内只筛选行业，家数与分值仍按全市场计算。';
+    info.append(el('summary','','统计口径与热度分'), el('span','',note + rule + ' 热度不参与选股排序。'));
     const body = el('div','dh-body');
     const line = el('div','dh-line');
-    const label = el('strong');
+    const label = el('strong','','行业涨停家数');
     const range = el('span','dh-range');
     const controls = el('div','dh-pages');
-    line.append(label, range, controls, el('span','dh-area','面积表示涨停家数'));
+    line.append(label, tabs, range, controls);
     const map = el('div','dh-map');
     const detail = el('div','dh-detail');
     detail.setAttribute('aria-live','polite');
     let listed = items.filter(s => s.stocks.length);
     let chosenItem = chosen || items[0];
     let shown = [], inside = !!chosen, offset = 0;
-    const allTab = button('', '全市场', () => change(false));
-    const listTab = button('', '仅看榜内', () => change(true));
+    const allTab = button('', '全部行业', () => change(false, pageOf(items)));
+    const listTab = button('', '仅看榜内', () => change(true, pageOf(listed)));
     tabs.append(allTab,listTab);
+
+    function pageOf(pool) {
+      return Math.floor(Math.max(0, pool.indexOf(chosenItem)) / 12) * 12;
+    }
 
     function select(item) {
       chosenItem = item;
       shown.forEach(s => s.tile.setAttribute('aria-pressed',String(item===s)));
       const desc = el('div','dh-desc');
       const current = el('strong','',item.name);
-      current.append(el('b','', item.score));
+      const score = el('span','dh-points','热度 ');
+      score.append(el('b','',item.score), ' 分');
+      current.append(score);
       desc.append(current, el('span','',counts(item)));
       const stocks = el('div','dh-stocks');
-      stocks.append(el('span','',item.stocks.length ? '当日上榜 ' + item.stocks.length + ' 只' : '当日无该行业上榜股'));
+      stocks.append(el('span','',history.edition + (item.stocks.length ? '上榜 ' + item.stocks.length + ' 只' : '暂无该行业上榜股')));
       const names = el('div','dh-names');
       item.stocks.forEach(s => {
         const name = el('div','',s.name);
@@ -170,24 +163,18 @@
         }));
       }
     }
-    function resize() {
-      if (shown.length && map.clientWidth && map.clientHeight) {
-        layout(shown,0,0,map.clientWidth,map.clientHeight);
-      }
-    }
     function change(filter, page = 0) {
       inside = filter;
-      const pool = inside ? listed : items.slice(0,12);
+      const pool = inside ? listed : items;
       offset = page;
       shown = pool.slice(offset, offset+12);
       allTab.setAttribute('aria-pressed',String(!inside));
       listTab.setAttribute('aria-pressed',String(inside));
-      label.textContent = inside ? '榜内行业' : '热门行业';
-      range.textContent = inside ? pool.length + ' 个' : 'TOP ' + pool.length;
+      range.textContent = inside ? '榜内 ' + pool.length + ' 个行业' : '点击行业查看明细';
       controls.replaceChildren();
       if (pool.length > 12) {
-        const prev = button('','‹',()=>change(true,offset-12));
-        const next = button('','›',()=>change(true,offset+12));
+        const prev = button('','‹',()=>change(inside,offset-12));
+        const next = button('','›',()=>change(inside,offset+12));
         prev.disabled = !offset;
         next.disabled = offset+12 >= pool.length;
         prev.setAttribute('aria-label','上一组行业');
@@ -202,14 +189,15 @@
       }
       for (const item of shown) {
         const tile = button('dc-heat-tile',null,()=>select(item));
-        tile.title = item.name + ' · 热度 ' + item.score + ' · ' + counts(item);
+        tile.title = item.name + ' · ' + counts(item) + ' · 热度 ' + item.score + ' 分';
         tile.setAttribute('aria-label',tile.title);
-        tile.append(el('strong','',item.name),el('b','',item.score),el('span','','涨停 '+item.up+' 家'));
+        const count = el('span','dh-up');
+        count.append(el('b','',item.up), ' 家');
+        tile.append(el('strong','',item.name), count);
         paintTile(tile,item.score);
         item.tile = tile;
         map.append(tile);
       }
-      resize();
       select(shown.includes(chosenItem) ? chosenItem : shown[0]);
     }
 
@@ -219,21 +207,18 @@
       const byName = new Map(fresh.map(s => [s.name, s.stocks]));
       for (const s of items) s.stocks = byName.get(s.name) || [];
       listed = items.filter(s => s.stocks.length);
-      change(inside, offset < listed.length ? offset : 0);
+      change(inside, offset < (inside ? listed : items).length ? offset : 0);
     };
-    body.append(line,map,detail,info);
+    body.append(marketSummary(items),line,map,detail,info);
     dialog.append(top,body);
     document.body.append(dialog);
-    const observer = new ResizeObserver(resize);
     dialog.addEventListener('close', () => {
-      observer.disconnect();
       dialog.remove();
       if (active === dialog) active = null;
     },{once:true});
     dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
     dialog.showModal();
-    change(inside, chosen ? Math.floor(listed.indexOf(chosen)/12)*12 : 0);
-    observer.observe(map);
+    change(inside, chosen ? pageOf(listed) : 0);
   }
 
   function render(tbody, d) {
@@ -275,7 +260,7 @@
       chip.append(el('span','dc-heat-name',name), score);
       chip.dataset.industry = name;
       chip.dataset.score = item.score;
-      chip.title = name + ' · 热度 ' + item.score + ' · ' + counts(item);
+      chip.title = name + ' · 热度 ' + item.score + ' 分 · ' + counts(item);
       chip.setAttribute('aria-label',chip.title + '，查看行业热力图');
       chip.setAttribute('aria-haspopup','dialog');
       cell.replaceChildren(chip);
