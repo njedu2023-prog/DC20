@@ -331,9 +331,14 @@
           "signal_date": "20261225",
           "slot_net_return": -0.06450000000000006,
           "synthetic_cumulative_net_return": 1.693382309738709
+        },
+        {
+          "signal_date": "20261228",
+          "slot_net_return": 0.20004545454545458,
+          "synthetic_cumulative_net_return": 2.2321811981550757
         }
       ],
-      "complete_day_count": 62,
+      "complete_day_count": 63,
       "cumulative_available": false,
       "daily_sequence": [
         {
@@ -1993,27 +1998,27 @@
           "ts_code": "600293.SH"
         },
         {
-          "actual_exit_date": null,
-          "actual_exit_time": null,
+          "actual_exit_date": "20261230",
+          "actual_exit_time": "2026-12-30T09:34:00+08:00",
           "candidate_rank": 1,
           "candidate_score": -0.009472553954332446,
           "entry_price": 9.24,
           "entry_price_source": "TUSHARE_STK_AUCTION",
           "exec_date": "20261229",
           "exit_date": "20261230",
-          "exit_price": null,
+          "exit_price": 11.13,
           "formal_projection_sha256": "563d7b699f59964c39f1e6640d6c59951a8d99b774af047e7401ac43287d6c2f",
-          "held_limit_up_sessions": null,
-          "label_available_date": null,
-          "ledger_as_of_date": "20261229",
+          "held_limit_up_sessions": 0,
+          "label_available_date": "20261230",
+          "ledger_as_of_date": "20261230",
           "promotion_rank": 1,
           "proxy_fill": 1,
           "signal_date": "20261228",
           "slot": 1,
-          "slot_net_return": null,
+          "slot_net_return": 0.20004545454545458,
           "snapshot_file_sha256": "00063976456961068d395bd47b9d3d899ef3ce18fb28bcde6abed7f21e02a8cd",
-          "status": "PENDING_T1",
-          "terminal_economic_source_sha256": null,
+          "status": "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY",
+          "terminal_economic_source_sha256": "4ac06823bae2f3acaf11706a93e937daeb1f956448468313437545ace7e5d473",
           "ts_code": "002212.SZ"
         },
         {
@@ -2067,33 +2072,33 @@
       ],
       "entire_window_settled": false,
       "expected_selection_days": 72,
-      "filled_proxy_win_rate": 0.5769230769230769,
-      "filled_settled_slots": 52,
+      "filled_proxy_win_rate": 0.5849056603773585,
+      "filled_settled_slots": 53,
       "known_no_fill_slots": 10,
-      "mean_net_filled_proxy_return": 0.024470580388754767,
-      "mean_net_slot_return": 0.0205237125841169,
+      "mean_net_filled_proxy_return": 0.027783313863409476,
+      "mean_net_slot_return": 0.02337326404382067,
       "minimum_net_slot_return": -0.2389213649851631,
       "missing_candidate_slots": 0,
       "missing_ledger_slots": 0,
       "missing_publication_slots": 4,
       "negative_filled_slots": 22,
-      "not_due_slots": 4,
-      "pending_slots": 6,
-      "positive_filled_slots": 30,
+      "not_due_slots": 3,
+      "pending_slots": 5,
+      "positive_filled_slots": 31,
       "status_counts": {
         "MISSING_D_PUBLICATION": 4,
         "NO_FILL_CAPACITY": 1,
         "NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED": 9,
         "PENDING_EXIT_LIMIT_UP_HELD": 1,
         "PENDING_T": 2,
-        "PENDING_T1": 2,
+        "PENDING_T1": 1,
         "PENDING_T_MISSING_DAILY_OR_LIMITS": 1,
-        "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 52
+        "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 53
       },
       "synthetic_cumulative_net_return": null,
       "synthetic_drawdown_interpretation": "SETTLED_SLOT_PRODUCT_ONLY_NOT_CAPITAL_ACCOUNT_DRAWDOWN",
       "synthetic_max_drawdown": null,
-      "terminal_slots": 62,
+      "terminal_slots": 63,
       "verified_selection_days": 68,
       "zero_filled_slots": 0
     },
@@ -2419,9 +2424,14 @@
           "signal_date": "20261225",
           "slot_net_return": -0.06108972449739385,
           "synthetic_cumulative_net_return": -0.15322787958725403
+        },
+        {
+          "signal_date": "20261228",
+          "slot_net_return": -0.047978260869565185,
+          "synthetic_cumulative_net_return": -0.19385453327749158
         }
       ],
-      "complete_day_count": 64,
+      "complete_day_count": 65,
       "cumulative_available": false,
       "daily_sequence": [
         {
@@ -4081,27 +4091,27 @@
           "ts_code": "002104.SZ"
         },
         {
-          "actual_exit_date": null,
-          "actual_exit_time": null,
+          "actual_exit_date": "20261230",
+          "actual_exit_time": "2026-12-30T10:00:00+08:00",
           "candidate_rank": 2,
           "candidate_score": -0.009785833946591719,
           "entry_price": 2.76,
           "entry_price_source": "TUSHARE_STK_AUCTION",
           "exec_date": "20261229",
           "exit_date": "20261230",
-          "exit_price": null,
+          "exit_price": 2.64,
           "formal_projection_sha256": "563d7b699f59964c39f1e6640d6c59951a8d99b774af047e7401ac43287d6c2f",
-          "held_limit_up_sessions": null,
-          "label_available_date": null,
-          "ledger_as_of_date": "20261229",
+          "held_limit_up_sessions": 0,
+          "label_available_date": "20261230",
+          "ledger_as_of_date": "20261230",
           "promotion_rank": 6,
           "proxy_fill": 1,
           "signal_date": "20261228",
           "slot": 2,
-          "slot_net_return": null,
+          "slot_net_return": -0.047978260869565185,
           "snapshot_file_sha256": "00063976456961068d395bd47b9d3d899ef3ce18fb28bcde6abed7f21e02a8cd",
-          "status": "PENDING_T1",
-          "terminal_economic_source_sha256": null,
+          "status": "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY",
+          "terminal_economic_source_sha256": "0e0c3cea4f92453cb5206d48cd8ab81de361915baf7f95ec8f2ab49925c5b171",
           "ts_code": "600868.SH"
         },
         {
@@ -4155,30 +4165,30 @@
       ],
       "entire_window_settled": false,
       "expected_selection_days": 72,
-      "filled_proxy_win_rate": 0.39285714285714285,
-      "filled_settled_slots": 56,
+      "filled_proxy_win_rate": 0.38596491228070173,
+      "filled_settled_slots": 57,
       "known_no_fill_slots": 8,
-      "mean_net_filled_proxy_return": 0.0019810482905976623,
-      "mean_net_slot_return": 0.0017334172542729544,
+      "mean_net_filled_proxy_return": 0.0011045691825246299,
+      "mean_net_slot_return": 0.0009686222062139061,
       "minimum_net_slot_return": -0.1986176470588234,
       "missing_candidate_slots": 0,
       "missing_ledger_slots": 0,
       "missing_publication_slots": 4,
-      "negative_filled_slots": 34,
-      "not_due_slots": 4,
-      "pending_slots": 4,
+      "negative_filled_slots": 35,
+      "not_due_slots": 3,
+      "pending_slots": 3,
       "positive_filled_slots": 22,
       "status_counts": {
         "MISSING_D_PUBLICATION": 4,
         "NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED": 8,
         "PENDING_T": 2,
-        "PENDING_T1": 2,
-        "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 56
+        "PENDING_T1": 1,
+        "SETTLED_1000_LIMIT_HOLD_MINUTE_PROXY": 57
       },
       "synthetic_cumulative_net_return": null,
       "synthetic_drawdown_interpretation": "SETTLED_SLOT_PRODUCT_ONLY_NOT_CAPITAL_ACCOUNT_DRAWDOWN",
       "synthetic_max_drawdown": null,
-      "terminal_slots": 64,
+      "terminal_slots": 65,
       "verified_selection_days": 68,
       "zero_filled_slots": 0
     }
@@ -4967,14 +4977,14 @@
     {
       "evidence_commit": "0a2621b7ab7626dcbb2f80e8a39b33dd006e4b4b",
       "evidence_manifest_sha256": "0e6c5828cbcb61d432a02588f8471d2cfed16b50fec9092f26def5e2f0a440b9",
-      "ledger_as_of_date": "20261229",
-      "ledger_file_sha256": "6487c60f90d79605fac33584b28c146b4a73fe28e883881d1eaaec86c3feb208",
-      "ledger_version_count": 2,
+      "ledger_as_of_date": "20261230",
+      "ledger_file_sha256": "e31997d8b1070f2778c7391fd57c6d55adfa4368d3707b303e37e3fe2723fe99",
+      "ledger_version_count": 3,
       "observer_run_id": 52286325825,
       "publication_observation_sha256": "150305f4e01100287078bdcfef4cbbc666d1283683190a0dec0dbfd499dfc9f6",
       "signal_date": "20261228",
       "snapshot_file_sha256": "00063976456961068d395bd47b9d3d899ef3ce18fb28bcde6abed7f21e02a8cd",
-      "source_collection_receipt_sha256": "fb017710c8ea42abcdbac5243db585204d525c4e6e5e6d02ec64f1f33f1f9ce4"
+      "source_collection_receipt_sha256": "e48c5412752505e21670f1184389a584ad7b9e9f10f95b82de77981f9d876844"
     },
     {
       "evidence_commit": "c2fc088d64e4940fec339008d0daa1a176a7c577",
@@ -5164,9 +5174,9 @@
     "20261230"
   ],
   "status": "FULL_ENUMERATED_WITH_MISSING_D",
-  "summary_sha256": "0675759ae6bb8f7d0dcccefbafc17ee201e6284f7cd7838aa0a014205e9b4d4c",
+  "summary_sha256": "53c02d909f02a2c9d1f5a921cf73ad18793fc229da28ba2bedd6801c53703bfe",
   "test_only": false,
   "universe_scope": "EVERY_PINNED_CALENDAR_D_FROM_ACTIVATION_THROUGH_ASOF",
-  "verified_native_inputs_sha256": "e6786b363501403e446cfa63fb6a11f440200fb7c33a3ec41e7c8bc1b1d7b3c5",
+  "verified_native_inputs_sha256": "bc51ae4347d564b7a753da8fc2e97e26716e1eab2a59d5ddc61dc02d451abcc6",
   "win_rate_denominator": "FILLED_SETTLED_SLOTS_ONLY_ZERO_NOT_WIN"
 }
