@@ -179,7 +179,8 @@ def _mount_full_pool(root, site):
 
         page = daily_brand(overlay(root, raw, "full"), "full")
         page = add_x3_column(page, "full")
-        # Both daily entries use market-wide counts, with membership from this edition only.
+        # Both daily entries embed the same inline industry scores and heatmap.
+        # Market counts are shared, but list membership comes from this edition only.
         daily_page = add_industry_heat(root, page, "full")
         stage("index.html", daily_page)
         stage("daily.html", daily_page)

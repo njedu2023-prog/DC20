@@ -248,7 +248,8 @@
       const item = items.find(s => s.name === name && s.codes.has(code));
       if (!item) {
         cell.title = items.length ? '当日代码与行业未匹配，不显示热度' : '当日涨停池待核验';
-        const missing = el('span','dc-heat-missing',name+' —');
+        const missing = el('span','dc-heat-missing');
+        missing.append(el('b','','—'), ' ', name);
         missing.dataset.industry = name;
         cell.replaceChildren(missing);
         continue;
@@ -257,10 +258,10 @@
       const chip = button('dc-heat-badge', null, ()=>show(d,items,item));
       const score = el('b','dc-heat-score',item.score);
       score.style.setProperty('--heat-score', item.score);
-      chip.append(el('span','dc-heat-name',name), score);
+      chip.append(score, ' ', el('span','dc-heat-name',name));
       chip.dataset.industry = name;
       chip.dataset.score = item.score;
-      chip.title = name + ' · 热度 ' + item.score + ' 分 · ' + counts(item);
+      chip.title = '热度 ' + item.score + ' 分 · ' + name + ' · ' + counts(item);
       chip.setAttribute('aria-label',chip.title + '，查看行业热力图');
       chip.setAttribute('aria-haspopup','dialog');
       cell.replaceChildren(chip);

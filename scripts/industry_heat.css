@@ -12,18 +12,18 @@
   content:""; position:absolute; left:-10px; height:70%; width:1px; background:#cfddd9;
 }
 #stagePanel .dc-heat-badge, #stagePanel .dc-heat-missing {
-  display:inline-flex; align-items:center; gap:7px; vertical-align:middle; white-space:nowrap;
+  display:inline-flex; align-items:baseline; gap:4px; vertical-align:middle; white-space:nowrap;
   margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
   font:inherit; color:inherit; min-height:0; height:auto;
 }
 #stagePanel .dc-heat-badge { cursor:pointer; appearance:none }
-#stagePanel .dc-heat-score {
-  display:inline-grid; place-items:center; flex:none; box-sizing:border-box;
-  width:24px; height:24px; border-radius:50%; color:#fff;
-  background:hsl(358, calc(35% + .65% * var(--heat-score)), min(51%, calc(82% - .46% * var(--heat-score))));
-  font:700 11.5px/1 Arial,sans-serif; font-variant-numeric:tabular-nums; letter-spacing:0;
+#stagePanel .dc-heat-score, #stagePanel .dc-heat-missing b {
+  flex:none; min-width:3ch; text-align:right;
+  font-weight:700; font-variant-numeric:tabular-nums;
 }
-#stagePanel .dc-heat-badge[data-score="100"] .dc-heat-score { font-size:10.5px }
+#stagePanel .dc-heat-score {
+  color:hsl(358, calc(44% + .52% * var(--heat-score)), calc(50% - .13% * var(--heat-score)));
+}
 #stagePanel .dc-heat-badge:hover .dc-heat-name { text-decoration:underline; text-underline-offset:3px }
 #stagePanel .three-rank-table tbody tr.dc-heat-match td {
   background:#fff2d7; box-shadow:inset 0 1px #efd2a2,inset 0 -1px #efd2a2;
