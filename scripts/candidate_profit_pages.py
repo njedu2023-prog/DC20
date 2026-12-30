@@ -174,10 +174,11 @@ def _mount_full_pool(root, site):
             continue
         from scripts.dc20_exit.core import overlay
         from scripts.daily_brand import daily_brand
-        page = daily_brand(overlay(root, raw, "full"), "full")
-        from scripts.x3_column import add_x3_column
-        page = add_x3_column(page, "full")
         from scripts.industry_heat import add_industry_heat
+        from scripts.x3_column import add_x3_column
+
+        page = daily_brand(overlay(root, raw, "full"), "full")
+        page = add_x3_column(page, "full")
         page = add_industry_heat(root, page, "full")
         stage("index.html", page)
         stage("daily.html", page)

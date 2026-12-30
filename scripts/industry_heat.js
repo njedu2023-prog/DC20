@@ -21,7 +21,7 @@
     node.append(el('i'), el('i'), el('i'), el('i'));
     return node;
   }
-  function paint(node, score) {
+  function paintTile(node, score) {
     const stops = [[0,255,246,242],[30,255,223,213],[55,255,181,164],
       [75,255,129,107],[85,208,48,39],[100,208,10,14]];
     const i = stops.findIndex(s => s[0] >= score);
@@ -107,7 +107,7 @@
   }
 
   let active;
-  function show(d, items, chosen, explain = false) {
+  function show(d, items, chosen) {
     active?.close();
     const dialog = el('dialog');
     active = dialog;
@@ -123,7 +123,6 @@
     top.append(icon(), title, el('span','dh-date',date(d)), tabs, close);
     const info = el('details','dh-info');
     info.append(el('summary','','热度口径'), el('span','',rule + ' 榜内筛选沿用全市场分值，热度不参与排名。'));
-    info.open = explain;
     const body = el('div','dh-body');
     const line = el('div','dh-line');
     const label = el('strong');
@@ -206,7 +205,7 @@
         tile.title = item.name + ' · 热度 ' + item.score + ' · ' + counts(item);
         tile.setAttribute('aria-label',tile.title);
         tile.append(el('strong','',item.name),el('b','',item.score),el('span','','涨停 '+item.up+' 家'));
-        paint(tile,item.score);
+        paintTile(tile,item.score);
         item.tile = tile;
         map.append(tile);
       }
@@ -254,10 +253,8 @@
       .find(th=>th.dataset.heatHeading || th.textContent.trim()==='行业');
     if (!head) return;
     head.dataset.heatHeading = '1';
-    const info = button('dc-heat-help','i',()=>show(d,items,null,true));
-    info.title = rule;
-    info.setAttribute('aria-label','查看行业热度计算口径');
-    head.replaceChildren('行业热度', info);
+    head.textContent = '行业热度分值';
+    head.title = rule;
     for (const row of tbody.rows) {
       const cell = row.cells[head.cellIndex];
       if (!cell) continue;
@@ -266,20 +263,20 @@
       const item = items.find(s => s.name === name && s.codes.has(code));
       if (!item) {
         cell.title = items.length ? '当日代码与行业未匹配，不显示热度' : '当日涨停池待核验';
-        const missing = el('span','dc-heat-missing',name+' · —');
+        const missing = el('span','dc-heat-missing',name+' / — /');
         missing.dataset.industry = name;
         cell.replaceChildren(missing);
         continue;
       }
       cell.removeAttribute('title');
-      const chip = button('dc-heat-badge', name, ()=>show(d,items,item));
-      chip.append(el('b','',item.score));
+      const chip = button('dc-heat-badge', name + ' / ', ()=>show(d,items,item));
+      chip.append(el('b','',item.score), ' /');
       chip.dataset.industry = name;
       chip.dataset.score = item.score;
       chip.title = name + ' · 热度 ' + item.score + ' · ' + counts(item);
       chip.setAttribute('aria-label',chip.title + '，查看行业热力图');
       chip.setAttribute('aria-haspopup','dialog');
-      paint(chip,item.score);
+      chip.style.setProperty('--heat-score', item.score);
       cell.replaceChildren(chip);
       const stock = row.querySelector('.company-line') || row.cells[1];
       const mark = stock.querySelector('.rank-profit')?.textContent || '';
