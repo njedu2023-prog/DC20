@@ -1,0 +1,379 @@
+{
+  "activation_id": "dc20_profit_ridge_999666_auction_exit1000_v1",
+  "actual_capacity_verified": false,
+  "actual_execution_claimed": false,
+  "candidate_count": 7,
+  "candidate_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": 1,
+      "candidate_score": -0.0026951642333816134,
+      "net_return": null,
+      "promotion_rank": 3,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "003029.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": 2,
+      "candidate_score": -0.006214799647510405,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002912.SZ"
+    }
+  ],
+  "effective_from_signal_date": "20260914",
+  "eligibility": [
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 1,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 2,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "601068.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 3,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 4,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "605255.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 5,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "001257.SZ"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 6,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "600850.SH"
+    },
+    {
+      "eligible": true,
+      "observed_bar_count": 21,
+      "promotion_rank": 7,
+      "reason": null,
+      "required_observed_bar_count": 21,
+      "ts_code": "603458.SH"
+    }
+  ],
+  "eligibility_policy_id": "dc20_individual_observed_window_eligibility_20260922_v2",
+  "entry_policy_id": "research_canonical_price_capacity_split_no_cap_v3",
+  "exec_date": "20270104",
+  "exit_date": "20270105",
+  "exit_policy_id": "dc20_exit_1000_limit_hold_20260912_v1",
+  "formal_publication_deadline_utc": "2027-01-04T09:20:00+08:00",
+  "historical_reranking_performed": false,
+  "model_canonical_sha256": "999666791b147e4d120ba9b7e10d9d1fc846ba171efbba73b2488ca56ce6f589",
+  "model_retrained": false,
+  "original_candidate_count": 7,
+  "original_rows": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "计算机设",
+      "name": "中新赛克",
+      "promotion_rank": 1,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "专业工程",
+      "name": "中铝国际",
+      "promotion_rank": 2,
+      "ts_code": "601068.SH"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "软件开发",
+      "name": "吉大正元",
+      "promotion_rank": 3,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "汽车零部件",
+      "name": "天普股份",
+      "promotion_rank": 4,
+      "ts_code": "605255.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "小金属",
+      "name": "盛龙股份",
+      "promotion_rank": 5,
+      "ts_code": "001257.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "IT服务Ⅱ",
+      "name": "电科数字",
+      "promotion_rank": 6,
+      "ts_code": "600850.SH"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "industry": "工程咨询",
+      "name": "勘设股份",
+      "promotion_rank": 7,
+      "ts_code": "603458.SH"
+    }
+  ],
+  "p0_file_sha256": "b5ce3f90eba5a317e8845e262023f4c49f6e91c38d077f986eb0529314062867",
+  "p0_source": {
+    "path": "outputs/decision/three_rank_top10_20261231.json",
+    "sha256": "b5ce3f90eba5a317e8845e262023f4c49f6e91c38d077f986eb0529314062867"
+  },
+  "pre_cas_freeze_at_utc": "2026-12-31T11:46:22.467705+00:00",
+  "prediction_generated_at_utc": "2026-12-31T11:46:22.448400+00:00",
+  "profitability_improvement_proven": false,
+  "projection_generated_at_utc": "2026-12-31T11:57:58.571004+00:00",
+  "promotion_ranking_unchanged": true,
+  "promotion_slots": [
+    {
+      "board_stage": 3,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 1,
+      "proxy_fill": null,
+      "slot": 1,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "002912.SZ"
+    },
+    {
+      "board_stage": 2,
+      "candidate_rank": null,
+      "candidate_score": null,
+      "net_return": null,
+      "promotion_rank": 2,
+      "proxy_fill": null,
+      "slot": 2,
+      "slot_net_return": null,
+      "status": "PENDING_T",
+      "ts_code": "601068.SH"
+    }
+  ],
+  "provenance": {
+    "evidence_commit": "824564b5b13ccbec87e64b0d456e01c19e428c60",
+    "evidence_manifest_sha256": "b0f05afaae1a990a7bc70d8ddfa501447fbec98639c539df6554e8f2e5321895",
+    "observer_run_id": 52958898373,
+    "publication_observation_sha256": "26d59b4df81c81dc9f328602108478b11f00906b2c48f191ce47939b49b7ef2b"
+  },
+  "rc25": {
+    "confirmation": false,
+    "decision": "KEEP_SECOND",
+    "final_codes": [
+      "003029.SZ",
+      "002912.SZ",
+      "605255.SH",
+      "600850.SH",
+      "603458.SH",
+      "601068.SH",
+      "001257.SZ"
+    ],
+    "frozen_at_utc": "2026-12-31T11:57:59.990394+00:00",
+    "inputs": {
+      "data/market/raw/2026/20261229/_sync_meta.json": "85f133f6046a79381ed12471f10a7cc46cfedb24e1f8a96c59c98c251ea45b9d",
+      "data/market/raw/2026/20261229/limit_list_d.csv": "5dc0f0b3243a9f042c770c99f3b87a52d2398d2236d9655be3d04d9d2ce1e464",
+      "data/market/raw/2026/20261230/_sync_meta.json": "b0410b23f40f54835aebaf450dd6cc11388381b8eb8f2589fe069ae32bd583bf",
+      "data/market/raw/2026/20261230/limit_list_d.csv": "dd644c85b5bda5bdfaccb933fcd989b2018bbffa642e6d17b12decfbc16b0b28",
+      "data/market/raw/2026/20261231/_sync_meta.json": "af29e5328b5ddef1564b4548ba870256a9453ecc7fcb8cc8347c805339ca2025",
+      "data/market/raw/2026/20261231/daily.csv": "acedfbc366370b1a7edba43951b07482b4e86a0a0fb34ec39fc3a41cfd436c76",
+      "data/market/raw/2026/20261231/limit_list_d.csv": "e6dbfc8dccb49e0a823d23765c656f5483e94231c8cb784fe0113f579dd55946",
+      "data/market/trade_cal_sse.csv": "f9aea5ba9ef9d74d2d5a0f6b138e6ec1184eb4dfdf8904a05cceeb3db49ee031"
+    },
+    "leader": "002912.SZ",
+    "lock_sha256": "981bdfb5e3fa9d3f9b6d05bba35e07328bb8bdc0fbc22d9fefd56d49e3461177",
+    "model_id": "hunter1_rc25_v1",
+    "observation_T": [
+      "003029.SZ",
+      "002912.SZ"
+    ],
+    "predictions": {
+      "001257.SZ": {
+        "edge": -0.002774804887163169,
+        "fill": 0.9524719154831714,
+        "forest": -0.0073617766515674515,
+        "pay": -0.008001025783970493,
+        "risk": 0.18202629536782888,
+        "tail": -0.03624124474938285,
+        "win": 0.40989602988032936
+      },
+      "002912.SZ": {
+        "edge": -0.00648112360609531,
+        "fill": 0.5749743455382639,
+        "forest": -0.0018757283409584025,
+        "pay": -0.020539670133148738,
+        "risk": 0.34821044587234296,
+        "tail": -0.03304494678879001,
+        "win": 0.3720950786978914
+      },
+      "003029.SZ": {
+        "edge": -0.005776850961522051,
+        "fill": 0.9212534756937227,
+        "forest": -0.0021491148989500205,
+        "pay": -0.0016354713677284565,
+        "risk": 0.208252452624888,
+        "tail": -0.04484189799827862,
+        "win": 0.4627569502061968
+      },
+      "600850.SH": {
+        "edge": -0.0013509602295968268,
+        "fill": 0.8004089468183774,
+        "forest": -0.014315089035804418,
+        "pay": -0.012121047232887901,
+        "risk": 0.22984460653185007,
+        "tail": -0.03234843883214868,
+        "win": 0.38975978343344986
+      },
+      "601068.SH": {
+        "edge": -0.01494000737410136,
+        "fill": 0.534147347016974,
+        "forest": -0.020443985732349568,
+        "pay": -0.0383090750540933,
+        "risk": 0.3815513654146786,
+        "tail": -0.03720093498199865,
+        "win": 0.3056279030331113
+      },
+      "603458.SH": {
+        "edge": -0.002079880753311605,
+        "fill": 0.9389840090097559,
+        "forest": 0.007996151743618726,
+        "pay": -0.01025880684328727,
+        "risk": 0.14141318900200922,
+        "tail": -0.03595094934531284,
+        "win": 0.3806109124785224
+      },
+      "605255.SH": {
+        "edge": 0.006484288654039194,
+        "fill": 0.9726284538172635,
+        "forest": 0.003743614242910415,
+        "pay": -0.000680287657324424,
+        "risk": 0.17267901869640015,
+        "tail": -0.04282526284852352,
+        "win": 0.40875829612813563
+      }
+    },
+    "reason": null,
+    "ridge_snapshot_sha256": "a3c4bf2135eb73ecf378ed694886568a34ba7e000f76ebc72693e086063f01b5",
+    "signal_date": "20261231",
+    "weights_sha256": "a9f92584c0954d183c928deaa50011b01ca163ee88d77c25bd0e801fc33f5bec"
+  },
+  "round_trip_cost_rate": 0.0045,
+  "rows": [
+    {
+      "candidate_rank": 1,
+      "candidate_score": -0.0026951642333816134,
+      "industry": "软件开发",
+      "name": "吉大正元",
+      "promotion_rank": 3,
+      "ts_code": "003029.SZ"
+    },
+    {
+      "candidate_rank": 2,
+      "candidate_score": -0.006214799647510405,
+      "industry": "计算机设",
+      "name": "中新赛克",
+      "promotion_rank": 1,
+      "ts_code": "002912.SZ"
+    },
+    {
+      "candidate_rank": 3,
+      "candidate_score": -0.00972556496857923,
+      "industry": "汽车零部件",
+      "name": "天普股份",
+      "promotion_rank": 4,
+      "ts_code": "605255.SH"
+    },
+    {
+      "candidate_rank": 4,
+      "candidate_score": -0.010135089122728282,
+      "industry": "IT服务Ⅱ",
+      "name": "电科数字",
+      "promotion_rank": 6,
+      "ts_code": "600850.SH"
+    },
+    {
+      "candidate_rank": 5,
+      "candidate_score": -0.0171705503592978,
+      "industry": "工程咨询",
+      "name": "勘设股份",
+      "promotion_rank": 7,
+      "ts_code": "603458.SH"
+    },
+    {
+      "candidate_rank": 6,
+      "candidate_score": -0.017262710429950784,
+      "industry": "专业工程",
+      "name": "中铝国际",
+      "promotion_rank": 2,
+      "ts_code": "601068.SH"
+    },
+    {
+      "candidate_rank": 7,
+      "candidate_score": -0.021806306423084492,
+      "industry": "小金属",
+      "name": "盛龙股份",
+      "promotion_rank": 5,
+      "ts_code": "001257.SZ"
+    }
+  ],
+  "schema_version": "dc20_candidate_formal_profit_day_v2_eligible",
+  "score_is_probability": false,
+  "shadow_notional_cny": 100000,
+  "signal_date": "20261231",
+  "snapshot_file_sha256": "a3c4bf2135eb73ecf378ed694886568a34ba7e000f76ebc72693e086063f01b5",
+  "snapshot_source": {
+    "path": "work/profit_1000_upgrade/candidate_natural_forward/day_20261231.json",
+    "sha256": "a3c4bf2135eb73ecf378ed694886568a34ba7e000f76ebc72693e086063f01b5"
+  },
+  "source_main_sha": "824564b5b13ccbec87e64b0d456e01c19e428c60",
+  "source_price_observation_only": true,
+  "status": "FROZEN_FORMAL_PROFIT_FORWARD_VALIDATION"
+}
