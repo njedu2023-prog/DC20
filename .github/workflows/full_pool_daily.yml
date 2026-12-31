@@ -1,14 +1,20 @@
 name: DC20 · 全池独立运行
 on:
   schedule:
-    - cron: '15 13 * * 1-5' # 21:15 Shanghai fallback, like formal P0; Codex primary supervision starts 19:10
+    # Independent delivery. The runner's Shanghai clock and SSE calendar decide D.
+    - cron: '10,26,46 11 * * 1-5' # 19:10, 19:26, 19:46
+    - cron: '16,46 12 * * 1-5' # 20:16, 20:46
+    - cron: '15 13 * * 1-5' # 21:15 fallback
     - cron: '37 13,14 * * 1-5' # 21:37 and 22:37 Shanghai, verify before retry
     - cron: '37 16,19 * * 1-5' # 00:37 and 03:37 next day, same D
     - cron: '37 23 * * 0-5' # 07:37 Mon-Sat Shanghai, including a Monday check for Friday
   workflow_dispatch: {}
   # Extra wake-up only. Never download upstream artifacts or execute its checkout.
   workflow_run:
-    workflows: ['DC20 · 全池版退出计划、结算与重训']
+    workflows:
+      - 'DC20 · 全池版退出计划、结算与重训'
+      - 'DC20 · 正式版退出计划、结算与重训'
+      - 'DC2.0 · Publish Primary D List (P0)'
     types: [completed]
     branches: [main]
   push:
@@ -26,9 +32,13 @@ concurrency:
         (github.event_name == 'workflow_run' &&
           (github.event.workflow_run.conclusion != 'success' ||
            github.event.workflow_run.head_repository.full_name != github.repository ||
-           github.event.workflow_run.path != '.github/workflows/dc20_full_exits.yml' ||
+           github.event.workflow_run.head_branch != 'main' ||
+           (github.event.workflow_run.path != '.github/workflows/dc20_full_exits.yml' &&
+            github.event.workflow_run.path != '.github/workflows/dc20_three_exits.yml' &&
+            github.event.workflow_run.path != '.github/workflows/run_primary_d_daily.yml') ||
            (github.event.workflow_run.event != 'schedule' && github.event.workflow_run.event != 'workflow_dispatch')))) &&
         format('dc20-full-pool-check-{0}', github.run_id) || 'dc20-full-pool-data' }}
+  queue: max
   cancel-in-progress: false
 env:
   OPENBLAS_NUM_THREADS: '1'
@@ -47,10 +57,12 @@ jobs:
         (github.event.workflow_run.conclusion == 'success' &&
          github.event.workflow_run.head_repository.full_name == github.repository &&
          github.event.workflow_run.head_branch == 'main' &&
-         github.event.workflow_run.path == '.github/workflows/dc20_full_exits.yml' &&
+         (github.event.workflow_run.path == '.github/workflows/dc20_full_exits.yml' ||
+          github.event.workflow_run.path == '.github/workflows/dc20_three_exits.yml' ||
+          github.event.workflow_run.path == '.github/workflows/run_primary_d_daily.yml') &&
          (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     outputs:
       compute: ${{ steps.guard.outputs.compute }}
     steps:
@@ -78,6 +90,7 @@ jobs:
         run: python -B full-pool/channel.py restore work delivery
       - name: Check due session and full-pool delivery
         id: guard
+        timeout-minutes: 16
         env:
           GITHUB_TOKEN: ${{ github.token }}
           FULL_POOL_CALENDAR_SHA256: ${{ vars.FULL_POOL_CALENDAR_SHA256 || '65eb9971c16489348b19bf14a0d071b2f068e4f2a8abcd9776a201bb84b424fa' }}

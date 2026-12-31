@@ -100,6 +100,19 @@ def validate(data):
         check(ranks==set(range(1,len(ranks)+1)),'non-contiguous rank')
     return last
 
+def check_new_freeze(data, previous):
+    """A timely start alone cannot qualify a late snapshot as today's delivery."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    day = data['days'][-1]
+    if str(day['d']) != str(data['asof']) or str(day['d']) <= str(previous['days'][-1]['d']):
+        return  # Settlement only. Historical replays keep their original labels.
+    recorded = datetime.fromisoformat(day['recorded'])
+    check(recorded.utcoffset() is not None, 'missing freeze timezone')
+    stamp = recorded.astimezone(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d%H%M%S')
+    check(day['mode'] == '前向冻结' and str(day['d'])+'191000' <= stamp < str(day['t'])+'091500',
+          'new D frozen outside delivery window; no late publication')
+
 def verify(files, previous=None):
     check(set(files)==FILES,'unapproved output')
     audit=json.loads(files['audit.json'])
@@ -149,6 +162,7 @@ def verify(files, previous=None):
         old=json.loads(unpack(previous['state.json.gz']))
         prev=old['latest.json']
         check(str(prev['asof'])<=str(data['asof']) and data['days'][:len(prev['days'])]==prev['days'],'history rollback')
+        check_new_freeze(data, prev)
         for name,body in old.items():
             check(name in archive and (not name.startswith(('market/','signals/')) or body==archive[name]),'changed seal '+name)
         for key,row in index(prev).items():

@@ -2,13 +2,18 @@
 import csv
 import io
 import os
+import time
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
 import channel
 
 ZONE = ZoneInfo("Asia/Shanghai")
+# Bounded wait for a concurrent market fetch. Leave later wake-ups independent.
+RETRY_SECONDS = (0, 30, 60, 90, 120, 120, 120, 120, 120)
 
 
 def sessions(root, source):
@@ -74,7 +79,7 @@ def needed(state, audit, cal, expected):
 def due(state, audit, cal, now, event):
     expected = target(cal, now)
     stamp = now.astimezone(ZONE).strftime("%Y%m%d%H%M%S")
-    if expected is None or (event == "workflow_run" and stamp < expected + "212000"):
+    if expected is None:
         print("Outside the delivery window", stamp)
         return False
     compute = needed(state, audit, cal, expected)
@@ -83,8 +88,33 @@ def due(state, audit, cal, now, event):
     elif compute and audit["d"] < expected:
         t = cal[cal.index(expected) + 1]
         channel.check(stamp < t + "091500", "Missing D past T 09:15; no late freeze " + expected)
-    print("Checked target", expected, "stored", audit, "run:", compute)
+    print("Checked target", expected, "event", event, "stored", audit, "run:", compute)
     return compute
+
+
+def wait_for_market(d, source, sync):
+    """Validate the same six files as production, without touching the frozen book."""
+    for attempt, delay in enumerate(RETRY_SECONDS, 1):
+        if delay:
+            time.sleep(delay)
+        try:
+            if delay:
+                source = channel.sha(channel.api("commits/main", market=True)["sha"])
+            with TemporaryDirectory() as folder:
+                receipt = sync(Path(folder), d, source)
+            channel.check(receipt["trade_date"] == d and receipt["source_commit"] == source,
+                          "wrong market receipt")
+        except (OSError, ValueError, KeyError) as exc:
+            if isinstance(exc, HTTPError):
+                exc.close()
+                if exc.code not in (404, 408, 429, 500, 502, 503, 504):
+                    raise
+            if attempt == len(RETRY_SECONDS):
+                raise RuntimeError(f"Market not ready for {d}; no publication, retry next wake-up") from exc
+            print("Waiting for verified market", d, "attempt", attempt, type(exc).__name__, flush=True)
+        else:
+            print("Verified market", d, source, "attempt", attempt, flush=True)
+            return source
 
 
 def main():
@@ -95,9 +125,23 @@ def main():
     if event != "push":
         delivery = Path("delivery")
         parent = channel.sha((delivery / "parent").read_text().strip())
-        cal = sessions(Path("work"), (delivery / "source").read_text().strip())
+        source_path = delivery / "source"
+        source = channel.sha(source_path.read_text().strip())
+        cal = sessions(Path("work"), source)
         state, audit = channel.verify(channel.remote(parent))
-        compute = due(state, audit, cal, datetime.now(ZONE), event)
+        now = datetime.now(ZONE)
+        compute = due(state, audit, cal, now, event)
+        expected = target(cal, now)
+        if compute and audit["asof"] < expected:
+            # sessions() loaded the checksum-verified runtime. Never use a parent's data.
+            import market_sync
+            pin = wait_for_market(expected, source, market_sync.sync)
+            if pin != source:
+                channel.check(sessions(Path("work"), pin) == cal, "calendar changed during wait")
+            ready = datetime.now(ZONE)
+            channel.check(target(cal, ready) == expected and due(state, audit, cal, ready, event),
+                          "delivery window changed while waiting")
+            source_path.write_text(pin)
         channel.check(parent == channel.head(), "data moved while checking")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         print("compute=" + str(compute).lower(), file=out)
