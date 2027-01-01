@@ -86,7 +86,29 @@ def market_history(root: Path) -> dict:
     return {"sessions": sessions, "days": days}
 
 
-def add_industry_heat(root: Path, raw: bytes, side: str) -> bytes:
+def _full_cycle(root, history, css, js, stage):
+    """Install only in full-pool Pages. The original view remains a fallback."""
+    from scripts.industry_cycle import build_cycles, industry_phases
+    prefix = Path(__file__).with_name("industry_cycle")
+    styles = prefix.with_suffix(".css").read_text(encoding="utf-8")
+    view = prefix.with_suffix(".js").read_text(encoding="utf-8")
+    funds = json.loads(prefix.with_suffix(".json").read_text(encoding="utf-8"))
+    assets = dict(version=1, side="full", sectors=industry_phases(history),
+                  stocks=build_cycles(root, history), funds=funds)
+    packet = json.dumps(assets, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    digest = hashlib.sha256(packet).hexdigest()
+    entry = "  function show(d, items, chosen) {"
+    chip = "()=>show(d,items,item)"
+    if js.count(entry) != 1 or js.count(chip) != 1:
+        raise ValueError("heat view anchor changed")
+    js = js.replace(chip, "()=>show(d,items,item,code)").replace(
+        entry, view + "\n  function showBasic(d, items, chosen) {")
+    stage(f"cycles-{digest}.json", packet)
+    history["cycles"] = digest
+    return css + "\n" + styles, js
+
+
+def add_industry_heat(root: Path, raw: bytes, side: str, *, stage_cycle=None) -> bytes:
     """Decorate the verified daily HTML only. Repaint on list and sort changes."""
     if b'id="dc-heat-data"' in raw or b'three-rank-sort' not in raw:
         return raw
@@ -116,6 +138,11 @@ def add_industry_heat(root: Path, raw: bytes, side: str) -> bytes:
         js = Path(__file__).with_suffix(".js").read_text(encoding="utf-8")
         history = market_history(Path(root))
         history["edition"] = "正式版" if side == "formal" else "全池版"
+        if side == "full" and stage_cycle and history["days"]:
+            try:
+                css, js = _full_cycle(root, history, css, js, stage_cycle)
+            except Exception as exc:
+                print("::warning::Full-pool cycle panel unavailable, keeping heatmap", type(exc).__name__)
         names = {}
         for rows in history["days"].values():
             for row in rows:

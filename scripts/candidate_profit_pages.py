@@ -183,7 +183,9 @@ def _mount_full_pool(root, site):
             raise ValueError("missing full-pool X3 column")
         # Both daily entries embed the same inline industry scores and heatmap.
         # Market counts are shared, but list membership comes from this edition only.
-        daily_page = add_industry_heat(root, page, "full")
+        # The full-pool cycle panel reads a dated, content-addressed sidecar
+        # on demand. Its creation must not block the daily ranking.
+        daily_page = add_industry_heat(root, page, "full", stage_cycle=stage)
         # Keep the checked HTML standalone in the repository. On Pages, serve
         # one immutable recovery file for all four views instead of repeatedly
         # downloading an old inline copy before the user's live feed can start.
