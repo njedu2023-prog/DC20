@@ -39,6 +39,20 @@ class ExitTests(unittest.TestCase):
         self.assertIn(b'dc20-exit-style',html)
         self.assertIn('三档退出＋封板延持'.encode(),html)
 
+    def test_full_pool_exit_view_keeps_close_plan_and_return(self):
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        # X3 is optional. The exit view must keep the trailing three columns
+        # even when injection shifts their absolute positions on small screens.
+        heading=page.split('<tbody id="ranks"',1)[0].rsplit('<thead>',1)[1]
+        cells=re.findall(r'<th\b[^>]*>(.*?)</th>',heading)
+        self.assertEqual(cells[-3:],['T收盘', "${exitView?.heading || '三档退出价'}", 'T+1净收益'])
+        row=page.split('function stock(r) {',1)[1].split('</tr>',1)[0]
+        self.assertEqual(re.findall(r'data-field="([^"]+)"',row)[-3:],
+                         ['t-close-change','exit-plan','net-return'])
+        self.assertIn('exitView.cell(r.code)',row)
+        self.assertRegex(page,r'\[data-x3="focus"\]\[aria-pressed="true"\][^{]+'
+                              r':nth-last-child\(-n\+3\)\{\s*display:table-cell')
+
     def test_full_pool_report_order(self):
         page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
         reports=page[page.index('function reports()'):page.index('function monthlyView(')]
