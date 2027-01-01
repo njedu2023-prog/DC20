@@ -80,6 +80,38 @@ assert.ok(!march.includes('aria-current'));
         self.assertIn("...window.dc20FocusRanks.map(n=>[String(n),'盈'+n])",merged)
         self.assertIn("...window.dc20FocusRanks.map(n=>['seat'+n,'盈'+n])",merged)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the simulated ledger')
+    def test_paper_toolbar_and_monthly_rows(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        account=page[page.index('const ranks = [...window.dc20FocusRanks'):].split('globalThis.renderAccount',1)[0]
+        script="""
+const assert=require('node:assert/strict');
+const location={search:'?slot=13',href:'https://example.org/?slot=13#paper',protocol:'https:'};
+const window={dc20FocusRanks:[1,2,13],history:{replaceState:(_,__,url)=>{location.href=url.href}}};
+const document={},nodes=new Map();
+const root={querySelector(id){
+  if(id==='#paperCurveDay')return null;
+  if(!nodes.has(id))nodes.set(id,{setAttribute(){}});
+  return nodes.get(id);
+}};
+"""+account+"""
+const days=[{d:'20261130',mode:'历史复算'},{d:'20261201',mode:'前向冻结'}];
+const rows=[{...days[0],base_rank:10,rank:10,state:'SETTLED',net_fen:274410,exit_date:'20261202'}];
+renderAccount(root,rows,'20261202',{days});
+const content=()=>nodes.get('#profitPaperAccountContent').innerHTML;
+assert(content().includes('盈13按全池') && content().includes('尚无已退出交易'));
+nodes.get('#paperRank10').onclick();
+assert.equal(location.href,'https://example.org/?slot=10#paper');
+assert(content().includes('最近退出日 2026-12-02') && content().includes('盈10按全池'));
+const november=history(seatRows(rows,10,days,'base_rank'),10,['202612','202611'],'202611');
+const heading=november.split('paper-history-scroll')[0];
+assert(heading.includes('本月合计盈亏') && heading.includes('+2,744.10 元') && heading.includes('paperTradeMonth'));
+assert(november.includes('2026-11-30') && november.includes('2026-12-02'));
+nodes.get('#paperRank1').onclick();
+assert(!content().includes('paper-rank-note'));
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     @unittest.skipUnless(shutil.which('node'), 'Node is required for monitor rendering')
     def test_full_pool_focus_forward(self):
         page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
