@@ -216,6 +216,44 @@ def stage(root,out):
             check([str(day['t']),str(day['scheduled_exit'])]==sessions[i+1:i+3], 'market calendar mismatch')
     files={'state.json.gz':gzip.compress(dump(archive),mtime=0),
            'latest.json':packet((root/'public/index.html').read_text()).encode()}
+    # Rebuild observations from the already pinned local D files. Never
+    # change state/, the sealed model inputs or the settlement calculation.
+    if (root/'DC20/full_pool_lab/incoming').is_dir():
+        try:
+            from risk_market import build_market
+            market = build_market(root, Path(__file__).with_name('risk-market.json'))
+            check(market['schema'] == 1 and market['asof'] == str(data['asof']), 'risk supplement asof')
+            # Older observations are packaged only on the risk page. Keep the
+            # shared daily feed small, including when replaying the first 62 D.
+            book = {d: v for d, v in market['days'].items() if d > BASE}
+            check(set(book) == {str(day['d']) for day in data['days'][62:]}, 'risk dates')
+            for d, batch in book.items():
+                snap = archive[f'signals/{d}.json']['snapshot']
+                check(batch['pin'] == snap['pin'] and batch['t'] == str(snap['day']['t'])
+                      and batch['receipt'] == archive[f'market/{d}.json']['receipt_sha256']
+                      and set(batch['rows']) == {r['code'] for r in snap['rows']}, 'risk D mismatch')
+            # Bind the displayed counts to the same point-in-time evidence as
+            # the offline export. Do not expose settlement fields as D inputs.
+            from risk_dataset import evidence, labels
+            proof = evidence(archive, market['asof'])
+            targets = {}
+            for r in data['rows']:
+                d, code = str(r['d']), r['code']
+                if d in book:
+                    y = labels(r, book[d]['rows'][code], proof, market['asof'])
+                    targets.setdefault(d, {})[code] = {k: y[k] for k in ('R1', 'R2', 'R4', 'R5')}
+            package = json.loads(files['latest.json'])
+            ui = json.loads(unpack(base64.b64decode(package['payload'])))
+            ui['riskBook'] = dict(schema=1, asof=market['asof'], days=book, targets=targets)
+            body = dump(ui)
+            check(not re.search(rb'<[a-z!/?]', body, re.I), 'unsafe supplemental text')
+            package.update(sha256=digest(body), payload=base64.b64encode(gzip.compress(body, mtime=0)).decode())
+            enriched = dump(package)
+            check(len(enriched) < 32_000_000, 'oversized risk packet')
+            files['latest.json'] = enriched
+            print('Full-pool risk observations:', len(book), 'signal days')
+        except Exception as exc:
+            print('::warning::Full-pool risk observations omitted:', type(exc).__name__)
     audit=dict(files={k:digest(v) for k,v in files.items()},asof=str(data['asof']),d=last,days=len(data['days']),
                rows=len(data['rows']),scored=sum(r['rank'] is not None for r in data['rows']),
                gaps=sum(r.get('reason')=='PENDING_EXIT_MISSING_MINUTES' for r in data['rows']))

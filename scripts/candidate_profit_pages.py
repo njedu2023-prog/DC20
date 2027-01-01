@@ -209,6 +209,21 @@ def _mount_full_pool(root, site):
                     raise ValueError("missing full-pool loader")
                 template = template.replace(b"</title>", b"</title><script>" + reader + b"</script>")
                 template = template.replace(b"<!--FULL_POOL_LOADER-->", loader)
+                if view == "risk" and b"<!--FULL_POOL_MARKET-->" in template:
+                    # Data only, with no requests to other rankings or accounts.
+                    # Keep the original R5 board usable if this supplement is unavailable.
+                    supplement = b"{}"
+                    try:
+                        market = read("risk-market.json", 1024 * 1024)
+                        expected = read("risk-market.sha256", 66).strip()
+                        if hashlib.sha256(market).hexdigest().encode() != expected:
+                            raise ValueError("full-pool market checksum mismatch")
+                        if json.loads(market).get("schema") != 1:
+                            raise ValueError("invalid market supplement")
+                        supplement = market.replace(b"<", br"\u003c")
+                    except (OSError, ValueError, AttributeError):
+                        print("::warning::Full-pool historical risk fields unavailable", file=sys.stderr)
+                    template = template.replace(b"<!--FULL_POOL_MARKET-->", supplement)
                 if view == "lab":
                     research = extract(b"<!-- FULL-POOL RESEARCH START -->", b"<!-- FULL-POOL RESEARCH END -->")
                     if template.count(b"<!--FULL_POOL_RESEARCH-->") != 1:

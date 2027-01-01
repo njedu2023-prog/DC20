@@ -47,190 +47,194 @@ button[aria-pressed="true"]{background:var(--mint);color:var(--teal);font-weight
 .datebox{display:flex;align-items:center;gap:2px;border-radius:8px;border:1px solid #cbdad3;padding:2px;max-width:100%}
 .datebox button{width:36px;display:grid;place-items:center}
 .datebox select{min-width:0;border-inline:1px solid var(--line)}
-#latest{color:var(--teal);font-weight:600;font-size:13px}
-#views{display:grid;gap:13px;padding-top:14px}
-#content{display:grid;gap:13px;min-width:0}
-.panel{border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden;min-width:0}
-.inset{padding:15px 17px}
-.caption{padding:10px 16px;background:#fbfcfb;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.65}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:620;border-radius:5px;font-size:12px;padding:2px 7px;white-space:nowrap}
-.level{min-width:62px;line-height:1.45;background:#edf0f2;color:#505c62}
-.lv1{background:#146449;color:white}
-.lv2{background:#dff4e4;color:#185d3a}
-.lv3{background:#fff0b5;color:#694d00}
-.lv4{background:#ffd8b3;color:#853800}
-.lv5{background:#b62726;color:white}
-.stock-name{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.rate-grid .panel{display:flex;flex-direction:column;height:100%}
-.rate-grid .caption{flex:1}
-.rate-mode .notice{margin-top:6px}
-.rates .scroll table td,.rates .scroll table th{padding:10px 8px}
-.rates .scroll td:first-child,.rates .scroll th:first-child{padding-left:14px}
-.rates .scroll td:last-child,.rates .scroll th:last-child{padding-right:14px}
-.rates td:nth-child(2){color:var(--teal);font-weight:700;font-size:15px}
-.rates tbody tr:last-child{background:var(--soft);font-weight:600}
-.rates .ratebar{display:inline-block;width:56px;height:6px;margin:0 8px 2px 0;background:#e1ebe7;overflow:hidden;border-radius:4px}
-.ratebar i{display:block;height:100%;background:#388672;border-radius:4px}
-@media(max-width:1300px){.rate-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:690px){.ratebar,.rates .ratebar{display:none}.rates .scroll table td,.rates .scroll table th{padding:9px 7px}.stock-name{gap:4px}}
-.mint{background:var(--mint);color:var(--teal)}
-.sand{background:var(--sand);color:var(--amber)}
-.sky{background:var(--sky);color:var(--blue)}
-.slate{background:#eef1ef;color:var(--muted)}
-.alert{border:1px solid #edd9b2;background:#fffaee;color:#704309;padding:10px 14px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
-.alert summary{color:inherit}
-.notice{color:var(--muted);font-size:13px}
-.context{gap:14px;align-items:center}
-.context .muted{line-height:1.7;margin-top:4px;overflow-wrap:anywhere}
-.progressbtn{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);font-size:13px}
-.progressbtn b{color:var(--teal)}
-.context h2{letter-spacing:.1px}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:14px 0}
-.metrics>div{border-left:1px solid var(--line);padding:0 17px}
-.metrics>div:first-child{border-left:0}
-.metrics .label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);font-weight:590}
-.id{font-weight:700;font-size:12px;color:var(--teal);background:var(--mint);padding:1px 5px;border-radius:4px}
-.value{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:4px 0}
-.value b{font-size:24px;line-height:1.35;letter-spacing:-.25px;font-weight:670}
-.value>span{font-size:13px;color:var(--muted)}
-.value .attn{color:var(--amber)}
-.metrics small{display:block}
-.signed{white-space:nowrap;font-weight:630}
-.up{color:var(--red)}
-.down{color:var(--green)}
-.titlebar{padding:12px 15px}
-.orders{display:flex;gap:3px;background:#f2f5f3;padding:3px;border-radius:8px}
-.orders button{font-size:13px;min-height:29px;padding:4px 10px}
-.orders button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #123c2820}
-.scroll{max-width:100%;overflow-x:auto}
-table{border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;width:100%;min-width:100%}
-th,td{padding:10px 12px;border-top:1px solid var(--line)}
-th{font-weight:580;color:var(--muted);font-size:12px;background:var(--soft)}
-td:first-child,th:first-child{text-align:left;padding-left:16px}
-td:last-child,th:last-child{padding-right:16px}
-tbody tr:nth-child(even){background:#fcfdfc}
-tbody tr:hover,.selected{background:#f0f8f5!important}
-.board td{padding-block:8px}
-.board td:nth-child(2),.board th:nth-child(2){text-align:left}
-.board .center,.center{text-align:center}
-.who{display:flex;align-items:center;gap:7px;padding:2px 3px;text-align:left;min-height:32px;line-height:1.35}
-.who b{font-weight:660;font-size:14px}
-.who small{font-size:11.5px;display:block;margin-top:2px;white-space:nowrap}
-.who svg{color:var(--teal)}
-.who[aria-expanded=true] svg{transform:rotate(90deg)}
-.ranks{display:flex;align-items:center;gap:5px}
-.rank{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:590;min-width:37px;padding:1px 5px;border-radius:4px;color:var(--muted);background:#f1f4f2}
-.rank.profit{background:#fff2df;color:#96510b;box-shadow:inset 0 0 0 1px #ffd79b}
-.rank.prom{color:#295f9a;background:var(--sky);box-shadow:inset 0 0 0 1px #c8dcf5}
-.cellsub{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
-.riskon{display:inline-flex;align-items:center;gap:5px;border-radius:6px;font-weight:630;padding:3px 8px;color:var(--amber);background:var(--sand);line-height:1.3}
-.riskoff{color:var(--muted);font-size:13px}
-.na{color:#697772;font-size:12px}
-.wide-text{white-space:normal;text-align:left;max-width:175px;overflow-wrap:anywhere;line-height:1.55}
-.review .status{white-space:normal;max-width:168px;text-wrap:balance}
-.detail>td{padding:0!important;text-align:left;white-space:normal}
-.expand{border-left:3px solid var(--teal);background:white;padding:14px 16px;overflow-wrap:anywhere}
-.fields{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
-.fields>section{min-width:0;border-radius:8px;background:var(--soft);padding:12px 14px}
-.fields h3{font-size:13px;color:var(--teal);margin-bottom:6px}
-.fields p{padding:2px 0;line-height:1.6}
-.fields dl>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:3px 0}
-.fields dt{color:var(--muted)}
-.fields dd{font-weight:590}
-.explain{border-top:1px solid var(--line);padding:8px 16px 10px;font-size:13px}
-.explain>div{line-height:1.8;color:var(--muted);margin:4px 0}
-.empty{padding:22px 16px;border-top:1px solid var(--line);color:var(--muted)}
-.trackgroups{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:18px 0}
-.trackgroups strong{font-size:18px}
-.trackgroups label{display:block;font-weight:620;font-size:14px}
-progress{width:100%;height:8px;border:0;display:block;margin-top:8px;accent-color:var(--teal);border-radius:10px;overflow:hidden;background:#e6efeb}
-progress::-webkit-progress-bar{background:#e6efeb}
-progress::-webkit-progress-value{background:#0d7963;border-radius:10px}
-progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
-.foot{padding:14px 2px 24px;gap:4px 16px;overflow-wrap:anywhere}
-.foot>span{max-width:100%}
-.sr{position:absolute;overflow:hidden;white-space:nowrap;clip-path:inset(50%);height:1px;width:1px}
-@media(max-width:1190px){
-  th,td{padding-inline:8px}
-  .wrap{width:calc(100% - 24px)}
-  .wide-text{max-width:120px}
-  .metrics>div{padding-inline:12px}
-  .desktop-extra{display:none}
+body{background:#f3f6f4;min-height:100vh}
+.wrap{width:min(1376px,calc(100% - 48px))}
+.top{background:#12382f}.top .wrap{min-height:60px}
+#latest,.text,.progressbtn{color:var(--teal);font-weight:640}
+#content{display:grid;gap:14px;padding:18px 0;grid-template-columns:minmax(0,1fr)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#streamStatus{padding:7px 20px;background:#fff5d7;color:#705114;text-align:center}
+.foot{padding:4px 0 22px}
+.panel{background:#fff;border-radius:15px;border:1px solid #d7e3dc;min-width:0;overflow:hidden;box-shadow:0 2px 4px #153c2404}
+.pad,.intro{padding:19px 22px}
+.heading{padding:14px 20px}
+.heading h2 small{font-weight:500;margin-left:8px}
+.summary h2{font-size:21px;letter-spacing:-.4px}
+.summary .intro{background:linear-gradient(105deg,#f6fbf7,#fff 55%);border-bottom:1px solid var(--line)}
+.schedule{font-size:13px;color:#465f56}
+.intro .muted{margin-top:5px;font-size:13px}
+.pill,.tag,.grade{display:inline-flex;border-radius:6px;align-items:center;font-size:12px;line-height:1.45;white-space:nowrap;padding:3px 8px;font-weight:650}
+.mint,.ok{color:#08604b}.mint{background:#dbf2e7}
+.sand,.warm .value{background:#fff0cf;color:#844100}
+.progressbtn{font-size:13px;border:1px solid #c2ddd2;padding:9px 14px;display:flex;align-items:center;gap:8px;background:#f3faf6;border-radius:10px}
+.progressbtn b{font-size:16px}
+progress{appearance:none;display:block;width:100%;border:none;background:#e9efeb;height:7px;border-radius:10px;overflow:hidden;accent-color:var(--teal)}
+progress::-webkit-progress-bar{background:#e9efeb}
+progress::-webkit-progress-value{background:#12846a;border-radius:10px}
+.progressbtn progress{width:72px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 0 18px}
+.metric{min-width:0;padding:0 22px;line-height:1.4}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric>span{color:#465f56;font-weight:580;font-size:13px}
+.metric strong{display:block;font-size:25px;padding:4px 0;letter-spacing:-.4px}
+.metric em{font-style:normal;color:var(--muted);font-size:15px;font-weight:500}
+.warm strong,.alert{color:#a44812}.up{color:#b22928}.down{color:#087543}
+.g0{--fg:#4e6561;--tint:#e7edeb;--solid:#829891}
+.g1{--fg:#116149;--tint:#d8f1e8;--solid:#178267}
+.g2{--fg:#436621;--tint:#e9f3d7;--solid:#88aa4b}
+.g3{--fg:#855508;--tint:#fff1c9;--solid:#e0ae35}
+.g4{--fg:#994315;--tint:#ffe3ca;--solid:#dc762c}
+.g5{--fg:#a8202c;--tint:#ffe0df;--solid:#cd3a42}
+.grade{background:var(--tint);color:var(--fg)}
+.grade.g5{background:#b52e35;color:white}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 14px 0}
+.scale button{display:grid;align-items:center;gap:5px;grid-template-columns:1fr auto;padding:7px 10px 10px;border:1px solid transparent;border-radius:10px;text-align:left}
+.scale button span{color:var(--fg);font-size:13px;font-weight:650}
+.scale button b{font-size:19px}.scale button:disabled{opacity:.7}
+.scale button:is([aria-pressed=true],:hover:not(:disabled)){background:var(--tint);border-color:var(--solid);color:var(--fg)}
+.scale i,.measure i{background:#edf0ee;border-radius:6px;height:6px;overflow:hidden;grid-column:1/-1}
+.scale u,.measure u{display:block;background:var(--solid);height:100%;border-radius:6px}
+.caption{padding:0 24px 7px;color:var(--muted);font-size:12px}
+.caption .text{font-size:13px;padding:4px 0}
+.switch{display:flex;align-items:center;background:#eef3f0;border-radius:9px;padding:3px;gap:2px}
+.switch button{font-size:13px;color:#4b6259;min-height:30px;border-radius:7px;padding:5px 11px}
+.switch button[aria-pressed=true]{color:#0b614c;background:white;box-shadow:0 1px 4px #1334281a}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:13px 12px;border-top:1px solid #e3ebe6;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:620;background:#f4f8f6;padding-block:11px}
+td small{display:block;margin-top:2px;font-weight:450}
+th:first-child,td:first-child{text-align:left;padding-left:22px}
+th:last-child,td:last-child{padding-right:22px}
+.list :is(th,td):nth-child(2){text-align:left}
+.list :is(th,td):nth-child(4){text-align:center}
+.mainrow:hover,.mainrow.selected{background:#f3faf6}
+.tag{background:#f0f4f1;padding:3px 6px;color:#435e55}
+.focus{background:#fff0d9;color:#914800}
+.stock{display:flex;align-items:center;gap:10px;padding:0;text-align:left}
+.stock b{font-size:15px;vertical-align:middle;margin-right:4px}
+.stock i{width:7px;height:7px;border-bottom:2px solid var(--teal);border-right:2px solid var(--teal);transform:rotate(-45deg)}
+.stock[aria-expanded=true] i{transform:rotate(45deg)}
+.boardfoot,.coverage{font-size:13px;color:#50685e;padding:13px 21px;line-height:1.65}
+.boardfoot{border-top:1px solid var(--line);background:#fafcfb}
+.coverage p,details p{margin-top:8px;white-space:normal;overflow-wrap:anywhere}
+.coverage summary{font-size:14px}
+.expansion>td:first-child{white-space:normal;padding:0}
+.detail{padding:16px 24px;border-left:4px solid #20816a}
+.detail>.flex{color:var(--muted)}.detail>.flex b{font-size:16px;color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 10px}
+.field,.pairs>div{background:#f5f8f6;border-radius:10px;padding:13px 16px}
+.field h3{margin-bottom:6px;color:#205447}
+dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:3px 0}
+dt{color:var(--muted)}dd{font-weight:600;text-align:right}
+.reference{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;color:#365048;align-items:center}
+.detail p{line-height:1.8;color:var(--muted);max-width:95ch}
+.tracks,.pairs{display:grid;gap:12px;margin:16px 0}
+.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.track{background:#f4f8f6;border-radius:11px;padding:12px 15px}
+.track .bar{font-size:13px;gap:2px 10px}
+.track progress{margin:10px 0 4px}
+.track progress::-webkit-progress-bar{background:#dce9e3}
+.divider{height:1px;background:var(--line);margin:22px 0 17px}
+.pairs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pairs span{display:block;margin-top:6px;font-size:13px}
+.measure{display:inline-flex;gap:9px;align-items:center}
+.measure i{width:74px;--solid:#ce7043}
+.results tr:last-child{background:#f7faf8}
+.results th,.results td{padding-block:15px}
+.pad>.muted{font-size:13px;line-height:1.7}
+@media(max-width:1130px){
+ .wrap{width:calc(100% - 28px)}
+ th,td{padding:11px 7px}th:first-child,td:first-child{padding-left:13px}th:last-child,td:last-child{padding-right:13px}
+ .list .stock b{font-size:14px}.stock{gap:7px}.grade{padding:3px 6px}
+ .metric{padding:0 16px}.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .detail{padding:15px}.field{padding:12px}
 }
-@media(max-width:970px){
-  .metrics>div{padding-inline:11px}
-  .value b{font-size:22px}
-  .metrics .label{font-size:12px;gap:4px}
-  table.board, .board tbody{display:block}
-  .board tr.item{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;border-top:1px solid var(--line);padding:9px 13px 12px;align-items:center}
-  .board td,.board td:first-child,.board td:last-child,.board td.center{padding:0;border:none;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere}
-  .board .who{min-height:34px;padding:0}
-  .board .stock{grid-column:1 / 3}
-  .board .rankbox{grid-column:3 / 4}
-  .board .rankbox .cellsub{white-space:nowrap}
-  .board .ranks{justify-content:flex-end}
-  .board .cellsub{text-align:right}
-  .board .desktop-extra,.board thead{display:none}
-  .board td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-bottom:3px}
-  .board .wide-text{grid-column:1/-1;max-width:none;font-size:12px}
-  .board td.wide-text::before{display:inline;margin-right:8px}
-  .board .detail,.board .detail td{display:block}
-  .fields{grid-template-columns:1fr 1fr}
-  .fields>section:last-child{grid-column:1/-1}
-  .review .mobile-wide{grid-column:1/-1;white-space:normal}
+@media(max-width:990px){
+ .controls .wrap{justify-content:space-between}.controls nav button{padding-inline:8px;font-size:13px}
+ .datebox select{font-size:13px}
+ .list,.list tbody,.results,.results tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .list .mainrow,.results tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:14px;gap:12px 5px;border-top:1px solid var(--line);align-items:center}
+ .list .mainrow td,.results tr td{display:block;border:0;padding:0;text-align:left;font-size:13px}
+ .mainrow td:first-child,.results tr td:first-child{grid-column:1/3}
+ .mainrow td:nth-child(2){grid-column:3/5;justify-self:end}
+ td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:450;margin-bottom:4px}
+ .results tr td:first-child{grid-column:1/-1}.results tr td:first-child:before{display:none}
+ .expansion,.expansion>td{display:block;width:100%}
+ .fields{grid-template-columns:1fr 1fr}.fields>:last-child{grid-column:1/-1}
+ .heading .flex{gap:6px}
+ .measure i{display:none}.metric strong{font-size:22px}
+ .pairs{grid-template-columns:1fr 1fr}
 }
-@media(max-width:760px){
-  .top .wrap{min-height:48px;padding-block:9px}
-  h1{font-size:16px}
-  .controls nav{width:100%;justify-content:space-between;gap:2px}
-  .controls nav button{flex:1;font-size:13px;padding:6px 2px;white-space:nowrap}
-  .choices,.datebox,.datebox select{flex:1;min-width:0}
-  .datebox select{text-align:center}
-  #views{padding-top:10px;gap:10px}
-  #content{gap:10px}
-  .inset,.titlebar{padding:12px}
-  .metrics{grid-template-columns:1fr 1fr;padding-block:12px;gap:12px 0}
-  .metrics>div:nth-child(3){border-left:0}
-  .metrics .label{font-size:13px}
-  .metrics .value{margin:3px 0}
-  .value b{font-size:21px}
-  .context{gap:8px}
-  .progressbtn{padding:4px 8px;font-size:12px}
-  .fields{grid-template-columns:1fr;gap:7px}
-  .expand{padding:10px}
-  .fields>section{padding:10px 11px}
-  .trackgroups{grid-template-columns:1fr;gap:14px}
-  .caption,.explain{padding:10px 12px}
-  .top .note{display:none}
-  .metrics small{font-size:11.5px}
-  .titlebar .notice{font-size:12px}
-  .wrap{width:calc(100% - 18px)}
-  .orders button{padding-inline:7px}
-  .who small{display:block;margin:1px 0 0}
-  h2{font-size:15px}
-  .foot{display:block;line-height:1.8}
-  .foot span{display:block}
-  .scroll table:not(.board) td:first-child,.scroll table:not(.board) th:first-child{position:sticky;left:0;background:var(--soft);box-shadow:1px 0 var(--line);padding-left:10px}
+@media(max-width:790px){
+ .controls .wrap{justify-content:center;gap:6px;flex-direction:column}
+ .controls nav,.choices{width:100%;justify-content:space-between}
+ .controls nav button{flex:1;min-height:38px;padding-inline:4px;font-size:14px}
+ .datebox{flex:1}.datebox select{flex:1;text-align:center}
+ .metrics{grid-template-columns:1fr 1fr;padding:0}
+ .metric{padding:12px 16px}.metric:nth-child(odd){border-left:0}
+ .metric:nth-child(n+3){border-top:1px solid var(--line)}
+ .progressbtn{justify-content:space-between;flex:1;white-space:nowrap;max-width:100%}
+ .progressbtn progress{flex:1}
+ .scale{padding:10px 7px 0;gap:3px}
+ .scale button{display:flex;flex-direction:column;text-align:center;gap:3px;padding:6px 3px}
+ .scale button span{font-size:12px}.scale i{width:100%}.scale button b{font-size:18px}
+ .caption{padding:0 14px 5px}.note{display:none}
+ .heading,.pad,.intro{padding:14px 15px}
+ .switch button{min-height:34px}.five,.two{grid-template-columns:1fr 1fr}
+ .five .track:first-child{grid-column:1/-1}
+ .board .heading .flex{width:100%;justify-content:space-between}
+ .foot{gap:5px}
 }
-@media(max-width:390px){
-  .board tr.item{gap:8px 4px;padding:9px}
-  .board .ranks{gap:3px}
-  .rank{min-width:32px;padding:1px 3px}
-  .top .wrap{gap:5px}
-  .top h1{font-size:14px}
-  .top a{font-size:12px;padding:2px}
-  .top .flex{gap:6px}
-  .metrics>div{padding-inline:8px}
-  .metrics .label{font-size:12px}
-  .orders{padding:1px}
-  .orders button{font-size:12px;padding:4px 6px}
-  .wide-text{font-size:11.5px}
-  .board td{font-size:12px}
-  .value{gap:4px}
-  .value b{font-size:19px}
+@media(max-width:580px){
+ .wrap{width:calc(100% - 20px)}.top .wrap{min-height:50px;gap:0}
+ h1{font-size:15px}.icon{width:18px}.top a{font-size:12px;padding:5px 0}.top .flex{gap:6px}
+ #content{padding-block:10px;gap:10px}.panel{border-radius:12px}
+ .summary h2{font-size:18px}.intro .flex{gap:5px 9px}
+ .intro .schedule{width:100%}.summary .muted{font-size:12px}
+ .intro .progressbtn{width:100%;flex:auto;min-height:36px;padding:5px 12px;font-size:12px}
+ .metric{padding:11px 12px}.metric strong{font-size:21px}.metric>span{font-size:12px}
+ .metric small,small{font-size:11.5px}
+ .heading,.pad,.intro,.coverage,.boardfoot,.detail{padding:12px}
+ .heading .switch,.filterbar .switch{flex:auto}.switch button{flex:1;padding:6px 5px;white-space:nowrap;font-size:12px}
+ .board .heading{gap:6px}.board .heading .flex{gap:4px}
+ .caption{font-size:11.5px;gap:2px}.caption .text{font-size:12px}
+ .fields{grid-template-columns:1fr;gap:6px}.field{padding:11px}
+ .detail>.flex,.reference{gap:6px 10px}.pairs,.tracks{gap:8px}
+ .pairs>div,.track{padding:10px}.track .bar{font-size:12px}
+ .mainrow td:first-child{grid-column:1/4}
+ .mainrow td:nth-child(2){grid-column:4/5}
+ .list .mainrow,.results tr{gap:11px 4px;padding:12px 10px}
+ .list .mainrow td,.results tr td{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ .tag{font-size:11px;padding:3px 4px}.grade{font-size:11px}
+ .stock{min-height:41px}.stock small{font-size:11px}
+ .scale button b small{display:none}.header .flex{gap:5px}
 }
-@media(pointer:coarse){button,.orders button,.board .who,select{min-height:44px}.datebox button{width:44px}select{font-size:16px}}
+@media(max-width:380px){
+ .icon{display:none}h1{font-size:14px}.controls nav button{font-size:12px}
+ .stock b{margin:0}.tag{padding:2px 3px;font-size:10px}
+ .scale button span{font-size:11px}.metric{padding:10px}
+ .list .mainrow td,.results tr td{font-size:11.5px}
+ td[data-label]:before{font-size:10px}
+}
+.casebook{display:flex;gap:6px 25px;flex-wrap:wrap;padding:10px 22px;border-top:1px solid var(--line)}
+.casebook details[open]{width:100%;order:1}
+.casebook details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:8px;margin:9px 0;max-height:375px;overflow:auto}
+.casebook a{font-size:13px;display:flex;gap:6px;align-items:center;justify-content:space-between;padding:10px;background:var(--soft);border-radius:8px}
+.mainrow:target{box-shadow:inset 3px 0 0 var(--teal);background:#eff8f3}
+@media(max-width:790px){.choices{flex-wrap:nowrap;gap:4px}.datebox{min-width:0}.datebox button{width:32px;flex-shrink:0}.datebox select{padding:4px 0;font-size:12px}#latest{flex-shrink:0;padding:4px 6px}.casebook{gap:8px 19px;padding:9px 14px}}
+@media(max-width:580px){
+ .summary .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .summary .intro>div{grid-column:1/-1}.summary .intro .progressbtn{grid-column:1/-1}
+ .controls nav button{min-height:34px}.controls .wrap{gap:4px;padding-block:6px}
+ .metric{padding:9px 11px}.metric strong{font-size:20px;padding:2px 0}
+ .scale{padding-top:5px}.caption{padding-bottom:2px}
+ .casebook a{font-size:12px}.casebook a .grade{font-size:10px}
+ .mainrow td:nth-child(2){white-space:nowrap}
+ .list.review .mainrow td:last-child{font-size:11.5px}
+}
+
 </style>
 </head>
 <body>
@@ -239,7 +243,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     <div class="flex">
       <svg class="icon" aria-hidden="true" width="23" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 21 5v6q0 7-9 11-9-4-9-11V5Z"/><path d="M6 12h3l2-4 2 7 2-4h3"/></svg>
       <h1>DC20 全池版 · 全榜风险观察</h1>
-      <span class="note">猎锋防守 R5 · 全池研究</span>
+      <span class="note">猎锋防守 R5</span>
     </div>
     <a id="return" href="./"><span aria-hidden="true">←</span> 返回每日名单</a>
   </div>
@@ -249,8 +253,8 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     <nav aria-label="风险观察页面">
       <button type="button" data-mode="day" aria-pressed="true">D 日全榜</button>
       <button type="button" data-mode="review" aria-pressed="false">事后核验</button>
-      <button type="button" data-mode="rates" aria-pressed="false">分档盈利率</button>
-      <button type="button" data-mode="validation" aria-pressed="false">模型验证</button>
+      <button type="button" data-mode="rates" aria-pressed="false">五档表现</button>
+      <button type="button" data-mode="validation" aria-pressed="false">验证与训练</button>
     </nav>
     <div class="flex choices" id="choices">
       <div class="datebox">
@@ -263,7 +267,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
   </div>
 </div>
 <main id="views" class="wrap">
-  <noscript>请启用 JavaScript 查看各日名单和模型验证。</noscript>
+  <noscript>请启用 JavaScript 查看各日名单和验证与训练。</noscript>
   <div id="content"></div>
   <div class="sr" id="live" aria-live="polite"></div>
 </main>
@@ -274,433 +278,465 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
   </div>
 </footer>
 <!--FULL_POOL_LOADER-->
+<script type="application/json" id="market"><!--FULL_POOL_MARKET--></script>
 <script>
 'use strict';
 (async () => {
-  const el = id => document.getElementById(id);
-  const root = el('content');
-  let data;
-  try {
-    root.innerHTML = '<div class="panel inset notice">正在核验全池风险数据…</div>';
-    data = await fullPoolData();
-    if (data.side !== 'full' || !data.days?.length || !Array.isArray(data.rows))
-      throw Error('invalid full-pool snapshot');
-  } catch {
-    root.innerHTML = '<div class="alert">风险资料未加载。请返回每日名单查看原排序。</div>';
-    return;
-  }
+  const $ = id => document.getElementById(id), root = $('content'), picker = $('dayPicker');
   const esc = value => String(value ?? '').replace(/[&<>"']/g,c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
-  const num = Number.isFinite;
-  const dash = '—';
-  const fmt = (n, dp=0) => num(n) ? n.toLocaleString('zh-CN',{minimumFractionDigits:dp,maximumFractionDigits:dp}) : dash;
-  const pct = (v, dp=2) => num(v) ? fmt(100*v,dp)+'%' : dash;
-  const signed = (v,money=false) => {
-    if (!num(v)) return dash;
-    return '<span class="signed '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+(money?fmt(v,2):pct(v))+'</span>';
-  };
+  const n = Number.isFinite, dash = '—';
+  const fmt = (v,k=0) => n(v) ? v.toLocaleString('zh-CN',{minimumFractionDigits:k,maximumFractionDigits:k}) : dash;
+  const percent = (v,k=2) => n(v) ? fmt(v,k)+'%' : dash;
+  const pct = (v,k=2) => n(v) ? percent(100*v,k) : dash;
+  const ratio = (a,b) => b ? a/b : null;
+  const signed = (v,cash=false) => n(v) ? `<span class="${v>0?'up':v<0?'down':''}">${v>0?'↑ +':v<0?'↓ ':''}${cash?fmt(v,2):pct(v)}</span>` : dash;
   const date = v => /^\d{8}$/.test(v) ? String(v).replace(/^(....)(..)(..)$/, '$1-$2-$3') : dash;
-  const r5Name = '猎锋防守 R5 · 全池版';
-  const r5Status = day => {
-    if (day.forward === false) return 'replay';
-    // Only a frozen list recorded before the T auction qualifies as forward evidence.
-    const stamp = Date.parse(day.recorded);
-    const cutoff = Date.parse(date(day.t)+'T09:15:00+08:00');
-    return day.forward === true && stamp < cutoff ? 'forward' : null;
-  };
-  const status = r => {
-    if (r.state === 'SETTLED') return '已退出';
-    if (r.state === 'NO_FILL') return r.reason === 'NO_FILL_CAPACITY' ? '竞价容量不足未买入' :
-      r.reason === 'NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED' ? '开盘涨停未买入' : '未买入';
-    if (r.state === 'PENDING') return r.reason === 'PENDING_T' ? '等待买入日' :
-      r.reason === 'PENDING_EXIT_LIMIT_UP_HELD' ? '封板延持' : '等待退出日';
-    return '待核验';
-  };
-  const days = data.days.map(d=>({...d, u:d.scheduled_exit, rows:[]}));
-  const byDay = new Map(days.map(d=>[d.d,d]));
-  for (const r of data.rows) {
-    const day = byDay.get(r.d);
-    const exited = r.state === 'SETTLED' && typeof r.exit_date === 'string' &&
-      r.exit_date >= day.u && r.exit_date <= data.asof;
-    // close_return is measured against the preceding close. It does not measure
-    // T open-to-close. Nor can a T closing price be inferred from the entry.
-    day.rows.push({
-      name:r.name, code:r.code, stage:r.stage, industry:r.industry, profit:r.rank, prom:r.promotion_rank,
-      r5_level:r.risk_grade, r5_score:r.risk_score, status:status(r),
-      fill:r.state==='NO_FILL' ? false : (exited ? true : null),
-      change:day.t<=data.asof ? r.close_return : null,
-      entry:r.state!=='NO_FILL' ? r.entry_price : null,
-      exit:exited ? r.exit_date : null, sold:exited ? r.exit_price : null,
-      net:exited && num(r.net_return) ? r.net_return : null,
-      pnl:exited && Number.isSafeInteger(r.net_fen) ? r.net_fen / 100 : null,
-      why:[r.path_label,r.path_note,r.risk_note,r.unrated].filter(Boolean)
-    });
-  }
-  const forward = days.filter(d=>r5Status(d)==='forward');
-  const replay = days.filter(d=>r5Status(d)==='replay');
-  const r5Days = forward.length;
-  const r5Tier = day => ({
-    replay:['R5 历史回看','sky','按历史资料复算，不计入 R5 前向样本'],
-    forward:['R5 前向冻结','mint','已计入 R5 前向信号日，待退出后核验']
-  })[r5Status(day)] || ['R5 待核','sand','缺少可核验的 R5 数据，保留原榜'];
-  const r5Grade = (row,day) => r5Status(day) && Number.isInteger(row.r5_level) &&
-    row.r5_level>=1 && row.r5_level<=5 ? row.r5_level : null;
-  const r5Alert = (row,day) => {
-    const grade = r5Grade(row,day);
-    return grade===null ? null : grade>=4;
-  };
-  const questions = {R1:'未买入',R2:'急跌',R4:'持仓再跌',R5:'重亏'};
-  const issuesList = [
-    '全池版未提供 R1、R2、R4 的事前判断，不用事后结果代替提示。',
-    '全池数据包含封板路径摘要，缺少首末封时刻、炸板次数、封单占比、换手率、量价历史和公告明细。缺项显示 — 或暂无资料。',
-    'T 相对前收来自全池收盘涨跌幅。没有开收价对照或 T 收盘价时，开收急跌、上期均值和持仓再跌均不估算。'
-  ];
+  const md = d => date(d).slice(5);
+  const avg = list => list.length ? list.reduce((a,b)=>a+b,0)/list.length : null;
+  const count = (list,test) => list.filter(test).length;
+  const grades = [1,2,3,4,5], names = ['待核','低风险','一般风险','较高风险','高风险','极高风险'];
+  // R5-FULL-01, folds.replay in the sealed full-pool receipt. Never re-fit on results.
+  const pin = 'f902d3d03fe79406b68654516cc31c278b8515389baa5456ea0c7231cf69c5b4';
+  const cuts = [.2464781334611836,.40063792279426746,.5472353684473645,.7260136711959966];
+  const base = JSON.parse($('market').textContent);
   const params = new URL(location.href).searchParams;
   let mode = ['review','rates','validation'].includes(params.get('view')) ? params.get('view') : 'day';
-  let index = params.has('d') ? days.findIndex(day=>String(day.d)===params.get('d')) : days.length-1;
-  let sort = 'profit';
-  const open = new Set();
-
-  function message(text) {
-    return text ? '<div class="alert">'+esc(text)+'</div>' : '';
+  let selected = params.get('d'), sort='profit', filter='all', period='forward', strict=true, year='all';
+  const expanded = new Set();
+  let data, days, byDay, forward, historyDays, pool, cohort, readiness;
+  const stamp = (d,h) => Date.parse(date(d)+'T'+h+':00+08:00');
+  function tier(day) {
+    if(day.forward===false) return '历史复算';
+    const at = Date.parse(day.recorded);
+    return day.forward===true && day.mode==='前向冻结' && /(?:Z|[+-]\d\d:\d\d)$/.test(day.recorded) &&
+      at>=stamp(day.d,'19:10') && at<stamp(day.t,'09:15') ? '前向冻结' : '冻结待核';
   }
-  function issues() {
-    const list = issuesList;
-    if (!list.length) return '';
-    return '<details class="alert"><summary>数据范围与缺项 · '+list.length+' 条</summary>'+
-      list.map(i=>'<p>'+esc(i)+'</p>').join('')+'</details>';
+  function bind(snapshot) {
+    if(snapshot.side!=='full' || !snapshot.days?.length || !Array.isArray(snapshot.rows)) throw Error('全池快照无效');
+    data=snapshot;
+    days=data.days.map(day=>({...day,tier:tier(day),rows:[]}));
+    byDay=new Map(days.map(day=>[day.d,day]));
+    for(const r of data.rows) byDay.get(r.d).rows.push(r);
+    const live=data.riskBook?.schema===1 && data.riskBook.asof===data.asof ? data.riskBook.days : null;
+    for(const day of days){
+      const b=live?.[day.d] ?? (base.schema===1 ? base.days?.[day.d] : null);
+      const bound=b?.t===day.t && /^[a-f0-9]{40}$/.test(b.source) && Object.keys(b.rows || {}).length===day.rows.length &&
+        day.rows.every(r=>Object.hasOwn(b.rows,r.code)) && (day.d<='20261216' || /^[a-f0-9]{64}$/.test(b.receipt));
+      day.source=bound ? b.source : null;
+      day.pin=bound ? b.pin : null;
+      day.current=day.tier==='前向冻结' && day.pin===pin;
+      const tKnown=bound && day.t<=data.asof && /^[a-f0-9]{40}$/.test(b.tSource) &&
+        (day.t<='20261216' || /^[a-f0-9]{64}$/.test(b.tReceipt));
+      day.rows=day.rows.map(r=>{
+        const m=bound ? b.rows[r.code] : {};
+        const to=tKnown ? m.tOpen : null, tc=tKnown ? m.tClose : null;
+        const grade=day.tier!=='冻结待核' && grades.includes(r.risk_grade) && n(r.risk_score) ? r.risk_grade : 0;
+        const checked=grade && (day.current || day.d<='20261216') && grade===1+count(cuts,x=>r.risk_score>=x);
+        const known=r.known_date && r.known_date<=data.asof && r.known_date>=day.t;
+        const sold=r.state==='SETTLED' && known && r.exit_date>=day.scheduled_exit && r.exit_date<=r.known_date &&
+          n(r.net_return) && Number.isSafeInteger(r.net_fen) && r.exit_price>0 && r.entry_price>0;
+        const noBuy=r.state==='NO_FILL' && known;
+        const filled=r.capacity==='VERIFIED' && r.entry_price>0 && (sold || (r.state==='PENDING' && r.reason!=='PENDING_T'));
+        const net=sold ? r.net_return : null;
+        const targets=live?.[day.d] && data.riskBook.targets?.[day.d]?.[r.code];
+        const strictSale=sold && r.capacity==='VERIFIED' &&
+          (!targets || !grade || targets.R5===(net<=-.08+1e-12));
+        const fill=targets ? (typeof targets.R1==='boolean' ? !targets.R1 : null) :
+          noBuy?false:filled && day.t<=data.asof?true:null;
+        return {...r,m,grade,checked,alert:grade ? grade>=4 : null,sold,noBuy,net,strictSale,
+          to,tc,oc:to>0 && tc>0 && (!targets || typeof targets.R2==='boolean') ? tc/to-1 : null,
+          after:strictSale && tc>0 && (!targets || typeof targets.R4==='boolean') ? r.exit_price/tc-1 : null,
+          fill,
+          severe:sold ? net<=-.08+1e-12 : null, eligible:!!(day.current && checked && strictSale)};
+      });
+    }
+    forward=days.filter(d=>d.tier==='前向冻结');
+    historyDays=days.filter(d=>d.tier==='历史复算');
+    cohort=forward.filter(d=>d.current);
+    pool=cohort.flatMap(d=>d.rows);
+    readiness=progress();
+    if(!selected) selected=days.at(-1).d;
+    picker.innerHTML=(!byDay.has(selected)?'<option value="" disabled>未找到该日</option>':'')+
+      [...days].reverse().map(d=>`<option value="${d.d}">${date(d.d)} · ${d.tier}</option>`).join('');
+    $('version').textContent='DC20 全池版 · 模拟研究 · 数据截至 '+date(data.asof);
+    render();
   }
-  function cell(label,html,cls='') {
-    return '<td data-label="'+esc(label)+'" class="'+cls+'">'+html+'</td>';
+  function progress(){
+    const rows=pool.filter(r=>r.eligible);
+    const mature=cohort.filter(d=>d.rows.some(r=>r.eligible));
+    const complete=mature.filter(d=>d.rows.every(r=>r.eligible || r.noBuy));
+    const nonWin=count(rows,r=>r.net<=0), events=count(rows,r=>r.severe);
+    const gates=[['容量已核的退出',rows.length,100],['重亏',events,5],['未重亏',rows.length-events,5],
+                 ['扣费未盈利',nonWin,5],['扣费盈利',rows.length-nonWin,5]];
+    const ready=gates.every(([,v,g])=>v>=g);
+    const states=cohort.filter(d=>d.rows.length && d.rows.every(r=>r.sold || r.noBuy)).length;
+    return {rows,mature,complete,gates,ready,states};
   }
-  function headers(labels) {
-    return '<thead><tr>'+labels.map(item=>{
-      const [label,cls] = Array.isArray(item) ? item : [item,''];
-      return '<th scope="col" class="'+cls+'">'+esc(label)+'</th>';
-    }).join('')+'</tr></thead>';
+  function kv(title,fields){
+    return `<div class="field"><h3>${title}</h3><dl>${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
   }
-  function metric(label,value,unit,help,highlight=false) {
-    return '<div><div class="label">'+label+'</div><div class="value"><b class="'+(highlight?'attn':'')+'">'+
-      value+'</b><span>'+unit+'</span></div><small>'+help+'</small></div>';
+  function metric(label,value,help,cls=''){
+    return `<div class="metric ${cls}"><span>${label}</span><strong>${value}</strong><small>${help}</small></div>`;
   }
-  function signalMetric(rows,id,help) {
-    const key = id.toLowerCase();
-    const applicable = id==='R4' ? rows.filter(r=>!unfilled(r)) : rows;
-    if (id !== 'R5') return metric('<span class="id">'+id+'</span>'+questions[id]+'提示',dash,'未提供',help);
-    const known = applicable.filter(r=>typeof r[key]==='boolean');
-    const count = known.filter(r=>r[key]).length;
-    const missing = applicable.length-known.length;
-    return metric('<span class="id">'+id+'</span>'+questions[id]+'提示',known.length ? count : dash,
-      known.length?'/ '+known.length+' 只':'暂无判断',help+(missing?' · '+missing+' 待核':'')+
-      (rows.length>applicable.length?' · '+(rows.length-applicable.length)+' 不适用':''),count>0);
+  const fraction=(a,b)=> b ? `${a}<em> / ${b}</em>` : '待核';
+  const gradeBadge=g=>`<span class="grade g${g}">${g?g+' · ':''}${names[g]}</span>`;
+  const fullCore=r=>r.m.first && r.m.last && [r.m.breaks,r.m.seal,r.m.turnover].every(n);
+  const rapid=v=>n(v) && v<=-.05+1e-12;
+  function status(r){
+    if(r.noBuy) return ({NO_FILL_CAPACITY:'容量不足',NO_FILL_SUSPENDED:'停牌',NO_FILL_OPENING_LIMIT_UP_UNCONFIRMED:'开盘涨停'})[r.reason] || '未买入';
+    if(r.sold) return r.strictSale ? (r.exit_date>r.scheduled_exit?'延持退出':'已退出') : '容量待核';
+    return ({PENDING_T:'等待 T 日',PENDING_T1:'等待退出',PENDING_EXIT_LIMIT_UP_HELD:'封板延持',
+      VERIFIED_SUSPENSION_NO_LEDGER_BRIDGE:'停牌待核',PENDING_EXIT_CORPORATE_ACTION_UNRESOLVED:'公司行为待核'})[r.reason] || '待核验';
   }
-  function outcomeMetric(rows,key,limit,label,help) {
-    const known = rows.filter(r=>num(r[key]));
-    const events = known.filter(r=>r[key]<=limit+1e-12).length;
-    return metric(label,known.length?events:dash,known.length?'/ '+known.length+' 只':'暂无数据',help,events>0);
-  }
-  function context(day,review) {
-    const [name,cls,hint] = r5Tier(day);
-    const rows = day.rows;
-    const title = '<div class="bar context inset"><div><div class="flex"><h2>D '+date(day.d)+' · '+rows.length+' 只</h2>'+
-      '<span class="pill '+cls+'">'+name+'</span><span class="notice">T '+date(day.t)+'　T+1 '+date(day.u)+'</span></div>'+
-      '<div class="muted">晋级池 '+fmt(rows.length)+' 只 · '+hint+' · R1、R2、R4 未提供</div></div>'+
-      '<button type="button" class="progressbtn" data-mode="validation">R5 前向信号 <b>'+fmt(r5Days)+'</b> 日 · 验证进度 →</button></div>';
-    const metrics = review ?
-      outcomeMetric(rows,'oc',-.05,'T 开收急跌','全榜有开收价 · 跌幅 ≥ 5%')+
-      outcomeMetric(rows,'net',-.08,'退出重亏','已退出 · 扣费亏损 ≥ 8%')+
-      signalMetric(rows,'R4','仅在 T 收盘后观察')+
-      outcomeMetric(rows,'after',-.05,'持仓再跌','T 收盘至退出 · 跌幅 ≥ 5%') :
-      metric('上期原榜 · D 开收均值',dash,'未提供','跌幅 ≥ 5% 占比 '+dash)+
-      signalMetric(rows,'R1','T 竞价模拟未买入')+
-      signalMetric(rows,'R2','T 开盘至收盘跌幅 ≥ 5%')+
-      signalMetric(rows.map(r=>({r5:r5Alert(r,day)})),'R5','高风险和极高风险 · 扣费亏损 ≥ 8%');
-    return '<section class="panel">'+title+'<div class="metrics">'+metrics+'</div></section>'+message(day.issue);
-  }
-  function risk(value) {
-    if (value===true) return '<span class="riskon">提示</span>';
-    if (value===false) return '<span class="riskoff">未触发</span>';
-    return '<span class="na">待核</span>';
-  }
-  const unavailable = '<span class="na">未提供</span>';
-  function unfilled(row) {
-    return row.fill===false || /未买|未成交|不可买/.test(row.status);
-  }
-  function held(row) {
-    return unfilled(row) ? '<span class="na">不适用</span>' : unavailable;
-  }
-  function ranks(row) {
-    const profit = '<span class="rank '+((window.dc20FocusRanks.includes(row.profit)||row.profit===10)?'profit':'')+'">盈'+fmt(row.profit)+'</span>';
-    const prom = '<span class="rank '+([1,2,3].includes(row.prom)?'prom':'')+'">晋'+fmt(row.prom)+'</span>';
-    return '<td class="rankbox"><div class="ranks">'+(sort==='profit'?profit+prom:prom+profit)+'</div><span class="cellsub">'+
-      (num(row.stage)?row.stage+'→'+(row.stage+1)+' · ':'')+esc(row.industry || dash)+'</span></td>';
-  }
-  function fieldset(label,fields) {
-    return '<section><h3>'+label+'</h3><dl>'+fields.map(([name,value])=>
-      '<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></section>';
-  }
-  function detail(row,day,review) {
-    const dSignals = ['R1','R2'].map(id=>[id+' '+questions[id],unavailable]);
-    dSignals.push(['R5 重亏',risk(r5Alert(row,day))]);
-    const grade = r5Grade(row,day);
-    const score = num(row.r5_score) && Number.isInteger(grade) && grade>=1 && grade<=5
-      ? ' · R5 排序分 '+fmt(row.r5_score,5)+'（非概率）' : '';
-    const heading = '<div class="flex">'+stockName(row,day)+'<strong>'+esc(row.code)+'</strong><small>D '+date(day.d)+' · '+
-      r5Tier(day)[0]+score+(day.recorded?' · '+esc(day.recorded):'')+' · R1、R2、R4 未提供</small></div>';
-    const reviewFields = fieldset('D 日提示',dSignals)+
-      fieldset('T 模拟核验',[
-        ['状态',esc(row.status || '待核')],['竞价模拟买入价',fmt(row.entry,2)],['相对前收',signed(row.change)],['开盘至收盘',signed(row.oc)],
-        ['R4 持仓再跌',held(row)],['R4 快照',esc(row.heldAt || dash)]
-      ])+fieldset('模拟退出',[
-        ['退出日',date(row.exit)],['模拟退出价',fmt(row.sold,2)],['扣费收益',signed(row.net)],['模拟盈亏（元）',signed(row.pnl,true)],
-        ['T 收盘至退出',signed(row.after)]
-      ]);
-    const dayFields = fieldset('封板路径',[
-      ['首封',esc(row.first || dash)],['末封',esc(row.last || dash)],['炸板次数',fmt(row.breaks)],
-      ['封单额 / 成交额',pct(row.seal)]
-    ])+fieldset('量价表现',[
-      ['换手率',pct(row.turn)],['近 10 日涨跌',signed(row.ret10)],['20 日波动率',pct(row.vol20)],
-      ['行业',esc(row.industry || dash)]
-    ])+'<section><h3>补充线索</h3><p>题材　'+esc(row.theme || '暂无资料')+'</p><p>公告　'+esc(row.notice || '暂无资料')+
-      '</p><small>公告仅供查阅，未参与评分。缺少记录不代表没有公告。</small></section>';
-    const why = Array.isArray(row.why) ? row.why.filter(Boolean) : [];
-    return '<div class="expand">'+heading+'<div class="fields">'+(review?reviewFields:dayFields)+'</div>'+
-      (!review && why.length?'<p style="margin-top:10px">原始记录　'+why.map(esc).join(' · ')+'</p>':'')+'</div>';
-  }
-  function level(n) {
-    const names = ['证据不足','低风险','一般风险','较高风险','高风险','极高风险'];
-    const i = Number.isInteger(n) && n>=1 && n<=5 ? n : 0;
-    return '<span class="pill level lv'+i+'" title="'+r5Name+' · '+
-      (i?'模拟成交后扣费亏损至少 8% 的相对风险':'缺少可核验的风险等级')+'">'+names[i]+'</span>';
-  }
-  function stockName(row,day) {
-    return '<span class="stock-name"><b>'+esc(row.name || dash)+'</b>'+level(r5Grade(row,day))+'</span>';
-  }
-  function board(day,review) {
-    const columns = ['股票 · R5 风险等级','原榜名次',...(review?[
-      'T 相对前收','T 开盘至收盘',['模拟状态','center'],['R4 持仓再跌','center'],'扣费收益','T 收盘至退出',['模拟盈亏（元）','desktop-extra']
-    ]:[
-      ['R1 未买入','center'],['R2 急跌','center'],['R5 重亏','center'],'封单 / 成交','换手率','炸板',['末封','desktop-extra'],['公告线索 · 不加权','wide-text']
-    ])];
-    const order = (r,key) => num(r[key])?r[key]:Infinity;
-    const items = day.rows.map((row,i)=>({row,i})).sort((a,b)=>
-      order(a.row,sort)-order(b.row,sort) || order(a.row,'prom')-order(b.row,'prom') || a.i-b.i);
-    const body = items.map(({row:r,i})=>{
-      const isOpen = open.has(i);
-      const who = '<td class="stock"><button type="button" class="who" data-stock="'+i+'" aria-expanded="'+isOpen+'" aria-controls="detail-'+i+'">'+
-        '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 8 6 4 10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'+
-        '<span>'+stockName(r,day)+'<small>'+esc(r.code)+'</small></span></button></td>';
-      const cells = review ?
-        cell('T 相对前收',signed(r.change))+cell('T 开盘至收盘',signed(r.oc))+
-        cell('模拟状态',esc(r.status || '待核'),'center status')+cell('R4 持仓再跌',held(r),'center')+
-        cell('扣费收益',signed(r.net))+cell('T 收盘至退出',signed(r.after))+
-        cell('模拟盈亏（元）',signed(r.pnl,true),'desktop-extra') :
-        cell('R1 未买入',unavailable,'center')+cell('R2 急跌',unavailable,'center')+cell('R5 重亏',risk(r5Alert(r,day)),'center')+
-        cell('封单 / 成交',pct(r.seal))+cell('换手率',pct(r.turn))+cell('炸板',num(r.breaks)?fmt(r.breaks)+' 次':dash)+
-        cell('末封',esc(r.last || dash),'desktop-extra')+
-        cell('公告线索 · 不加权',r.notice?esc(r.notice):'<span class="na">暂无资料</span>','wide-text');
-      return '<tr class="item'+(isOpen?' selected':'')+'">'+who+ranks(r)+cells+'</tr>'+
-        '<tr id="detail-'+i+'" class="detail"'+(isOpen?'':' hidden')+'><td colspan="'+columns.length+'">'+detail(r,day,review)+'</td></tr>';
+  function reviewSummary(rows){
+    const metrics=[
+      ['R1 · 竞价未买',r=>r.fill===null?null:!r.fill,'已核竞价状态'],
+      ['R2 · 开收急跌',r=>n(r.oc)?rapid(r.oc):null,'T 日开盘至收盘 ≤ −5%'],
+      ['R4 · 持仓再跌',r=>n(r.after)?rapid(r.after):null,'T 收盘至退出 ≤ −5%'],
+      ['R5 · 扣费重亏',r=>r.strictSale?r.severe:null,'已核容量 · 净亏 ≥8%']
+    ];
+    return metrics.map(([name,f,help])=>{
+      const labels=rows.map(f).filter(x=>typeof x==='boolean');
+      return metric(name,fraction(labels.filter(Boolean).length,labels.length),help);
     }).join('');
-    const labels = [r5Name,review ? '逐股核验 · 点击股名查看退出明细' : '按全池五档观察 · 点击股名查看因子与缺项'];
-    const controls = '<div class="bar titlebar"><div class="flex"><h2>'+labels[0]+'</h2><span class="notice">'+labels[1]+'</span></div>'+
-      '<div class="orders" role="group" aria-label="名单顺序">'+
-      '<button type="button" data-sort="profit" aria-pressed="'+(sort==='profit')+'">按盈利排序</button>'+
-      '<button type="button" data-sort="prom" aria-pressed="'+(sort==='prom')+'">按晋级排序</button></div></div>';
-    const help = review ?
-      'T 相对前收按前一交易日收盘价计算，不能用作开盘至收盘跌幅。未买入不计算持仓损失，待核不记零。' :
-      '未触发仍有风险，资料不足显示待核。全池版保留所有二板、三板及未获盈利名次的股票。';
-    const definitions = review ?
-      'T+1 是计划退出日，封板延持时可能跨日。具体退出日与价格见单股明细。' :
-      '分母只含该项有判断的股票。R5 排序分不等于亏损概率，警示不改原榜名次。';
-    const table = '<div class="scroll"><table class="board'+(review?' review':'')+'" aria-label="'+labels[0]+'">'+
-      headers(columns)+'<tbody>'+body+'</tbody></table></div>';
-    return '<section class="panel">'+controls+(body?table:'<div class="empty">当日没有可展示的原榜记录。</div>')+
-      '<div class="caption">R5 的高风险、极高风险两档触发重亏提示。'+help+'</div><details class="explain"><summary>核验口径</summary><div>'+
-      '全池 R5 按重亏风险分五档，重亏指模拟退出扣费亏损至少 8%。'+definitions+
-      ' 全池版未提供的指标保留缺项。</div></details></section>';
   }
-  function ratio(a,b) {
-    return num(a) && num(b) && b>0 ? pct(a/b,1) : dash;
+  function daySummary(day){
+    const rows=day.rows, graded=rows.filter(r=>r.grade), hot=graded.filter(r=>r.alert);
+    const prev=days.find(d=>d.t===day.d);
+    const prior=prev?.rows.map(r=>r.oc).filter(n) || [];
+    const broken=rows.filter(r=>n(r.m.breaks));
+    return metric('R5 · 重亏提示',fraction(hot.length,graded.length),`高风险及以上${graded.length!==rows.length?' · '+(rows.length-graded.length)+' 待核':''}`,'warm')+
+      metric('D 日炸板',fraction(count(broken,r=>r.m.breaks>0),broken.length),'开板至少 1 次')+
+      metric('封单 / 成交额中位数',percent(median(rows.map(r=>r.m.seal))),`封板五项齐全 ${count(rows,fullCore)} / ${rows.length} 只`)+
+      metric('上期原榜 · D 开收均值',prior.length?signed(avg(prior)):'无可比值',prior.length?
+        `${md(prev.d)} 榜 · 跌 ≥5%　${count(prior,rapid)}/${prior.length}`:'缺上期名单或开收价');
   }
-  function model(id) {
-    return '<b>'+esc(id)+'</b> '+esc(questions[id] || '');
+  function median(values){
+    const a=values.filter(n).sort((x,y)=>x-y), i=Math.floor(a.length/2);
+    return a.length ? a.length%2?a[i]:(a[i]+a[i-1])/2 : null;
   }
-  function statTable(title,sub,columns,rows,note) {
-    const table = '<div class="scroll" tabindex="0" role="region" aria-label="'+title+'"><table aria-label="'+title+'">'+
-      headers(columns)+'<tbody>'+rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-    return '<section class="panel"><div class="bar titlebar"><h2>'+title+'</h2><span class="muted">'+sub+'</span></div>'+
-      (rows.length?table:'<div class="empty">暂无可核验数据</div>')+'<div class="caption">'+note+'</div></section>';
+  function summary(day,review){
+    const rows=day.rows;
+    const pending=count(rows,r=>!r.noBuy&&!r.sold);
+    const note=review ? `${count(rows,r=>r.sold)} 已退出 · ${count(rows,r=>r.noBuy)} 未买入 · ${pending} 待核或未结` :
+      `二板 ${count(rows,r=>r.stage===2)} 只　 三板 ${count(rows,r=>r.stage===3)} 只`;
+    return `<section class="panel summary">
+      <div class="bar intro"><div><div class="flex"><h2>D ${date(day.d)}</h2><span class="pill ${day.current?'mint':'sand'}">${day.tier}</span>
+      <span class="schedule">T ${date(day.t)}　T+1 ${date(day.scheduled_exit)}</span></div>
+      <p class="muted">全榜 ${rows.length} 只 · ${note}${review?' · 截至 '+date(data.asof)+' 的模拟结果':''}</p></div>
+      <button class="progressbtn" data-mode="validation">前向训练样本 <b>${readiness.rows.length} / 100</b><progress value="${Math.min(readiness.rows.length,100)}" max="100"></progress> →</button></div>
+      <div class="metrics">${review?reviewSummary(rows):daySummary(day)}</div></section>`;
   }
-  function ratePanel(title,range,window) {
-    const groups = window.groups;
-    const summarize = items => items.reduce((a,b)=>({
-      rows:a.rows+b.rows, closed:a.closed+b.closed, wins:a.wins+b.wins, severe:a.severe+b.severe, net_sum:a.net_sum+b.net_sum
-    }));
-    const visible = summarize(groups.slice(1));
-    const rows = [...groups.slice(1),summarize(groups.slice(4))].map((g,i)=>{
-      const win = g.closed ? g.wins/g.closed : null;
-      const rate = win===null ? dash : '<span class="ratebar" aria-hidden="true"><i style="width:'+100*win+'%"></i></span>'+pct(win);
-      return [i===5?'高及以上':level(i+1),rate,fmt(g.wins)+' / '+fmt(g.closed),
-        g.closed ? pct(g.severe/g.closed) : dash,fmt(g.severe),g.closed ? signed(g.net_sum/g.closed) : dash,fmt(g.rows)];
+  function distribution(rows){
+    const counts=grades.map(g=>count(rows,r=>r.grade===g));
+    const missing=rows.length-counts.reduce((a,b)=>a+b,0);
+    return `<div class="scale" role="group" aria-label="按 R5 风险档位筛选">${grades.map((g,i)=>
+      `<button data-filter="${g}" class="g${g}" aria-pressed="${filter===String(g)}" ${counts[i]?'':'disabled'}>
+        <span>${names[g]}</span><b>${counts[i]}<small> 只</small></b>
+        <i><u style="width:${100*counts[i]/(rows.length||1)}%"></u></i></button>`).join('')}</div>
+        <div class="bar caption"><span>当日出现 <b>${counts.filter(Boolean).length} / 5</b> 档${missing?' · '+missing+' 待核':''} · 点击档位筛选</span>
+        <button class="text" data-mode="rates">${splits(cohort).pass?'核对分档表现':'前向分层未通过'} →</button></div>`;
+  }
+  function historical(r){
+    if(!r.grade) return '';
+    // No event ending on or after selected D enters the reference group.
+    const list=historyDays.filter(d=>d.t<r.d).flatMap(d=>d.rows).filter(x=>x.stage===r.stage && x.grade===r.grade);
+    const buy=list.filter(x=>x.fill!==null && x.known_date && x.known_date<r.d);
+    const oc=list.filter(x=>n(x.oc));
+    const done=list.filter(x=>x.strictSale && x.known_date<r.d);
+    const show=(rows,test)=>rows.length?count(rows,test)+' / '+rows.length:'无样本';
+    return `<div class="reference"><b>更早的同板同档记录</b><span>未买入 ${show(buy,x=>!x.fill)}</span>
+      <span>T 日急跌 ${show(oc,x=>rapid(x.oc))}</span><span>扣费重亏 ${show(done,x=>x.severe)}</span>
+      <small>仅历史复算，事件须在所选 D 日前已知，不能当作个股预测。</small></div>`;
+  }
+  function detail(r,day,review){
+    const m=r.m;
+    const why=[r.path_note,r.risk_note,r.unrated].filter(Boolean).map(s=>`<p>${esc(s)}</p>`).join('');
+    const caption=`<div class="flex"><b>${esc(r.name)}</b> ${gradeBadge(r.grade)}<span>${esc(r.code)} · ${day.tier}</span>
+      <span>R5 排序分 ${fmt(r.risk_score,5)}（非概率）</span></div>`;
+    const reviewFields=kv('T 日竞价模拟',[
+      ['竞价结果',r.noBuy?'未买入':r.fill?'已模拟买入':'待核'],['成交容量',({VERIFIED:'已核',INSUFFICIENT:'不足'})[r.capacity]||'待核'],
+      ['模拟买入价',r.noBuy?dash:fmt(r.entry_price,2)],['模拟股数',r.noBuy?dash:fmt(r.shares)]
+    ])+kv('T 日行情',[
+      ['开盘 / 收盘',fmt(r.to,2)+' / '+fmt(r.tc,2)],['开盘至收盘',signed(r.oc)],['相对前收',signed(r.close_return)],
+      ['T 收盘至退出',r.noBuy?'不适用':signed(r.after)]
+    ])+kv('退出与费用',[
+      ['模拟退出日',r.sold?date(r.exit_date):status(r)],['模拟退出价',r.sold?fmt(r.exit_price,2):dash],
+      ['双边成本（元）',r.sold && n(r.fee_fen)?fmt(r.fee_fen/100,2):dash],['结果已知日',date(r.known_date)]
+    ]);
+    const fields=kv('D 日封板路径',[
+      ['首封 / 末封',esc(m.first||dash)+' / '+esc(m.last||dash)],['炸板次数',fmt(m.breaks)],
+      ['封单额 / 成交额',percent(m.seal)],['换手率',percent(m.turnover)]
+    ])+kv('D 日量价',[
+      ['开盘 / 收盘',fmt(m.open,2)+' / '+fmt(m.close,2)],['开盘缺口',signed(n(m.gap)?m.gap/100:null)],
+      ['近 10 日涨跌',signed(n(m.ret10)?m.ret10/100:null)],['20 日波动率',percent(m.vol20)]
+    ])+kv('行业与原榜',[
+      ['行业',esc(m.sector||r.industry||dash)],['同行业涨停（除本股）',fmt(m.peers)],
+      ['晋级模型概率',pct(r.promotion_prob)],['路径增强 / 减弱',fmt(r.strong)+' / '+fmt(r.weak)+' 项']
+    ]);
+    return `<div class="detail">${caption}<div class="fields">${review?reviewFields:fields}</div>
+      ${review?'':historical(r)}<details><summary>查看原始路径说明与冻结时间</summary>
+      ${day.recorded?'<p>原榜记录于 '+esc(day.recorded)+'</p>':''}${why}</details></div>`;
+  }
+
+  const button=(key,value,label,active)=>`<button data-${key}="${esc(value)}" aria-pressed="${active}">${label}</button>`;
+  function segmented(key,options,current){
+    return `<div class="switch">${options.map(([id,label])=>button(key,id,label,id===current)).join('')}</div>`;
+  }
+  function dailyTable(day,review){
+    const all=day.rows;
+    const rows=all.filter(r=>filter==='all' || (filter==='hot'?r.alert:filter==='focus'?[1,2].includes(r.rank):r.grade===Number(filter)));
+    const key=r=>sort==='profit' ? r.rank??Infinity : sort==='prom' ? r.promotion_rank??Infinity : -(r.risk_score??-1);
+    rows.sort((a,b)=>key(a)-key(b) || a.promotion_rank-b.promotion_rank);
+    const headers=['股票 · 风险档','原榜名次','R5 排序分',...(review?
+      ['竞价模拟','T 相对前收','T 开收','收盘至退出','模拟退出','扣费收益','盈亏（元）']:
+      ['封板路径','封单 / 成交','换手率','炸板','首封','末封','近 10 日'])];
+    const table=rows.map(r=>{
+      const id=r.code.slice(0,6), open=expanded.has(r.code), m=r.m;
+      const ranks=`<span class="tag ${[1,2,13].includes(r.rank)?'focus':''}">${n(r.rank)?'盈'+r.rank:'未排名'}</span>
+        <span class="tag">晋${fmt(r.promotion_rank)}</span>`;
+      const stock=`<button class="stock" aria-expanded="${open}" aria-controls="detail-${id}" data-stock="${esc(r.code)}">
+        <i aria-hidden="true"></i><span><b>${esc(r.name)}</b> ${gradeBadge(r.grade)}
+        <small>${esc(r.code)}　${r.stage}→${r.stage+1} · ${esc(r.industry)}</small></span></button>`;
+      const score=`<b>${fmt(r.risk_score,4)}</b><small class="${r.alert?'alert':''}">${r.alert===null?'证据不足':r.alert?'重亏提示':'未触发'}</small>`;
+      const cells=review?[
+        r.noBuy?'未买入<small>'+status(r)+'</small>':r.fill?'已模拟买入':(r.sold?'容量待核':status(r)),
+        signed(r.close_return),signed(r.oc),r.noBuy?'不适用':signed(r.after),
+        r.sold?md(r.exit_date)+'<small>'+status(r)+'</small>':r.noBuy?'不适用':status(r),
+        r.sold?signed(r.net)+(r.severe?'<small class="alert">重亏</small>':''):dash,
+        r.sold?signed(r.net_fen/100,true):dash
+      ]:[
+        esc(r.path_label||dash)+`<small>增强 ${fmt(r.strong)} · 减弱 ${fmt(r.weak)}</small>`,
+        percent(m.seal),percent(m.turnover),fmt(m.breaks),esc(m.first||dash),esc(m.last||dash),
+        signed(n(m.ret10)?m.ret10/100:null)
+      ];
+      return `<tr id="row-${id}" class="mainrow ${open?'selected':''}"><td>${stock}</td><td>${ranks}</td>
+        ${[score,...cells].map((html,i)=>`<td data-label="${headers[i+2]}">${html}</td>`).join('')}</tr>
+        <tr class="expansion" id="detail-${id}" ${open?'':'hidden'}><td colspan="10">${open?detail(r,day,review):''}</td></tr>`;
+    }).join('');
+    return `<section class="panel board">
+      <div class="bar heading"><h2>${review?'逐股核验':'全榜明细'} <small>${rows.length} / ${all.length} 只</small></h2>
+        <div class="flex">${segmented('filter',[['all','全榜'],['focus','盈1、盈2'],['hot','高及以上'],...(all.some(r=>!r.grade)?[['0','待核']]:[])],filter)}
+        ${segmented('sort',[['profit','按盈利'],['prom','按晋级'],['risk','按风险']],sort)}</div>
+      </div>
+      ${table?`<table class="list ${review?'review':''}" aria-label="逐股风险观察"><thead><tr>${headers.map(s=>'<th scope="col">'+s+'</th>').join('')}</tr></thead><tbody>${table}</tbody></table>`:
+        '<p class="pad">这个筛选条件下没有股票。<button data-filter="all" class="text">查看全榜</button></p>'}
+      <div class="boardfoot">${review?'R1、R2、R4 展示事后事件。容量待核的价格结果仅供复查，未计入严格统计。':'点击股名查看封板、量价和同档记录。第 4、5 档触发重亏提示，排序分不代表亏损概率。'}</div>
+    </section>`;
+  }
+  function coverage(day,review){
+    const rows=day.rows;
+    const fields=review?[['T 开收价',r=>n(r.oc)],['模拟买入状态',r=>r.fill!==null],['容量已核退出',r=>r.strictSale]]:
+      [['首封',r=>r.m.first],['末封',r=>r.m.last],['炸板',r=>n(r.m.breaks)],['封单比',r=>n(r.m.seal)],['换手',r=>n(r.m.turnover)],
+       ['10 日涨跌',r=>n(r.m.ret10)],['20 日波动',r=>n(r.m.vol20)]];
+    const missing=fields.filter(([,f])=>count(rows,f)<rows.length);
+    const source=day.source?`<a target="_blank" rel="noopener" href="https://github.com/njedu2023-prog/a-share-top3-data/tree/${day.source}/data/raw/${day.d.slice(0,4)}/${day.d}">D 日行情 ${day.source.slice(0,8)} ↗</a>`:'未匹配当日行情包，保留原榜';
+    return `<details class="panel coverage" ${!day.source?'open':''}>
+      <summary>数据来源与覆盖 · ${missing.length?'有 '+missing.length+' 项未覆盖全榜':review?'三项已齐':'七项行情已齐'}</summary>
+      <p>${fields.map(([k,f])=>k+' '+count(rows,f)+'/'+rows.length).join('　')}　${source}</p>
+      ${missing.map(([k,f])=>`<p>${k}未覆盖　${rows.filter(r=>!f(r)).map(r=>esc(r.name)).join('、')}</p>`).join('')}
+      <p>${review?'T 未到、停牌或行情不全时不计算开收跌幅。未买入不计收益，持仓再跌只纳入有 T 收盘价的容量已核退出。':
+        '封单比按封单额除以当日成交额计算，可超过 100%。近 10 日涨跌为含 D 的日收益连乘，20 日波动取日收益总体标准差，缺交易日不补零。'}</p>
+      <p>全池原始行情未含公告明细和题材标签，同行业涨停数仅作背景。R1、R2、R4 尚无事前预测。${day.pin && !day.current?'模型或冻结时点待核，不计入当前版本训练进度。':''}</p></details>`;
+  }
+  const metrics=rows=>{
+    const a=rows.filter(r=>r.grade && (strict?r.strictSale:r.sold));
+    const win=count(a,r=>r.net>0), events=count(a,r=>r.severe), alerts=a.filter(r=>r.alert), hits=count(alerts,r=>r.severe);
+    return {rows:rows.length,size:a.length,win,events,hits,alerts:alerts.length,heavy:ratio(events,a.length),
+      success:ratio(win,a.length),mean:avg(a.map(r=>r.net)),worst:a.length?Math.min(...a.map(r=>r.net)):null};
+  };
+  function splits(list){
+    const rows=list.flatMap(d=>d.rows);
+    const groups=grades.map(g=>metrics(rows.filter(r=>r.grade===g)));
+    const pairs=groups.slice(1).map((b,i)=>{
+      const a=groups[i];
+      if(!a.size||!b.size) return '缺样本';
+      const gaps=[b.heavy-a.heavy,a.success-b.success,a.mean-b.mean];
+      const errors=['重亏率','盈利率','平均收益'].flatMap((k,j)=>gaps[j]>1e-12?[]:[k+(gaps[j]<-1e-12?'倒挂':'持平')]);
+      return errors.join('、') || '符合顺序';
     });
-    const gaps = groups[0];
-    const note = '共 '+fmt(visible.rows+gaps.rows)+' 股次，计入 '+fmt(visible.closed)+' 笔已结算交易。'+
-      (gaps.rows?'证据不足的 '+fmt(gaps.rows)+' 股次中，已退出 '+fmt(gaps.closed)+' 笔，均未纳入分档。':'')+
-      '高及以上合并高风险和极高风险。';
-    return '<div class="rates">'+statTable(title,range+' · '+fmt(window.days)+' 日',
-      ['R5 等级','盈利率','盈利 / 退出','重亏率','重亏笔数','平均扣费收益','上榜股次'],rows,note)+'</div>';
+    return {groups,pairs,rows,all:metrics(rows),pass:pairs.every(v=>v==='符合顺序')};
   }
-  function summarizeDays(list) {
-    const groups = Array.from({length:6},()=>({rows:0,closed:0,wins:0,severe:0,net_sum:0}));
-    for (const day of list) for (const r of day.rows) {
-      const g = groups[r5Grade(r,day) || 0];
-      g.rows++;
-      if (!num(r.net)) continue;
-      g.closed++;
-      g.wins += Number(r.net > 0);
-      g.severe += Number(r.net <= -.08 + 1e-12);
-      g.net_sum += r.net;
-    }
-    return {days:list.length, groups};
+  const periodName=()=>period==='forward'?'同版本前向':'历史复算';
+  function viewChoice(){
+    return `<div class="bar filterbar">${segmented('period',[['forward','同版本前向'],['history','历史复算']],period)}
+      ${segmented('basis',[['strict','容量已核'],['price','含容量待核']],strict?'strict':'price')}</div>`;
   }
-  const coverage = list => list.length ? date(list[0].d)+' 至 '+date(list.at(-1).d) : '尚无记录';
-  const allStats = summarizeDays(days);
-  const fwdStats = summarizeDays(forward);
-  const year = data.asof.slice(0,4);
-  const current = days.filter(day=>day.d.startsWith(year));
-  function verdict(stats) {
-    const names = ['重亏率','盈利率','平均扣费收益'];
-    const misses = [];
-    for (let i=2; i<=5; i++) {
-      const a = stats.groups[i-1], b = stats.groups[i];
-      const pair = level(i-1)+' → '+level(i);
-      if (!a.closed || !b.closed) {
-        misses.push(pair+' 缺样本');
-        continue;
-      }
-      const failed = ['severe','wins','net_sum'].map((k,j)=>
-        (b[k]/b.closed - a[k]/a.closed) * (j===0 ? 1 : -1) <= 1e-12 ? names[j] : '').filter(Boolean);
-      if (failed.length) misses.push(pair+' 的'+failed.join('、'));
-    }
-    return misses.length ? '严格分层未通过。'+misses.join('。')+'。' : '当前样本严格分层通过，仍需独立前向检验。';
+  function resultTable(titles,rows){
+    return `<table class="results"><thead><tr>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>
+      ${rows.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${titles[i]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  function rates() {
-    const intro = '<section class="panel rate-mode inset"><h2>'+r5Name+' · 各风险等级的扣费盈利率</h2><p class="notice">'+
-      '仅统计全池版。历史复算与前向冻结记录分开核验，等级按 D 日原始记录读取。'+
-      '</p><p class="notice">盈利率按扣费后盈利笔数除以已核验退出笔数计算。重亏指扣费亏损达到 8%。未买入、待结算、缺标签和核验未通过均不计入分母。</p></section>';
-    const pair = '<div class="rate-grid">'+ratePanel(year+' 年',coverage(current),summarizeDays(current))+
-      ratePanel('全池名单',coverage(days),allStats)+'</div>';
-    const count = fwdStats.groups.slice(1).reduce((s,g)=>s+g.closed,0);
-    const live = '<details class="panel inset"><summary>仅看 R5 上线后的前向冻结记录 · '+fmt(r5Days)+' 日 · 已退出 '+fmt(count)+' 笔</summary>'+
-      (count?ratePanel('前向观察',coverage(forward),fwdStats):'<p class="notice">尚无已核验的退出记录，暂不计算盈利率。</p>')+'</details>';
-    return intro+pair+live+'<div class="panel inset notice">按 D 信号日划分区间。年内与全池名单的统计区间可能重叠。高风险与极高风险合并用于提示。低风险仍可能亏损。</div>'+issues();
+    function cases(s){
+    const groups=[['漏报',r=>!r.alert && r.severe],['命中',r=>r.alert && r.severe],['误报',r=>r.alert && !r.severe]];
+    const rows=s.rows.filter(r=>r.grade && (strict?r.strictSale:r.sold)).reverse();
+    return `<div class="casebook">${groups.map(([name,pick])=>{
+      const list=rows.filter(pick);
+      if(!list.length) return '';
+      return `<details><summary>${name} ${list.length} 笔</summary><div>${list.map(r=>`<a href="?d=${r.d}&amp;view=review#row-${esc(r.code.slice(0,6))}">
+        <span>${date(r.d)}　<b>${esc(r.name)}</b></span>${gradeBadge(r.grade)}${signed(r.net)}</a>`).join('')}</div></details>`;
+    }).join('')}</div>`;
   }
-  function forwardTable(block,title,sub) {
-    const rows = (block.stats || []).filter(r=>Object.hasOwn(questions,r.id)).map(r=>[model(r.id),fmt(r.n),fmt(r.events),fmt(r.alerts),fmt(r.hits),
-      fmt(r.missed),ratio(r.missed,r.events),fmt(r.falseAlerts),ratio(r.falseAlerts,num(r.events)?r.n-r.events:0)]);
-    return statTable(title,sub,['模型','可核验','事件','提示','命中','漏报','漏报率','误报','误报率'],rows,
-      '漏报率取实际事件中未提示的比例，误报率取未发生事件中误提示的比例。分母为零或缺项显示 —。');
+  function diagnostic(s){
+    const a=s.all, miss=a.events-a.hits, falseAlerts=a.alerts-a.hits;
+    return `<section class="panel"><div class="bar heading"><h2>重亏提示核验</h2><span class="muted">第 4、5 档发出提示 · 已核 ${a.size} 笔</span></div>
+      <div class="metrics">${metric('提示命中率',pct(ratio(a.hits,a.alerts),1),`提示 ${a.alerts} 笔，命中 ${a.hits} 笔`)}
+      ${metric('重亏捕获率',pct(ratio(a.hits,a.events),1),`重亏 ${a.events} 笔，命中 ${a.hits} 笔`)}
+      ${metric('漏报率',pct(ratio(miss,a.events),1),`${miss} 笔漏报 / ${a.events} 笔重亏`)}
+      ${metric('误报率',pct(ratio(falseAlerts,a.size-a.events),1),`${falseAlerts} 笔误报 / ${a.size-a.events} 笔未重亏`)}</div>${cases(s)}</section>`;
   }
-  function r5Verification(stats,title,subtitle) {
-    const sum = (first,key) => stats.groups.slice(first).reduce((n,g)=>n+g[key],0);
-    const n = sum(1,'closed'), events = sum(1,'severe'), alerts = sum(4,'closed'), hits = sum(4,'severe');
-    if (!n) return statTable(title,subtitle,[],[],'尚无可分档的已退出交易。');
-    return forwardTable({stats:[{id:'R5',n,events,alerts,hits,missed:events-hits,falseAlerts:alerts-hits}]},title,subtitle);
+  function rates(){
+    const main=period==='forward'?cohort:historyDays;
+    const years=Array.from(new Set(main.map(d=>d.d.slice(0,4))));
+    const list=main.filter(d=>year==='all'||d.d.startsWith(year));
+    const s=splits(list), highs=metrics(s.rows.filter(r=>r.alert));
+    const table=[...s.groups,highs].map((g,i)=>[
+      i===5?'<b>高及以上</b>':gradeBadge(i+1),fmt(g.rows),fmt(g.size),
+      `<span class="measure">${pct(g.heavy,1)}<i><u style="width:${(g.heavy||0)*100}%"></u></i></span>`,
+      g.events,pct(g.success,1),g.win,signed(g.mean),signed(g.worst)
+    ]);
+    return viewChoice()+`<section class="panel"><div class="bar heading"><div><h2>${periodName()} · 五档表现</h2>
+      <small>${list.length?date(list[0].d)+' 至 '+date(list.at(-1).d):'暂无样本'} · ${list.length} 个信号日 · ${s.rows.length} 股次</small></div>
+      ${years.length>1?segmented('year',[['all','全期'],...years.map(y=>[y,y+'年'])],year):''}
+      <span class="pill ${s.pass?'mint':'sand'}">${s.pass?'样本内符合顺序':'五档分层未通过'}</span></div>
+      ${resultTable(['风险档','上榜','已核退出','重亏率','重亏','盈利率','盈利','平均扣费收益','最差一笔'],table)}
+      <p class="boardfoot">重亏为扣费收益 ≤ −8%，盈利为扣费收益 &gt; 0。未买入、未结或未分档均剔除。${count(s.rows,r=>!r.grade)} 股次待分档，${count(s.rows,r=>r.sold&&!r.strictSale)} 笔退出容量待核。合计行仅汇总第 4、5 档。</p></section>
+      <section class="panel pad"><div class="bar"><h2>相邻两档是否拉开差距</h2><small>逐档要求重亏率上升、盈利率和平均收益下降</small></div>
+        <div class="pairs">${s.pairs.map((msg,i)=>`<div><b>${i+1} 档 → ${i+2} 档</b><span class="${msg==='符合顺序'?'ok':'alert'}">${msg}</span></div>`).join('')}</div>
+        <p class="muted">分档使用冻结边界，每日不强求五档齐全。相邻指标持平、倒挂或缺样本都不能通过。即使顺序符合，仍需独立样本验证。</p></section>`+
+        diagnostic(s)+modelGuide();
   }
-  function validation() {
-    const r5 = '<section class="panel inset"><div class="bar"><h2>'+r5Name+'</h2>'+
-      '<span class="pill sand">全池独立验证</span></div>'+
-      '<p class="notice">R5 前向冻结 '+fmt(r5Days)+' 日 · 仅计按时冻结的全池信号日。历史复算不计入前向样本。</p>'+
-      '<button type="button" class="progressbtn" data-mode="rates">查看 R5 分档盈利率 →</button></section>';
-    const n = r5Days;
-    const tracks = [60,120].map(goal=>
-      '<div><div class="bar"><label for="track'+goal+'">'+(goal===60?'首轮观察':'效果评估')+'</label>'+
-      '<span><strong>'+fmt(n)+'</strong> / '+goal+' 日</span></div><progress id="track'+goal+'" value="'+
-      (num(n)?Math.min(n,goal):0)+'" max="'+goal+'"></progress></div>').join('');
-    const settled = forward.filter(d=>d.rows.some(r=>num(r.net)&&r5Grade(r,d))).length;
-    const intro = '<section class="panel inset"><div class="bar"><div class="flex"><h2>R5 前向验证进度</h2>'+
-      '<span class="pill mint">'+(n>=120?'已达评估日数':n>=60?'已满 60 日':'积累中')+'</span></div>'+
-      '<span class="notice">截至 '+date(data.asof)+' · 有已结算分档样本 '+fmt(settled)+' 日</span></div>'+
-      '<div class="trackgroups">'+tracks+'</div>'+
-      '<p class="notice">60 日和 120 日为观察节点。提示取高风险和极高风险，事件为扣费亏损至少 8%。</p></section>';
-    const history = r5Verification(summarizeDays(replay),'全池名单回看','历史复算 · 不计入前向');
-    const actual = r5Verification(fwdStats,'R5 前向核验','仅计可分档的已退出交易');
-    const stages = [120,60].filter(goal=>n>=goal).map(goal=>
-      r5Verification(summarizeDays(forward.slice(0,goal)),'前 '+goal+' 个新信号日','信号截至 '+date(forward[goal-1].d))).join('');
-    const grading = '<section class="panel inset"><h2>全池五档风险核验</h2><p class="notice">相邻两档要求重亏率上升、盈利率与平均扣费收益下降。持平、倒挂或缺档不通过。</p><p>'+
-      verdict(allStats)+'</p></section>';
-    const missing = '<section class="panel inset"><h2>R1、R2、R4 前向验证进度</h2>'+
-      '<p class="notice">全池未提供这三项独立风险预测，无法核算命中率、漏报率、误报率或逐年滚动验证指标。</p></section>';
-    return r5+intro+actual+stages+history+grading+missing+issues();
+  function modelGuide(){
+    return `<details class="panel coverage"><summary>五档分界与在用模型</summary>
+      <p>R5-FULL-01 使用训练期多个半年窗口的排序分位点中位数。原模型训练含 9,098 笔已结算样本，最后已知日为 2026-09-11。分界依次为 ${cuts.map(x=>fmt(x,6)).join('、')}（显示值已舍入），达到边界进入下一档。页面保留原榜等级。</p>
+      <p>排序分来自多个模型的相对排名。五档标签只能表示相对顺序，不能解读成五个确定的亏损概率。<a href="./risk-study.html">查阅历史研究 ↗</a></p></details>`;
   }
-  const picker = el('dayPicker');
-  const options = [...days].reverse().map(day=>'<option value="'+esc(day.d)+'">D '+date(day.d)+' · '+r5Tier(day)[0]+'</option>').join('');
-  picker.innerHTML = (index<0 ? '<option value="" disabled>未找到此日</option>' : '')+options;
-  el('version').textContent = 'DC20 全池版 · '+(data.risk_model || r5Name)+' · 数据截至 '+date(data.asof);
-  function render(changeURL=true) {
-    const day = days[index];
-    const review = mode==='review';
-    const validating = mode==='validation';
-    const title = mode==='rates' ? '分档盈利率' : validating ? '模型验证' : (review?'事后核验':'D 日全榜')+' · '+date(day?.d);
-    document.title = title+' · DC20 全池版全榜风险观察';
-    el('live').textContent = title;
-    document.querySelectorAll('nav [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    el('choices').hidden = validating || mode==='rates';
-    el('prev').disabled = index<=0;
-    el('next').disabled = index<0 || index>=days.length-1;
-    el('latest').disabled = !days.length || index===days.length-1;
-    picker.disabled = !days.length;
-    picker.value = day?.d ?? '';
-    el('return').href = day ? './?d='+encodeURIComponent(day.d) : './';
-    if (mode==='rates') root.innerHTML = rates();
-    else if (validating) root.innerHTML = validation();
-    else if (day) root.innerHTML = context(day,review)+board(day,review)+issues();
-    else root.innerHTML = message(days.length?'所选 D 日暂无风险快照。请选择其他信号日或点击「最新」。':'尚无风险快照，可在模型验证中查看进度。')+issues();
-    if (changeURL && location.protocol!=='file:') {
-      const url = new URL(location.href);
-      if (day) url.searchParams.set('d',day.d);
-      if (mode==='day') url.searchParams.delete('view');
+  function track(label,v,g,unit){
+    const gap=Math.max(0,g-v);
+    return `<div class="track"><div class="bar"><b>${label}</b><span>${v} / ${g} ${unit}</span></div>
+      <progress max="${g}" value="${Math.min(g,v)}"></progress>
+      <small>${gap?'还差 '+gap+' '+unit:'计数已达标'}</small></div>`;
+  }
+  function validation(){
+    const {mature,rows,ready,gates,complete,states}=readiness;
+    const missing=forward.length-cohort.length;
+    const nFeatures=count(pool,r=>fullCore(r) && [r.m.gap,r.m.ret10,r.m.vol20,r.m.open,r.m.close,r.m.peers].every(n) && r.m.sector);
+    const s=splits(cohort);
+    const eligible=rows.length, unverified=count(pool,r=>r.sold&&!r.strictSale);
+    const stages=[60,120].filter(g=>mature.length>=g).map(g=>{
+      const group=splits(mature.slice(0,g)).all;
+      return `<p>前 ${g} 个成熟日 · 截至 ${date(mature[g-1].d)} · ${group.size} 笔，重亏 ${group.events} 笔，命中 ${group.hits} 笔。</p>`;
+    }).join('');
+    return `<section class="panel summary">
+      <div class="bar intro"><div><div class="flex"><h2>前向训练样本</h2><span class="pill ${ready?'mint':'sand'}">${ready?'达到最低计数，待独立验证':'继续积累'}</span></div>
+      <p class="muted">冻结版本 · R5-FULL-01 · 截至 ${date(data.asof)} · 历史复算不计入</p></div>
+      <button class="progressbtn" data-mode="rates">${s.pass?'核对五档顺序':'五档分层未通过'} →</button></div>
+      <div class="metrics">
+      ${metric('按时冻结',cohort.length+'<em> 日</em>',pool.length+' 股次 · '+states+' 日全榜已有结果')}
+      ${metric('已有合格退出',mature.length+'<em> 日</em>',complete.length+' 日全榜均已核实')}
+      ${metric('合格样本',eligible+'<em> 笔</em>',unverified+' 笔退出容量待核')}
+      ${metric('D 日扩展字段齐全',fraction(nFeatures,pool.length),'封板、量价与行业背景')}</div></section>
+      <section class="panel pad"><div class="bar"><h2>离试训还差多少</h2><small>现有模型的最低样本条件，五项需同时满足</small></div>
+        <div class="tracks five">${gates.map(([k,v,g])=>track(k,v,g,'笔')).join('')}</div>
+        <p class="muted">仅纳入已分档、模拟退出日和结果已知日可核、成交容量已核的记录。重亏 ≤ −8%，未盈利 ≤ 0。达标后仍需复核完整因子、分时段验证和独立前向结果，不自动训练或换模。</p>
+        ${missing?`<p class="alert">另有 ${missing} 个前向日版本不同或缺凭据，未合并。</p>`:''}
+        <div class="divider"></div>
+        <h3>效果观察进度</h3>
+        <div class="tracks two">${track('首轮观察',mature.length,60,'日')}${track('效果复核',mature.length,120,'日')}</div>
+        <p class="muted">有至少一笔合格样本的 D 日记为成熟日。同日多股只算一天。全榜核实还要求其余股票均已核未买入或符合合格样本条件。</p>${stages}
+      </section>
+      <section class="panel"><div class="bar heading"><h2>各风险事件的标签积累</h2><small>事件数 / 可核验数 · 全池前向</small></div>
+        <div class="metrics">${reviewSummary(pool)}</div>
+        <p class="boardfoot">R1、R2、R4 先记录结果，未冻结独立预测，暂不能统计预测命中率。T 日行情与退出标签分开保存。R5 现有模型继续观察。</p></section>
+      ${diagnostic(s)}${modelGuide()}`;
+  }
+  function render(){
+    const day=byDay.get(selected), idx=days.indexOf(day);
+    const review=mode==='review', daily=review||mode==='day';
+    const title=({day:'D 日全榜',review:'事后核验',rates:'五档表现',validation:'验证与训练'})[mode]+(daily?' · '+date(day?.d):'');
+    document.title=title+' · DC20 全池版全榜风险观察';
+    $('live').textContent=title;
+    for(const b of document.querySelectorAll('nav [data-mode]')) b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
+    $('choices').hidden=!daily;
+    $('prev').disabled=idx<=0;
+    $('next').disabled=idx<0||idx===days.length-1;
+    $('latest').disabled=idx===days.length-1;
+    picker.value=day?.d||'';
+    $('return').href=day?'./?d='+day.d:'./';
+    if(mode==='rates') root.innerHTML=rates();
+    else if(mode==='validation') root.innerHTML=validation();
+    else if(day) root.innerHTML=summary(day,review)+`<section class="panel dist">${distribution(day.rows)}</section>`+dailyTable(day,review)+coverage(day,review);
+    else root.innerHTML='<div class="panel pad">所选日期无名单，请选择其他信号日。</div>';
+    if(location.protocol!=='file:'){
+      const url=new URL(location.href);
+      if(day) url.searchParams.set('d',day.d);
+      if(mode==='day') url.searchParams.delete('view');
       else url.searchParams.set('view',mode);
-      url.searchParams.delete('basis');
       history.replaceState(null,'',url);
     }
   }
-  function choose(i) {
-    if (i<0 || i>=days.length) return;
-    index = i;
-    open.clear();
-    render();
+  function choose(day){
+    if(!day) return;
+    selected=day.d; expanded.clear(); filter='all'; render();
   }
-  el('prev').addEventListener('click',()=>choose(index-1));
-  el('next').addEventListener('click',()=>choose(index+1));
-  el('latest').addEventListener('click',()=>choose(days.length-1));
-  picker.addEventListener('change',()=>choose(days.findIndex(day=>String(day.d)===picker.value)));
+  $('prev').onclick=()=>choose(days[days.indexOf(byDay.get(selected))-1]);
+  $('next').onclick=()=>choose(days[days.indexOf(byDay.get(selected))+1]);
+  $('latest').onclick=()=>choose(days.at(-1));
+  picker.onchange=()=>choose(byDay.get(picker.value));
   document.addEventListener('click',e=>{
-    const button = e.target.closest('button');
-    if (!button) return;
-    const action = button.dataset;
-    if (action.mode) {
-      mode = action.mode;
-      render();
+    const b=e.target.closest('button');
+    if(!data || !b || b.disabled) return;
+    const a=b.dataset;
+    if(a.mode){
+      if(mode!==a.mode){ filter='all'; expanded.clear(); }
+      if(a.mode==='validation'||mode==='validation') { strict=true; period='forward'; year='all'; }
+      mode=a.mode; render();
       document.querySelector('nav [aria-pressed="true"]').focus({preventScroll:true});
-    } else if (action.sort) {
-      sort = action.sort;
-      render(false);
-      root.querySelector('.orders [aria-pressed="true"]').focus({preventScroll:true});
-      el('live').textContent = sort==='profit'?'已按盈利排序':'已按晋级排序';
-    } else if (action.stock!==undefined) {
-      const id = Number(action.stock);
-      if (open.has(id)) open.delete(id);
-      else open.add(id);
-      const expanded = open.has(id);
-      button.setAttribute('aria-expanded',String(expanded));
-      button.closest('tr').classList.toggle('selected',expanded);
-      el('detail-'+id).hidden = !expanded;
+      window.scrollTo(0,0);
+      return;
     }
+    if(a.stock){
+      const id=a.stock, day=byDay.get(selected), row=day.rows.find(r=>r.code===id);
+      const tr=$(b.getAttribute('aria-controls'));
+      if(expanded.has(id)) expanded.delete(id); else expanded.add(id);
+      tr.hidden=!expanded.has(id);
+      tr.firstElementChild.innerHTML=tr.hidden?'':detail(row,day,mode==='review');
+      b.setAttribute('aria-expanded',String(!tr.hidden));
+      b.closest('tr').classList.toggle('selected',!tr.hidden);
+      return;
+    }
+    if(a.filter) filter=filter===a.filter?'all':a.filter;
+    else if(a.sort) sort=a.sort;
+    else if(a.period) {period=a.period; year='all';}
+    else if(a.year) year=a.year;
+    else if(a.basis) strict=a.basis==='strict';
+    else return;
+    const key=Object.keys(a)[0], top=b.getBoundingClientRect().top;
+    render();
+    const next=root.querySelector(`[data-${key}="${a[key]}"]`);
+    if(next){ next.focus({preventScroll:true}); window.scrollBy(0,next.getBoundingClientRect().top-top); }
+    $('live').textContent='已更新当前视图';
   });
-  render(false);
+  try{
+    root.innerHTML='<div class="panel pad">正在核验全池数据…</div>';
+    // Refresh a cached board in place, keeping any explicitly selected historical day.
+    const initial=await fullPoolData(next=>{
+      const follow=!params.has('d') && selected===days.at(-1).d;
+      if(follow) selected=null;
+      bind(next);
+      return true;
+    },220);
+    bind(initial);
+    if(mode==='review' && /^#row-\d{6}$/.test(location.hash)){
+      const target=$(location.hash.slice(1));
+      if(target){ target.querySelector('.stock').click(); target.scrollIntoView({block:'center'}); }
+    }
+  }catch(e){
+    console.error(e);
+    root.innerHTML='<div class="panel pad">未能核验这份全池名单。<a href="./risk.html">查看最新名单</a> 或 <button class="text" id="retry">重新加载</button></div>';
+    $('retry').onclick=()=>location.reload();
+  }
 })();
 </script>
 </body>
