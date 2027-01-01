@@ -36,7 +36,7 @@ const poolChannel = (() => {
   return {online,audit,saved,key,cache,latest:()=>read(base+'latest.json'),retry:()=>read(fallback)};
 })();
 
-async function fullPoolData(onChange) {
+async function fullPoolData(onChange,initialWaitMs=45) {
   const status = document.getElementById('streamStatus');
   const seed = document.getElementById('seed').textContent;
   const channel = poolChannel;
@@ -135,7 +135,7 @@ async function fullPoolData(onChange) {
   }
   const through='全池快照截至 '+local.data.asof.replace(/^(....)(..)(..)$/,'$1-$2-$3');
   const offline=()=>show('backup',through+'，在线核验暂不可用。');
-  const early=await Promise.race([fresh,wait(45)]);
+  const early=await Promise.race([fresh,wait(initialWaitMs)]);
   if(early && hasDay(early)){
     show('verified');
     return early.data;
@@ -1737,6 +1737,7 @@ async function fullPoolData(onChange) {
 #reports .fp-seat-history {margin:10px 12px}
 #reports .fp-seat-history summary {padding:0}
 /* Ridge monthly ledger. Keep this view independent of the daily and exit tables. */
+#streamStatus.ml-loading {margin:16px auto;padding:20px;max-width:1460px;background:#173e35;color:#fff;font-size:16px;font-weight:600;border-radius:10px}
 #other.fp-monthly {max-width:1540px;padding:16px clamp(14px,2vw,32px) 30px}
 #ledgerPage {--ml-dim:#5e706b;--ml-line:#dce6e1;color:#172d28;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 #ledgerPage :is(h1,h2,h3,dl,dd,fieldset) {margin:0}
@@ -2966,7 +2967,18 @@ async function fullPoolData(onChange) {
 const $ = id => document.getElementById(id);
 const calendarBtn=$('calendarBtn'), calendar=$('boardCalendar'), monthSelect=$('boardMonth');
 calendarBtn.innerHTML=fpIcon('calendar');
-let data=await fullPoolData(installSnapshot);
+// On direct monthly entry, give the verified feed a chance before showing
+// the packaged snapshot. An open ledger must never switch data under the user.
+const openingMonthly=location.hash==='#monthly'||(!location.hash&&new URLSearchParams(location.search).get('view')==='profit-ledger');
+if(openingMonthly){
+ $('dailyRoot').hidden=true;
+ const status=$('streamStatus');
+ status.classList.add('ml-loading');
+ status.textContent='Ridge 影子账本 · 正在核验最新数据…';
+ status.hidden=false;
+}
+let data=await fullPoolData(installSnapshot,openingMonthly?2400:undefined);
+if(openingMonthly)$('streamStatus').classList.remove('ml-loading');
 let {days,rows,asof}=data;
 $('branch').textContent=data.label;
 $('loadedAt').textContent=new Date().toLocaleString('zh-CN',{hour12:false});
@@ -4029,6 +4041,7 @@ window.addEventListener('popstate',()=>{
 
 })().catch(() => {
       const msg=document.getElementById('streamStatus');
+      msg.classList.remove('ml-loading');
       msg.hidden=false;
       msg.textContent='全池数据核验失败或浏览器版本过旧，请刷新或使用新版浏览器。';
     });

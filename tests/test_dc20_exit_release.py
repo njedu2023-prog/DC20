@@ -168,6 +168,33 @@ assert.equal(spark([flat],fpSample([flat]),13),'');
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for monthly entry checks')
+    def test_monthly_direct_entry_keeps_daily_fast_path(self):
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        boot=page[page.index('const openingMonthly='):page.index('let {days,rows,asof}=data;')]
+        script="""
+const assert=require('node:assert/strict');
+async function open(hash,search=''){
+ const location={hash,search},root={hidden:false},status={classList:new Set()};
+ status.classList.remove=status.classList.delete;
+ const $=id=>id==='dailyRoot'?root:status;
+ const installSnapshot=()=>{};
+ const fullPoolData=async(handler,ms=45)=>[ms,root.hidden,status.textContent];
+"""+boot+"""
+ assert(!status.classList.has('ml-loading'));
+ return data;
+}
+(async()=>{
+ const [ms,hidden,label]=await open('#monthly','?month=202612');
+ assert(ms>45 && ms<=3000 && hidden && label.includes('核验'));
+ assert.equal((await open('','?view=profit-ledger'))[0],ms);
+ for(const hash of ['#daily','#paper','#exit-ledger','#research','']){
+  assert.deepEqual(await open(hash),[45,false,undefined]);
+ }
+})().catch(e=>{console.error(e);process.exitCode=1});
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
