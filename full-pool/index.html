@@ -1428,7 +1428,8 @@ async function fullPoolData(onChange) {
     @media(max-width:400px) { #profitPaperAccount .paper-body { padding:8px; } #profitPaperAccount .paper-card { padding:9px; } #profitPaperAccount .paper-card dd { font-size:17px; } }
     .promotion-success-summary > div { padding: 10px 12px; border-right: 1px solid var(--line); }
     .promotion-success-summary > div:last-child { border-right: 0; }
-    .promotion-success-summary dt { font-size: 14px; font-weight: 700; }
+    .promotion-success-summary dt { display: flex; align-items: center; min-height: 20px; font-size: 14px; font-weight: 700; }
+    .panel-head .market-ranks { display: inline-flex; align-items: center; gap: 4px; }
     .promotion-success-summary dd { margin: 4px 0 0; }
     .promotion-success-summary .success-rate {
       display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700;
@@ -3244,9 +3245,11 @@ function fpLedger(){
     '待结算暂不计入。每注预算 10 万元，累计金额按已退出交易的扣费盈亏相加。合成收益按信号日复利计算，不代表账户净值。'+
     (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
 }
+const marketRanks=profit=>profit?[1,2]:[1,2,3,0];
+const marketRankMark=(profit,n)=>n?mark((profit?'盈':'晋')+n,profit?'profit':'promotion'):'全名单';
 function markets(profit){
  const outcomeLabel=profit?'涨停':'晋级成功';
- const parts=(profit?[1,2]:[1,2,3,0]).map(n=>{
+ const parts=marketRanks(profit).map(n=>{
   const list=rows.filter(r=>!n||r[profit?'base_rank':'promotion_rank']===n);
   const settled=list.filter(r=>typeof r.promoted==='boolean'&&(!profit||Number.isFinite(r.close_return)));
   const hits=settled.filter(r=>r.promoted).length;
@@ -3254,7 +3257,7 @@ function markets(profit){
   const hit=pct(settled.length?hits/settled.length:null,false);
   const met=(k,v,kind='')=>'<dd class="market-metric"><span>'+k+'</span><strong class="'+kind+'">'+v+'</strong></dd>';
   const average=mean(c),middle=median(c);
-  return '<div><dt>'+(n?(profit?'盈':'晋')+n:'全名单')+'</dt>'+
+  return '<div><dt>'+marketRankMark(profit,n)+'</dt>'+
    '<dd class="success-rate">'+hit+
     (settled.length?'<span class="limit-rate-badge" aria-hidden="true">涨停率</span>':'')+'</dd>'+
    '<dd class="success-sample">'+outcomeLabel+'率 · 已验证 '+settled.length+' 次 · '+outcomeLabel+' '+hits+' 次</dd>'+
@@ -3286,11 +3289,14 @@ function fpExtra(){
    note('全池历史复算与前向冻结按最终名次汇总。模拟盈亏按已退出扣费金额累计，不复利。容量未核实的记录仅供观察。')+'</details>';
 }
 function reports(){
- const section=(id,title,count,body)=>'<section id="'+id+'" class="panel" aria-labelledby="'+id+'Title"><div class="panel-head">'+
-   '<h2 id="'+id+'Title">'+title+'</h2><span class="count">'+count+'</span></div><div id="'+id+'Content">'+body+'</div></section>';
+ const section=(id,title,profit)=>{
+  const ranks=marketRanks(profit).map(n=>marketRankMark(profit,n)).join(' ');
+  return '<section id="'+id+'" class="panel" aria-labelledby="'+id+'Title"><div class="panel-head">'+
+   '<h2 id="'+id+'Title">'+title+'</h2><span class="count market-ranks">'+ranks+'</span></div><div id="'+id+'Content">'+markets(profit)+'</div></section>';
+ };
  $('reports').innerHTML=fpLedger()+fpMonitor()+
-  section('compactStatistics','晋级次日表现','晋1 / 晋2 / 晋3 / 全名单',markets(false))+
-  section('profitNextDay','Ridge 对照 · 盈利次日表现','盈1 / 盈2',markets(true))+
+  section('compactStatistics','晋级次日表现',false)+
+  section('profitNextDay','Ridge 对照 · 盈利次日表现',true)+
   fpAccountLinks();
 }
 function monthlyView(root){

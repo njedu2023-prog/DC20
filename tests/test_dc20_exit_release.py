@@ -125,7 +125,9 @@ for(const roster of [[],[{...first,score:null}],[first,{...second,base_rank:3}],
     @unittest.skipUnless(shutil.which('node'), 'Node is required for browser rendering')
     def test_full_pool_next_day_cards(self):
         page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
-        render=page[page.index('function markets(profit)'):page.index('function stats(a,rank)')]
+        mark=next(line for line in page.splitlines() if line.startswith('const mark=(v,type)=>'))
+        render=mark+'\n'+page[page.index('const marketRanks='):page.index('function stats(a,rank)')]
+        reports=page[page.index('function reports()'):page.index('function monthlyView(')]
         script="""
 const assert=require('node:assert/strict');
 const days=[{d:'20261217'}],asof='20261221',fmt=String,note=String;
@@ -134,7 +136,17 @@ const median=mean,pct=x=>x==null?'—':(x*100).toFixed(2)+'%',fpPercent=pct,fpSi
 const rows=[0.1,0.03,0,null].map((close_return,i)=>({
  promotion_rank:1,base_rank:1,close_return,promoted:i===3?null:i===0
 }));
-"""+render+"""
+"""+render+reports+"""
+const host={},$=()=>host,fpLedger=()=>'',fpMonitor=()=>'',fpAccountLinks=()=>'';
+reports();
+for(const [group,names] of [['promotion',['晋1','晋2','晋3']],['profit',['盈1','盈2']]]){
+ for(const name of names){
+  const badge=mark(name,group);
+  assert.equal(host.innerHTML.split(badge).length-1,2);
+  assert(host.innerHTML.includes('<dt>'+badge+'</dt>'));
+ }
+}
+assert(host.innerHTML.includes('<dt>全名单</dt>'));
 for(const profit of [false,true]){
  const label=profit?'涨停':'晋级成功';
  const [card,empty]=markets(profit).split('</div>');
