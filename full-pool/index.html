@@ -1376,25 +1376,25 @@ async function fullPoolData(onChange) {
     .paper-page-link,.paper-page-link:visited { display:inline-flex; align-items:center; justify-content:center; padding:9px 13px; border:1px solid #bad0c8; border-radius:6px; background:#edf6f1; color:#17675a; font-size:13px; font-weight:650; text-decoration:none; white-space:nowrap; }
     .paper-page-link:hover { background:#dfeee6; }
     .paper-page-link:focus-visible { outline:2px solid #17675a; outline-offset:3px; }
-    .paper-curve { margin:16px 0; padding:16px clamp(12px,2vw,26px) 12px; background:linear-gradient(160deg,#fff 35%,#f7faf9); border:1px solid var(--line); border-radius:10px; font-variant-numeric:tabular-nums; }
+    .paper-curve { margin:16px 0; padding:8px clamp(12px,2vw,26px) 6px; background:linear-gradient(160deg,#fff 35%,#f7faf9); border:1px solid var(--line); border-radius:10px; font-variant-numeric:tabular-nums; }
     .paper-curve header,.curve-readout { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
     .paper-curve header { justify-content:space-between; position:static; background:transparent; padding:0; box-shadow:none; }
     .paper-curve h3 { margin:0; color:var(--text); font-size:16px; }
     .paper-curve header span,.curve-readout,.curve-dates,.curve-rule span { color:var(--muted); font-size:12px; }
-    .curve-readout { margin:9px 0 10px; }
+    .curve-readout { margin:4px 0 6px; }
     .curve-readout time { font-weight:650; }
     .curve-readout b { margin-left:3px; }
     .curve-frame { margin:0 10px 0 46px; }
-    .curve-plot { position:relative; height:clamp(142px,16vw,225px); }
+    .curve-plot { position:relative; height:clamp(87px,10.667vw - 8px,142px); }
     .curve-rule { position:absolute; left:0; right:0; border-top:1px solid #e2e9e6; }
     .curve-rule.zero { border-top:1px dashed #8fa69e; }
-    .curve-rule span { position:absolute; right:100%; padding-right:9px; transform:translateY(-50%); white-space:nowrap; }
+    .curve-rule span { position:absolute; right:100%; padding-right:9px; transform:translateY(-50%); white-space:nowrap; line-height:1.15; }
     .curve-plot svg,.curve-plot input { position:absolute; inset:0; width:100%; height:100%; }
     .curve-plot input { opacity:0; cursor:crosshair; margin:0; }
     .curve-plot:focus-within { outline:2px solid #3b8374; outline-offset:3px; }
     .curve-marker { position:absolute; inset-block:0; border-left:1px dotted #7c908a; pointer-events:none; }
     .curve-marker::after { content:''; position:absolute; top:var(--point-y); left:-.5px; transform:translate(-50%,-50%); width:8px; height:8px; border:2px solid #fff; border-radius:50%; background:var(--point-color); box-shadow:0 0 0 1px #ccd8d3; }
-    .curve-dates { position:relative; height:22px; margin-top:4px; }
+    .curve-dates { position:relative; height:17px; margin-top:2px; }
     .curve-dates span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
     .curve-dates span:first-child:not(:only-child) { transform:none; }
     .curve-dates span:last-child:not(:only-child) { transform:translateX(-100%); }
