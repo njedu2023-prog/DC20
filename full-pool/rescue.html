@@ -100,10 +100,19 @@ const poolChannel = (() => {
   }
   const cacheKey=new URL('./verified',location.href);
   const store=Promise.resolve().then(()=>online?caches.open('dc20-full-pool-v1'):null).catch(()=>null);
+  // Some mobile contexts lose Cache Storage entries across navigations.
+  // Retain a single size-bounded copy of the same public compressed packet.
+  const mobileKey='dc20:full-pool:verified:v1';
   async function cached() {
-    const entry=await (await store)?.match(cacheKey);
-    if(!entry)return null;
-    const text=await entry.text();
+    if(!online)return null;
+    let text;
+    try {
+      const entry=await (await store)?.match(cacheKey);
+      text=await entry?.text();
+    }
+    catch { /* Cache Storage can be disabled independently. */ }
+    if(!text)text=localStorage.getItem(mobileKey);
+    if(!text)return null;
     if(JSON.parse(text).asof<(release?.asof||'20261216'))return null;
     const item=await decode(text);
     return floor(item)?item:null;
@@ -136,6 +145,10 @@ const poolChannel = (() => {
     if(savedHash!==item.hash){
       savedHash=item.hash;
       void store.then(c=>c?.put(cacheKey,new Response(item.text))).catch(()=>{});
+      try {
+        if(item.text.length<=524288)localStorage.setItem(mobileKey,item.text);
+        else localStorage.removeItem(mobileKey);
+      } catch { /* Quota or private mode. The live reader stays available. */ }
     }
   }
   const ready=Promise.race([saved,wait(350)]).then(item=>{best=item;savedHash=item?.hash;return item;});

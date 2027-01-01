@@ -187,6 +187,17 @@ def _mount_full_pool(root, site):
         # downloading an old inline copy before the user's live feed can start.
         marker = b"const release = null; // FULL_POOL_PAGES"
         seed_tag = b'<script type="application/json" id="seed">'
+        # Let the heading and controls paint before parsing the historical
+        # heatmap. Keep the data and its view together, ahead of first use.
+        heat_tag = b'<script type="application/json" id="dc-heat-data">'
+        if daily_page.count(heat_tag) == daily_page.count(seed_tag) == 1:
+            start = daily_page.index(heat_tag)
+            end = daily_page.find(b"</head>", start)
+            heat = daily_page[start:end]
+            if (start < end < daily_page.index(seed_tag) and heat.count(b"</script>") == 2
+                    and b'<script id="dc-heat-view">' in heat):
+                daily_page = daily_page[:start] + daily_page[end:]
+                daily_page = daily_page.replace(seed_tag, heat + seed_tag, 1)
         release = None
         if daily_page.count(marker) == 1 and raw.count(seed_tag) == 1:
             import base64
