@@ -30,6 +30,9 @@ on:
       - models/decision_candidate_profit_activation_v1.json
       - scripts/stage_current_profit_research.py
       - scripts/candidate_profit_pages.py
+      - full-pool/*.html
+      - full-pool/*.sha256
+      - full-pool/pages_mirror.py
       - scripts/build_profit_paper_account.cjs
       - scripts/top1_realized_paper_account.cjs
       - scripts/build_next_day_statistics.cjs
@@ -2014,6 +2017,11 @@ jobs:
           from scripts.daily_delivery_policy import mark_auxiliary_unavailable
           mark_auxiliary_unavailable('_site', 'profit_paper_account', 'BUILD_OR_RUNTIME_UNAVAILABLE')
           PYCODE
+
+      - name: Refresh optional full-pool Pages backup from verified public data
+        if: hashFiles('_site/full-pool/mirror.json') != ''
+        continue-on-error: true
+        run: timeout 12s python -B full-pool/pages_mirror.py _site/full-pool
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         id: pages_upload

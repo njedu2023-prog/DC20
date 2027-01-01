@@ -182,12 +182,47 @@ def _mount_full_pool(root, site):
         # Both daily entries embed the same inline industry scores and heatmap.
         # Market counts are shared, but list membership comes from this edition only.
         daily_page = add_industry_heat(root, page, "full")
+        # Keep the checked HTML standalone in the repository. On Pages, serve
+        # one immutable recovery file for all four views instead of repeatedly
+        # downloading an old inline copy before the user's live feed can start.
+        marker = b"const release = null; // FULL_POOL_PAGES"
+        seed_tag = b'<script type="application/json" id="seed">'
+        release = None
+        if daily_page.count(marker) == 1 and raw.count(seed_tag) == 1:
+            import base64
+            import gzip
+
+            packet = raw.split(seed_tag, 1)[1].split(b"</script>", 1)[0]
+            try:
+                header = json.loads(packet)
+                body = gzip.decompress(base64.b64decode(header["payload"], validate=True))
+                data = json.loads(body)
+                if (header["version"] != 1 or header["sha256"] != hashlib.sha256(body).hexdigest()
+                        or data["side"] != "full" or data["asof"] != header["asof"]):
+                    raise ValueError("invalid full-pool backup")
+                digest = hashlib.sha256(packet).hexdigest()
+                version = hashlib.sha256(daily_page).hexdigest()
+                meta = dict(asof=data["asof"], d=data["days"][-1]["d"],
+                            days=len(data["days"]), rows=len(data["rows"]))
+                stage("snapshot-" + digest + ".json", packet)
+                stage("mirror.json", json.dumps(dict(meta, files={"latest.json": digest}, version=version)).encode())
+                release = json.dumps(dict(meta, hash=digest, version=version)).encode()
+            except (OSError, EOFError, ValueError, IndexError, KeyError, TypeError):
+                print("::warning::Using standalone full-pool entry", file=sys.stderr)
+
+        def slim(html):
+            if release is None or html.count(marker) != 1 or html.count(seed_tag + packet) != 1:
+                return html
+            html = html.replace(seed_tag + packet, seed_tag, 1)
+            html = html.replace(marker, b"const release = " + release + b";", 1)
+            return html.replace(b"connect-src https:", b"connect-src 'self' https:", 1)
+
+        daily_page = slim(daily_page)
         stage("index.html", daily_page)
         stage("daily.html", daily_page)
         print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(daily_page).hexdigest()})", file=sys.stderr)
 
-        # Both auxiliary entry points boot independently. Only copy the verified
-        # full-pool feed reader, backup packet and (for lab) research renderer.
+        # Both auxiliary views share the checked loader and content-addressed packet.
         if b"// FULL-POOL LOADER START" not in raw:
             return
 
@@ -201,8 +236,6 @@ def _mount_full_pool(root, site):
                 template = checked(view)
                 seed = raw.split(b'<script type="application/json" id="seed">', 1)[1].split(b'</script>', 1)[0]
                 reader = extract(b'// FULL-POOL LOADER START', b'// FULL-POOL LOADER END')
-                # The same reader as the daily board starts checking the feed
-                # before the large fallback packet reaches the mobile browser.
                 loader = (b'<div id="streamStatus" role="alert" hidden></div>'
                           b'<script type="application/json" id="seed">' + seed + b'</script>')
                 if template.count(b"<!--FULL_POOL_LOADER-->") != 1 or template.count(b"</title>") != 1:
@@ -229,7 +262,7 @@ def _mount_full_pool(root, site):
                     if template.count(b"<!--FULL_POOL_RESEARCH-->") != 1:
                         raise ValueError("missing full-pool renderer")
                     template = template.replace(b"<!--FULL_POOL_RESEARCH-->", research)
-                stage(view + ".html", template)
+                stage(view + ".html", slim(template))
             except (OSError, ValueError, IndexError):
                 print(f"::warning::Full-pool {view} unavailable", file=sys.stderr)
         try:

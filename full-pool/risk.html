@@ -238,6 +238,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
 </style>
 </head>
 <body>
+<!--FULL_POOL_LOADER-->
 <header class="top">
   <div class="wrap bar">
     <div class="flex">
@@ -258,11 +259,11 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     </nav>
     <div class="flex choices" id="choices">
       <div class="datebox">
-        <button type="button" id="prev" aria-label="上一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button type="button" id="prev" disabled aria-label="上一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3 5 8l5 5"/></svg></button>
         <select id="dayPicker" aria-label="选择 D 信号日"></select>
-        <button type="button" id="next" aria-label="下一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 3 5 5-5 5"/></svg></button>
+        <button type="button" id="next" disabled aria-label="下一份名单"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 3 5 5-5 5"/></svg></button>
       </div>
-      <button type="button" id="latest">最新</button>
+      <button type="button" id="latest" disabled>最新</button>
     </div>
   </div>
 </div>
@@ -277,7 +278,6 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     <span>风险提示仅供研究。晋级、Ridge 与 RC25 的原始名次、模拟买卖及账本均保持不变。</span>
   </div>
 </footer>
-<!--FULL_POOL_LOADER-->
 <script type="application/json" id="market"><!--FULL_POOL_MARKET--></script>
 <script>
 'use strict';
@@ -304,6 +304,8 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
   const params = new URL(location.href).searchParams;
   let mode = ['review','rates','validation'].includes(params.get('view')) ? params.get('view') : 'day';
   let selected = params.get('d'), sort='profit', filter='all', period='forward', strict=true, year='all';
+  // A deep link stays pinned even if its date is the newest in the cached copy.
+  let followLatest = !selected;
   const expanded = new Set();
   let data, days, byDay, forward, historyDays, pool, cohort, readiness;
   const stamp = (d,h) => Date.parse(date(d)+'T'+h+':00+08:00');
@@ -357,7 +359,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     cohort=forward.filter(d=>d.current);
     pool=cohort.flatMap(d=>d.rows);
     readiness=progress();
-    if(!selected) selected=days.at(-1).d;
+    if(followLatest) selected=days.at(-1).d;
     picker.innerHTML=(!byDay.has(selected)?'<option value="" disabled>未找到该日</option>':'')+
       [...days].reverse().map(d=>`<option value="${d.d}">${date(d.d)} · ${d.tier}</option>`).join('');
     $('version').textContent='DC20 全池版 · 模拟研究 · 数据截至 '+date(data.asof);
@@ -661,16 +663,18 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     $('choices').hidden=!daily;
     $('prev').disabled=idx<=0;
     $('next').disabled=idx<0||idx===days.length-1;
-    $('latest').disabled=idx===days.length-1;
+    $('latest').disabled=followLatest;
     picker.value=day?.d||'';
-    $('return').href=day?'./?d='+day.d:'./';
+    $('return').href=day&&!followLatest?'./?d='+day.d:'./';
     if(mode==='rates') root.innerHTML=rates();
     else if(mode==='validation') root.innerHTML=validation();
     else if(day) root.innerHTML=summary(day,review)+`<section class="panel dist">${distribution(day.rows)}</section>`+dailyTable(day,review)+coverage(day,review);
     else root.innerHTML='<div class="panel pad">所选日期无名单，请选择其他信号日。</div>';
     if(location.protocol!=='file:'){
       const url=new URL(location.href);
-      if(day) url.searchParams.set('d',day.d);
+      if(followLatest) url.searchParams.delete('d');
+      else if(day) url.searchParams.set('d',day.d);
+      if(day && day.d!==params.get('d') && /^#row-\d{6}$/.test(url.hash)) url.hash='';
       if(mode==='day') url.searchParams.delete('view');
       else url.searchParams.set('view',mode);
       history.replaceState(null,'',url);
@@ -678,12 +682,19 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
   }
   function choose(day){
     if(!day) return;
+    followLatest=day===days.at(-1);
     selected=day.d; expanded.clear(); filter='all'; render();
   }
   $('prev').onclick=()=>choose(days[days.indexOf(byDay.get(selected))-1]);
   $('next').onclick=()=>choose(days[days.indexOf(byDay.get(selected))+1]);
   $('latest').onclick=()=>choose(days.at(-1));
   picker.onchange=()=>choose(byDay.get(picker.value));
+  // Missing market evidence can open a panel by default. Only user-opened
+  // disclosures need to defer a refresh.
+  root.addEventListener('click',e=>{
+    const summary=e.target.closest('summary');
+    if(summary) summary.parentElement.dataset.inspected='';
+  });
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!data || !b || b.disabled) return;
@@ -722,11 +733,11 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     root.innerHTML='<div class="panel pad">正在核验全池数据…</div>';
     // Refresh a cached board in place, keeping any explicitly selected historical day.
     const initial=await fullPoolData(next=>{
-      const follow=!params.has('d') && selected===days.at(-1).d;
-      if(follow) selected=null;
+      if(root.querySelector('.mainrow.selected,details[open][data-inspected]')) return false;
       bind(next);
       return true;
     },220);
+    if(!initial){root.replaceChildren();return;}
     bind(initial);
     if(mode==='review' && /^#row-\d{6}$/.test(location.hash)){
       const target=$(location.hash.slice(1));

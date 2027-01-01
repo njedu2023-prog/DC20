@@ -129,3 +129,41 @@ def test_daily_brand_across_templates(entry, side, label):
         assert "img-src data:;" in html and "$('branch')" not in html
         assert html.split('id="seed">', 1)[1].split("</script>", 1)[0] == (
             raw.decode().split('id="seed">', 1)[1].split("</script>", 1)[0])
+
+
+def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(tmp_path):
+    import json
+    import shutil
+
+    root = Path(__file__).resolve().parents[1]
+    source = tmp_path / "full-pool"
+    site = tmp_path / "_site"
+    source.mkdir()
+    site.mkdir()
+    for name in ("index", "rescue", "risk", "lab"):
+        for ext in (".sha256", ".html"):
+            shutil.copyfile(root / "full-pool" / (name + ext), source / (name + ext))
+
+    original = (source / "index.html").read_bytes()
+    reader = (root / "full-pool/live.js").read_bytes()
+    assert reader in original and reader in (source / "rescue.html").read_bytes()
+    tag = b'<script type="application/json" id="seed">'
+    seed = original.split(tag)[1].split(b"</script>")[0]
+    digest = sha256(seed).hexdigest()
+    pages._mount_full_pool(tmp_path, site)
+    target = site / "full-pool"
+    meta = json.loads((target / "mirror.json").read_bytes())
+    assert meta["files"] == {"latest.json": digest}
+    assert meta["asof"] == json.loads(seed)["asof"]
+    assert (source / "index.html").read_bytes() == original
+    assert (target / f"snapshot-{digest}.json").read_bytes() == seed
+    assert len(list(target.glob("snapshot-*.json"))) == 1
+    for name in ("index", "daily", "risk", "lab"):
+        html = (target / (name + ".html")).read_bytes()
+        assert tag + b"</script>" in html and seed not in html
+        assert digest.encode() in html and b"const release = null;" not in html
+        if b"connect-src " in html:
+            assert b"connect-src 'self' " in html
+    assert (target / "index.html").read_bytes() == (target / "daily.html").read_bytes()
+    assert not (site / "index.html").exists()
+
