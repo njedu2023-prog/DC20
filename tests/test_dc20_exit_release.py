@@ -44,6 +44,31 @@ class ExitTests(unittest.TestCase):
         reports=page[page.index('function reports()'):page.index('function monthlyView(')]
         self.assertIn("fpLedger()+fpMonitor()+section('compactStatistics'", ''.join(reports.split()))
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the board calendar')
+    def test_full_pool_signal_calendar(self):
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        nav=page[page.index('<nav class="controls"'):].split('</nav>',1)[0]
+        self.assertEqual(re.findall(r'<button id="(\w+)" class="icon-btn"',nav),
+                         ['calendarBtn','prevBtn','refreshBtn','nextBtn'])
+        # Exercise the shipped date grid, including gaps, partial months and leap day.
+        grid=page[page.index('function calendarGrid('):page.index('function showBoardMonth(')]
+        script="""
+const assert=require('node:assert/strict');
+const fmt=String;
+"""+grid+"""
+const signals=new Set(['20240201','20240229','20240301']);
+const feb=calendarGrid('202402',signals,'20240229');
+assert.equal(feb.match(/<button /g).length,29);
+assert.equal(feb.match(/ disabled/g).length,27);
+assert.ok(feb.includes('grid-column:4'));
+assert.ok(feb.includes('aria-current="date" data-signal="20240229"'));
+const march=calendarGrid('202403',signals,'20240229');
+assert.equal(march.match(/<button /g).length,31);
+assert.equal(march.match(/data-signal=/g).length,1);
+assert.ok(!march.includes('aria-current'));
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
