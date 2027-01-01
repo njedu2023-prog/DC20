@@ -26,19 +26,40 @@ SHIELD = (
     '<path class="x3-letter" d="M7.75 9.5H13L16 13.6L19 9.5H24.25L18.65 16.4L24.35 23.5H19.05'
     'L16 19.25L12.95 23.5H7.65L13.35 16.4Z"/></svg>'
 )
-CELL = (f'<td class="dc20-x3-cell" data-field="x3"><button type="button" class="x3-icon" '
-        f'data-state="outside" title="{OFF}" aria-label="{OFF}">{SHIELD}</button></td>')
+# Full-pool X4 artwork. Only the button state changes, never the X3 signal.
+RING_PAINT = (
+    '<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none">'
+    '<defs><linearGradient id="dc20-x4g-ring" x1=".09" y1="0" x2=".75" y2=".9">'
+    '<stop stop-color="#b2c5d2"/><stop offset=".5" stop-color="#657c97"/><stop offset="1" stop-color="#344f68"/>'
+    '</linearGradient><linearGradient id="dc20-x4g-face" x2="1" y2="1">'
+    '<stop stop-color="#f7fbff"/><stop offset="1" stop-color="#dee8f1"/></linearGradient>'
+    '<linearGradient id="dc20-x4r-ring" x1=".09" y1="0" x2=".75" y2=".9">'
+    '<stop stop-color="#ff8b42"/><stop offset=".5" stop-color="#fa233c"/><stop offset="1" stop-color="#c5012f"/>'
+    '</linearGradient><linearGradient id="dc20-x4r-face" x2="1" y2="1">'
+    '<stop stop-color="#ff573f"/><stop offset="1" stop-color="#dc092c"/></linearGradient></defs></svg>'
+)
+RING = (
+    '<svg class="x3-ring" width="24" height="27" viewBox="0 0 32 36" aria-hidden="true" focusable="false">'
+    '<circle cx="16" cy="18" r="12.18"/>'
+    '<g fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">'
+    '<path class="ring-arc" d="M24.33 6.11A14.52 14.52 0 0 1 27.88 26.33M7.67 29.89A14.52 14.52 0 0 1 4.12 9.67"/>'
+    '<path class="ring-edge" d="M6.03 7.45A14.52 14.52 0 0 1 21.25 4.46M25.97 28.55A14.52 14.52 0 0 1 10.75 31.54"/>'
+    '</g><path class="x3-letter" transform="translate(16 18) scale(.84) translate(-16 -16.22)" '
+    'd="M7.55 8.75H12.28Q13.05 8.75 13.47 9.38L16.06 13.15L18.77 9.36Q19.19 8.75 19.91 8.75H24.43'
+    'L18.87 16.02L24.72 23.68H19.91Q19.13 23.68 18.7 23.04L15.87 19.01L12.96 23.07'
+    'Q12.51 23.68 11.78 23.68H7.22L13.1 16.16Z"/></svg>'
+)
 
-# Inline in both daily pages. Neither page adds a script dependency, waits for X3,
-# nor sends any stock identifiers to the feed. The existing sort owns the rows.
-VIEW = r"""<style id="dc20-x3-style">
-#stagePanel .three-rank-table .dc20-x3-cell { text-align:center; min-width:54px; white-space:nowrap; padding-inline:5px }
-#stagePanel .x3-icon { display:inline-grid; place-items:center; vertical-align:middle; cursor:pointer;
-  box-sizing:border-box; width:30px; height:30px; padding:0; border:0; border-radius:6px;
-  background:transparent; color:#637184; box-shadow:none; touch-action:manipulation }
-#stagePanel .x3-icon .x3-shield { display:block; width:24px; height:27px; pointer-events:none;
-  filter:drop-shadow(0 1px 1px rgb(33 49 68 / .11)) }
-#stagePanel .x3-face { fill:url(#dc20-x3-silver) #e4e9ef; stroke:#9ba9b8; stroke-width:1.25 }
+
+def _cell(glyph):
+    return (f'<td class="dc20-x3-cell" data-field="x3"><button type="button" class="x3-icon" '
+            f'data-state="outside" title="{OFF}" aria-label="{OFF}">{glyph}</button></td>')
+
+
+CELL = _cell(SHIELD)
+RING_CELL = _cell(RING)
+
+SHIELD_COLORS = """#stagePanel .x3-face { fill:url(#dc20-x3-silver) #e4e9ef; stroke:#9ba9b8; stroke-width:1.25 }
 #stagePanel .x3-lip { opacity:.9 }
 #stagePanel .x3-glint { opacity:.12 }
 #stagePanel .x3-letter { fill:#637184 }
@@ -46,8 +67,27 @@ VIEW = r"""<style id="dc20-x3-style">
 #stagePanel .x3-icon[data-state="red"] .x3-face { fill:url(#dc20-x3-ruby) #d3162c; stroke:#b10c22 }
 #stagePanel .x3-icon[data-state="red"] .x3-lip { opacity:.46 }
 #stagePanel .x3-icon[data-state="red"] .x3-glint { opacity:.09 }
-#stagePanel .x3-icon[data-state="red"] .x3-letter { fill:white }
-@media (hover:hover) { #stagePanel .x3-icon:hover .x3-shield { transform:translateY(-1px) } }
+#stagePanel .x3-icon[data-state="red"] .x3-letter { fill:white }"""
+RING_COLORS = """#stagePanel .x3-ring circle { fill:url(#dc20-x4g-face) #edf3fa }
+#stagePanel .x3-ring .ring-arc { stroke:url(#dc20-x4g-ring) #657c97 }
+#stagePanel .x3-ring .ring-edge { stroke:#718ba4 }
+#stagePanel .x3-ring .x3-letter { fill:#455d77 }
+#stagePanel .x3-icon[data-state="red"] .x3-ring circle { fill:url(#dc20-x4r-face) #dc092c }
+#stagePanel .x3-icon[data-state="red"] .ring-arc { stroke:url(#dc20-x4r-ring) #fa233c }
+#stagePanel .x3-icon[data-state="red"] .ring-edge { stroke:#f32d41 }
+#stagePanel .x3-icon[data-state="red"] .x3-letter { fill:white }"""
+
+# Inline in both daily pages. Neither page adds a script dependency, waits for X3,
+# nor sends any stock identifiers to the feed. The existing sort owns the rows.
+_TEMPLATE = r"""<style id="dc20-x3-style">
+#stagePanel .three-rank-table .dc20-x3-cell { text-align:center; min-width:54px; white-space:nowrap; padding-inline:5px }
+#stagePanel .x3-icon { display:inline-grid; place-items:center; vertical-align:middle; cursor:pointer;
+  box-sizing:border-box; width:30px; height:30px; padding:0; border:0; border-radius:6px;
+  background:transparent; color:#637184; box-shadow:none; touch-action:manipulation }
+#stagePanel .x3-icon .__GLYPH__ { display:block; width:24px; height:27px; pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgb(33 49 68 / .11)) }
+__GLYPH_COLORS__
+@media (hover:hover) { #stagePanel .x3-icon:hover .__GLYPH__ { transform:translateY(-1px) } }
 #stagePanel .x3-icon:focus-visible { outline:2px solid #276a65; outline-offset:1px }
 #dc20-x3-note { position:fixed; z-index:1000; bottom:calc(18px + env(safe-area-inset-bottom)); left:50%;
   transform:translateX(-50%); max-width:calc(100vw - 48px); width:max-content; border-radius:8px;
@@ -145,6 +185,10 @@ VIEW = r"""<style id="dc20-x3-style">
 </script>"""
 
 
+VIEW = _TEMPLATE.replace('__GLYPH__', 'x3-shield').replace('__GLYPH_COLORS__', SHIELD_COLORS)
+RING_VIEW = _TEMPLATE.replace('__GLYPH__', 'x3-ring').replace('__GLYPH_COLORS__', RING_COLORS)
+
+
 def _once(html, key, replacement):
     if html.count(key) != 1:
         raise ValueError("missing or ambiguous X3 anchor")
@@ -172,7 +216,7 @@ def _full(html):
         heading = '<th scope="col" class="dc20-x3-cell" title="X3 仅观察最终盈1，红色表示触发风险预警">' + HEADER + '</th>'
         html = _once(html, marker, heading)
         risk = '${risk(r,true)}</td>'
-        html = _once(html, risk, risk + CELL)
+        html = _once(html, risk, risk + RING_CELL)
         # Current templates read the actual header width, including optional columns.
         if 'colspan="15">当日无符合条件' in html:
             html = _once(html, 'colspan="15">当日无符合条件', 'colspan="16">当日无符合条件')
@@ -183,7 +227,7 @@ def _full(html):
     key = "','行业','晋级','连板路径','路径变化','晋级排序'"
     html = _once(html, key, "','" + HEADER + key)
     key = '${risk(r,true)}</td>'
-    html = _once(html, key, key + CELL)
+    html = _once(html, key, key + RING_CELL)
     if 'headers[2].className=\'risk-cell\'' in html:
         html = _once(html, "[[7,'promotion_rank'],[9,'rank']]", "[[8,'promotion_rank'],[10,'rank']]")
         html = _once(html, "headers[3].className=headers[5].className='left';",
@@ -205,8 +249,9 @@ def add_x3_column(raw: bytes, side: str) -> bytes:
         return raw
     try:
         html = {'formal': _formal, 'full': _full}[side](raw.decode('utf-8'))
-        html = _once(html, '</body>', PAINT + '</body>')
-        return _once(html, '</head>', VIEW.replace('__SIDE__', side) + '\n</head>').encode('utf-8')
+        paint, view = (RING_PAINT, RING_VIEW) if side == 'full' else (PAINT, VIEW)
+        html = _once(html, '</body>', paint + '</body>')
+        return _once(html, '</head>', view.replace('__SIDE__', side) + '\n</head>').encode('utf-8')
     except ValueError:
         print('::warning::X3 display skipped due to a daily template change', side)
         return raw

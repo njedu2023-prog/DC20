@@ -124,6 +124,14 @@ assert.deepEqual(result[2].slice(1,5),[0,0,1,1]);
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
+    def test_full_pool_exit_overlay_retains_both_daily_icon_targets(self):
+        # The heatmap and X3 hooks are bound after the exit toolbar is mounted.
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        for anchor in ('<div class="three-rank-sort">', '<!-- full-pool-x3-heading -->',
+                       '${risk(r,true)}</td>', "for(const b of document.querySelectorAll('[data-three-rank-sort]')){"):
+            self.assertEqual(page.count(anchor),1,anchor)
+        self.assertIn('data-field="stage-transition"',page)
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()

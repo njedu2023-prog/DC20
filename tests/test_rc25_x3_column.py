@@ -7,7 +7,7 @@ import pytest
 from scripts.rc25.pages import render
 from scripts.rc25.risk_column import add_risk_column
 from scripts.rc25.risk_detail import add_detail_risk
-from scripts.x3_column import CELL, PAINT, SHIELD, VIEW, add_x3_column
+from scripts.x3_column import CELL, PAINT, RING, RING_CELL, RING_PAINT, RING_VIEW, SHIELD, VIEW, add_x3_column
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +26,22 @@ def test_vector_shield_has_no_duplicate_ids_and_a_named_button():
     for paint in ('dc20-x3-silver', 'dc20-x3-ruby'):
         assert PAINT.count('id="' + paint + '"') == 1
         assert 'url(#' + paint + ')' in VIEW
+
+
+def test_full_pool_ring_shares_paint_but_not_ids_or_state():
+    import xml.etree.ElementTree as ET
+    glyph = ET.fromstring(RING)
+    assert glyph.attrib['aria-hidden'] == 'true'
+    assert (glyph.attrib['width'], glyph.attrib['height']) == ('24', '27')
+    assert glyph.find('circle') is not None and len(glyph.findall('g/path')) == 2
+    assert not list(glyph.iterfind('.//*[@id]'))
+    for tone in ('g', 'r'):
+        for part in ('face', 'ring'):
+            name = f'dc20-x4{tone}-{part}'
+            assert RING_PAINT.count(f'id="{name}"') == 1
+            rule, = (line for line in RING_VIEW.splitlines() if f'url(#{name})' in line)
+            assert ('[data-state="red"]' in rule) == (tone == 'r')
+    assert RING_VIEW.split('<script')[1] == VIEW.split('<script')[1]
 
 
 def test_formal_x3_binds_the_frozen_rc25_seat_and_keeps_historical_reconstructions_grey():
@@ -50,9 +66,9 @@ def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
     raw = (ROOT / 'full-pool' / (entry + '.html')).read_bytes()
     page = add_x3_column(raw, 'full')
     html = page.decode()
-    assert html.count(PAINT) == 1
-    assert html.count(CELL) == 1
-    assert '${risk(r,true)}</td>' + CELL in html
+    assert html.count(RING_PAINT) == 1 and PAINT not in html
+    assert html.count(RING_CELL) == 1 and CELL not in html
+    assert '${risk(r,true)}</td>' + RING_CELL in html
     assert 'colspan="${head.rows[0].cells.length}">当日无符合条件' in html
     assert 'T晋级结果' not in html and 'data-field="t-promotion"' not in html
     row = html.split('function stock(r) {', 1)[1].split('</tr>', 1)[0]

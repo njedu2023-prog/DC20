@@ -15,7 +15,28 @@
     node.onclick = click;
     return node;
   }
+  // H1 uses a self-contained SVG so the toolbar and dialog can share its gradients.
+  const heatIcon = history.edition === '全池版' ? 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 32 32"><defs>
+          <linearGradient id="h1-cherry" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6450"/><stop offset="0.5" stop-color="#ff3a34"/><stop offset="1" stop-color="#da1239"/></linearGradient>
+          <linearGradient id="h1-orange" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#ffb549"/><stop offset="1" stop-color="#ff6321"/></linearGradient>
+          <linearGradient id="h1-fuchsia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7954"/><stop offset="1" stop-color="#ef2541"/></linearGradient>
+          <linearGradient id="h1-yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdc72"/><stop offset="1" stop-color="#ffa12a"/></linearGradient>
+        </defs>
+        <rect x="0.6" y="1.3" width="17.3" height="18.2" rx="3.3" fill="url(#h1-cherry)"/>
+        <rect x="19.7" y="1.3" width="11.7" height="9.1" rx="2.65" fill="url(#h1-yellow)"/>
+        <rect x="19.7" y="12.2" width="11.7" height="18.5" rx="2.8" fill="url(#h1-orange)"/>
+        <rect x="0.6" y="21.3" width="9.5" height="9.4" rx="2.6" fill="url(#h1-orange)"/>
+        <rect x="11.9" y="21.3" width="6" height="9.4" rx="2.1" fill="url(#h1-fuchsia)"/>
+        <path d="M1.55 8V4.9Q1.55 2.25 4.2 2.25H14.6Q16.8 2.25 16.87 4.7L16.2 3.97Q15.66 3.43 14 3.43H4.47Q2.5 3.43 2.37 5.02Z" fill="#fff" opacity=".22"/>
+      </svg>`) : null;
   function icon() {
+    if (heatIcon) {
+      const node = el('img', 'dc-heat-icon');
+      node.alt = '';
+      node.setAttribute('aria-hidden', 'true');
+      node.src = heatIcon;
+      return node;
+    }
     const node = el('span', 'dc-heat-icon');
     node.setAttribute('aria-hidden', 'true');
     node.append(el('i'), el('i'), el('i'), el('i'));
