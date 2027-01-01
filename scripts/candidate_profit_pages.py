@@ -175,10 +175,12 @@ def _mount_full_pool(root, site):
         from scripts.dc20_exit.core import overlay
         from scripts.daily_brand import daily_brand
         from scripts.industry_heat import add_industry_heat
-        from scripts.x3_column import add_x3_column
+        from scripts.x3_column import add_x3_column, full_view
 
         page = daily_brand(overlay(root, raw, "full"), "full")
         page = add_x3_column(page, "full")
+        if b'<!-- full-pool-x3-heading -->' in page:
+            raise ValueError("missing full-pool X3 column")
         # Both daily entries embed the same inline industry scores and heatmap.
         # Market counts are shared, but list membership comes from this edition only.
         daily_page = add_industry_heat(root, page, "full")
@@ -253,6 +255,8 @@ def _mount_full_pool(root, site):
                     raise ValueError("missing full-pool loader")
                 template = template.replace(b"</title>", b"</title><script>" + reader + b"</script>")
                 template = template.replace(b"<!--FULL_POOL_LOADER-->", loader)
+                if view == "risk":
+                    template = template.replace(b"<!--FULL_POOL_X3-->", full_view().encode("utf-8"))
                 if view == "risk" and b"<!--FULL_POOL_MARKET-->" in template:
                     # Data only, with no requests to other rankings or accounts.
                     # Keep the original R5 board usable if this supplement is unavailable.

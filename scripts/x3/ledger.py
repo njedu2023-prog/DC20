@@ -25,6 +25,7 @@ FACTORS = ('stock', 'cycle', 'link', 'night')
 BASE = Path('outputs/decision/candidate_profit_v1')
 MODEL = {'version': 1, 'model': 'X3'}
 START = '20261221'
+TRIALS = {2: 'X3-F2-v1', 13: 'X3-F13-v1'}
 
 
 def encode(value):
@@ -169,6 +170,9 @@ def build(args, days, clock, revision=None):
         item.update(r)
     for item in candidates.values():
         item['flag'] = item['rank'] == 1 and item['crossed']
+        # Record study membership before T. Prior frozen controls never acquire an ID.
+        if side == 'full' and item['rank'] in TRIALS:
+            item['trial_id'] = TRIALS[item['rank']]
     if original['seat'] is None:
         return dict(**MODEL, d=d, side=side, seat=None, t=original['t'], u=original['u'], code=None,
                     recorded=original['recorded'], frozen_at=clock.isoformat(), eligible=False, flag=False,
@@ -236,13 +240,14 @@ def formal_result(args, f):
                 entry_price=entry, exit_price=r.get('exit_price'), evidence=proof)
 
 
-def pool_result(args, f):
+def pool_result(args, f, *, rank=1):
     packet, h, _ = seats.packet(args.pool / 'latest.json', args.pool / 'audit.json')
-    day, records = seats.full_day(packet, f['d'])
-    r = one(records, rank=1)
+    # full_day validates ALL ranks, but its convenience list ends at rank 2.
+    day, _ = seats.full_day(packet, f['d'])
+    r = one(packet['rows'], d=f['d'], rank=rank)
     require(digest(day) == f['source']['day_sha256'] and day['forward'] is True and packet['model'] == f['source']['model']
             and (r['code'], r['stage'], r['recorded'], r['t'], r['scheduled_exit'])
-            == (f['code'], f['stage'], f['recorded'], f['t'], f['u']), '全池结算非原盈1')
+            == (f['code'], f['stage'], f['recorded'], f['t'], f['u']), f'全池结算非原盈{rank}')
     if r['state'] == 'SETTLED':
         require(all(r[k] == v for k, v in money(r['entry_price'], r['exit_price']).items()), '全池模拟净额复算不符')
     else:
@@ -273,20 +278,31 @@ def verify_result(f, row, days, clock):
     return result
 
 
-def settle(args, f, days, clock):
-    path = args.store / 'results' / f['side'] / (f['d'] + '.json')
+def settle(args, f, days, clock, *, trial=None):
+    folder, source = 'results', formal_result if f['side'] == 'formal' else pool_result
+    extra = {}
     key = digest(f)
+    if trial is not None:
+        require(f['side'] == 'full' and trial in TRIALS, '试验席位错误')
+        q = one(f['candidates'], rank=trial)
+        require(q.get('trial_id') == TRIALS[trial] and q['flag'] is False, '未冻结的试验或错误红标')
+        # Keep the binding to the whole original D-night record.
+        folder = f'trial{trial}'
+        extra = dict(trial_id=TRIALS[trial], rank=trial)
+        f = dict(f, code=q['code'], stage=q['stage'])
+        source = lambda a, item: pool_result(a, item, rank=trial)
+    path = args.store / folder / f['side'] / (f['d'] + '.json')
     if path.exists():
         item = checked(path)
         require(item['frozen_sha256'] == key and item['code'] == f['code']
-                and item['side'] == f['side'] and item['d'] == f['d'], '结算未绑定原信号')
+                and item['side'] == f['side'] and item['d'] == f['d']
+                and all(item.get(k) == v for k, v in extra.items()), '结算未绑定原信号')
         return item['result']
     if clock < close(f['t']):
         return dict(state='PENDING', status='PENDING_T', strict=False, net_fen=None, capacity='UNKNOWN')
-    source = formal_result if f['side'] == 'formal' else pool_result
     row = verify_result(f, source(args, f), days, clock)
     if row['strict'] or row['state'] == 'NO_FILL':
-        write_once(path, dict(**MODEL, d=f['d'], side=f['side'], code=f['code'], frozen_sha256=key,
+        write_once(path, dict(**MODEL, **extra, d=f['d'], side=f['side'], code=f['code'], frozen_sha256=key,
                               checked_at=clock.isoformat(), result=row))
     return row
 
@@ -298,6 +314,18 @@ def stats(outcomes):
     return dict(n=n, hits=hits, precision=hits / n if n else None,
                 delta_fen=-sum(values) if n else None,
                 avoided_fen=-sum(min(0, x) for x in values), missed_fen=sum(max(0, x) for x in values))
+
+
+def trial_report(training, rank):
+    rows = [q for q in training if q['side'] == 'full' and q['rank'] == rank]
+    live = [q for q in rows if q.get('trial_id') == TRIALS[rank]]
+    valid = [q for q in live if q['eligible']]
+    marked = [q['trial_result'] for q in valid if q['crossed']]
+    return dict(trial_id=TRIALS[rank], prior_controls=len(rows)-len(live), frozen=len(live),
+                eligible=len(valid), crossed=len(marked), marked=stats(marked),
+                baseline=stats([q['trial_result'] for q in valid]),
+                unresolved=[q['d'] for q in live if not q['eligible'] or q['trial_result']['state'] == 'UNKNOWN'
+                            or (q['trial_result']['state'] == 'SETTLED' and not q['trial_result']['strict'])])
 
 
 def indexes(args, days, clock):
@@ -343,6 +371,14 @@ def indexes(args, days, clock):
             public.append({k: f[k] for k in ('d', 'side', 'code', 'stage', 'seat', 'recorded', 'frozen_at',
                                              'eligible', 'flag', 'reason')})
             for item in f['candidates']:
+                rank = item['rank']
+                if side == 'full' and rank in TRIALS and item.get('trial_id') == TRIALS[rank]:
+                    try:
+                        trial_result = settle(args, f, days, clock, trial=rank)
+                    except (ValueError, OSError, KeyError, ArithmeticError, TypeError, EOFError) as err:
+                        trial_result = dict(state='UNKNOWN', status='UNVERIFIED', strict=False,
+                                            capacity='UNKNOWN', net_fen=None, error=str(err))
+                    item = dict(item, trial_result=trial_result)
                 training.append(dict(**item, side=side, d=d, t=f['t'], u=f['u'], frozen_at=f['frozen_at'],
                                      origin=f['origin'], frozen_sha256=digest(f),
                                      result=row if item['rank'] == 1 else None))
@@ -359,6 +395,7 @@ def indexes(args, days, clock):
     latest = encode(dict(**MODEL, rows=public)) + b'\n'
     data = encode(dict(**MODEL, actual_execution_claimed=False, rows=training)) + b'\n'
     audit = dict(**MODEL, actual_execution_claimed=False, sides=summary, gaps=gaps,
+                 full_trials={str(r): trial_report(training, r) for r in TRIALS},
                  rows=len(public), candidates=len(training), calendar_end=days[-1],
                  unique_stock_days=len({(x['d'], x['code']) for x in public}),
                  files={'latest.json': sha(latest), 'training.json': sha(data)})

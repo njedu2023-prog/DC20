@@ -1,0 +1,79 @@
+/* The full-pool warning column is independent of the three-price exit view. */
+#stagePanel .three-rank-table .dc20-x3-cell{text-align:center;min-width:89px;white-space:nowrap;padding-inline:5px}
+#stagePanel .x3-icon,.xf-badge{font:650 12px/1.35 system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:7px;white-space:nowrap;box-sizing:border-box;padding:4px 8px;color:#516663;background:#edf2f1;border:1px solid transparent;vertical-align:middle}
+#stagePanel .x3-icon{min-height:29px;cursor:pointer;box-shadow:none;touch-action:manipulation}
+#stagePanel .x3-icon:not(:disabled):hover{border-color:currentColor}
+#stagePanel .x3-icon:focus-visible,#dc20-x3-note :focus-visible{outline:3px solid #098875;outline-offset:2px}
+#stagePanel .x3-ring{display:none;pointer-events:none}
+#stagePanel .xf-mini{display:none}
+.list button.xf-inline{display:flex;min-height:24px;font-size:11px;padding:3px 5px;margin:5px auto 0;line-height:1.2;cursor:pointer}
+.list button.xf-inline:hover{border-color:currentColor}
+@media(max-width:790px){.list button.xf-inline{margin-left:auto;margin-right:0}}
+@media(max-width:900px){
+ #stagePanel:not(:has([data-x3="focus"][aria-pressed="true"])) .xf-mini{display:flex;min-height:24px;padding:3px 6px;margin-top:3px;font-size:11px;box-shadow:none;cursor:pointer}
+}
+#stagePanel .x3-icon[data-state=red] .x3-ring{display:block;width:19px;height:21px}
+#stagePanel .x3-icon[data-state=red],.xf-badge[data-state=red]{background:#b91d23;color:white;border-color:#a8141e}
+#stagePanel .x3-icon[data-state=trial],.xf-badge[data-state=trial]{color:#fff;background:#7241a2}
+#stagePanel .x3-icon[data-state=watch],.xf-badge[data-state=watch]{color:#67418a;background:#f2ebfa}
+#stagePanel .x3-icon[data-state=missing],.xf-badge[data-state=missing]{color:#874000;background:#fff0d6}
+#stagePanel .x3-icon[data-state=outside],#stagePanel .x3-icon[data-state=loading]{color:#758580;background:none;cursor:default;opacity:1}
+#stagePanel .x3-icon:is([data-state=history],[data-state=archive]),.xf-badge[data-state=archive]{background:none;color:#64706c;border:1px dashed #c2cfca}
+.xf-badge[data-state=official]{background:#ddf3ea;color:#09604b}
+#dc20-x3-note,#x3-ledger{color:#18312c;font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#dc20-x3-note{position:fixed;inset:0;box-sizing:border-box;margin:auto;border:0;background:white;width:min(450px,calc(100vw - 24px));max-width:none;max-height:90dvh;padding:21px;border-radius:16px;box-shadow:0 18px 60px #0c302c33}
+#dc20-x3-note::backdrop{background:rgb(14 35 32 / .44)}
+#dc20-x3-note button{font-size:22px;width:32px;height:32px;line-height:1;box-shadow:none;background:#f0f4f3;border:0;border-radius:50%;color:#415a50;cursor:pointer}
+#dc20-x3-note h2{font:bold 21px/1.5 system-ui,sans-serif;margin:9px 0 2px}
+#dc20-x3-note p{margin:14px 0}
+.xf-top,.xf-foot,.xf-card dl>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.xf-top{color:#095b4b;font-weight:650}
+.xf-muted,.xf-foot,.xf-card small,.xf-lead,.xf-guide p{color:#546d65;font-size:13px;font-weight:400}
+.xf-foot{margin-top:16px;border-top:1px solid #e2ebe7;padding-top:12px}
+.xf-foot a{color:#006754;font-weight:700;text-decoration:none}
+.xf-meters{display:grid;gap:12px;padding:15px 14px;background:#f5f8f7;border-radius:10px;margin:12px 0;max-width:590px}
+.xf-meter{display:grid;grid-template-columns:4.5em 1fr 3.9em 2.2em;gap:6px;align-items:center;font-size:13px}
+.xf-meter i{display:block;height:7px;background:#dfe8e5;border-radius:6px;position:relative}
+.xf-meter b{display:block;border-radius:6px;height:100%;background:#408c7d}
+.xf-meter i:after{content:"";position:absolute;left:66.6667%;width:1px;top:-4px;height:15px;background:#765533}
+.xf-meter strong,.xf-meter small{text-align:right}
+.xf-meter small{font-size:12px;color:#576961}
+.xf-lead{margin:6px 0 17px}
+.xf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.xf-card{padding:16px;border-radius:13px;background:#f7faf9;border:1px solid #dce7e2}
+.xf-card h3{font-size:17px}
+.xf-card .xf-value{font-weight:700;font-size:22px;margin:7px 0 10px}
+.xf-card .xf-value span{font-size:13px;font-weight:500;color:#496258}
+.xf-stages{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:#fff;padding:10px 0;border-radius:9px;color:#4a685e;font-size:12px}
+.xf-stages strong{display:block;font-size:19px;color:#18382e}
+.xf-stages div+div{border-left:1px solid #e2ebe6}
+.xf-card p{margin:11px 0;color:#334e44;font-size:13px}
+.xf-card dl{display:grid;gap:4px;border-top:1px solid #dce7e2;font-size:13px;padding:11px 0}
+.xf-card dt,.xf-card small{color:#546d65}
+.xf-card dd{margin:0;font-weight:620}
+.xf-guide{margin:13px 0 21px}
+.xf-guide summary{font-size:13px;color:#206858;padding-block:6px}
+.xf-guide p{margin-top:8px}
+.xf-rows{margin-top:10px}
+.xf-record{border-top:1px solid #e2ebe7}
+.xf-record summary{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:center;padding:11px 6px;color:#344b44;font-weight:500;gap:8px}
+.xf-record summary::-webkit-details-marker{display:none}
+.xf-record summary:hover,.xf-record[open] summary{background:#f5f9f8}
+.xf-record summary span:first-child:before{content:'›';display:inline-block;margin-right:10px;color:#277b66;font-weight:750}
+.xf-record[open] summary span:first-child:before{transform:rotate(90deg)}
+.xf-record .xf-badge{justify-self:start}
+.xf-record summary span:last-child{text-align:right}
+.xf-detail,.xf-empty{padding:15px;font-size:13px}
+.xf-empty{text-align:center;color:#536961;background:#f7f9f8}
+@media(max-width:1000px){.xf-card{padding:12px}.xf-cards{gap:9px}.xf-card small,.xf-card p{font-size:12px}}
+@media(max-width:850px){.xf-cards{grid-template-columns:1fr}.xf-card dl{grid-template-columns:1fr 1fr;column-gap:15px}.xf-card .xf-value{margin:4px 0}.xf-card p{margin:8px 0}.xf-card dl>div{gap:3px;flex-wrap:wrap}.xf-card dd,.xf-card dt{font-size:12px}}
+@media(max-width:620px){
+ .controls nav:has([data-mode=x3]){gap:1px}
+ .controls nav:has([data-mode=x3]) button{font-size:clamp(11px,3.18vw,13px);flex:auto;white-space:nowrap;padding-inline:2px}
+ .xf-record summary{grid-template-columns:1fr 1fr;gap:6px 3px;font-size:13px}
+ .xf-record summary b{text-align:right}
+ .xf-record summary .xf-badge{margin-left:14px}
+ #dc20-x3-note{padding:16px}
+ .xf-meters{padding:12px 9px}
+}
+@media(max-width:365px){.xf-card dl{grid-template-columns:1fr}.xf-meter{font-size:12px;gap:4px}}

@@ -1,8 +1,10 @@
 """Add an independent, read-only X3 indicator to the verified daily Pages entries."""
+from pathlib import Path
 import re
 
 
 HEADER = 'X 风除'
+FULL_HEADER = 'X3 极致预警'
 OFF = 'X3 仅观察最终盈1，本行不适用'
 # All rows share the same paint definitions. The paths in a row have no IDs.
 PAINT = (
@@ -57,7 +59,9 @@ def _cell(glyph):
 
 
 CELL = _cell(SHIELD)
-RING_CELL = _cell(RING)
+RING_CELL = ('<td class="dc20-x3-cell" data-field="x3"><button type="button" class="x3-icon" '
+             'data-state="outside" disabled title="不适用" aria-label="X3 不适用">' + RING +
+             '<span class="x3-label">—</span></button></td>')
 
 SHIELD_COLORS = """#stagePanel .x3-face { fill:url(#dc20-x3-silver) #e4e9ef; stroke:#9ba9b8; stroke-width:1.25 }
 #stagePanel .x3-lip { opacity:.9 }
@@ -187,8 +191,13 @@ __GLYPH_COLORS__
 
 VIEW = (_TEMPLATE.replace('__GLYPH__', 'x3-shield').replace('__GLYPH_COLORS__', SHIELD_COLORS)
         .replace('__GLYPH_SIZE__', 'width:24px; height:27px;'))
-RING_VIEW = (_TEMPLATE.replace('__GLYPH__', 'x3-ring').replace('__GLYPH_COLORS__', RING_COLORS)
-             .replace('__GLYPH_SIZE__', 'width:22px; height:25px;'))
+def full_view():
+    """Inline only on full-pool Pages. The formal board remains self-contained."""
+    base = Path(__file__).resolve().parent
+    css = (base / 'x3_full.css').read_text(encoding='utf-8')
+    js = (base / 'x3_full.js').read_text(encoding='utf-8')
+    return ('<style id="dc20-x3-style">' + RING_COLORS + '\n' + css + '</style>\n'
+            '<script id="dc20-x3">' + js + '</script>')
 
 
 def _once(html, key, replacement):
@@ -215,7 +224,7 @@ def _full(html):
     # the compact loader and the frozen embedded packet are left byte for byte intact.
     marker = '<!-- full-pool-x3-heading -->'
     if marker in html:
-        heading = '<th scope="col" class="dc20-x3-cell" title="X3 仅观察最终盈1，红色表示触发风险预警">' + HEADER + '</th>'
+        heading = '<th scope="col" class="dc20-x3-cell" title="盈1正式预警，盈2和盈13仅试验。点击查看分项与验证">' + FULL_HEADER + '</th>'
         html = _once(html, marker, heading)
         risk = '${risk(r,true)}</td>'
         html = _once(html, risk, risk + RING_CELL)
@@ -223,11 +232,11 @@ def _full(html):
         if 'colspan="15">当日无符合条件' in html:
             html = _once(html, 'colspan="15">当日无符合条件', 'colspan="16">当日无符合条件')
         hook = "for(const b of document.querySelectorAll('[data-three-rank-sort]')){"
-        return _once(html, hook, """window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null);
+        return _once(html, hook, """window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null, days[index]);
  """ + hook)
     # Older full-pool snapshots use positional headers.
     key = "','行业','晋级','连板路径','路径变化','晋级排序'"
-    html = _once(html, key, "','" + HEADER + key)
+    html = _once(html, key, "','" + FULL_HEADER + key)
     key = '${risk(r,true)}</td>'
     html = _once(html, key, key + RING_CELL)
     if 'headers[2].className=\'risk-cell\'' in html:
@@ -242,8 +251,8 @@ def _full(html):
     return _once(html, key, key.replace('"15"', '"16"') + """
  const x3head=$('ranks').closest('table').tHead.rows[0].cells[3];
  x3head.className='dc20-x3-cell';
- x3head.title='X3 仅观察最终盈1，红色表示触发风险预警';
- window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null);""")
+ x3head.title='盈1正式预警，盈2和盈13仅试验。点击查看分项与验证';
+ window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null, days[index]);""")
 
 
 def add_x3_column(raw: bytes, side: str) -> bytes:
@@ -251,7 +260,7 @@ def add_x3_column(raw: bytes, side: str) -> bytes:
         return raw
     try:
         html = {'formal': _formal, 'full': _full}[side](raw.decode('utf-8'))
-        paint, view = (RING_PAINT, RING_VIEW) if side == 'full' else (PAINT, VIEW)
+        paint, view = (RING_PAINT, full_view()) if side == 'full' else (PAINT, VIEW)
         html = _once(html, '</body>', paint + '</body>')
         return _once(html, '</head>', view.replace('__SIDE__', side) + '\n</head>').encode('utf-8')
     except ValueError:

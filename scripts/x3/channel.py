@@ -14,7 +14,7 @@ REPO = 'njedu2023-prog/DC20'
 REF = 'refs/heads/x3-data'
 ROOT = Path('delivery')
 INDEX = {'latest.json', 'training.json', 'audit.json'}
-FILE = re.compile(r'(?:(?:freeze|results|no_seat)/(?:formal|full)/[0-9]{8}\.json|cache/[0-9]{8}\.json\.gz)')
+FILE = re.compile(r'(?:(?:(?:freeze|results|no_seat)/(?:formal|full)|trial(?:2|13)/full)/[0-9]{8}\.json|cache/[0-9]{8}\.json\.gz)')
 BASE = {'freeze/' + side + '/20261221.json' for side in ('formal', 'full')}
 
 
@@ -101,7 +101,7 @@ def validate(root):
             and latest['version'] == 1 and len(latest['rows']) == audit['rows'], 'Model or row mismatch')
     sealed = {}
     for key in files:
-        if key.startswith(('freeze/', 'results/', 'no_seat/')):
+        if key.startswith(('freeze/', 'results/', 'no_seat/', 'trial2/', 'trial13/')):
             wrap = json.loads((root / key).read_bytes())
             record = wrap['data']
             raw = json.dumps(record, sort_keys=True, separators=(',', ':'), allow_nan=False, ensure_ascii=False).encode()
@@ -114,6 +114,20 @@ def validate(root):
                         'freeze/' + side + '/' + d not in files, 'Conflicting empty seat')
             sealed[key] = wrap
     for key, wrap in sealed.items():
+        if key.startswith('trial'):
+            kind, _, day = key.split('/')
+            rank = int(kind[5:])
+            source = sealed['freeze/full/' + day]
+            q, = [x for x in source['data']['candidates'] if x['rank'] == rank]
+            record = wrap['data']
+            outcome = record['result']
+            require(record['frozen_sha256'] == source['sha256'] and record['code'] == q['code']
+                    and record['rank'] == rank and q['flag'] is False
+                    and record['trial_id'] == q.get('trial_id') == f'X3-F{rank}-v1', 'Trial binding mismatch')
+            require((outcome['state'] == 'NO_FILL' and outcome['strict'] is False and outcome['net_fen'] is None)
+                    or (outcome['state'] == 'SETTLED' and outcome['strict'] is True
+                        and outcome['capacity'] == 'VERIFIED' and type(outcome['net_fen']) is int),
+                    'Unverified trial result')
         if key.startswith('results/'):
             source = sealed[key.replace('results/', 'freeze/')]
             require(wrap['data']['frozen_sha256'] == source['sha256']
@@ -133,6 +147,37 @@ def validate(root):
         require(type(row['flag']) is bool and (not row['flag'] or row['eligible'] is True), 'Unsafe warning')
         seen.add(key)
     require(seen == {k for k in files if k.startswith('freeze/')}, 'Lost historical row')
+    # Trial rows cannot promote a control, move between ranks, or replace a public warning.
+    dataset = json.loads((root / 'training.json').read_bytes())
+    require(dataset['model'] == 'X3' and dataset['version'] == 1 and dataset['actual_execution_claimed'] is False
+            and len(dataset['rows']) == audit['candidates'], 'Invalid research index')
+    expected = {(key, r['rank']): r for key in seen if key.startswith('freeze/full/')
+                for r in sealed[key]['data']['candidates'] if r['rank'] in (2, 13)}
+    for item in dataset['rows']:
+        rank = item['rank']
+        if item['side'] != 'full' or rank not in (2, 13):
+            require('trial_id' not in item and 'trial_result' not in item, 'Foreign trial')
+            continue
+        key = 'freeze/full/' + item['d'] + '.json'
+        r = expected.pop((key, rank), None)
+        require(r and item['frozen_sha256'] == sealed[key]['sha256'] and item['flag'] is False
+                and item['result'] is None and all(item[k] == v for k, v in r.items())
+                and r.get('trial_id') == item.get('trial_id'), 'Unbound trial index')
+        if 'trial_id' not in r:
+            require('trial_result' not in item, 'Backdated trial')
+            continue
+        valid = r['verified'] is True and all(type(r[k]) in (int, float) and 0 <= r[k] <= 1
+                                              for k in ('stock', 'cycle', 'link', 'night'))
+        hit = valid and all(r[k] >= 2/3 for k in ('stock', 'cycle', 'link', 'night'))
+        require(r['trial_id'] == f'X3-F{rank}-v1' and r['eligible'] is valid and r['crossed'] is hit,
+                'Invalid trial threshold')
+        final = sealed.get(f'trial{rank}/full/' + item['d'] + '.json')
+        out = item['trial_result']
+        if final:
+            require(out == final['data']['result'], 'Changed trial result')
+        else:
+            require(out['strict'] is False and out['state'] != 'NO_FILL', 'Unsealed trial result')
+    require(not expected, 'Missing trial seat')
     return files
 
 

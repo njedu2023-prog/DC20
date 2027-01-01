@@ -194,6 +194,12 @@ def daily():
             report('::warning::' + label + ' 未登记的历史日期 ' + ','.join(a['missing']))
         if late and (not signed(side, due) or (rows and not rows[0]['eligible'])):
             issues.append(side)
+    for rank, trial in audit.get('full_trials', {}).items():
+        marks = trial['marked']
+        report(f"全池盈{rank} 独立试验 · 已冻结 {trial['frozen']}，可判断 {trial['eligible']}，"
+               f"触发 {trial['crossed']}，已核触发 {marks['n']}，其中亏损 {marks['hits']}。")
+        if trial['unresolved']:
+            report(f"::warning::全池盈{rank} 试验待核 " + ','.join(trial['unresolved']))
     if audit['gaps']:
         report('待核项 ' + str(len(audit['gaps'])) + ' 条，详见 x3-data/audit.json。')
         for gap in audit['gaps']:
@@ -230,7 +236,8 @@ def check_pages():
             try:
                 with urlopen('https://njedu2023-prog.github.io/DC20/' + path + '?x3=' + str(int(time.time())), timeout=25) as r:
                     html = r.read(15_000_000).decode()
-                L.require('id="dc20-x3"' in html and 'X 风除' in html and 'x3-data/latest.json' in html, 'X3 entry missing')
+                title = 'X3 极致预警' if path else 'X 风除'
+                L.require('id="dc20-x3"' in html and title in html and 'x3-data/latest.json' in html, 'X3 entry missing')
                 print('Verified public X3 entry', path or 'formal')
                 break
             except (OSError, ValueError):

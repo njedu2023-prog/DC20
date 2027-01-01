@@ -236,6 +236,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
 }
 
 </style>
+<!--FULL_POOL_X3-->
 </head>
 <body>
 <!--FULL_POOL_LOADER-->
@@ -256,6 +257,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
       <button type="button" data-mode="review" aria-pressed="false">事后核验</button>
       <button type="button" data-mode="rates" aria-pressed="false">五档表现</button>
       <button type="button" data-mode="validation" aria-pressed="false">验证与训练</button>
+      <button type="button" data-mode="x3" aria-pressed="false">X3 验证</button>
     </nav>
     <div class="flex choices" id="choices">
       <div class="datebox">
@@ -302,7 +304,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
   const cuts = [.2464781334611836,.40063792279426746,.5472353684473645,.7260136711959966];
   const base = JSON.parse($('market').textContent);
   const params = new URL(location.href).searchParams;
-  let mode = ['review','rates','validation'].includes(params.get('view')) ? params.get('view') : 'day';
+  let mode = ['review','rates','validation','x3'].includes(params.get('view')) ? params.get('view') : 'day';
   let selected = params.get('d'), sort='profit', filter='all', period='forward', strict=true, year='all';
   // A deep link stays pinned even if its date is the newest in the cached copy.
   let followLatest = !selected;
@@ -489,7 +491,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
   }
   function dailyTable(day,review){
     const all=day.rows;
-    const rows=all.filter(r=>filter==='all' || (filter==='hot'?r.alert:filter==='focus'?[1,2].includes(r.rank):r.grade===Number(filter)));
+    const rows=all.filter(r=>filter==='all' || (filter==='hot'?r.alert:filter==='focus'?[1,2,13].includes(r.rank):r.grade===Number(filter)));
     const key=r=>sort==='profit' ? r.rank??Infinity : sort==='prom' ? r.promotion_rank??Infinity : -(r.risk_score??-1);
     rows.sort((a,b)=>key(a)-key(b) || a.promotion_rank-b.promotion_rank);
     const headers=['股票 · 风险档','原榜名次','R5 排序分',...(review?
@@ -520,7 +522,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     }).join('');
     return `<section class="panel board">
       <div class="bar heading"><h2>${review?'逐股核验':'全榜明细'} <small>${rows.length} / ${all.length} 只</small></h2>
-        <div class="flex">${segmented('filter',[['all','全榜'],['focus','盈1、盈2'],['hot','高及以上'],...(all.some(r=>!r.grade)?[['0','待核']]:[])],filter)}
+        <div class="flex">${segmented('filter',[['all','全榜'],['focus','盈1、2、13'],['hot','高及以上'],...(all.some(r=>!r.grade)?[['0','待核']]:[])],filter)}
         ${segmented('sort',[['profit','按盈利'],['prom','按晋级'],['risk','按风险']],sort)}</div>
       </div>
       ${table?`<table class="list ${review?'review':''}" aria-label="逐股风险观察"><thead><tr>${headers.map(s=>'<th scope="col">'+s+'</th>').join('')}</tr></thead><tbody>${table}</tbody></table>`:
@@ -656,7 +658,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
   function render(){
     const day=byDay.get(selected), idx=days.indexOf(day);
     const review=mode==='review', daily=review||mode==='day';
-    const title=({day:'D 日全榜',review:'事后核验',rates:'五档表现',validation:'验证与训练'})[mode]+(daily?' · '+date(day?.d):'');
+    const title=({day:'D 日全榜',review:'事后核验',rates:'五档表现',validation:'验证与训练',x3:'X3 独立验证'})[mode]+(daily?' · '+date(day?.d):'');
     document.title=title+' · DC20 全池版全榜风险观察';
     $('live').textContent=title;
     for(const b of document.querySelectorAll('nav [data-mode]')) b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
@@ -666,9 +668,17 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     $('latest').disabled=followLatest;
     picker.value=day?.d||'';
     $('return').href=day&&!followLatest?'./?d='+day.d:'./';
-    if(mode==='rates') root.innerHTML=rates();
+    if(mode==='x3'){
+      root.innerHTML='<section id="x3-ledger" aria-live="polite" class="panel pad">正在核对 X3 冻结记录…</section>';
+      if(window.dc20X3Study) window.dc20X3Study($('x3-ledger'),days,data.asof);
+      else $('x3-ledger').textContent='未加载 X3 验证组件，请打开已发布的全池版。';
+    }
+    else if(mode==='rates') root.innerHTML=rates();
     else if(mode==='validation') root.innerHTML=validation();
-    else if(day) root.innerHTML=summary(day,review)+`<section class="panel dist">${distribution(day.rows)}</section>`+dailyTable(day,review)+coverage(day,review);
+    else if(day) {
+      root.innerHTML=summary(day,review)+`<section class="panel dist">${distribution(day.rows)}</section>`+dailyTable(day,review)+coverage(day,review);
+      window.dc20X3Risk?.(root,day);
+    }
     else root.innerHTML='<div class="panel pad">所选日期无名单，请选择其他信号日。</div>';
     if(location.protocol!=='file:'){
       const url=new URL(location.href);
