@@ -69,6 +69,47 @@ assert.ok(!march.includes('aria-current'));
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
+    def test_full_pool_focus_seats(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        self.assertIn("window.dc20FocusRanks = Object.freeze([1, 2, 13])", page)
+        self.assertIn("fpSeats.includes(pr)", page)
+        self.assertIn("const ranks = [...window.dc20FocusRanks, 10]",page)
+        self.assertIn('id="ledgerSlot"',page)
+        self.assertIn("...p.current.map(slot)",page)
+        merged=core.overlay(ROOT,page.encode(),'full').decode()
+        self.assertIn("...window.dc20FocusRanks.map(n=>[String(n),'盈'+n])",merged)
+        self.assertIn("...window.dc20FocusRanks.map(n=>['seat'+n,'盈'+n])",merged)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for monitor rendering')
+    def test_full_pool_focus_forward(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        logic=page[page.index('const fpSeats ='):page.index('function fpRiskLink(')]
+        monitor=page[page.index('function fpMonitor()'):page.index('function fpCurve(')]
+        script="""
+const assert=require('node:assert/strict');
+const window={dc20FocusRanks:[1,2,13]};
+const days=[{d:'20261217',forward:true},{d:'20261218',forward:true}];
+const rows=days.flatMap((day,i)=>Array.from({length:i?13:2},(_,j)=>({
+ ...day,code:'stock'+j,name:'name'+j,base_rank:j+1,rank:j+1,promotion_rank:j+1,
+ score:1,state:'SETTLED',net_return:0.1,net_fen:1000
+})));
+const fmt=String,esc=String,mean=a=>a[0],pct=String,mark=String,cash=String;
+const fpIcon=()=>'',fpRange=()=>'',fpExtra=()=>'',fpRiskLink=()=>'',note=String,fpFigure=String;
+let result,daily;
+const fpSummary=(id,h,r)=>{result=r;return ''},fpGrid=(h,r)=>{daily=r;return ''};
+"""+logic+monitor+"""
+assert(fpMonitor().includes('盈1、盈2 共同结算 2 日'));
+assert.deepEqual(result.map(r=>r[0]),['盈1','盈2','盈13']);
+assert.deepEqual(result[2].slice(1,5),[1,0,1,0]);
+assert.equal(result[2].at(-1),'1000');
+assert(daily[0][3].includes('name12'));
+assert.equal(daily[1][3],'自然空仓');
+Object.assign(rows.at(-1),{state:'PENDING',net_return:null,net_fen:null});
+assert(fpMonitor().includes('盈1、盈2 共同结算 2 日'));
+assert.deepEqual(result[2].slice(1,5),[0,0,1,1]);
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
@@ -112,6 +153,7 @@ assert.ok(!march.includes('aria-current'));
         self.assertIn("'平均扣费收益','10 万注累计收益','合成累计收益'",page)
         script="""
 const assert=require('node:assert/strict');
+const window={dc20FocusRanks:Object.freeze([1,2,13])};
 const days=[{d:'20261120'}];
 const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
 const first={d:days[0].d,code:'002579.SZ',rank:1,base_rank:1,promotion_rank:1,score:-0.006,state:'NO_FILL'};
@@ -119,6 +161,8 @@ const rows=[first];
 """+logic+curve+"""
 const cash=fen=>(fen/100).toFixed(2);
 const fpFigure=(n,format)=>format(n);
+assert.deepEqual(fpBaseline.map(r=>r.base_rank),[1,2,13]);
+assert.equal(fpStatus(fpBaseline[2]),'flat');
 const flat=fpBaseline[1];
 assert.equal(fpStatus(flat),'flat');
 assert.equal(fpStatus(fpBaseline[0]),'no-fill');
@@ -144,27 +188,70 @@ for(const roster of [[],[{...first,score:null}],[first,{...second,base_rank:3}],
  assert.equal(fpStatus(fpBaseline[1]),'missing');
  assert.equal(fpCurve([...cohort,fpBaseline[1]]),null);
 }
+const pick13=roster=>{
+ rows.splice(0,rows.length,...roster);
+ indexSnapshot();
+ assert.deepEqual(fpBaseline.map(r=>r.base_rank),[1,2,13]);
+ return fpBaseline[2];
+};
+const ranked=n=>({...first,code:'stock'+n,rank:n,base_rank:n,promotion_rank:n});
+const dozen=Array.from({length:12},(_,i)=>ranked(i+1));
+const unrated={...ranked(13),score:null,rank:null,base_rank:null,unrated:'缺少完整的 21 个交易日行情'};
+for(const roster of [dozen,[...dozen,unrated]]){
+ const blank=pick13(roster);
+ assert.equal(fpStatus(blank),'flat');
+ assert.equal(blank.code,undefined);
+ assert.equal(fpDailyReturn(blank),0);
+ assert.deepEqual([fpSample([blank]).flat,fpSample([blank]).n],[1,0]);
+}
+const filled={...ranked(13),state:'SETTLED',net_return:0.04,net_fen:398700};
+const hit=pick13([...dozen,filled,ranked(14)].reverse());
+assert.equal(hit.code,'stock13');
+assert.equal(fpRidgeAmount(fpSample([hit])),'3987.00 元');
+const later=pick13([...dozen,{...ranked(13),...pending}]);
+assert.equal(fpStatus(later),'pending');
+assert.equal(fpDailyReturn(later),null);
+assert.equal(fpCurve([later]),null);
+assert.equal(fpSample([hit,later]).pending,1);
+assert.deepEqual(fpCurve([hit,later]),fpCurve([hit]));
+for(const invalid of [[],[...dozen,{...unrated,unrated:''}],[...dozen,{...unrated,rank:13}],
+                      [...dozen.slice(0,11),{...ranked(12),base_rank:14}],
+                      [...dozen.slice(0,11),{...ranked(12),promotion_rank:14}],
+                      [...dozen.slice(0,11),{...ranked(12),code:'stock1'}],
+                      [...dozen,ranked(14)],[...dozen,filled,{...ranked(14),base_rank:13}]]){
+ const missing=pick13(invalid);
+ assert.equal(fpStatus(missing),'missing');
+ assert.equal(fpCurve([hit,missing]),null);
+ assert.equal(fpRidgeAmount(fpSample([hit,missing])),'待验证');
+}
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required for browser rendering')
     def test_full_pool_next_day_cards(self):
         page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        index=page[page.index('const fpSeats ='):page.index('const fpSign=')]
         mark=next(line for line in page.splitlines() if line.startswith('const mark=(v,type)=>'))
         render=mark+'\n'+page[page.index('const marketRanks='):page.index('function stats(a,rank)')]
         reports=page[page.index('function reports()'):page.index('function monthlyView(')]
         script="""
 const assert=require('node:assert/strict');
-const days=[{d:'20261217'}],asof='20261221',fmt=String,note=String;
+const window={dc20FocusRanks:Object.freeze([1,2,13])};
+const days=['20261217','20261218','20261221','20261222'].map(d=>({d}));
+const asof='20261222',fmt=String,note=String;
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const median=mean,pct=x=>x==null?'—':(x*100).toFixed(2)+'%',fpPercent=pct,fpSign=()=>'';
-const rows=[0.1,0.03,0,null].map((close_return,i)=>({
- promotion_rank:1,base_rank:1,close_return,promoted:i===3?null:i===0
+const rows=days.flatMap(({d},i)=>Array.from({length:i===3?12:13},(_,j)=>{
+ const n=j+1;
+ const close_return=n===1?[0.1,0.03,0,null][i]:n===13?[0.1,-0.02,0.09][i]:null;
+ return {d,code:'stock'+n,score:0.01,rank:n,base_rank:n,promotion_rank:n,
+  state:i===0?'NO_FILL':'PENDING',close_return,
+  promoted:close_return===null||(n===13&&i===2)?null:i===0};
 }));
-"""+render+reports+"""
+"""+index+render+reports+"""
 const host={},$=()=>host,fpLedger=()=>'',fpMonitor=()=>'',fpAccountLinks=()=>'';
 reports();
-for(const [group,names] of [['promotion',['晋1','晋2','晋3']],['profit',['盈1','盈2']]]){
+for(const [group,names] of [['promotion',['晋1','晋2','晋3']],['profit',['盈1','盈2','盈13']]]){
  for(const name of names){
   const badge=mark(name,group);
   assert.equal(host.innerHTML.split(badge).length-1,2);
@@ -172,6 +259,15 @@ for(const [group,names] of [['promotion',['晋1','晋2','晋3']],['profit',['盈
  }
 }
 assert(host.innerHTML.includes('<dt>全名单</dt>'));
+assert.deepEqual(marketRanks(true),[1,2,13]);
+assert.equal(fpBaseline.filter(r=>r.base_rank===13&&r.state==='FLAT').length,1);
+const third=markets(true).split('</div>')[2];
+assert(third.includes('<dt>'+mark('盈13','profit')+'</dt>'));
+assert(third.includes('<dd class="success-rate">50.00%'));
+assert(third.includes('涨停率 · 已验证 2 次 · 涨停 1 次'));
+assert(third.includes('上涨率</span><strong class="">50.00%'));
+assert(third.includes('平均涨跌幅</span><strong class="">4.00%'));
+assert.equal(third.match(/class="limit-rate-badge"/g).length,1);
 for(const profit of [false,true]){
  const label=profit?'涨停':'晋级成功';
  const [card,empty]=markets(profit).split('</div>');

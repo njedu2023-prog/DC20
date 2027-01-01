@@ -37,6 +37,16 @@ def _full(html, setup):
     anchor = 'function stock(r) {'
     if anchor not in html:
         return html
+    # This edition can rank the entire pool. Keep the original two-seat
+    # comparison and surface the other tracked ranks as independent filters.
+    if 'window.dc20FocusRanks = ' in html:
+        setup = _once(setup, "n=>n!==1&&n!==2", "n=>!window.dc20FocusRanks.includes(n)")
+        setup = _once(setup, "['1','盈1'],['2','盈2']",
+                      "...window.dc20FocusRanks.map(n=>[String(n),'盈'+n])")
+        setup = _once(setup, "['seat1','盈1'],['seat2','盈2']",
+                      "...window.dc20FocusRanks.map(n=>['seat'+n,'盈'+n])")
+        setup = _once(setup, "valid?'待积累':'待补齐'", "valid?'暂无样本':'待补齐'")
+        setup = _once(setup, "全体已包含盈1、盈2。", "各席为全体的子集，未单列的数据标为待补齐。")
     html = _once(html, anchor, setup + '\nlet exitView;\n' + anchor)
     anchor = " const day=days[index],a=today(),n=a.filter(r=>r.rank!=null).length;"
     html = _once(html, anchor, anchor + '''

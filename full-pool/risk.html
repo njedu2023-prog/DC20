@@ -431,7 +431,7 @@ progress::-moz-progress-bar{background:#0d7963;border-radius:10px}
     return unfilled(row) ? '<span class="na">不适用</span>' : unavailable;
   }
   function ranks(row) {
-    const profit = '<span class="rank '+([1,2,10].includes(row.profit)?'profit':'')+'">盈'+fmt(row.profit)+'</span>';
+    const profit = '<span class="rank '+((window.dc20FocusRanks.includes(row.profit)||row.profit===10)?'profit':'')+'">盈'+fmt(row.profit)+'</span>';
     const prom = '<span class="rank '+([1,2,3].includes(row.prom)?'prom':'')+'">晋'+fmt(row.prom)+'</span>';
     return '<td class="rankbox"><div class="ranks">'+(sort==='profit'?profit+prom:prom+profit)+'</div><span class="cellsub">'+
       (num(row.stage)?row.stage+'→'+(row.stage+1)+' · ':'')+esc(row.industry || dash)+'</span></td>';

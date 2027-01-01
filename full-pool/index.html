@@ -8,6 +8,7 @@
   <title>DC20 · 每日名单</title>
 <script>
 // FULL-POOL LOADER START
+window.dc20FocusRanks = Object.freeze([1, 2, 13]);
 // Start the small manifest check while HTML is in flight. Do not delay local reads.
 const poolChannel = (() => {
   const online = /^https?:$/.test(location.protocol);
@@ -1362,7 +1363,7 @@ async function fullPoolData(onChange) {
     .ledger-detail-link:focus-visible { outline:2px solid #17675a; outline-offset:4px; border-radius:3px; }
     #compactLedger .profit-summary-table th:first-child, #compactLedger .profit-summary-table td:first-child { min-width: 72px; }
     .promotion-success-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
-    .profit-next-day-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profit-next-day-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #profitPaperAccount { min-width:0; overflow:hidden; scroll-margin-top:80px; }
     #profitPaperAccount .paper-body { padding:12px; min-width:0; }
     #profitPaperAccount .paper-intro { margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.65; }
@@ -1414,7 +1415,7 @@ async function fullPoolData(onChange) {
     .paper-history button:disabled { opacity:.38; cursor:default; }
     .paper-page-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:10px 0 14px; }
     .paper-page-heading h1 { margin:0 0 5px; font-size:22px; }
-    .paper-rank-switch { display:inline-flex; gap:2px; padding:3px; margin-bottom:8px; border:1px solid #bad0c8; border-radius:8px; background:#edf4f1; }
+    .paper-rank-switch { display:inline-flex; flex-wrap:wrap; max-width:100%; gap:2px; padding:3px; margin-bottom:8px; border:1px solid #bad0c8; border-radius:8px; background:#edf4f1; }
     .paper-rank-switch button { min-width:56px; min-height:34px; padding:4px 12px; font:inherit; font-size:14px; font-weight:650; border:0; border-radius:5px; background:transparent; color:#26584d; cursor:pointer; }
     .paper-rank-switch button[aria-pressed="true"] { color:white; background:#17675a; }
     .paper-rank-switch button:focus-visible { outline:2px solid #17675a; outline-offset:2px; }
@@ -1445,9 +1446,14 @@ async function fullPoolData(onChange) {
     .promotion-success-summary .success-sample { font-size: 12px; color: var(--muted); }
     .promotion-success-summary .market-metric { font-size: 13px; display:flex; justify-content:space-between; gap:8px; }
     @media(min-width:581px) and (max-width:1160px) {
-      .promotion-success-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .promotion-success-summary > div:nth-child(even) { border-right: 0; }
-      .promotion-success-summary > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .promotion-success-summary:not(.profit-next-day-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .promotion-success-summary:not(.profit-next-day-summary) > div:nth-child(even) { border-right: 0; }
+      .promotion-success-summary:not(.profit-next-day-summary) > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media(min-width:581px) and (max-width:719px) {
+      .profit-next-day-summary { grid-template-columns: 1fr; }
+      .profit-next-day-summary > div { border-right: 0; }
+      .profit-next-day-summary > div + div { border-top: 1px solid var(--line); }
     }
     @media(max-width:580px) { .promotion-success-summary { grid-template-columns: 1fr; } .promotion-success-summary > div { border-right: 0; border-bottom: 1px solid var(--line); } .promotion-success-summary > div:last-child { border-bottom: 0; } }
     /* D23 supplement is a compact disclosure, separate from the formal report. */
@@ -1676,6 +1682,8 @@ async function fullPoolData(onChange) {
 #reports .fp-account {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:8px}
 #reports .fp-intro {display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
 #reports .fp-intro p {flex-basis:100%;margin:0;color:var(--muted);line-height:1.4}
+#reports .fp-account .fp-seat-link {display:inline-flex;align-items:center;min-height:24px;text-decoration:none}
+#reports .fp-seat-link:is(:hover,:focus-visible) .rank-mark {box-shadow:0 0 0 2px #f5c68c}
 #reports .fp-account .paper-entry {display:flex;align-items:stretch;flex-wrap:wrap;gap:7px;padding:0}
 #reports .paper-entry a {white-space:nowrap}
 #reports .paper-entry a.xl-entry {color:#fff;background:#116b5a;border-color:#116b5a}
@@ -1975,7 +1983,7 @@ async function fullPoolData(onChange) {
       <a id="riskObserverLink" href="risk.html" target="_blank" rel="noopener noreferrer">全榜风险观察 ↗</a>
       <a href="#rc25Monitor">RC25 前向表现</a>
       <a href="#compactStatistics">晋级成功率</a>
-      <a href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈1模拟账本">Ridge 模拟账本 ↗</a>
+      <a href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开 Ridge 模拟账本">Ridge 模拟账本 ↗</a>
       <a href="#research" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈利模型研究台">盈利模型研究台 ↗</a>
       <a href="lab.html" target="_blank" rel="noopener noreferrer">研究台备用入口 ↗</a>
     </nav>
@@ -2004,7 +2012,7 @@ async function fullPoolData(onChange) {
 ;(function () {
     'use strict';
     // Use only the current snapshot. Amounts without a verifiable date do not enter the curve.
-    const ranks = [1, 2, 10];
+    const ranks = [...window.dc20FocusRanks, 10];
     const levels = ['证据不足', '低风险', '一般风险', '较高风险', '高风险', '极高风险'];
     const isDay = d => /^\d{8}$/.test(d);
     const dateText = d => isDay(d) ? String(d).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : '—';
@@ -2182,7 +2190,9 @@ async function fullPoolData(onChange) {
         const modes = [...new Set(meta.days.map(d => d.mode))];
         const start = dateText(meta.days[0]?.d);
         const historyKey = 'dc20:full-pool:paper:refresh';
-        let rank = 1, month, mode = '', basis = 'base_rank', expanded = false;
+        const requested = Number(new URLSearchParams(location.search).get('slot'));
+        let rank = ranks.includes(requested) ? requested : 1;
+        let month, mode = '', basis = 'base_rank', expanded = false;
         // Only restore the controls of an explicit refresh. No positions or amounts are cached.
         try {
             const saved = JSON.parse(sessionStorage.getItem(historyKey));
@@ -2233,7 +2243,7 @@ async function fullPoolData(onChange) {
             const points = count && !missing ? paperDailyRealized(trades) : [];
             find('profitPaperAccountContent').innerHTML = `
                 <p class="paper-intro">起始信号日 ${dateText(trades.at(-1)?.d)} · 数据截至 ${dateText(asof)} · ${last ? '最近退出日 ' + dateText(last) : count?'退出日期待核':'尚无已退出交易'}</p>
-                ${rank === 10 ? `<p class="paper-intro">盈10按全池${label}的第十名做研究模拟。当日不足十名则空缺，未买入和待核验记录不计盈亏。</p>` : ''}
+                ${rank >= 10 ? `<p class="paper-intro">盈${rank}按全池${label}第 ${rank} 名独立统计。名次不足不递补，未买入和待核验记录不计盈亏。</p>` : ''}
                 <dl class="paper-cards">${cards.map(([title, text, amount]) => `<div class="paper-card"><dt>${title}</dt><dd class="${valueTone(amount)}">${text}</dd></div>`).join('')}</dl>
                 ${missing ? '<p class="paper-intro">部分已结算记录缺退出日和确认日，暂停曲线。</p>' : paperCurveMarkup(points, delayed)}
                 <details class="paper-filter" id="localPaperOptions"${expanded?' open':''}>
@@ -2297,6 +2307,8 @@ async function fullPoolData(onChange) {
  'use strict';
  const labels=['低风险','一般风险','较高风险','高风险'];
  const preset=[4,1,1,1,3,1,2,1,1,4];
+ const focusRanks=window.dc20FocusRanks;
+ const focusLabel=focusRanks.map(n=>'盈'+n).join('、');
  const date=s=>String(s||'—').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
  const fraction=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—';
  const styled=(n,text)=>Number.isFinite(n)?`<span class="${n>0?'fps-pos':n<0?'fps-neg':''}">${text}</span>`:'—';
@@ -2369,6 +2381,9 @@ async function fullPoolData(onChange) {
  .fps-lab dd{font-size:18px;font-weight:680;margin:4px 0 2px;line-height:1.45;overflow-wrap:anywhere}
  .fps-lab .fps-foot{border-top:1px solid var(--line);padding-top:10px}
  .fps-lab .fps-foot details[open]{width:100%}
+ .fps-lab .fps-focus{display:flex;flex-wrap:wrap;gap:6px 18px}
+ .fps-lab .fps-focus>span{display:inline-flex;align-items:center;gap:5px}
+ .fps-lab .fps-focus b{font-size:11px;line-height:1.1;border:1px solid #e8c18c;padding:1px 4px;border-radius:3px;background:#fff3de;color:#8c4b09}
  .fps-lab .fps-foot code{overflow-wrap:anywhere}
  .fps-lab .fps-controls{padding:12px 14px;font-size:12px}
  .fps-lab .fps-controls small{font-size:10px;font-weight:400;margin-left:10px}
@@ -2518,13 +2533,16 @@ async function fullPoolData(onChange) {
      <dl class="fps-grid">
       <div><dt>最新名单</dt><dd>${!second?'盈2 暂无候选':!base?'盈2 暂无对照':second.code===base.code?'盈2 保留原第二名':'盈2 换入原第'+esc(second.base_rank)+'名'}</dd>
        <small>D ${date(latest?.d)} · T ${date(latest?.t).slice(5)} · T+1 ${date(latest?.scheduled_exit).slice(5)}</small></div>
-      <div><dt>前向信号日</dt><dd>${live.length} 日</dd><small>两席结果齐全 ${paired.length} 日</small></div>
+      <div><dt>前向信号日</dt><dd>${live.length} 日</dd><small>盈1、盈2 结果齐全 ${paired.length} 日</small></div>
       <div><dt>盈2 相对基础排序换股</dt><dd>${swaps.length} 日</dd><small>仅计全池前向冻结日</small></div>
-      <div><dt>两席相对基础排序模拟盈亏差额</dt><dd>${money(difference)}${paired.length?' 元':''}</dd><small>共同结算 ${paired.length} 日 · 每席 10 万元</small></div>
+      <div><dt>盈1、盈2 相对基础排序模拟盈亏差额</dt><dd>${money(difference)}${paired.length?' 元':''}</dd><small>共同结算 ${paired.length} 日 · 每席 10 万元</small></div>
      </dl>
-     <div class="fps-flex fps-foot"><div>${[1,2].map(n=>{const r=seat(latestRows,n);return r?`盈${n} ${esc(r.name)} ${risk(r)}`:''}).join('　')}</div>
+     <div class="fps-flex fps-foot"><div class="fps-focus">${focusRanks.map(n=>{
+      const r=seat(latestRows,n);
+      return `<span><b>盈${n}</b>${r?esc(r.name)+' '+risk(r):'<small>暂无候选</small>'}</span>`;
+     }).join('')}</div>
      <details><summary>排序规则与版本核验</summary><p>${esc(meta.model)} · ${esc(meta.note)}</p>
-     <p>对照只纳入两席最终排序与基础排序均可核算的前向日。未买入无现金流，待核验和待结算不补零。基础名次与最终名次之间的差额含前三名重排，不能单独归因给 RC25。</p>
+     <p>以上差额只统计盈1、盈2最终排序与基础排序均可核算的前向日。各席另见下方同日排序比较。未买入无现金流，待核验和待结算不补零。基础名次与最终名次之间的差额含前三名重排，不能单独归因给 RC25。</p>
      <p>最新 D 日 ${date(latest?.d)} · ${esc(latest?.mode||'—')} · ${esc(latest?.recorded||'无前向时间戳')}</p>
      <p>数据包标识　<code>${esc(meta.sha256||'—')}</code></p></details></div>
     </section>
@@ -2593,13 +2611,16 @@ async function fullPoolData(onChange) {
   const picks=n=>`<span class="fps-picks" role="group" aria-label="盈${n} 风险筛选">${labels.map(v=>
    `<label><input type="checkbox" aria-label="盈${n} ${v}" value="${v}" data-rank="${n}"${chosen(n).has(v)?' checked':''}><span>${v.replace('风险','<span class="suffix">风险</span>')}</span></label>`).join('')}</span>`;
   function ranks(){
-   const all=[...groups.keys()].sort((a,b)=>a-b),extra=all.filter(n=>n>10).length;
+   const rest=[...groups.keys()].filter(n=>!focusRanks.includes(n)).sort((a,b)=>a-b);
+   const extra=rest.filter(n=>n>10).length;
+   const visible=selected.length?[...focusRanks,...rest.filter(n=>expanded||n<=10)]:[];
    more.hidden=!extra;
    more.parentElement.hidden=!extra;
    more.setAttribute('aria-expanded',String(expanded));
-   more.textContent=expanded?'收起至前十席':`展开其余 ${extra} 个席位`;
-   body.innerHTML=all.filter(n=>expanded||n<=10).map(n=>
-    `<tr class="${n<=2?'fps-top':''}"><td><strong>盈${n}</strong></td>${cells(metrics(groups.get(n)))}</tr>
+   more.textContent=expanded?'收起至关注席位与前十席':`展开其余 ${extra} 个席位`;
+   body.innerHTML=visible.map(n=>!groups.has(n)?
+    `<tr class="fps-top"><td><strong>盈${n}</strong></td><td colspan="8">所选区间暂无该席候选</td></tr>`:
+    `<tr class="${focusRanks.includes(n)?'fps-top':''}"><td><strong>盈${n}</strong></td>${cells(metrics(groups.get(n)))}</tr>
     <tr class="fps-filter"><td><strong>盈${n}</strong>${picks(n)}</td>${cells(subset(n))}</tr>`
    ).join('')||empty(9,'所选区间暂无已排名记录');
   }
@@ -2622,7 +2643,7 @@ async function fullPoolData(onChange) {
    subset(n).forEach((v,i)=>tr.cells[i+1].innerHTML=String(v));
   };
   function compare(){
-   get('compare').innerHTML=[1,2].map(n=>{
+   get('compare').innerHTML=focusRanks.map(n=>{
     const pairs=selected.map(d=>[seat(list(d),n),seat(list(d),n,'base_rank')])
      .filter(pair=>pair.every(r=>realized(r)!==null));
     const amounts=[0,1].map(i=>pairs.length?sum(pairs.map(pair=>realized(pair[i]))):null);
@@ -2668,7 +2689,7 @@ async function fullPoolData(onChange) {
    const a=selected.flatMap(list),b=a.filter(ranked);
    groups=groupBy(b,'rank');
    get('count').textContent=invalid?'开始日期应早于或等于结束日期。':
-    `所选区间 · ${selected.length} 个信号日 · ${b.length} 条已排名记录 · ${groups.size} 个席位 · 晋级前十外 ${b.filter(r=>r.promotion_rank>10).length} 条`;
+    `置顶 ${focusLabel} · 所选区间 ${selected.length} 个信号日 · ${b.length} 条已排名记录 · ${groups.size} 个席位 · 晋级前十外 ${b.filter(r=>r.promotion_rank>10).length} 条`;
    get('cards').innerHTML=[['所选交易日',selected.length],['候选记录',a.length],['独立股票',new Set(a.map(r=>r.code)).size],
     ['已排名记录',b.length],['已排名且已结算',b.filter(settled).length]].map(([name,n])=>
     `<div class="fps-card"><small>${name}</small><strong>${n}</strong></div>`).join('');
@@ -2971,7 +2992,7 @@ async function loadPlans() {
 }
 function stock(r) {
  const pm=r.promotion_rank,pr=r.rank;
- const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+([1,2,10].includes(pr)?mark('盈'+pr,'profit'):'');
+ const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+((fpSeats.includes(pr)||pr===10)?mark('盈'+pr,'profit'):'');
  const wait=r.t>asof?'等待 T '+fmt(r.t)+' 收盘':'待核验';
  const pathCode=({'多维增强':'path-up','多维减弱':'path-down','多维分化':'pending'})[r.path_label]||'path-neutral';
  const change=r.strong==null?(r.path_label==='方向待判'?'边界待判':'—'):`增强${r.strong} / 减弱${r.weak}`;
@@ -3037,7 +3058,9 @@ function daily(){
  $('stageGeneratedTime').title=day.mode;
 
  $('stageGeneratedTime').textContent=day.forward&&day.recorded?'D榜生成时间 '+day.recorded.slice(0,16).replace('T',' '):day.mode;
- $('stageCount').textContent=`晋级池 ${a.length} 只 · 全池版 ${a.length} 只`;
+ const absent=fpSeats.filter(rank=>rank>n).map(rank=>'盈'+rank);
+ $('stageCount').textContent=`晋级池 ${a.length} 只 · 可评分 ${n} 只`+
+   (absent.length?' · '+absent.join('、')+' 暂无候选':'');
  $('stageContent').innerHTML=`<div class="three-rank-toolbar">
  <div class="three-rank-sort"><button type="button" class="three-rank-btn" data-three-rank-sort="promotion_rank">按晋级排序</button>
  <button type="button" class="three-rank-btn" data-three-rank-sort="rank">按盈利排序</button></div>
@@ -3141,21 +3164,34 @@ const total = a => {
 const statsHead=['盈利名次','候选','已成交退出','未买入','待结算','待核验','容量已核 / 退出','胜率','平均扣费收益','模拟盈亏（元）'];
 // The pool feed exposes base_rank after the top-three reorder, and rank after RC25.
 // Keep the two cohorts distinct. A missing seat is never replaced by a different stock.
-const fpSeats = [1,2];
+const fpSeats = window.dc20FocusRanks;
+const fpSeatNames = fpSeats.map(n=>'盈'+n).join(' / ');
 const fpByDay = new Map();
 function fpSeat(day, key, n){
  const matches=fpByDay.get(day.d).filter(r=>r[key]===n);
  if(matches.length===1) return matches[0];
  return {...day, [key]:n, state:'MISSING', reason:matches.length?'DUPLICATE_RANK':'NO_SEAT'};
 }
-// A verified one-stock roster has no second Ridge candidate. Never fill a rank gap in a larger pool.
+// A day can be flat only when the full roster and both sets of scored ranks
+// are contiguous. An explicitly unrated stock is not a missing rank.
+function fpRankSeat(day,key,n){
+ const seat=fpSeat(day,key,n);
+ if(seat.state!=='MISSING')return seat;
+ const roster=fpByDay.get(day.d);
+ const scored=roster.filter(r=>Number.isFinite(r.score));
+ if(!scored.length || scored.length>=n)return seat;
+ const contiguous=(items,k)=>items.every(r=>Number.isInteger(r[k]) && r[k]>=1 && r[k]<=items.length)
+   && new Set(items.map(r=>r[k])).size===items.length;
+ if(!roster.every(r=>r.code && (Number.isFinite(r.score)?!r.unrated:
+     r.score===null && r.base_rank===null && r.rank===null && typeof r.unrated==='string' && r.unrated.trim())) ||
+    new Set(roster.map(r=>r.code)).size!==roster.length || !contiguous(roster,'promotion_rank') ||
+    !contiguous(scored,'base_rank') || !contiguous(scored,'rank'))return seat;
+ return {d:day.d,mode:day.mode,forward:day.forward,[key]:n,state:'FLAT',
+  reason:n===2&&roster.length===1?'SINGLE_CANDIDATE':'INSUFFICIENT_RANKED_CANDIDATES',
+  candidates:roster.length,ranked:scored.length};
+}
 function fpRidgeSeat(day,n){
- const roster=fpByDay.get(day.d), first=roster[0];
- if(n===2 && roster.length===1 && first.code && !first.unrated && Number.isFinite(first.score) &&
-    first.base_rank===1 && first.rank===1 && first.promotion_rank===1){
-  return {d:day.d,mode:day.mode,forward:day.forward,base_rank:n,state:'FLAT',reason:'SINGLE_CANDIDATE'};
- }
- return fpSeat(day,'base_rank',n);
+ return fpRankSeat(day,'base_rank',n);
 }
 let fpBaseline;
 function indexSnapshot(){
@@ -3234,9 +3270,9 @@ function fpSummary(id,labels,records){
 function fpAccountLinks(){
  return `<section id="profitPaperAccount" class="panel fp-account" aria-labelledby="profitPaperAccountTitle">
    <div class="fp-intro"><h2 id="profitPaperAccountTitle">Ridge 对照 · 模拟账本</h2><span class="fp-tag">每笔预算 10 万元</span>
-    <p>原规则自 ${fmt(days[0].d)} 起统计已退出交易的扣费盈亏。</p></div>
+    <p>${fpSeats.map(n=>`<a class="fp-seat-link" href="?slot=${n}#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈${n}模拟账本">${mark("盈"+n,"profit")}</a>`).join(" ")}　${fmt(days[0].d)} 起 · 已退出交易扣费盈亏</p></div>
    <div class="paper-entry" id="profitPaperAccountContent">
-    <a class="paper-page-link" href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈1模拟账本">${fpIcon('book')}原规则 · 盈1账本${fpIcon('external')}</a>
+    <a class="paper-page-link" href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开 Ridge 模拟账本">${fpIcon('book')}原规则账本${fpIcon('external')}</a>
     ${hasExitLedger?`<a class="xl-entry" href="#exit-ledger" target="_blank" rel="noopener noreferrer" title="在新窗口打开组合退出账本">${fpIcon('layers')}组合退出账本${fpIcon('external')}</a>`:''}
    </div></section>`;
 }
@@ -3272,11 +3308,13 @@ function fpGrid(head,records){
 function fpMonitor(){
  const live=days.filter(day=>day.forward===true);
  const pairs=live.map(day=>{
-  const current=fpSeats.map(n=>fpSeat(day,'rank',n)),base=fpSeats.map(n=>fpSeat(day,'base_rank',n));
-  const terminal=a=>a.every(r=>Number.isSafeInteger(fpCash(r)));
+  const current=fpSeats.map(n=>fpRankSeat(day,'rank',n)),base=fpSeats.map(n=>fpRidgeSeat(day,n));
+  // The historical two-seat comparison is unchanged. Track other seats independently.
+  const pairCash=a=>[fpCash(a[0]),fpCash(a[1])];
+  const terminal=a=>pairCash(a).every(Number.isSafeInteger);
   const complete=terminal(current);
   const paired=complete&&terminal(base);
-  const delta=paired?fpSum(current.map(fpCash))-fpSum(base.map(fpCash)):null;
+  const delta=paired?fpSum(pairCash(current))-fpSum(pairCash(base)):null;
   const reviewable=!!current[1].code&&!!base[1].code;
   const switched=reviewable&&current[1].code!==base[1].code;
   return {day,current,base,complete,paired,delta,switched,decision:!reviewable?'缺席':
@@ -3285,26 +3323,27 @@ function fpMonitor(){
  const common=pairs.filter(p=>p.paired);
  const rowsBySeat=fpSeats.map((n,i)=>{
   const p=fpSample(pairs.map(pair=>pair.current[i]));
-  return [mark('盈'+n,'profit'),p.n,p.noBuy,p.count-p.n-p.noBuy-p.absent,p.absent,pct(p.win,false),
+  return [mark('盈'+n,'profit'),p.n,p.noBuy,p.flat,p.count-p.n-p.noBuy-p.flat,pct(p.win,false),
     fpFigure(p.avg),fpFigure(p.pnl,fpCashText)];
  });
  const fallback=live.every(x=>typeof x.fallback==='boolean')?live.filter(x=>x.fallback).length+' 日':'待核验';
  const invalid=pairs.flatMap(p=>p.current).filter(r=>r.state==='UNKNOWN'||(r.state==='SETTLED'&&fpCash(r)===null)).length;
- const slot=r=>!r.code?'—　缺席':esc(r.name||r.code)+fpRiskLink(r)+'　'+
+ const slot=r=>r.state==='FLAT'?'自然空仓':!r.code?'名次待核':esc(r.name||r.code)+fpRiskLink(r)+'　'+
    (r.state==='NO_FILL'?'未买入':fpSettled(r)?fpFigure(r.net_return):'待核验');
- const info=live.length?['新信号 '+live.length+' / 60 日','两席结果齐全 '+pairs.filter(p=>p.complete).length+' 日',
+ const info=live.length?['新信号 '+live.length+' / 60 日','盈1、盈2 结果齐全 '+pairs.filter(p=>p.complete).length+' 日',
+   '盈13 有候选 '+pairs.filter(p=>p.current.some(r=>r.rank===13&&r.code)).length+' 日',
    '盈2换股 '+pairs.filter(p=>p.switched).length+' 日','数据回退 '+fallback,'标签异常 '+invalid+' 条']:
    ['等待首个前向信号','0 / 60 日','历史复算单列'];
  return '<section id="rc25Monitor" class="panel fp-report" aria-labelledby="rc25Title"><div class="panel-head">'+
    '<div class="ledger-heading-group"><h2 id="rc25Title">'+fpIcon('trend')+'猎锋一号 RC25 · 全池排序</h2>'+
    '<span class="fp-tag">每席模拟 10 万元</span></div>'+fpRange(live[0]?.d)+'</div>'+
    '<p class="fp-progress">'+info.map(item=>'<span>'+item+'</span>').join('')+'</p>'+
-   fpSummary('rc25Title',['名次','已成交退出','未买入','待核验','缺席','胜率','平均扣费收益','模拟盈亏（元）'],rowsBySeat)+
-   '<details><summary>逐日对照 · 两组均可结算 '+common.length+' 日 <span class="fp-delta">相对 Ridge 盈亏差额 '+
+   fpSummary('rc25Title',['名次','已成交退出','未买入','自然空仓','待确认','胜率','平均扣费收益','模拟盈亏（元）'],rowsBySeat)+
+   '<details><summary>逐日对照 · 盈1、盈2 共同结算 '+common.length+' 日 <span class="fp-delta">相对 Ridge 盈亏差额 '+
    fpFigure(common.length?fpSum(common.map(p=>p.delta)):null,fpCashText)+' 元</span></summary>'+
-   fpGrid(['信号日','盈1','盈2','Ridge 第二名','策略差额（元）','盈2处理'],
-    pairs.slice().reverse().map(p=>[fmt(p.day.d),slot(p.current[0]),slot(p.current[1]),slot(p.base[1]),fpFigure(p.delta,fpCashText),p.decision]))+
-   note('仅计全池前向冻结。Ridge 对照含前三重排，RC25 复核盈2。按同日两席实际模拟扣费金额计算差额，未买入不计胜率，未核验不计盈亏。')+
+   fpGrid(['信号日',...fpSeats.map(n=>'盈'+n),'Ridge 第二名','策略差额（元）','盈2处理'],
+    pairs.slice().reverse().map(p=>[fmt(p.day.d),...p.current.map(slot),slot(p.base[1]),fpFigure(p.delta,fpCashText),p.decision]))+
+   note('仅计全池前向冻结。Ridge 对照含前三重排，RC25 复核盈2。差额沿用同日盈1、盈2扣费金额，盈13单独跟踪。待确认含未结算和待核验，未买入不计胜率。')+
    fpExtra()+'</details></section>';
 }
 function fpCurve(records){
@@ -3326,6 +3365,11 @@ function fpRidgeAmount(p){
 }
 function fpLedger(){
  let missing=false;
+ const historyOnly=fpSeats.flatMap(n=>{
+   const seats=fpBaseline.filter(r=>r.base_rank===n&&r.code);
+   return seats.length && seats.every(r=>r.forward===false)?
+    ['盈'+n+' 的 '+seats.length+' 次入选均为历史复算，前向暂无该名次。']:[];
+ }).join('');
  const body=fpSeats.map(n=>{
   const cohort=fpBaseline.filter(r=>r.base_rank===n),p=fpSample(cohort),curve=fpCurve(cohort);
   missing=missing||!!p.missing;
@@ -3336,25 +3380,25 @@ function fpLedger(){
      (p.n+p.noBuy+p.flat)+' 个完整日</span></span>',valid(curve?.dd)];
  });
  return '<section id="compactLedger" class="panel fp-report" aria-labelledby="compactLedgerTitle"><div class="panel-head">'+
-  '<div class="ledger-heading-group"><h2 id="compactLedgerTitle">'+fpIcon('bars')+'Ridge 对照 · 盈1 / 盈2 累计统计</h2>'+
+  '<div class="ledger-heading-group"><h2 id="compactLedgerTitle">'+fpIcon('bars')+'Ridge 对照 · '+fpSeatNames+' 累计统计</h2>'+
   '<a class="ledger-detail-link" href="#monthly" target="_blank" rel="noopener noreferrer" title="在新窗口查看每月明细">'+
   fpIcon('calendar')+'查看每月明细 '+fpIcon('right')+'</a></div>'+
   fpRange(days[0].d,'compactLedgerState')+'</div>'+
   '<div id="compactLedgerContent">'+fpSummary('compactLedgerTitle',
     ['盈利名次','信号日','未买 / 空仓','待结算 / 缺失','盈利 / 成交','胜率','平均扣费收益','10 万注累计收益','合成累计收益','合成最大回撤'],body)+
-  note('全池 Ridge 含前三重排，合并历史复算与前向冻结。当日仅一只股票时，盈2自然空仓。未买和空仓按 0% 计入完整日，均不计成交。'+
+  note('全池 Ridge 含前三重排，合并历史复算与前向冻结。'+historyOnly+'当日可评分股票不足相应名次时，该席自然空仓。未买和空仓按 0% 计入完整日，均不计成交。'+
     '待结算暂不计入。每注预算 10 万元，累计金额按已退出交易的扣费盈亏相加。合成收益按信号日复利计算，不代表账户净值。'+
     (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
 }
-const marketRanks=profit=>profit?[1,2]:[1,2,3,0];
+const marketRanks=profit=>profit?fpSeats:[1,2,3,0];
 const marketRankMark=(profit,n)=>n?mark((profit?'盈':'晋')+n,profit?'profit':'promotion'):'全名单';
 function markets(profit){
  const outcomeLabel=profit?'涨停':'晋级成功';
  const parts=marketRanks(profit).map(n=>{
-  const list=rows.filter(r=>!n||r[profit?'base_rank':'promotion_rank']===n);
+  const list=profit?fpBaseline.filter(r=>r.base_rank===n):rows.filter(r=>!n||r.promotion_rank===n);
   const settled=list.filter(r=>typeof r.promoted==='boolean'&&(!profit||Number.isFinite(r.close_return)));
   const hits=settled.filter(r=>r.promoted).length;
-  const c=list.map(r=>r.close_return).filter(Number.isFinite);
+  const c=(profit?settled:list).map(r=>r.close_return).filter(Number.isFinite);
   const hit=pct(settled.length?hits/settled.length:null,false);
   const met=(k,v,kind='')=>'<dd class="market-metric"><span>'+k+'</span><strong class="'+kind+'">'+v+'</strong></dd>';
   const average=mean(c),middle=median(c);
@@ -3366,7 +3410,7 @@ function markets(profit){
    met('平均涨跌幅',fpPercent(average),fpSign(average))+met('中位涨跌幅',fpPercent(middle),fpSign(middle))+'</div>';
  });
  return '<dl class="promotion-success-summary '+(profit?'profit-next-day-summary':'')+'">'+parts.join('')+'</dl>'+
-  note('D '+fmt(days[0].d)+'起 · 截至 '+fmt(asof)+(profit?' · 全池 Ridge 含前三重排，按 T 日收盘涨跌统计。未验证不计入，收盘涨跌与竞价买入收益分开。':
+  note('D '+fmt(days[0].d)+'起 · 截至 '+fmt(asof)+(profit?' · 全池 Ridge 含前三重排，按 T 日收盘涨跌统计。自然空仓和未验证记录不计入，收盘涨跌与竞价买入收益分开。':
   ' · 按 T 日已验证结果统计，未验证不计入。全名单按每日全池逐股累计。晋级不代表盈利。'));
 }
 function stats(a,rank){
@@ -3374,18 +3418,18 @@ function stats(a,rank){
  const count=s=>b.filter(r=>r.state===s).length;
  const returns=z.map(r=>r.net_return).filter(Number.isFinite);
  const verified=z.filter(r=>r.capacity==='VERIFIED').length;
- return `<tr><th scope="row">盈${rank}</th><td>${b.length}</td><td>${z.length}</td><td>${count('NO_FILL')}</td><td>${count('PENDING')}</td>
+ return `<tr><th scope="row">${mark("盈"+rank,"profit")}</th><td>${b.length}</td><td>${z.length}</td><td>${count('NO_FILL')}</td><td>${count('PENDING')}</td>
  <td>${count('UNKNOWN')}</td><td>${z.length&&!z.some(r=>r.capacity)?'未记录':verified+' / '+z.length}</td><td>${pct(mean(returns.map(r=>Number(r>0))),false)}</td>
  <td>${fpFigure(mean(returns))}</td><td>${total(z)}</td></tr>`;
 }
-const perf=(a,ranks=[1,2])=>table(statsHead,ranks.map(n=>stats(a,n)).join(''));
+const perf=(a,ranks=fpSeats)=>table(statsHead,ranks.map(n=>stats(a,n)).join(''));
 function fpExtra(){
  const hasBase=rows.some(r=>r.base_rank!=null);
  const swaps=rows.filter(r=>r.rank===2&&r.base_rank!=null&&r.base_rank!==2);
  const baseInfo=hasBase?`<details><summary>逐日对照 · 盈2 相对基础排序变动 ${swaps.length} 日</summary>
  ${table(['D 信号日','股票及风险等级','代码','基础名次','最终名次','结算状态','模拟盈亏（元）'],
  rows.filter(r=>r.rank===2&&r.base_rank!=null).reverse().map(r=>`<tr><td>${fmt(r.d)}</td><td>${esc(r.name)} ${risk(r)}</td><td>${esc(r.code)}</td><td>${r.base_rank}</td><td>2</td><td>${esc(outcome(r))}</td><td>${value(r.net_fen,cash)}</td></tr>`).join(''))}</details>`:'';
- return '<details class="fp-seat-history"><summary>全池最终排名 · 盈1 / 盈2 累计与逐股对照</summary>'+
+ return '<details class="fp-seat-history"><summary>全池最终排名 · '+fpSeatNames+' 累计与逐股对照</summary>'+
    note(esc(data.note))+perf(rows)+baseInfo+
    note('全池历史复算与前向冻结按最终名次汇总。模拟盈亏按已退出扣费金额累计，不复利。容量未核实的记录仅供观察。')+'</details>';
 }
@@ -3401,14 +3445,14 @@ function reports(){
   fpAccountLinks();
 }
 function monthlyView(root){
- root.innerHTML=`<div id="ledgerPage"><section class="panel"><div class="toolbar ledger-titlebar"><h1><span class="title-icon" aria-hidden="true">${fpIcon("calendar")}</span>Ridge 对照 · 盈利 Top1 / Top2 影子账本</h1><a href="#daily">← 返回每日名单</a></div>
+ root.innerHTML=`<div id="ledgerPage"><section class="panel"><div class="toolbar ledger-titlebar"><h1><span class="title-icon" aria-hidden="true">${fpIcon("calendar")}</span>Ridge 对照 · ${fpSeatNames} 影子账本</h1><a href="#daily">← 返回每日名单</a></div>
         <div class="toolbar"><button id="ledgerPrev" aria-label="上一月">← 上一月</button><label>月份<select id="ledgerMonth"></select></label><button id="ledgerNext" aria-label="下一月">下一月 →</button><button id="ledgerLatest">最新月份</button><button id="ledgerRefresh">刷新</button>
         <label>成绩范围<select id="ledgerScope"><option value="month">本月</option><option value="all">全部累计</option></select></label></div>
         <p id="ledgerMessage" class="note" role="status">正在校验影子账本…</p><div class="scroll" id="ledgerSummary"></div><div id="ledgerPosthocSummary" class="note"></div></section>
-        <section class="panel"><div class="toolbar"><label>盈利名次<select id="ledgerSlot"><option value="">全部</option><option value="1">盈1</option><option value="2">盈2</option></select></label>
+        <section class="panel"><div class="toolbar"><label>盈利名次<select id="ledgerSlot"><option value="">全部</option>${fpSeats.map(n=>`<option value="${n}">盈${n}</option>`).join('')}</select></label>
         <label>状态<select id="ledgerStatus"><option value="">全部</option><option value="settled">已结算</option><option value="holding">封板延持</option><option value="pending">待结算</option><option value="missing">待补数据</option><option value="no-fill">未买入</option><option value="flat">自然空仓</option><option value="supplement">历史复算</option></select></label>
         <label>股票<input id="ledgerSearch" placeholder="代码 / 名称" maxlength="60"></label><button id="ledgerExport" disabled>导出本月完整 CSV</button><span id="ledgerCount"></span></div>
-        <div class="scroll"><table aria-label="每月盈利前二完整明细"><thead><tr>${["D日期","名次","代码","名称","行业","晋级","连板路径","晋级排序","买入日","买入价","状态","退出日","卖出价","扣费净收益","详情"].map((s,i)=>`<th scope="col"${i===2?' class="identity"':''}>${s}</th>`).join("")}</tr></thead><tbody id="ledgerRows"></tbody></table></div>
+        <div class="scroll"><table aria-label="每月盈利名次完整明细"><thead><tr>${["D日期","名次","代码","名称","行业","晋级","连板路径","晋级排序","买入日","买入价","状态","退出日","卖出价","扣费净收益","详情"].map((s,i)=>`<th scope="col"${i===2?' class="identity"':''}>${s}</th>`).join("")}</tr></thead><tbody id="ledgerRows"></tbody></table></div>
         <p class="note">按 D 日归档，跨月退出归原月。竞价入场代理，10:00 退出、封板延持。未买入和自然空仓仅在合成曲线中按 0% 计算，不计成交。待结算或缺失不补零。模拟不代表券商成交。</p></section></div>`;
  const el=id=>root.querySelector('#ledger'+id);
  const months=[...new Set(days.map(r=>r.d.slice(0,6)))].sort();
@@ -3441,12 +3485,12 @@ function monthlyView(root){
  function row(r){
   const s=status(r),net=fpSettled(r)?r.net_return:null;
   const info=s.kind==='flat'?
-   [['样本类型',r.mode],['空仓原因','当日全池仅一只股票，无第二名'],['合成日收益','0.00%'],['成交统计','未发生交易']]:
+   [['样本类型',r.mode],['空仓原因','当日全池 '+r.candidates+' 只，可评分 '+r.ranked+' 只，无盈'+r.base_rank],['合成日收益','0.00%'],['成交统计','未发生交易']]:
    [['样本类型',r.mode],['状态代码',r.reason],['买入价来源',source(r)],['最早退出日',fmt(r.scheduled_exit)],
    ['模拟退出时间',r.exit_date?fmt(r.exit_date)+'，分钟待补':'—'],['买入容量',r.capacity==='VERIFIED'?'已核验':r.capacity==='INSUFFICIENT'?'不足':'待核验'],
    ['双边成本','0.45%（已计入净收益）'],['结算数据截至',fmt(r.known_date)],['模拟盈亏（元）',fpSettled(r)?cash(r.net_fen):'—'],
    ['前三重排后名次',r.code?r.base_rank:null],['RC25 最终名次',r.rank],['全池数据指纹',data.sha256]];
-  return '<tr><td>'+fmt(r.d)+'</td><td><span class="badge">盈'+r.base_rank+'</span></td><td class="identity">'+esc(r.code||'—')+
+  return '<tr><td>'+fmt(r.d)+'</td><td>'+mark('盈'+r.base_rank,'profit')+'</td><td class="identity">'+esc(r.code||'—')+
    '</td><td><strong>'+esc(r.name||'—')+'</strong>'+fpRiskLink(r)+'</td><td>'+esc(r.industry||'—')+'</td><td>'+stage(r)+
    '</td><td><span class="path-chip">'+esc(r.path_label||'—')+'</span></td><td><span class="promotion-chip">'+esc(r.promotion_rank??'—')+
    '</span></td><td>'+fmt(r.t)+'</td><td>'+price(r.entry_price)+' <span class="muted">'+source(r)+
@@ -3472,10 +3516,10 @@ function monthlyView(root){
   el('Export').disabled=!current.length;
   el('Message').textContent='全池 Ridge 对照 D '+fmt(days[0].d)+'起 · 数据截至 '+fmt(asof)+' · '+
    (all?'全部累计':'本月')+' '+unresolved+' 条未完成。筛选不改变上方成绩。';
-  el('Summary').innerHTML='<table aria-label="盈利前二分席成绩"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+
+  el('Summary').innerHTML='<table aria-label="盈利名次分席成绩"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+
     '</tr></thead><tbody>'+fpSeats.map(n=>{
      const p=fpSample(aggregate.filter(r=>r.base_rank===n));
-     return '<tr><th>盈'+n+'</th><td>'+p.count+'</td><td>'+p.n+'</td><td>'+p.holding+'</td><td>'+p.pending+' / '+p.missing+
+     return '<tr><th scope="row">'+mark('盈'+n,'profit')+'</th><td>'+p.count+'</td><td>'+p.n+'</td><td>'+p.holding+'</td><td>'+p.pending+' / '+p.missing+
       '</td><td>'+p.noBuy+' / '+p.flat+'</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td><td class="'+
        sign(p.avg)+'">'+fpPercent(p.avg)+'</td><td>'+fpRidgeAmount(p)+'</td></tr>';
     }).join('')+'</tbody></table>';
@@ -3510,7 +3554,7 @@ function monthlyView(root){
   const csv='\ufeff'+records.map(fields=>fields.map(field).join(',')).join('\r\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='DC20-全池-盈利前二-'+el('Month').value+'.csv';
+  a.download='DC20-全池-'+fpSeats.map(n=>'盈'+n).join('-')+'-'+el('Month').value+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
  paint();

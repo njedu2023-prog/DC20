@@ -118,10 +118,12 @@ def _cohort(folder, side, old=None):
     return rows, inputs
 
 
-def stress_results(rows):
+def stress_results(rows, *, groups=None):
     """Replay participation and delay on the frozen production orders only."""
+    if groups is None:
+        groups = learn.report_groups(rows[0]['side'] if rows else None)
     out={}
-    for key,rank in [('all',0),('seat1',1),('seat2',2)]:
+    for key,rank in groups:
         positions=[r for r in rows if 'stress' in r and (not rank or r['rank']==rank)]
         group={}
         for rule in ('normal', *ledger.STRESS):
@@ -175,11 +177,15 @@ def run(side, folder, check=False):
                 old['receipt_sha256'] == learn._digest({k:v for k,v in old.items()
                     if k != 'receipt_sha256'}), 'TRAIN_RECEIPT')
     samples, inputs = _cohort(folder, side, old if check else None)
-    model, report = learn.train(side, samples)
+    # Regenerate the original layout for pre-seat13 receipts only. _verify still
+    # compares every reported group, including empty cohorts and stress results.
+    legacy = check and side == 'full' and set(old['replay']) == {'all', 'seat1', 'seat2'}
+    model, report = learn.train(side, samples, legacy_report=legacy)
     require(report['rows'] == len(samples), 'INVALID_TRAIN_SAMPLE')
     report.pop('receipt_sha256')
     report['inputs'] = inputs
-    report['stress']={key:stress_results([r for r in samples if r['source']==key])
+    groups = learn.report_groups(side, legacy=legacy)
+    report['stress']={key:stress_results([r for r in samples if r['source']==key], groups=groups)
                       for key in learn.SOURCES}
     report['receipt_sha256'] = learn._digest(report)
     if check:

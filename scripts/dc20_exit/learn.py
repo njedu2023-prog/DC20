@@ -226,9 +226,15 @@ def _summary(rows):
                 status='INSUFFICIENT' if ci is None else 'RESEARCH_ONLY')
 
 
-def _groups(rows):
+def report_groups(side, *, legacy=False):
+    """Reporting only. Do not add a seat indicator to the frozen model inputs."""
+    groups = (('all',0),('seat1',1),('seat2',2))
+    return groups + (('seat13',13),) if side == 'full' and not legacy else groups
+
+
+def _groups(rows, groups):
     return {name:_summary([r for r in rows if not k or r['rank']==k])
-            for name,k in [('all',0),('seat1',1),('seat2',2)]}
+            for name,k in groups}
 
 
 def _result(row, plan):
@@ -238,7 +244,7 @@ def _result(row, plan):
                 fixed_fen=row['fixed_fen'])
 
 
-def _forward(rows):
+def _forward(rows, groups):
     # Walk-forward research on a later re-fit cannot replace the price actually
     # frozen at T. Only the latter can be counted here. Never impute missing plans.
     outcomes, versions = [], Counter()
@@ -256,10 +262,10 @@ def _forward(rows):
             _require(p['active'] is False and k is None and p['prices_fen']==[], 'SHADOW_OFF')
         outcomes.append(_result(r,p))
         versions[p['model_sha256']] += 1
-    return dict(**_groups(outcomes), model_counts=dict(versions))
+    return dict(**_groups(outcomes, groups), model_counts=dict(versions))
 
 
-def train(side, samples):
+def train(side, samples, *, legacy_report=False):
     """Return a shadow-only snapshot and walk-forward receipt, never mutate inputs."""
     _require(side in ('formal','full'), 'EDITION')
     rows, excluded = _usable(side, samples)
@@ -294,12 +300,13 @@ def train(side, samples):
         model = _fit(side, rows,x,targets)
         validate(model,side)
         report.update(status='SHADOW_ONLY',model_sha256=model['sha256'])
-    report['walk_forward'] = _groups(scored)
-    report['frozen_forward'] = _forward(rows)
+    groups = report_groups(side, legacy=legacy_report)
+    report['walk_forward'] = _groups(scored, groups)
+    report['frozen_forward'] = _forward(rows, groups)
     # The full replay baseline uses all eligible historical positions. A rolling
     # comparison, by construction, has a smaller out-of-fold denominator.
     report['replay'] = {}
-    for key, rank in [('all',0),('seat1',1),('seat2',2)]:
+    for key, rank in groups:
         cohort=[r for r in rows if r['source']=='replay' and (not rank or r['rank']==rank)]
         delta=lambda name: sum(r['combo_fen']-r[name+'_fen'] for r in cohort)
         report['replay'][key]=dict(n=len(cohort),days=len({r['d'] for r in cohort}),
@@ -308,6 +315,6 @@ def train(side, samples):
     for source in SOURCES:
         cohort = [r for r in rows if r['source']==source]
         report['by_source'][source] = dict(rows=len(cohort),days=len({r['d'] for r in cohort}),
-            walk_forward=_groups([r for r in scored if r['source']==source]))
+            walk_forward=_groups([r for r in scored if r['source']==source], groups))
     report['receipt_sha256'] = _digest(report)
     return model, report

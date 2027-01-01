@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>DC20 · 每日名单</title>
+  <script>window.dc20FocusRanks = Object.freeze([1, 2, 13]);</script>
   <style>
     :root {
       --bg: #f4f6f7;
@@ -1212,7 +1213,7 @@
     .ledger-detail-link:focus-visible { outline:2px solid #17675a; outline-offset:4px; border-radius:3px; }
     #compactLedger .profit-summary-table th:first-child, #compactLedger .profit-summary-table td:first-child { min-width: 72px; }
     .promotion-success-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
-    .profit-next-day-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profit-next-day-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #profitPaperAccount { min-width:0; overflow:hidden; scroll-margin-top:80px; }
     #profitPaperAccount .paper-body { padding:12px; min-width:0; }
     #profitPaperAccount .paper-intro { margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.65; }
@@ -1492,7 +1493,7 @@
 ;(function () {
     'use strict';
     // Use only the current snapshot. Amounts without a verifiable date do not enter the curve.
-    const ranks = [1, 2, 10];
+    const ranks = [...window.dc20FocusRanks, 10];
     const levels = ['证据不足', '低风险', '一般风险', '较高风险', '高风险', '极高风险'];
     const isDay = d => /^\d{8}$/.test(d);
     const dateText = d => isDay(d) ? String(d).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : '—';
@@ -1818,14 +1819,15 @@
     if(!groups.has(r.rank))groups.set(r.rank,[]);
     groups.get(r.rank).push(r);
    }
-   const ranks=[...groups.keys()].sort((a,b)=>a-b),extra=ranks.filter(n=>n>10).length;
+   const focus=window.dc20FocusRanks,other=[...groups.keys()].filter(n=>!focus.includes(n)).sort((a,b)=>a-b);
+   const ranks=[...focus.filter(n=>groups.has(n)),...other],extra=other.filter(n=>n>10).length;
    more.hidden=!extra;
    more.setAttribute('aria-expanded',String(expanded));
-   more.textContent=expanded?'收起至前十席':`展开其余 ${extra} 个席位`;
+   more.textContent=expanded?'收起至关注席位与前十席':`展开其余 ${extra} 个席位`;
    get('count').textContent=begin>end?'开始日期应早于或等于结束日期。':
     `所选区间 · ${new Set(current.map(r=>r.d)).size} 个信号日 · ${current.length} 条已排名记录 · ${ranks.length} 个席位 · 晋级前十外 ${current.filter(r=>r.promotion_rank>10).length} 条`;
-   body.innerHTML=ranks.filter(n=>expanded||n<=10).map(n=>
-    `<tr class="${n<=2?'fps-top':''}"><td><strong>盈${n}</strong></td>${cells(metrics(groups.get(n)))}</tr>
+   body.innerHTML=ranks.filter(n=>expanded||n<=10||focus.includes(n)).map(n=>
+    `<tr class="${focus.includes(n)?'fps-top':''}"><td><strong>盈${n}</strong></td>${cells(metrics(groups.get(n)))}</tr>
      <tr class="fps-filter"><td><strong>盈${n}</strong>${picks(n)}</td>${cells(subset(n))}</tr>`
    ).join('')||'<tr><td colspan="9">所选区间暂无已排名记录</td></tr>';
   }
@@ -2166,7 +2168,7 @@ async function loadPlans() {
 }
 function stock(r) {
  const pm=r.promotion_rank,pr=r.rank;
- const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+([1,2,10].includes(pr)?mark('盈'+pr,'profit'):'');
+ const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+([1,2,13,10].includes(pr)?mark('盈'+pr,'profit'):'');
  const wait=r.t>asof?'等待 T '+fmt(r.t)+' 收盘':'待核验';
  const pathCode=({'多维增强':'path-up','多维减弱':'path-down','多维分化':'pending'})[r.path_label]||'path-neutral';
  const change=r.strong==null?(r.path_label==='方向待判'?'边界待判':'—'):`增强${r.strong} / 减弱${r.weak}`;
@@ -2256,9 +2258,9 @@ function stats(a,rank){
  <td>${count('UNKNOWN')}</td><td>${z.length&&!z.some(r=>r.capacity)?'未记录':verified+' / '+z.length}</td><td>${pct(mean(returns.map(r=>Number(r>0))),false)}</td>
  <td>${value(mean(returns))}</td><td>${total(z)}</td></tr>`;
 }
-const perf=(a,ranks=[1,2])=>table(statsHead,ranks.map(n=>stats(a,n)).join(''));
+const perf=(a,ranks=window.dc20FocusRanks)=>table(statsHead,ranks.map(n=>stats(a,n)).join(''));
 function markets(profit){
- const parts=(profit?[1,2]:[1,2,3,0]).map(n=>{
+ const parts=(profit?window.dc20FocusRanks:[1,2,3,0]).map(n=>{
   const list=rows.filter(r=>!n||r[profit?'rank':'promotion_rank']===n);
   const settled=list.filter(r=>typeof r.promoted==='boolean'),hits=settled.filter(r=>r.promoted).length;
   const c=list.map(r=>r.close_return).filter(Number.isFinite);
@@ -2283,12 +2285,12 @@ function reports(){
  $('reports').innerHTML=
  panel('monitor',esc(data.model)+' · 前向表现','每席模拟 10 万元',
  note(esc(data.note))+note(`截至 ${fmt(asof)} · 前向冻结 ${live.length} 日 · ${live.length?'仅计前向冻结记录':'尚无前向冻结记录，历史信号单列'}`)+perf(forward))+
- panel('compactLedger','盈1 / 盈2 累计统计　<a class="ledger-detail-link" href="#monthly">查看每月明细 →</a>',`D ${fmt(days[0].d)} 起 · ${days.length} 日 · 截至 ${fmt(asof)}`,
+ panel('compactLedger','盈1 / 盈2 / 盈13 累计统计　<a class="ledger-detail-link" href="#monthly">查看每月明细 →</a>',`D ${fmt(days[0].d)} 起 · ${days.length} 日 · 截至 ${fmt(asof)}`,
  perf(rows)+note('按本页最终名次统计全部信号，已退出交易按扣费金额逐笔相加，不复利。未成交、待核验、待结算不计收益。容量未核实的记录只作模拟。')+baseInfo)+
  panel('compactStatistics','晋级次日表现','晋1 / 晋2 / 晋3 / 全名单',markets(false))+
- panel('profitNextDay','盈利次日表现','盈1 / 盈2',markets(true))+
+ panel('profitNextDay','盈利次日表现','盈1 / 盈2 / 盈13',markets(true))+
  panel('paperLink','模拟账本','每笔预算 10 万元',
- `<div class="paper-entry"><p>支持盈1、盈2、盈10 累计曲线与逐笔核对。</p><a class="paper-page-link" href="#paper">打开盈1账本 ↗</a></div>`)+
+ `<div class="paper-entry"><p>支持盈1、盈2、盈13、盈10 累计曲线与逐笔核对。</p><a class="paper-page-link" href="#paper">打开盈1账本 ↗</a></div>`)+
  note(`${data.label} · 独立本地快照 · 来源指纹 ${data.sha256.slice(0,12)} · 不含交易功能`);
 }
 function riskView(){
@@ -2323,7 +2325,7 @@ function riskView(){
 function months(){
  return [...new Set(days.map(r=>r.d.slice(0,6)))].sort().reverse().map(m=>
   panel('m'+m,m.slice(0,4)+' 年 '+m.slice(4)+' 月','按信号日归属月份',
-        perf(rows.filter(r=>r.d.startsWith(m)),[1,2,10]))).join('');
+        perf(rows.filter(r=>r.d.startsWith(m)),[1,2,13,10]))).join('');
 }
 function detailView(){
  let dayIndex=index;

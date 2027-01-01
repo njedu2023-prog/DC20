@@ -1,3 +1,4 @@
+window.dc20FocusRanks = Object.freeze([1, 2, 13]);
 // Start the small manifest check while HTML is in flight. Do not delay local reads.
 const poolChannel = (() => {
   const online = /^https?:$/.test(location.protocol);

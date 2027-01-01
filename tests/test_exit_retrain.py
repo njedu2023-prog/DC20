@@ -94,6 +94,62 @@ class TestRetrain(unittest.TestCase):
     def rebuild(self, check=False):
         return retrain.run('full', self.folder, check)
 
+    def test_full_pool_seat13_is_a_report_slice_only(self):
+        rows = facts(34)
+        for row in rows:
+            if row['rank'] == 6:
+                row['rank'] = 13
+        self.archive(rows)
+        artifact, path = self.rebuild()
+        current = store.read(path)
+        legacy_model, legacy = learn.train('full', rows, legacy_report=True)
+        self.assertEqual(store.read(artifact), legacy_model)
+        self.assertEqual(current['folds'], legacy['folds'])
+        self.assertEqual(current['replay']['seat13']['n'], 34)
+        self.assertEqual(current['walk_forward']['seat13']['n'], 4)
+        self.assertEqual(current['by_source']['replay']['walk_forward']['seat13'],
+                         current['walk_forward']['seat13'])
+        self.assertEqual(current['frozen_forward']['seat13']['n'], 0)
+        self.assertEqual(current['stress']['replay']['seat13']['normal']['n'], 34)
+        self.assertEqual(current['stress']['forward']['seat13']['both']['n'], 0)
+        self.assertEqual(self.rebuild(check=True), [])
+        self.assertEqual(store.training_summary(self.folder, 'full')['walk']['seat13'],
+                         current['walk_forward']['seat13'])
+        live = dict(rows[-1], d=D, t=T, u=U, known=U, source='forward')
+        live['shadow'] = learn.predict(legacy_model, live)
+        _, forward = learn.train('full', [live])
+        self.assertEqual(forward['frozen_forward']['seat13'], forward['frozen_forward']['all'])
+        self.assertEqual(forward['frozen_forward']['seat13']['n'], 1)
+        self.assertEqual(forward['walk_forward']['seat13']['n'], 0)
+
+        formal = [dict(r, side='formal') for r in rows]
+        self.assertEqual(learn.train('formal', formal),
+                         learn.train('formal', formal, legacy_report=True))
+        self.assertNotIn('seat13', retrain.stress_results(formal))
+        self.assertNotIn('seat13', learn.train('formal', formal)[1]['replay'])
+
+        def seal(report):
+            report.pop('receipt_sha256')
+            report['receipt_sha256'] = learn._digest(report)
+            store.write(path, report)
+
+        # A rehashed, partially stripped receipt must not trigger a weaker check.
+        del current['replay']['seat13']
+        seal(current)
+        with self.assertRaisesRegex(ValueError, 'TRAIN_REPLAY_MISMATCH'):
+            self.rebuild(check=True)
+        legacy['inputs'] = current['inputs']
+        legacy['stress'] = {key:{k:v for k,v in group.items() if k != 'seat13'}
+                            for key,group in current['stress'].items()}
+        seal(legacy)
+        original = path.read_bytes()
+        self.assertEqual(self.rebuild(check=True), [])
+        self.assertEqual(path.read_bytes(), original)
+        legacy['walk_forward']['seat2']['n'] += 1
+        seal(legacy)
+        with self.assertRaisesRegex(ValueError, 'TRAIN_REPLAY_MISMATCH'):
+            self.rebuild(check=True)
+
     def test_freeze_forward_and_recheck_same_second_addition(self):
         artifact, report = self.rebuild()
         self.assertEqual(report, self.report)
