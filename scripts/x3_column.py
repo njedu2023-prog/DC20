@@ -39,7 +39,7 @@ RING_PAINT = (
     '<stop stop-color="#ff573f"/><stop offset="1" stop-color="#dc092c"/></linearGradient></defs></svg>'
 )
 RING = (
-    '<svg class="x3-ring" width="24" height="27" viewBox="0 0 32 36" aria-hidden="true" focusable="false">'
+    '<svg class="x3-ring" width="22" height="25" viewBox="0 0 32 36" aria-hidden="true" focusable="false">'
     '<circle cx="16" cy="18" r="12.18"/>'
     '<g fill="none" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">'
     '<path class="ring-arc" d="M24.33 6.11A14.52 14.52 0 0 1 27.88 26.33M7.67 29.89A14.52 14.52 0 0 1 4.12 9.67"/>'
@@ -84,7 +84,7 @@ _TEMPLATE = r"""<style id="dc20-x3-style">
 #stagePanel .x3-icon { display:inline-grid; place-items:center; vertical-align:middle; cursor:pointer;
   box-sizing:border-box; width:30px; height:30px; padding:0; border:0; border-radius:6px;
   background:transparent; color:#637184; box-shadow:none; touch-action:manipulation }
-#stagePanel .x3-icon .__GLYPH__ { display:block; width:24px; height:27px; pointer-events:none;
+#stagePanel .x3-icon .__GLYPH__ { display:block; __GLYPH_SIZE__ pointer-events:none;
   filter:drop-shadow(0 1px 1px rgb(33 49 68 / .11)) }
 __GLYPH_COLORS__
 @media (hover:hover) { #stagePanel .x3-icon:hover .__GLYPH__ { transform:translateY(-1px) } }
@@ -185,8 +185,10 @@ __GLYPH_COLORS__
 </script>"""
 
 
-VIEW = _TEMPLATE.replace('__GLYPH__', 'x3-shield').replace('__GLYPH_COLORS__', SHIELD_COLORS)
-RING_VIEW = _TEMPLATE.replace('__GLYPH__', 'x3-ring').replace('__GLYPH_COLORS__', RING_COLORS)
+VIEW = (_TEMPLATE.replace('__GLYPH__', 'x3-shield').replace('__GLYPH_COLORS__', SHIELD_COLORS)
+        .replace('__GLYPH_SIZE__', 'width:24px; height:27px;'))
+RING_VIEW = (_TEMPLATE.replace('__GLYPH__', 'x3-ring').replace('__GLYPH_COLORS__', RING_COLORS)
+             .replace('__GLYPH_SIZE__', 'width:22px; height:25px;'))
 
 
 def _once(html, key, replacement):

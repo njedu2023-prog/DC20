@@ -32,7 +32,9 @@ def test_full_pool_ring_shares_paint_but_not_ids_or_state():
     import xml.etree.ElementTree as ET
     glyph = ET.fromstring(RING)
     assert glyph.attrib['aria-hidden'] == 'true'
-    assert (glyph.attrib['width'], glyph.attrib['height']) == ('24', '27')
+    assert (glyph.attrib['width'], glyph.attrib['height']) == ('22', '25')
+    assert '.x3-ring { display:block; width:22px; height:25px;' in RING_VIEW
+    assert 'width:30px; height:30px;' in RING_VIEW
     assert glyph.find('circle') is not None and len(glyph.findall('g/path')) == 2
     assert not list(glyph.iterfind('.//*[@id]'))
     for tone in ('g', 'r'):
