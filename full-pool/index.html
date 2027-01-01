@@ -1662,8 +1662,7 @@ async function fullPoolData(onChange) {
 @media(max-width:620px) {
  #reports #rc25Monitor>details>summary span.fp-delta {display:block;margin:3px 0 0 15px}
  #reports .fp-account .paper-entry {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #reports .paper-entry a {padding-inline:5px}
- #reports .paper-entry a svg:last-child {display:none}
+ #reports .paper-entry a {padding-inline:5px;gap:4px}
 }
 @media(max-width:375px) {
  #reports .fp-summary tbody tr td::before {font-size:.6875rem}
@@ -3101,7 +3100,7 @@ function fpAccountLinks(){
     <p>原规则自 ${fmt(days[0].d)} 起统计已退出交易的扣费盈亏。</p></div>
    <div class="paper-entry" id="profitPaperAccountContent">
     <a class="paper-page-link" href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈1模拟账本">${fpIcon('book')}原规则 · 盈1账本${fpIcon('external')}</a>
-    ${hasExitLedger?`<a class="xl-entry" href="#exit-ledger">${fpIcon('layers')}组合退出账本${fpIcon('right')}</a>`:''}
+    ${hasExitLedger?`<a class="xl-entry" href="#exit-ledger" target="_blank" rel="noopener noreferrer" title="在新窗口打开组合退出账本">${fpIcon('layers')}组合退出账本${fpIcon('external')}</a>`:''}
    </div></section>`;
 }
 function fpExitPage(root){

@@ -59,6 +59,18 @@ class ExitTests(unittest.TestCase):
                 self.assertTrue(sizes, 'Missing font size')
                 self.assertEqual(sizes[-1].strip(), f'var({token})')
 
+    def test_full_pool_account_links_open_separately(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        entry=re.search(r'<div class="paper-entry"[^>]*>(.*?)</div>',page,re.S)
+        self.assertIsNotNone(entry)
+        links=re.findall(r'<a [^>]+>',entry.group(1))
+        self.assertEqual(len(links),2)
+        for href,link in zip(('#paper','#exit-ledger'),links):
+            with self.subTest(href=href):
+                self.assertIn(f'href="{href}"',link)
+                self.assertIn('target="_blank"',link)
+                self.assertIn('rel="noopener noreferrer"',link)
+
     def test_quote_identity(self):
         self.active['prices_fen'][1]=792
         with self.assertRaises(ValueError):core.check_day(self.day)
