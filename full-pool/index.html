@@ -1503,10 +1503,7 @@ async function fullPoolData(onChange) {
 </style>
 <style>.brand small{color:#c6eadd;font-size:12px;display:inline-block;border:1px solid #659386;border-radius:4px;margin-left:6px;padding:2px 6px;vertical-align:2px}
 #stagePanel select{color:inherit;font:inherit;font-size:12px;background:white;padding:4px;border:1px solid var(--line);border-radius:4px}
-#stagePanel .risk-cell small{font-size:10px;color:var(--muted);margin-left:3px}
-#stagePanel table.three-rank-table th:nth-child(3){text-align:center}
 #stagePanel .risk-cell a{text-decoration:none}
-#stagePanel table.three-rank-table th:nth-child(4){text-align:left}
 #paperLink .paper-entry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px}
 #paperLink p{font-size:12px;color:var(--muted);margin:0}
 .fp-up{color:var(--up,#ba3228);font-weight:650}.fp-down{color:var(--down,#187747);font-weight:650}
@@ -1528,6 +1525,9 @@ async function fullPoolData(onChange) {
   #dailyRoot .brand h1{font-size:14px}
   #dailyRoot .brand small{padding:1px 3px;margin:0;font-size:10px}
   #stagePanel .three-rank-table td:first-child,#stagePanel .three-rank-table th:first-child{position:static;box-shadow:none}
+  #dailyRoot #stagePanel:not(:has([data-x3="focus"][aria-pressed="true"])) .three-rank-table :is(th,td):nth-child(-n+6){
+    width:1%;min-width:0;padding-inline:4px;white-space:nowrap
+  }
   #dailyRoot .compact-verification-dates{line-height:1.5}
 }
 .detail-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px;color:var(--muted);font-size:12px}
@@ -1603,7 +1603,7 @@ async function fullPoolData(onChange) {
 #stagePanel .fp-day {position:relative;display:inline-block}
 #stagePanel .fp-day select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #stagePanel .fp-day:is(:focus-within,:hover) {outline:1px solid var(--brand);border-radius:4px}
-#stagePanel .risk-cell small.row-meta{font-size:11px;font-weight:400;line-height:1.15;margin:1px 0 0;color:var(--muted)}
+#stagePanel .three-rank-table thead th {white-space:nowrap}
 #stagePanel .risk-cell a {text-decoration:none}
 #stagePanel .three-rank-table .risk-cell {text-align:center}
 #stagePanel .compact-verification-dates{justify-content:flex-start}
@@ -3001,12 +3001,12 @@ function stock(r) {
  return `<tr data-code="${esc(r.code)}" data-profit-rank="${pr??''}" data-promotion-rank="${pm??''}">
  <td class="left" data-field="code">${esc(r.code)}</td>
  <td class="left name" data-field="stock"><span class="company-line">${esc(r.name)}${marks}</span></td>
+ <td data-field="promotion-rank">${pm?mark(pm,'promotion'):'—'}</td><td data-field="promotion-prob">${pct(r.promotion_prob,false)}</td>
+ <td data-field="profit-rank" title="${esc(r.unrated)}">${pr?mark(pr,'profit'):'未评分'}</td>
+ <td data-field="ridge-score" title="${esc(scoreNote)}">${Number.isFinite(r.score)?r.score.toFixed(4):'—'}</td>
  <td class="risk-cell" data-field="risk-level">${risk(r,true)}</td><td class="left" data-field="industry">${esc(r.industry||'—')}</td>
  <td data-field="stage-transition">${r.stage}→${r.stage+1}</td><td data-field="board-path" class="left"><span class="truth-badge ${pathCode}" title="${esc(r.path_note)}">${esc(r.path_label||'—')}</span></td>
  <td data-field="path-change" title="${esc(r.path_note)}">${change}</td>
- <td>${pm?mark(pm,'promotion'):'—'}</td><td>${pct(r.promotion_prob,false)}</td>
- <td title="${esc(r.unrated)}">${pr?mark(pr,'profit'):'未评分'}</td>
- <td title="${esc(scoreNote)}">${Number.isFinite(r.score)?r.score.toFixed(4):'—'}</td>
  <td data-field="t-promotion" class="${r.promoted?'positive':''}">${r.promoted==null?wait:r.promoted?'晋级涨停':'未晋级'}</td>
  <td data-field="t-close-change" class="${fpSign(r.close_return)}">${r.close_return==null?(r.t>asof?'待更新':'待核验'):fpPercent(r.close_return)}</td>
  <td data-field="exit-plan">${planCell(r)}</td>
@@ -3022,14 +3022,10 @@ function download(){
 }
 function fill(){
  const a=today();
- const headers=$('ranks').closest('table').tHead.rows[0].cells;
- for(const [i,field] of [[7,'promotion_rank'],[9,'rank']]){
-  headers[i].dataset.rankField=field;
-  headers[i].setAttribute('aria-sort',sort===field?'ascending':'none');
+ const head=$('ranks').closest('table').tHead;
+ for(const header of head.querySelectorAll('[data-rank-field]')){
+  header.setAttribute('aria-sort',sort===header.dataset.rankField?'ascending':'none');
  }
- headers[2].className='risk-cell';
- headers[2].querySelector('small').textContent=days[index].forward?'R5 观察':'R5 回看';
- headers[3].className=headers[5].className='left';
  $('ranks').innerHTML=a.map(stock).join('')||'<tr><td colspan="15">当日无符合条件的二板、三板股票</td></tr>';
  for(const b of document.querySelectorAll('[data-three-rank-sort]')){
   const selected=b.dataset.threeRankSort===sort;
@@ -3068,7 +3064,17 @@ function daily(){
  <button class="three-rank-btn" id="export">当日名单 CSV</button></div></div>
  <div class="table-wrap table-scroll-region" role="region" aria-label="二板、三板名单，可横向滚动" tabindex="0"><table class="three-rank-table">
  <caption class="sr-only">D ${fmt(day.d)} 晋级与盈利同表，排序切换不改变冻结名次</caption>
- ${col(['代码','股票','风险等级<small class="row-meta">R5 观察</small>','行业','晋级','连板路径','路径变化','晋级排序','晋级概率','盈利排序',esc(data.score_label)+'<small class="row-meta">非概率</small>','T晋级结果','T收盘','三档退出价<small class="row-meta">价格模型 · 研究</small>','T+1净收益<small class="row-meta">原10点模拟</small>'],2)}
+ <thead><tr>
+ <th scope="col" class="left">代码</th><th scope="col" class="left">股票</th>
+ <th scope="col" data-rank-field="promotion_rank">晋级</th><th scope="col">晋级概率</th>
+ <th scope="col" data-rank-field="rank">盈利</th><th scope="col" title="Ridge 模型原分，非概率">Ridge 值</th>
+ <th scope="col" class="risk-cell" title="${day.forward?'R5 观察':'R5 回看'}">R5风险等级</th>
+ <!-- full-pool-x3-heading -->
+ <th scope="col" class="left">行业</th><th scope="col">板数变化</th>
+ <th scope="col" class="left">连板路径</th><th scope="col">路径变化</th>
+ <th scope="col">T晋级结果</th><th scope="col">T收盘</th>
+ <th scope="col">三档退出价</th><th scope="col" title="模拟净收益">T+1净收益</th>
+ </tr></thead>
  <tbody id="ranks" data-three-rank-body></tbody></table></div>
  <div class="compact-disclosure compact-verification-dates"><span>验证日期：T ${fmt(day.t)} · T+1 ${fmt(day.scheduled_exit)}</span>
  <span id="ep-status" class="fp-meta">${esc(planStatus(day))}</span>

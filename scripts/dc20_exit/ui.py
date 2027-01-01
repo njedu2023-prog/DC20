@@ -61,10 +61,14 @@ def _full(html, setup):
     # The existing research feed can arrive after a day change. Its updates
     # and historical cards must stay entirely outside the new plan.
     legacy = "'三档退出价<small class=\"row-meta\">价格模型 · 研究</small>'"
-    if legacy in html:
-        html = _once(html, legacy, "exitView?.heading || " + legacy)
-        label = """'T+1净收益<small class="row-meta">原10点模拟</small>'"""
-        html = _once(html, label, """exitView ? 'T+1净收益<small class="row-meta">组合模拟</small>' : """ + label)
+    compact = '<th scope="col">三档退出价</th>'
+    if compact in html or legacy in html:
+        if compact in html:
+            html = _once(html, compact, """<th scope="col">${exitView?.heading || '三档退出价'}</th>""")
+        else:
+            html = _once(html, legacy, "exitView?.heading || " + legacy)
+            label = """'T+1净收益<small class="row-meta">原10点模拟</small>'"""
+            html = _once(html, label, """exitView ? 'T+1净收益<small class="row-meta">组合模拟</small>' : """ + label)
         html = _once(html, '<td data-field="exit-plan">${planCell(r)}</td>',
             '''${exitView ? exitView.cell(r.code) : '<td data-field="exit-plan">'+planCell(r)+'</td>'}''')
         html = _once(html, '<span id="ep-status" class="fp-meta">${esc(planStatus(day))}</span>',

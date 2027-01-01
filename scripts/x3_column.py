@@ -167,6 +167,17 @@ def _formal(html):
 def _full(html):
     # Apply only to the mounted, checksum-verified daily entry. Auxiliary views,
     # the compact loader and the frozen embedded packet are left byte for byte intact.
+    marker = '<!-- full-pool-x3-heading -->'
+    if marker in html:
+        heading = '<th scope="col" class="dc20-x3-cell" title="X3 仅观察最终盈1，红色表示触发风险预警">' + HEADER + '</th>'
+        html = _once(html, marker, heading)
+        risk = '${risk(r,true)}</td>'
+        html = _once(html, risk, risk + CELL)
+        html = _once(html, 'colspan="15">当日无符合条件', 'colspan="16">当日无符合条件')
+        hook = "for(const b of document.querySelectorAll('[data-three-rank-sort]')){"
+        return _once(html, hook, """window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null);
+ """ + hook)
+    # Legacy full-pool entries and the rescue page still use positional headers.
     key = "','行业','晋级','连板路径','路径变化','晋级排序'"
     html = _once(html, key, "','" + HEADER + key)
     key = '${risk(r,true)}</td>'

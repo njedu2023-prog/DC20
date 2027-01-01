@@ -52,11 +52,30 @@ def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
     html = page.decode()
     assert html.count(PAINT) == 1
     assert html.count(CELL) == 1
-    assert "'X 风除','行业','晋级'" in html and '${risk(r,true)}</td>' + CELL in html
+    assert '${risk(r,true)}</td>' + CELL in html
     assert 'colspan="16">当日无符合条件' in html
     assert "days[index].forward ? days[index].recorded : null" in html
     if entry == 'index':
-        assert "[[8,'promotion_rank'],[10,'rank']]" in html
+        from html.parser import HTMLParser
+        class Headings(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.columns = []
+            def handle_starttag(self, tag, attrs):
+                if tag == 'th':
+                    self.columns.append((dict(attrs).get('data-rank-field'), ''))
+            def handle_data(self, text):
+                if self.columns and text.strip():
+                    key, name = self.columns[-1]
+                    self.columns[-1] = (key, name + text.strip())
+        head = Headings()
+        head.feed(html.split('<tbody id="ranks"', 1)[0].rsplit('<thead>', 1)[1])
+        assert [label for _, label in head.columns] == [
+            '代码', '股票', '晋级', '晋级概率', '盈利', 'Ridge 值', 'R5风险等级', 'X 风除',
+            '行业', '板数变化', '连板路径', '路径变化', 'T晋级结果', 'T收盘', '三档退出价', 'T+1净收益']
+        assert [c for c in head.columns if c[0]] == [('promotion_rank', '晋级'), ('rank', '盈利')]
+    else:
+        assert "'X 风除','行业','晋级'" in html
     assert raw.split(b'id="seed">')[1].split(b'</script>')[0] == page.split(b'id="seed">')[1].split(b'</script>')[0]
     assert add_x3_column(page, 'full') == page
 
