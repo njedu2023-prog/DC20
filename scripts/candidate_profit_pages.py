@@ -279,6 +279,23 @@ def _mount_full_pool(root, site):
     print("::warning::Full-pool entry unavailable, publishing formal DC20 independently.")
 
 
+def _refresh_full_pool_backup(root, site):
+    """Only the Pages build can update its staged, read-only full-pool backup."""
+    import os
+    import subprocess
+
+    if (os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_JOB") != "deploy"
+            or root != Path(__file__).resolve().parents[1] or site != root / "_site"
+            or not (site / "full-pool/mirror.json").is_file()):
+        return
+    # Never forward job credentials or let a stalled public source block delivery.
+    try:
+        subprocess.run([sys.executable, "-B", "full-pool/pages_mirror.py", "_site/full-pool"],
+                       cwd=root, env={}, check=True, timeout=12)
+    except (OSError, subprocess.SubprocessError):
+        print("::warning::Keeping the checked full-pool backup", file=sys.stderr)
+
+
 def materialize_delivery(repo_root, site_root):
     """Compose the verified Ridge archive and the independent live RC25 component."""
     result = _materialize_ridge_delivery(repo_root, site_root)
@@ -294,6 +311,7 @@ def materialize_delivery(repo_root, site_root):
     # The optional static mount must never gate the formal receipt or its publication.
     try:
         _mount_full_pool(root, site)
+        _refresh_full_pool_backup(root, site)
     except Exception:
         print("::warning::Full-pool mount failed, publishing formal DC20 independently.")
     return result
