@@ -1,6 +1,8 @@
 """Offline release tests using the dated public plan and synthetic T+1 candles."""
 import copy
 import re
+import shutil
+import subprocess
 from datetime import timedelta
 from pathlib import Path
 import unittest
@@ -70,6 +72,42 @@ class ExitTests(unittest.TestCase):
                 self.assertIn(f'href="{href}"',link)
                 self.assertIn('target="_blank"',link)
                 self.assertIn('rel="noopener noreferrer"',link)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the Ridge browser calculations')
+    def test_full_pool_ridge_flat_day(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        # Run the deployed calculations against small rosters, without a browser or network.
+        logic=page[page.index('const fpSeats ='):page.index('function fpRiskLink(')]
+        curve=page[page.index('function fpCurve('):page.index('function fpLedger(')]
+        script="""
+const assert=require('node:assert/strict');
+const days=[{d:'20261120'}];
+const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
+const first={d:days[0].d,code:'002579.SZ',rank:1,base_rank:1,promotion_rank:1,score:-0.006,state:'NO_FILL'};
+const rows=[first];
+"""+logic+curve+"""
+const flat=fpBaseline[1];
+assert.equal(fpStatus(flat),'flat');
+assert.equal(fpStatus(fpBaseline[0]),'no-fill');
+assert.equal(fpDailyReturn(flat),0);
+assert.equal(fpDailyReturn(first),0);
+const pending={state:'PENDING',reason:'PENDING_T1'};
+assert.equal(fpDailyReturn(pending),null);
+const cohort=[{state:'SETTLED',net_return:0.25},flat,first,{state:'SETTLED',net_return:-0.25},pending];
+const p=fpSample(cohort),c=fpCurve(cohort);
+assert.deepEqual([p.n,p.wins,p.win,p.avg,p.flat,p.noBuy,p.pending,p.missing],[2,1,0.5,0,1,1,1,0]);
+assert.deepEqual(c,{gain:-0.0625,dd:-0.25});
+const second={...first,base_rank:2,rank:2,code:'B'};
+for(const roster of [[],[{...first,score:null}],[first,{...second,base_rank:3}],
+                      [first,second,{...second,code:'C'}],[first,{...second,state:'UNKNOWN'}],
+                      [first,{...second,state:'PENDING',reason:'PENDING_EXIT_MISSING_DAILY'}]]){
+ rows.splice(0,rows.length,...roster);
+ indexSnapshot();
+ assert.equal(fpStatus(fpBaseline[1]),'missing');
+ assert.equal(fpCurve([...cohort,fpBaseline[1]]),null);
+}
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
     def test_quote_identity(self):
         self.active['prices_fen'][1]=792

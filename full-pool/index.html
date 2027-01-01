@@ -3028,12 +3028,21 @@ function fpSeat(day, key, n){
  if(matches.length===1) return matches[0];
  return {...day, [key]:n, state:'MISSING', reason:matches.length?'DUPLICATE_RANK':'NO_SEAT'};
 }
+// A verified one-stock roster has no second Ridge candidate. Never fill a rank gap in a larger pool.
+function fpRidgeSeat(day,n){
+ const roster=fpByDay.get(day.d), first=roster[0];
+ if(n===2 && roster.length===1 && first.code && !first.unrated && Number.isFinite(first.score) &&
+    first.base_rank===1 && first.rank===1 && first.promotion_rank===1){
+  return {d:day.d,mode:day.mode,forward:day.forward,base_rank:n,state:'FLAT',reason:'SINGLE_CANDIDATE'};
+ }
+ return fpSeat(day,'base_rank',n);
+}
 let fpBaseline;
 function indexSnapshot(){
  fpByDay.clear();
  for(const day of days)fpByDay.set(day.d,[]);
  for(const r of rows)fpByDay.get(r.d).push(r);
- fpBaseline=days.flatMap(day=>fpSeats.map(n=>fpSeat(day,'base_rank',n)));
+ fpBaseline=days.flatMap(day=>fpSeats.map(n=>fpRidgeSeat(day,n)));
 }
 indexSnapshot();
 const fpSign=n=>n>0?'positive':n<0?'negative':'';
@@ -3045,8 +3054,16 @@ const fpCashText=fen=>fen===0?'+0.00':cash(fen);
 function fpStatus(r){
  if(fpSettled(r)) return 'settled';
  if(r.state==='NO_FILL') return 'no-fill';
+ if(r.state==='FLAT') return 'flat';
+ if(r.state==='PENDING' && r.reason?.includes('MISSING')) return 'missing';
  if(r.state==='PENDING') return r.reason==='PENDING_EXIT_LIMIT_UP_HELD'?'holding':'pending';
  return 'missing';
+}
+// Zero return belongs to the synthetic curve only. Neither case produced a trade.
+function fpDailyReturn(r){
+ const status=fpStatus(r);
+ if(status==='settled')return r.net_return;
+ return status==='no-fill'||status==='flat'?0:null;
 }
 function fpSample(items){
  const settled=items.filter(fpSettled), n=settled.length;
@@ -3054,7 +3071,7 @@ function fpSample(items){
  const count=k=>items.filter(r=>fpStatus(r)===k).length;
  return {n,wins,count:items.length,win:n?wins/n:null,avg:mean(settled.map(r=>r.net_return)),
   pending:count('pending'),holding:count('holding'),absent:items.filter(r=>r.state==='MISSING').length,
-  noBuy:count('no-fill'),missing:count('missing'),
+  noBuy:count('no-fill'),flat:count('flat'),missing:count('missing'),
   pnl:n&&settled.every(r=>Number.isSafeInteger(r.net_fen))?fpSum(settled.map(r=>r.net_fen)):null};
 }
 function fpRiskLink(r){
@@ -3174,8 +3191,9 @@ function fpCurve(records){
  let wealth=1,peak=1,dd=0,complete=0;
  for(const r of records){
   if(fpStatus(r)==='missing')return null;
-  if(fpSettled(r))wealth*=1+r.net_return;
-  else if(r.state!=='NO_FILL')continue;
+  const rate=fpDailyReturn(r);
+  if(rate===null)continue;
+  wealth*=1+rate;
   complete++;peak=Math.max(peak,wealth);dd=Math.min(dd,wealth/peak-1);
  }
  return complete?{gain:wealth-1,dd}:null;
@@ -3186,10 +3204,10 @@ function fpLedger(){
   const cohort=fpBaseline.filter(r=>r.base_rank===n),p=fpSample(cohort),curve=fpCurve(cohort);
   missing=missing||!!p.missing;
   const valid=n=>Number.isFinite(n)?fpFigure(n):'待验证';
-  return [mark('盈'+n,'profit'),p.count-p.absent,p.noBuy,(p.pending+p.holding)+' / '+p.missing,
+  return [mark('盈'+n,'profit'),p.count,p.noBuy+' / '+p.flat,(p.pending+p.holding)+' / '+p.missing,
     p.wins+' / '+p.n,p.n?pct(p.win,false):'待验证',valid(p.avg),
     '<span class="profit-cumulative-inline">'+valid(curve?.gain)+'<span class="score-secondary">'+
-     (p.n+p.noBuy)+' 个完整日</span></span>',valid(curve?.dd)];
+     (p.n+p.noBuy+p.flat)+' 个完整日</span></span>',valid(curve?.dd)];
  });
  return '<section id="compactLedger" class="panel fp-report" aria-labelledby="compactLedgerTitle"><div class="panel-head">'+
   '<div class="ledger-heading-group"><h2 id="compactLedgerTitle">'+fpIcon('bars')+'Ridge 对照 · 盈1 / 盈2 累计统计</h2>'+
@@ -3197,9 +3215,10 @@ function fpLedger(){
   fpIcon('calendar')+'查看每月明细 '+fpIcon('right')+'</a></div>'+
   fpRange(days[0].d,'compactLedgerState')+'</div>'+
   '<div id="compactLedgerContent">'+fpSummary('compactLedgerTitle',
-    ['盈利名次','记录','未买','待 / 缺','盈利 / 成交','胜率','平均扣费收益','已结算日合成累计','合成回撤'],body)+
-  note('全池 Ridge 验证中，含前三重排，合并历史复算与前向冻结。未买与缺失分开，未结算不记零。累计及回撤按已完成日合成，不代表账户净值。'+
-    (missing?'存在缺席或缺失的席位暂停合成。':''))+'</div></section>';
+    ['盈利名次','信号日','未买 / 空仓','待结算 / 缺失','盈利 / 成交','胜率','平均扣费收益','合成累计收益','合成最大回撤'],body)+
+  note('全池 Ridge 含前三重排，合并历史复算与前向冻结。当日仅一只股票时，盈2自然空仓。未买和空仓按 0% 计入完整日，均不计成交。'+
+    '待结算暂不计入。按信号日复利合成，不代表账户净值。'+
+    (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
 }
 function markets(profit){
  const parts=(profit?[1,2]:[1,2,3,0]).map(n=>{
@@ -3253,10 +3272,10 @@ function monthlyView(root){
         <label>成绩范围<select id="ledgerScope"><option value="month">本月</option><option value="all">全部累计</option></select></label></div>
         <p id="ledgerMessage" class="note" role="status">正在校验影子账本…</p><div class="scroll" id="ledgerSummary"></div><div id="ledgerPosthocSummary" class="note"></div></section>
         <section class="panel"><div class="toolbar"><label>盈利名次<select id="ledgerSlot"><option value="">全部</option><option value="1">盈1</option><option value="2">盈2</option></select></label>
-        <label>状态<select id="ledgerStatus"><option value="">全部</option><option value="settled">已结算</option><option value="holding">封板延持</option><option value="pending">待结算</option><option value="missing">待补数据</option><option value="no-fill">未买入</option><option value="supplement">历史复算</option></select></label>
+        <label>状态<select id="ledgerStatus"><option value="">全部</option><option value="settled">已结算</option><option value="holding">封板延持</option><option value="pending">待结算</option><option value="missing">待补数据</option><option value="no-fill">未买入</option><option value="flat">自然空仓</option><option value="supplement">历史复算</option></select></label>
         <label>股票<input id="ledgerSearch" placeholder="代码 / 名称" maxlength="60"></label><button id="ledgerExport" disabled>导出本月完整 CSV</button><span id="ledgerCount"></span></div>
         <div class="scroll"><table aria-label="每月盈利前二完整明细"><thead><tr>${["D日期","名次","代码","名称","行业","晋级","连板路径","晋级排序","买入日","买入价","状态","退出日","卖出价","扣费净收益","详情"].map((s,i)=>`<th scope="col"${i===2?' class="identity"':''}>${s}</th>`).join("")}</tr></thead><tbody id="ledgerRows"></tbody></table></div>
-        <p class="note">按 D 日归档，跨月退出归原月。竞价入场代理，10:00 退出、封板延持。未买入和未结算均不记零。模拟不代表券商成交。</p></section></div>`;
+        <p class="note">按 D 日归档，跨月退出归原月。竞价入场代理，10:00 退出、封板延持。未买入和自然空仓仅在合成曲线中按 0% 计算，不计成交。待结算或缺失不补零。模拟不代表券商成交。</p></section></div>`;
  const el=id=>root.querySelector('#ledger'+id);
  const months=[...new Set(days.map(r=>r.d.slice(0,6)))].sort();
  const query=new URLSearchParams(location.search);
@@ -3274,20 +3293,22 @@ function monthlyView(root){
   if([...el(id).options].some(o=>o.value===query.get(key)))el(id).value=query.get(key);
  }
  el('Search').value=(query.get('q')||'').slice(0,60);
- const headings=['名次','记录','已结算','延持','待结算 / 缺失','未买','盈利 / 成交','胜率','平均扣费收益'];
+ const headings=['名次','信号日','已结算','延持','待结算 / 缺失','未买 / 空仓','盈利 / 成交','胜率','平均扣费收益'];
  const sign=n=>n>0?'up':n<0?'down':'';
  const price=n=>Number.isFinite(n)?n.toFixed(2):'—';
  const stage=r=>r.stage===2||r.stage===3?r.stage+'→'+(r.stage+1):'—';
  const source=r=>Number.isFinite(r.entry_price)?'竞价价':r.reason==='PENDING_T'?'等待竞价':r.code?'待行情回写':'';
  const status=r=>{
   const kind=fpStatus(r);
-  const label={settled:'已结算','no-fill':'未买入',pending:r.reason==='PENDING_T'?'等待买入日竞价':'待结算',
-               holding:'封板延持',missing:r.reason==='NO_SEAT'?'缺席':'待补数据'}[kind];
-  return {kind,label,symbol:{settled:'✓',holding:'◆',missing:'!'}[kind]||'◷'};
+  const label={settled:'已结算','no-fill':'未买入',flat:'自然空仓',pending:r.reason==='PENDING_T'?'等待买入日竞价':'待结算',
+               holding:'封板延持',missing:'待补数据'}[kind];
+  return {kind,label,symbol:{settled:'✓',flat:'—',holding:'◆',missing:'!'}[kind]||'◷'};
  };
  function row(r){
   const s=status(r),net=fpSettled(r)?r.net_return:null;
-  const info=[['样本类型',r.mode],['状态代码',r.reason],['买入价来源',source(r)],['最早退出日',fmt(r.scheduled_exit)],
+  const info=s.kind==='flat'?
+   [['样本类型',r.mode],['空仓原因','当日全池仅一只股票，无第二名'],['合成日收益','0.00%'],['成交统计','未发生交易']]:
+   [['样本类型',r.mode],['状态代码',r.reason],['买入价来源',source(r)],['最早退出日',fmt(r.scheduled_exit)],
    ['模拟退出时间',r.exit_date?fmt(r.exit_date)+'，分钟待补':'—'],['买入容量',r.capacity==='VERIFIED'?'已核验':r.capacity==='INSUFFICIENT'?'不足':'待核验'],
    ['双边成本','0.45%（已计入净收益）'],['结算数据截至',fmt(r.known_date)],['模拟盈亏（元）',fpSettled(r)?cash(r.net_fen):'—'],
    ['前三重排后名次',r.code?r.base_rank:null],['RC25 最终名次',r.rank],['全池数据指纹',data.sha256]];
@@ -3307,7 +3328,8 @@ function monthlyView(root){
   const all=el('Scope').value==='all';
   const current=selectedMonth(),aggregate=all?fpBaseline:current;
   const replay=current.filter(r=>!r.forward&&r.code),live=current.filter(r=>r.forward&&r.code);
-  const unresolved=aggregate.filter(r=>!['settled','no-fill'].includes(fpStatus(r))).length;
+  const flatCount=current.filter(r=>fpStatus(r)==='flat').length;
+  const unresolved=aggregate.filter(r=>fpDailyReturn(r)===null).length;
   const needle=search.trim().toLowerCase();
   const displayed=current.filter(r=>(!slot||slot===String(r.base_rank))&&
     (kind==='supplement'?(!r.forward&&r.code):!kind||fpStatus(r)===kind)&&
@@ -3320,12 +3342,12 @@ function monthlyView(root){
     '</tr></thead><tbody>'+fpSeats.map(n=>{
      const p=fpSample(aggregate.filter(r=>r.base_rank===n));
      return '<tr><th>盈'+n+'</th><td>'+p.count+'</td><td>'+p.n+'</td><td>'+p.holding+'</td><td>'+p.pending+' / '+p.missing+
-      '</td><td>'+p.noBuy+'</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td><td class="'+
+      '</td><td>'+p.noBuy+' / '+p.flat+'</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td><td class="'+
        sign(p.avg)+'">'+fpPercent(p.avg)+'</td></tr>';
     }).join('')+'</tbody></table>';
   el('PosthocSummary').innerHTML='<strong>历史复算（所选月份）</strong>　'+replay.length+' 条，已结算 '+replay.filter(fpSettled).length+
    ' 条。<br><strong>前向冻结（所选月份）</strong>　'+live.length+' 条，已结算 '+live.filter(fpSettled).length+
-   ' 条。上表按本版 Ridge 前三重排后的名次统计，涵盖复算及冻结记录，缺席不递补。';
+   ' 条。'+(flatCount?'另有 '+flatCount+' 条自然空仓。':'')+'上表按本版 Ridge 前三重排后的名次统计。';
   el('Count').textContent='显示 '+displayed.length+' / '+current.length+' 条';
   el('Rows').innerHTML=displayed.map(row).join('')||'<tr><td colspan="15">无符合条件的记录</td></tr>';
   if(location.protocol!=='file:'){
@@ -3346,10 +3368,10 @@ function monthlyView(root){
  el('Refresh').onclick=()=>location.reload();
  el('Export').onclick=()=>{
   const records=[['D日期','盈利名次','代码','名称','行业','晋级','连板路径','晋级排序','买入日','买入价','价格来源',
-    '状态','状态代码','计划退出日','退出日','卖出价','扣费净收益率','扣费净额分','样本类型','最终盈利名次','风险档','容量','数据截至','全池指纹'],
+    '状态','状态代码','计划退出日','退出日','卖出价','扣费净收益率','扣费净额分','样本类型','最终盈利名次','风险档','容量','数据截至','全池指纹','合成日收益率'],
     ...selectedMonth().map(r=>[r.d,r.base_rank,r.code,r.name,r.industry,stage(r),r.path_label,r.promotion_rank,r.t,r.entry_price,source(r),
     status(r).label,r.reason,r.scheduled_exit,r.exit_date,r.exit_price,fpSettled(r)?r.net_return:null,fpSettled(r)?r.net_fen:null,
-    r.mode,r.rank,r.risk,r.capacity,asof,data.sha256])];
+    r.mode,r.rank,r.risk,r.capacity,asof,data.sha256,fpDailyReturn(r)])];
   const field=v=>'"'+(typeof v==='string'?v.replace(/^([\s]*[=+@-])/,"'$1"):String(v??'')).replaceAll('"','""')+'"';
   const csv='\ufeff'+records.map(fields=>fields.map(field).join(',')).join('\r\n');
   const a=document.createElement('a');
