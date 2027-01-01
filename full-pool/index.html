@@ -1517,6 +1517,8 @@ async function fullPoolData(onChange) {
 #other.study .fp-return{padding:5px 12px;background:#fff;border-bottom:1px solid var(--line)}
 #other.study iframe{display:block;width:100%;height:calc(100dvh - 51px);border:0}
 #dailyRoot .compact-verification-dates{display:flex;gap:8px;flex-wrap:wrap}
+.fp-cycle-dates > span{white-space:nowrap}
+@media(max-width:480px){.fp-cycle-dates > span:first-child{display:block}}
 .fp-meta{color:var(--muted);font-weight:400}
 #dailyRoot .status-band .status-help{display:none}
 #dailyRoot .rank-legend:empty{display:none}
@@ -3282,7 +3284,7 @@ function daily(){
  <th scope="col">三档退出价</th><th scope="col" title="模拟净收益">T+1净收益</th>
  </tr></thead>
  <tbody id="ranks" data-three-rank-body></tbody></table></div>
- <div class="compact-disclosure compact-verification-dates"><span>验证日期：T ${fmt(day.t)} · T+1 ${fmt(day.scheduled_exit)}</span>
+ <div class="compact-disclosure compact-verification-dates"><span class="fp-cycle-dates"><span>交易闭环日期：</span><span>D：${fmt(day.d)}</span> <span>· T：${fmt(day.t)}</span> <span>· T+1：${fmt(day.scheduled_exit)}</span></span>
  <span id="ep-status" class="fp-meta">${esc(planStatus(day))}</span>
  ${a.length>n?'<span class="fp-meta">未评分行保留在表尾。</span>':''}</div>`;
  $('pickDay').onchange=e=>move(Number(e.target.value));$('export').onclick=download; $('export').textContent='晋级名单 CSV';
