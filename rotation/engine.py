@@ -135,6 +135,18 @@ def gate(deltas):
     out.update(active=ok,checkDays=to,upper=round(high,7))
     return out
 
+def same_clock(groups,dates):
+    """Only earlier matured outcomes in the identical stock/sector state and half-hour."""
+    pools=defaultdict(list)
+    for d in dates:
+        points=defaultdict(list)
+        for row in groups[d]:
+            if row.get('slot'):points[row['slot']].append(row['y'])
+        for slot,outcomes in points.items():
+            pools[slot].append(mean(outcomes))
+    # Shrink toward 1/2 with one day of weight. Count dates rather than securities.
+    return {k:dict(days=len(v),rate=round((sum(v)+.5)/(len(v)+1),7)) for k,v in pools.items() if len(v)>=10}
+
 def learn(state,asof,now):
     """Use labels actually confirmed by this run. No current/future target."""
     groups={k:defaultdict(list) for k in TRACKS}
@@ -149,8 +161,9 @@ def learn(state,asof,now):
                 y=r.get('y')
                 if y is None or r['confirmed']>now:continue
                 groups[model][day].append(r)
-                if ((event['forward'] or model.endswith('_rt')) and r.get('score') is not None):
-                    tests[model][day].append((r.get('point','close'),(r['score']-y)**2-(r['base']-y)**2))
+                target=r.get('ref') if model.endswith('_rt') else r['base']
+                if ((event['forward'] or model.endswith('_rt')) and r.get('score') is not None and target is not None):
+                    tests[model][day].append((r.get('point','close'),(r['score']-y)**2-(target-y)**2))
     out={}
     for k in TRACKS:
         dates=sorted(groups[k])[-180:]
@@ -160,6 +173,7 @@ def learn(state,asof,now):
             for point,loss in items:errors[point].append(loss)
             return mean(mean(v) for v in errors.values())
         fit.update(gate([day_error(tests[k][d]) for d in sorted(tests[k])]))
+        if k.endswith('_rt'):fit['rates']=same_clock(groups[k],dates)
         fit['through']=dates[-1] if dates else None
         fit['id']=digest(dump([PROJECT,VERSION,k,fit]))[:16]
         out[k]=fit

@@ -2,7 +2,7 @@
 from datetime import datetime,timedelta
 from types import SimpleNamespace
 import copy,unittest
-from engine import CN,gate,empty,verify,learn,train,score
+from engine import CN,gate,empty,verify,learn,train,score,same_clock
 from adapter import clock,SLOTS,POINTS
 import minute
 
@@ -89,6 +89,22 @@ class Rotation(unittest.TestCase):
             self.assertFalse(minute.review(self.e,self.members,now('16:10'),bad))
             self.assertFalse(self.e['review']['complete'])
             self.assertFalse(self.e['review']['match'])
+    def test_paired_intraday(self):
+        a={d:[dict(slot='10:00/limit',y=1)]*3+[dict(slot='10:30/limit',y=0)] for d in range(10)}
+        self.assertFalse(same_clock(a,range(9)))
+        ratios=same_clock(a,range(10))
+        self.assertAlmostEqual(ratios['10:00/limit']['rate'],10.5/11)
+        self.assertAlmostEqual(ratios['10:30/limit']['rate'],.5/11)
+        e=self.e
+        e['ticks']['10:00']=dict(kind='盘中',stock_rt=[dict(point='10:00',base=.1,ref=.9,score=.7,y=1,
+            confirmed='2027-01-04',x=[0])],sector_rt=[])
+        st=empty();st['days'][D]=e
+        # Better than D score, worse than the fair concurrent baseline.
+        fit=learn(st,T,'2027-01-05')['stock_rt']
+        self.assertEqual(fit['days'],1)
+        self.assertAlmostEqual(fit['delta'],.08)
+        e['ticks']['10:00']['stock_rt'][0]['ref']=None
+        self.assertEqual(learn(st,T,'2027-01-05')['stock_rt']['days'],0)
     def test_model(self):
         self.assertFalse(gate([-.1]*59)['active'])
         self.assertTrue(gate([-.01]*60)['active'])

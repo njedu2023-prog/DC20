@@ -11,14 +11,14 @@ def view(event,status,now):
     snap=event['ticks'][max(event['ticks'])] if event['ticks'] else None
     out=dict(project=PROJECT,version=VERSION,d=event['d'],t=event['t'],created=now.isoformat(timespec='seconds'),
              minute={k:v for k,v in snap.items() if k not in ('sector_rt','stock_rt','closing')} if snap else None,
-             review=event.get('review'),status=status,models={k:{a:b for a,b in v.items() if a not in ('coef','intercept')} for k,v in event['models'].items()})
+             review=event.get('review'),status=status,models={k:{a:b for a,b in v.items() if a not in ('coef','intercept','rates')} for k,v in event['models'].items()})
     for key in ('stock','sector'):
         live={r['id']:r for r in snap[key+'_rt']} if snap else {}
         out[key]=[]
         for row in event[key]:
             rt=live.get(row['id'],{})
             info={k:v for k,v in row.items() if k not in ('x','y','ledger','confirmed','three')}
-            out[key].append(dict(info,live=rt.get('live'),breadth=rt.get('breadth'),rtScore=rt.get('score'),rtUse=rt.get('use')))
+            out[key].append(dict(info,live=rt.get('live'),breadth=rt.get('breadth'),rtScore=rt.get('score'),rtUse=rt.get('use'),rtBase=rt.get('ref')))
     return out
 
 def markdown(doc):
@@ -31,15 +31,15 @@ def markdown(doc):
         v=doc['review']
         lines+=['**16:00 盘后复核**　'+v['result']+f"　覆盖 {v['covered']}/8　缺档 "+('、'.join(v['missing']) or '无'),'']
     lines.extend(['仅用于独立研究。GitHub 页面为快照。分数未经概率校准，盘中分待训练，不构成交易指令。','',
-                  '## 个股周期','','|盈|个股|所属行业|自身周期|剔除后阶段|续强 / 回流 / 新进|收盘基准|候选|分钟状态|分钟候选|',
-                  '|---:|---|---|---|---|---:|---:|---:|---|---:|'])
+                  '## 个股周期','','|盈|个股|所属行业|自身周期|剔除后阶段|续强 / 回流 / 新进|收盘基准|候选|分钟状态|分钟基准|分钟候选|',
+                  '|---:|---|---|---|---|---:|---:|---:|---|---:|---:|'])
     for r in doc['stock']:
         lines.append('|'+ '|'.join(map(esc,[r['rank'] or '—',r['name'],r['industry'],r['phase'],r['peer'],
-             f"{r['keep']} / {r['returned']} / {r['fresh']}",score(r['base']),score(r['score']),r['live'] or '—',score(r['rtScore'])]))+'|')
-    lines.extend(['','## 行业周期','','|行业|D 涨停|阶段|任务|收盘基准|候选|活跃样本盘中状态|分钟候选|','|---|---:|---|---|---:|---:|---|---:|'])
+             f"{r['keep']} / {r['returned']} / {r['fresh']}",score(r['base']),score(r['score']),r['live'] or '—',score(r['rtBase']),score(r['rtScore'])]))+'|')
+    lines.extend(['','## 行业周期','','|行业|D 涨停|阶段|任务|收盘基准|候选|活跃样本盘中状态|分钟基准|分钟候选|','|---|---:|---|---|---:|---:|---|---:|---:|'])
     for r in doc['sector']:
         lines.append('|'+ '|'.join(map(esc,[r['id'],r['n'],r['phase'],r['route'],score(r['base']),
-            score(r['score']),r['live'] or '—',score(r['rtScore'])]))+'|')
+            score(r['score']),r['live'] or '—',score(r['rtBase']),score(r['rtScore'])]))+'|')
     lines.extend(['','## 训练与复核','','|模型|训练行数|有效前向日|候选减基准误差|采用|','|---|---:|---:|---:|---|'])
     for key,label in zip(TRACKS,['行业','个股','盘中行业','盘中个股']):
         r=doc['models'][key]

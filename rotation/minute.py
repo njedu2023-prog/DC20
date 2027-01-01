@@ -104,13 +104,17 @@ def update(event,members,closes,limits,bars,now,kind,point):
                 live=('涨停价' if gap==0 else '距板≤3%' if gap is not None and gap<=.03
                       else '涨幅≥3%' if ret>=.03 else '上涨' if ret>0 else '平盘' if ret==0 else '下跌')
                 # Quantized market features only. No raw licensed prices in the public channel.
+                category='unknown' if gap is None else ('limit' if gap==0 else 'below')
                 x+= [min(1,max(-1,round(ret*10,1))),int(gap is None),int(gap==0),min(1,round((gap or 0)*10,1))]
             else:
                 if not enough:continue
                 live='广泛走强' if width>=.7 else '多数走弱' if width<=.3 else '分化'
-            obs=dict(id=ident_key,point=tm,x=x,base=row['use'],live=live,breadth=width)
+                category=live
+            slot=tm+'/'+category
+            ref=model.get('rates',{}).get(slot,{}).get('rate') if kind!='收盘' and category!='unknown' else None
+            obs=dict(id=ident_key,point=tm,x=x,base=row['use'],live=live,breadth=width,slot=slot,ref=ref)
             obs['score']=score(model,obs) if kind in ('盘中','午休') else None
-            obs['use']=obs['score'] if model.get('active') and obs['score'] is not None else (row['use'] if kind!='收盘' else None)
+            obs['use']=obs['score'] if model.get('active') and obs['score'] is not None and ref is not None else ref
             snap[rt].append(obs)
     check(snap['stock_rt'] or snap['sector_rt'],'没有可用板块或个股')
     if tm=='15:00':snap['closing']=signature({c:v[0] for c,v in matched.items()})
