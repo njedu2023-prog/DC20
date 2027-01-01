@@ -1,0 +1,138 @@
+"""Read-only collection, model update, evaluation and rendering. Writes only the staging directory."""
+from pathlib import Path
+from datetime import datetime
+import gzip,json,os,sys
+from engine import PROJECT,VERSION,TRACKS,digest,dump,check,close_cycle,empty
+from adapter import board,calendar,market,basket,closes,clock,nowcn
+import channel,minute
+
+ROOT=Path('data/market')
+def view(event,status,now):
+    snap=event['ticks'][max(event['ticks'])] if event['ticks'] else None
+    out=dict(project=PROJECT,version=VERSION,d=event['d'],t=event['t'],created=now.isoformat(timespec='seconds'),
+             minute={k:v for k,v in snap.items() if k not in ('sector_rt','stock_rt','closing')} if snap else None,
+             review=event.get('review'),status=status,models={k:{a:b for a,b in v.items() if a not in ('coef','intercept')} for k,v in event['models'].items()})
+    for key in ('stock','sector'):
+        live={r['id']:r for r in snap[key+'_rt']} if snap else {}
+        out[key]=[]
+        for row in event[key]:
+            rt=live.get(row['id'],{})
+            info={k:v for k,v in row.items() if k not in ('x','y','ledger','confirmed','three')}
+            out[key].append(dict(info,live=rt.get('live'),breadth=rt.get('breadth'),rtScore=rt.get('score'),rtUse=rt.get('use')))
+    return out
+
+def markdown(doc):
+    def esc(x):return str(x).replace('|','｜').replace('<','＜').replace('>','＞').replace('\n',' ')
+    def score(x):return '—' if x is None else f'{x:.3f}'
+    m=doc['minute']
+    lines=['# 全池版 · 行业和个股轮动观察','',f"D {doc['d']}　→　T {doc['t']}　·　{doc['created']}",'',doc['status'],'']
+    if m:lines.extend([f"**{m['kind']}快照　{m['date']} {m['time']}**　同分钟覆盖 {m['hit']}/{m['total']} 只。超过下一闭合点 5 分钟请按历史看待。",''])
+    if doc.get('review'):
+        v=doc['review']
+        lines+=['**16:00 盘后复核**　'+v['result']+f"　覆盖 {v['covered']}/8　缺档 "+('、'.join(v['missing']) or '无'),'']
+    lines.extend(['仅用于独立研究。GitHub 页面为快照。分数未经概率校准，盘中分待训练，不构成交易指令。','',
+                  '## 个股周期','','|盈|个股|所属行业|自身周期|剔除后阶段|续强 / 回流 / 新进|收盘基准|候选|分钟状态|分钟候选|',
+                  '|---:|---|---|---|---|---:|---:|---:|---|---:|'])
+    for r in doc['stock']:
+        lines.append('|'+ '|'.join(map(esc,[r['rank'] or '—',r['name'],r['industry'],r['phase'],r['peer'],
+             f"{r['keep']} / {r['returned']} / {r['fresh']}",score(r['base']),score(r['score']),r['live'] or '—',score(r['rtScore'])]))+'|')
+    lines.extend(['','## 行业周期','','|行业|D 涨停|阶段|任务|收盘基准|候选|活跃样本盘中状态|分钟候选|','|---|---:|---|---|---:|---:|---|---:|'])
+    for r in doc['sector']:
+        lines.append('|'+ '|'.join(map(esc,[r['id'],r['n'],r['phase'],r['route'],score(r['base']),
+            score(r['score']),r['live'] or '—',score(r['rtScore'])]))+'|')
+    lines.extend(['','## 训练与复核','','|模型|训练行数|有效前向日|候选减基准误差|采用|','|---|---:|---:|---:|---|'])
+    for key,label in zip(TRACKS,['行业','个股','盘中行业','盘中个股']):
+        r=doc['models'][key]
+        lines.append(f"|{label}|{r['n']}|{r['days']}|{score(r['delta'])}|"+('候选' if r['active'] else '基准')+'|')
+    lines.extend(['','仅比较 T 日收盘行业强度和个股晋级。尚无报价时留空，成交及盈亏独立核验。推荐使用自动刷新的本地观察页。'])
+    return ('\n'.join(lines)+'\n').encode()
+
+def stage(dest,parent,state,event,status,now):
+    doc=view(event,status,now)
+    b={'latest.json':dump(doc),'state.json.gz':gzip.compress(dump(state),compresslevel=5,mtime=0),'README.md':markdown(doc)}
+    receipt=dict(project=PROJECT,version=VERSION,parent=parent,created=doc['created'],d=doc['d'],t=doc['t'],
+                 files={name:digest(v) for name,v in b.items()})
+    b['audit.json']=dump(receipt)
+    dest.mkdir(parents=True,exist_ok=True)
+    for name,data in b.items():(dest/name).write_bytes(data)
+    print(status,doc['d'],doc['t'],'行业',len(doc['sector']),'个股',len(doc['stock']),'存档字节',len(b['state.json.gz']))
+
+def outputs(**params):
+    if os.getenv('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'],'a') as file:
+            for k,v in params.items():print(k+'='+str(v),file=file)
+
+def run():
+    now=nowcn();date=now.strftime('%Y%m%d')
+    flags,cal=calendar((ROOT/'trade_cal_sse.csv').read_bytes())
+    schedule=os.environ.get('SCHEDULE','')
+    kind,point=clock(now,flags,schedule)
+    if kind=='错过本轮':
+        print('::warning::调度到达过晚，保留缺档，不回填',point);return
+    manual=os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch')
+    if kind in ('休市','非采集时间') and not manual:
+        print(date,kind,'跳过');return
+    live=kind in ('盘中','收盘','午休','盘后')
+    if os.environ.get('GITHUB_EVENT_NAME')=='push':live=False
+    rev=channel.sha(os.environ['GITHUB_SHA'])
+    parent,old=channel.restore()
+    state=old or empty()
+    source=channel.head('full-pool-data')
+    book=board(channel.file('latest.json',source),channel.file('audit.json',source),cal)
+    d=book['asof'];t=book['dates'][d]['t']
+    check(d<=date,'拒绝未来信号')
+    if live:check(t==date,'上一个交易日榜单未就绪')
+    # 23 consecutive sessions are needed for a three-board stock plus its prior 20.
+    start=cal[cal.index(min(book['dates']))-22]
+    mk=market(ROOT/'raw',cal,start,d)
+    before=digest(dump(state))
+    event=close_cycle(state,book,mk,cal,now,{'market':rev,'full':source,'packet':book['sha']})
+    status='收盘研究已就绪，等待下一交易日' if event['forward'] else '历史复算，不计前向'
+    issue=False
+    if live:
+        check(event['forward'] and 'models' in event,'没有盘前封存记录')
+        members=basket(mk,cal,d)
+        if kind=='盘后':
+            issue=not minute.review(event,members,now)
+            status='16:00 盘后复核 · '+event['review']['result']
+            now=nowcn()
+        else:
+            if point in event['ticks']:return
+            refs=closes(channel.file(f'data/market/raw/{d[:4]}/{d}/daily.csv',rev),d)
+            try:
+                limits,bars=minute.collect(members,date)
+                now=nowcn()
+                if not minute.update(event,members,refs,limits,bars,now,kind,point):
+                    print('已冻结过该时点');return
+                snap=event['ticks'][point]
+                status=f"30 分钟闭合已核验，涨停参考覆盖 {snap['reference']}/{snap['hit']}，其余用前收观察"
+            except (ValueError,KeyError,TypeError,TimeoutError):
+                print('::warning::半小时接收、覆盖或时间检查未通过')
+                status=point+' 未通过采集检查，保留前次有效快照，请检查时间'
+                issue=True
+    else:
+        if not manual:
+            expected=max(s for s in cal if s<date or (s==date and now.hour>=20))
+            check(d==expected,'全池尚未更新至预期信号日，将在下一轮补验')
+        # Only verify against the final daily archive. Do not substitute a late 16:00 forecast.
+        prev=state['days'].get(cal[cal.index(d)-1])
+        if prev and prev.get('forward') and 'nightly' not in prev:
+            daily=closes(channel.file(f'data/market/raw/{d[:4]}/{d}/daily.csv',rev),d)
+            members=basket(mk,cal,prev['d'])
+            actual=minute.signature({c:daily[c] for c in members if c in daily})
+            tick=prev['ticks'].get('15:00',{})
+            prev['nightly']=dict(checked=now.isoformat(timespec='seconds'),
+                matched=(tick['closing']==actual if tick else None),covered=len(prev['ticks']),
+                review_received=bool(prev.get('review')))
+        if prev and 'nightly' in prev:
+            nightly=prev['nightly']
+            good=nightly['matched'] is True and prev.get('review',{}).get('complete') is True
+            if not good:
+                print('::warning::前一轮收盘或盘后复核不完整，请检查对应 T 日')
+                status+=f" · {d} 盘后待核，覆盖 {nightly['covered']}/8"
+        if before==digest(dump(state)) and not manual:
+            print('无新增收盘信息');return
+    stage(Path('delivery'),parent,state,event,status,now)
+    outputs(publish='yes',degraded='yes' if issue else 'no')
+
+if __name__=='__main__':run()

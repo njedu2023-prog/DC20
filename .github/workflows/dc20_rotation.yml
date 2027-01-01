@@ -1,0 +1,88 @@
+name: DC20 Full · Rotation Lab
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rotation/**'
+      - '.github/workflows/dc20_rotation.yml'
+  workflow_dispatch: {}
+  schedule:
+    # UTC. Keep these separate: each trigger must bind to its own closed bar.
+    - cron: '3 2 * * 1-5'
+    - cron: '33 2 * * 1-5'
+    - cron: '3 3 * * 1-5'
+    - cron: '33 3 * * 1-5'
+    - cron: '33 5 * * 1-5'
+    - cron: '3 6 * * 1-5'
+    - cron: '33 6 * * 1-5'
+    - cron: '3 7 * * 1-5'
+    # 16:00 post-close audit. This is not an extra market candle.
+    - cron: '0 8 * * 1-5'
+    # 22:13, 23:43 and 08:23 next open day.
+    - cron: '13 14 * * 1-5'
+    - cron: '43 15 * * 1-5'
+    - cron: '23 0 * * 1-5'
+
+permissions:
+  contents: read
+concurrency:
+  group: dc20-full-rotation-only
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    outputs:
+      publish: ${{ steps.run.outputs.publish }}
+      degraded: ${{ steps.run.outputs.degraded }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rotation/
+            /data/market/trade_cal_sse.csv
+            /data/market/raw/*/*/limit_list_d.csv
+            /data/market/raw/*/*/_sync_meta.json
+      - name: Check isolated lifecycle and clock
+        run: python3 -B rotation/test_loop.py
+      - name: Validate inputs and compute isolated snapshot
+        id: run
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TUSHARE_TOKEN: ${{ github.event_name != 'push' && secrets.TUSHARE_TOKEN || '' }}
+        run: python3 -B rotation/run.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.run.outputs.publish == 'yes'
+        with:
+          name: rotation-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 2
+          if-no-files-found: error
+          path: delivery/
+  store:
+    needs: observe
+    if: needs.observe.outputs.publish == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: rotation
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rotation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: delivery/
+      - name: Publish only to rotation-data and verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -B rotation/channel.py
+      - if: needs.observe.outputs.degraded == 'yes'
+        run: |
+          echo "::error::Minute or post-close data incomplete. See latest research status."
+          exit 1
