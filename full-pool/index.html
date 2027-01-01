@@ -1343,7 +1343,6 @@ async function fullPoolData(onChange) {
     .compact-dashboard table.three-rank-table { font-size: .75rem; }
     .compact-dashboard table.three-rank-table th, .compact-dashboard table.three-rank-table td { height: 38px; padding: 3px 7px; font-size: var(--board-text); line-height: 1.2; }
     .compact-dashboard table.three-rank-table td:nth-last-child(-n+2) { line-height: 1.2; }
-    .compact-dashboard table.three-rank-table td[data-field="t-promotion"] { max-width: 200px; white-space: normal; line-height: 1.2; }
     .compact-dashboard table.three-rank-table td[data-field="t-close-change"] { white-space: nowrap; }
     .compact-dashboard .company-line { gap: 3px; }
     .compact-dashboard .row-meta { margin-top: 1px; font-size: .6875rem; line-height: 1.15; }
@@ -1525,7 +1524,7 @@ async function fullPoolData(onChange) {
   #dailyRoot .brand h1{font-size:14px}
   #dailyRoot .brand small{padding:1px 3px;margin:0;font-size:10px}
   #stagePanel .three-rank-table td:first-child,#stagePanel .three-rank-table th:first-child{position:static;box-shadow:none}
-  #dailyRoot #stagePanel:not(:has([data-x3="focus"][aria-pressed="true"])) .three-rank-table :is(th,td):nth-child(-n+6){
+  #dailyRoot #stagePanel:not(:has([data-x3="focus"][aria-pressed="true"])) .three-rank-table :is(th,td):nth-child(-n+7){
     width:1%;min-width:0;padding-inline:4px;white-space:nowrap
   }
   #dailyRoot .compact-verification-dates{line-height:1.5}
@@ -1549,6 +1548,10 @@ async function fullPoolData(onChange) {
 #ranks .ep-fund .ep-plan{margin-top:3px;border-top:1px solid var(--line);padding-top:3px}
 #ranks .ep-fund b{color:var(--blue)}
 #ranks td[data-field="exit-plan"]{max-width:none}
+/* Full pool keeps T close immediately before the two exit columns, even without X3. */
+#dailyRoot #stagePanel .x3-bar:has([data-x3="focus"][aria-pressed="true"])~.table-wrap :is(th,td):nth-last-child(-n+3){
+  display:table-cell;text-align:center
+}
 #ranks .ep-ceiling{margin:3px 0 0;padding:0;border:0;font-size:11px;line-height:1.4;font-variant-numeric:tabular-nums}
 #ranks .ep-ceiling summary{display:block;cursor:pointer;text-align:right;font-size:11px;padding:0;color:var(--brand)}
 #ranks .ep-ceiling summary::-webkit-details-marker{display:none}
@@ -1981,8 +1984,6 @@ async function fullPoolData(onChange) {
       <span class="workspace-nav-label">快速定位</span>
       <a class="active" href="#rankingWorkspace" aria-current="location">名单与两项排序</a>
       <a id="riskObserverLink" href="risk.html" target="_blank" rel="noopener noreferrer">全榜风险观察 ↗</a>
-      <a href="#rc25Monitor">RC25 前向表现</a>
-      <a href="#compactStatistics">晋级成功率</a>
       <a href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开 Ridge 模拟账本">Ridge 模拟账本 ↗</a>
       <a href="#research" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈利模型研究台">盈利模型研究台 ↗</a>
       <a href="lab.html" target="_blank" rel="noopener noreferrer">研究台备用入口 ↗</a>
@@ -2993,7 +2994,6 @@ async function loadPlans() {
 function stock(r) {
  const pm=r.promotion_rank,pr=r.rank;
  const marks=(pm&&pm<=3?mark('晋'+pm,'promotion'):'')+((fpSeats.includes(pr)||pr===10)?mark('盈'+pr,'profit'):'');
- const wait=r.t>asof?'等待 T '+fmt(r.t)+' 收盘':'待核验';
  const pathCode=({'多维增强':'path-up','多维减弱':'path-down','多维分化':'pending'})[r.path_label]||'path-neutral';
  const change=r.strong==null?(r.path_label==='方向待判'?'边界待判':'—'):`增强${r.strong} / 减弱${r.weak}`;
  const cls=({SETTLED:'final',NO_FILL:'no-fill',PENDING:'pending',UNKNOWN:'missing'})[r.state];
@@ -3001,13 +3001,13 @@ function stock(r) {
  return `<tr data-code="${esc(r.code)}" data-profit-rank="${pr??''}" data-promotion-rank="${pm??''}">
  <td class="left" data-field="code">${esc(r.code)}</td>
  <td class="left name" data-field="stock"><span class="company-line">${esc(r.name)}${marks}</span></td>
+ <td class="left" data-field="industry">${esc(r.industry||'—')}</td>
  <td data-field="promotion-rank">${pm?mark(pm,'promotion'):'—'}</td><td data-field="promotion-prob">${pct(r.promotion_prob,false)}</td>
  <td data-field="profit-rank" title="${esc(r.unrated)}">${pr?mark(pr,'profit'):'未评分'}</td>
  <td data-field="ridge-score" title="${esc(scoreNote)}">${Number.isFinite(r.score)?r.score.toFixed(4):'—'}</td>
- <td class="risk-cell" data-field="risk-level">${risk(r,true)}</td><td class="left" data-field="industry">${esc(r.industry||'—')}</td>
+ <td class="risk-cell" data-field="risk-level">${risk(r,true)}</td>
  <td data-field="stage-transition">${r.stage}→${r.stage+1}</td><td data-field="board-path" class="left"><span class="truth-badge ${pathCode}" title="${esc(r.path_note)}">${esc(r.path_label||'—')}</span></td>
  <td data-field="path-change" title="${esc(r.path_note)}">${change}</td>
- <td data-field="t-promotion" class="${r.promoted?'positive':''}">${r.promoted==null?wait:r.promoted?'晋级涨停':'未晋级'}</td>
  <td data-field="t-close-change" class="${fpSign(r.close_return)}">${r.close_return==null?(r.t>asof?'待更新':'待核验'):fpPercent(r.close_return)}</td>
  <td data-field="exit-plan">${planCell(r)}</td>
  <td title="竞价买入模拟，封板可延持，按实际模拟退出日计算">${netCell(r, cls)}</td></tr>`;
@@ -3026,7 +3026,7 @@ function fill(){
  for(const header of head.querySelectorAll('[data-rank-field]')){
   header.setAttribute('aria-sort',sort===header.dataset.rankField?'ascending':'none');
  }
- $('ranks').innerHTML=a.map(stock).join('')||'<tr><td colspan="15">当日无符合条件的二板、三板股票</td></tr>';
+ $('ranks').innerHTML=a.map(stock).join('')||`<tr><td colspan="${head.rows[0].cells.length}">当日无符合条件的二板、三板股票</td></tr>`;
  for(const b of document.querySelectorAll('[data-three-rank-sort]')){
   const selected=b.dataset.threeRankSort===sort;
   b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));
@@ -3065,14 +3065,14 @@ function daily(){
  <div class="table-wrap table-scroll-region" role="region" aria-label="二板、三板名单，可横向滚动" tabindex="0"><table class="three-rank-table">
  <caption class="sr-only">D ${fmt(day.d)} 晋级与盈利同表，排序切换不改变冻结名次</caption>
  <thead><tr>
- <th scope="col" class="left">代码</th><th scope="col" class="left">股票</th>
+ <th scope="col" class="left">代码</th><th scope="col" class="left">股票</th><th scope="col" class="left">行业</th>
  <th scope="col" data-rank-field="promotion_rank">晋级</th><th scope="col">晋级概率</th>
  <th scope="col" data-rank-field="rank">盈利</th><th scope="col" title="Ridge 模型原分，非概率">Ridge 值</th>
  <th scope="col" class="risk-cell" title="${day.forward?'R5 观察':'R5 回看'}">R5风险等级</th>
  <!-- full-pool-x3-heading -->
- <th scope="col" class="left">行业</th><th scope="col">板数变化</th>
+ <th scope="col">板数变化</th>
  <th scope="col" class="left">连板路径</th><th scope="col">路径变化</th>
- <th scope="col">T晋级结果</th><th scope="col">T收盘</th>
+ <th scope="col">T收盘</th>
  <th scope="col">三档退出价</th><th scope="col" title="模拟净收益">T+1净收益</th>
  </tr></thead>
  <tbody id="ranks" data-three-rank-body></tbody></table></div>

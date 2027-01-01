@@ -53,7 +53,15 @@ def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
     assert html.count(PAINT) == 1
     assert html.count(CELL) == 1
     assert '${risk(r,true)}</td>' + CELL in html
-    assert 'colspan="16">当日无符合条件' in html
+    assert 'colspan="${head.rows[0].cells.length}">当日无符合条件' in html
+    assert 'T晋级结果' not in html and 'data-field="t-promotion"' not in html
+    row = html.split('function stock(r) {', 1)[1].split('</tr>', 1)[0]
+    assert row.count('<td ') + row.count('<td>') == 15
+    assert 'data-field="stock"' in row.split('</td>')[1]
+    assert 'data-field="industry"' in row.split('</td>')[2]
+    assert 'data-field="t-close-change"' in row.split('</td>')[12]
+    nav = html.split('<nav class="workspace-nav"', 1)[1].split('</nav>', 1)[0]
+    assert '#rc25Monitor' not in nav and '#compactStatistics' not in nav
     assert "days[index].forward ? days[index].recorded : null" in html
     if entry == 'index':
         from html.parser import HTMLParser
@@ -71,11 +79,14 @@ def test_full_x3_daily_entries_preserve_seed_and_column_sort(entry):
         head = Headings()
         head.feed(html.split('<tbody id="ranks"', 1)[0].rsplit('<thead>', 1)[1])
         assert [label for _, label in head.columns] == [
-            '代码', '股票', '晋级', '晋级概率', '盈利', 'Ridge 值', 'R5风险等级', 'X 风除',
-            '行业', '板数变化', '连板路径', '路径变化', 'T晋级结果', 'T收盘', '三档退出价', 'T+1净收益']
+            '代码', '股票', '行业', '晋级', '晋级概率', '盈利', 'Ridge 值', 'R5风险等级', 'X 风除',
+            '板数变化', '连板路径', '路径变化', 'T收盘', '三档退出价', 'T+1净收益']
         assert [c for c in head.columns if c[0]] == [('promotion_rank', '晋级'), ('rank', '盈利')]
     else:
-        assert "'X 风除','行业','晋级'" in html
+        heading = html.split('<tbody id="ranks"', 1)[0].rsplit('<thead>', 1)[1]
+        assert heading.count('<th ') == 15
+        assert '>股票</th><th scope="col" class="left">行业</th>' in heading
+        assert heading.index('行业') < heading.index('风险等级') < heading.index('X 风除')
     assert raw.split(b'id="seed">')[1].split(b'</script>')[0] == page.split(b'id="seed">')[1].split(b'</script>')[0]
     assert add_x3_column(page, 'full') == page
 

@@ -173,11 +173,13 @@ def _full(html):
         html = _once(html, marker, heading)
         risk = '${risk(r,true)}</td>'
         html = _once(html, risk, risk + CELL)
-        html = _once(html, 'colspan="15">当日无符合条件', 'colspan="16">当日无符合条件')
+        # Current templates read the actual header width, including optional columns.
+        if 'colspan="15">当日无符合条件' in html:
+            html = _once(html, 'colspan="15">当日无符合条件', 'colspan="16">当日无符合条件')
         hook = "for(const b of document.querySelectorAll('[data-three-rank-sort]')){"
         return _once(html, hook, """window.dc20X3?.($('ranks'), days[index].d, days[index].forward ? days[index].recorded : null);
  """ + hook)
-    # Legacy full-pool entries and the rescue page still use positional headers.
+    # Older full-pool snapshots use positional headers.
     key = "','行业','晋级','连板路径','路径变化','晋级排序'"
     html = _once(html, key, "','" + HEADER + key)
     key = '${risk(r,true)}</td>'
