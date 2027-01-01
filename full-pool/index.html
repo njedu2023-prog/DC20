@@ -3288,7 +3288,7 @@ function fpExtra(){
 function reports(){
  const section=(id,title,count,body)=>'<section id="'+id+'" class="panel" aria-labelledby="'+id+'Title"><div class="panel-head">'+
    '<h2 id="'+id+'Title">'+title+'</h2><span class="count">'+count+'</span></div><div id="'+id+'Content">'+body+'</div></section>';
- $('reports').innerHTML=fpMonitor()+fpLedger()+
+ $('reports').innerHTML=fpLedger()+fpMonitor()+
   section('compactStatistics','晋级次日表现','晋1 / 晋2 / 晋3 / 全名单',markets(false))+
   section('profitNextDay','Ridge 对照 · 盈利次日表现','盈1 / 盈2',markets(true))+
   fpAccountLinks();

@@ -39,6 +39,11 @@ class ExitTests(unittest.TestCase):
         self.assertIn(b'dc20-exit-style',html)
         self.assertIn('三档退出＋封板延持'.encode(),html)
 
+    def test_full_pool_report_order(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        reports=page[page.index('function reports()'):page.index('function monthlyView(')]
+        self.assertIn("fpLedger()+fpMonitor()+section('compactStatistics'", ''.join(reports.split()))
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
