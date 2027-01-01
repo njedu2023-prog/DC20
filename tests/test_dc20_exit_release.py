@@ -132,6 +132,26 @@ assert.deepEqual(result[2].slice(1,5),[0,0,1,1]);
             self.assertEqual(page.count(anchor),1,anchor)
         self.assertIn('data-field="stage-transition"',page)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the industry detail check')
+    def test_full_pool_heatmap_receives_ranks_even_without_top_badges(self):
+        # The heatmap reads frozen row data, including stocks with no visible top badge.
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        start=page.index('function stock(r) {')
+        source=page[start:page.index('\n}',start)+2]
+        script="""
+const assert=require('node:assert/strict');
+const fpSeats=[1,2,13], data={}, asof='20261228', exitView=null;
+const esc=String, mark=String, pct=String, risk=String, fpSign=String, planCell=String, netCell=String;
+""" + source + """
+for (const rank of [6,null]) {
+    const tr=stock({code:'002474.SZ',rank,promotion_rank:5}).split('>')[0];
+    assert(tr.includes('data-code="002474.SZ"'));
+    assert(tr.includes('data-profit-rank="'+(rank??'')+'"'));
+    assert(tr.includes('data-promotion-rank="5"'));
+}
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     @unittest.skipUnless(shutil.which('node'), 'Node is required for monthly ledger checks')
     def test_full_pool_monthly_filters_and_settled_curve(self):
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
