@@ -1588,9 +1588,112 @@ async function fullPoolData(onChange) {
 #dailyRoot .brand h1{white-space:nowrap}
 #streamStatus{background:#fff4dc;color:#784407;padding:8px 16px;font-size:13px}
 
-#reports #rc25Monitor .stats-note {margin:10px 12px}
-#reports #rc25Monitor details {margin:10px 12px}
-#reports #rc25Monitor summary {font:inherit;padding:0}
+/* Full-pool summaries share alignment, date ranges and signed return styling. */
+.fp-icon {flex:none;vertical-align:middle}
+#reports .fp-report,#reports .fp-account {border-radius:12px;scroll-margin-top:68px}
+#reports .fp-report>.panel-head {flex-wrap:wrap;padding:13px 17px;gap:9px 16px}
+#reports .fp-report h2,#reports .fp-account h2 {
+ display:flex;align-items:center;gap:9px;margin:0;color:#192f29;font-size:18px;font-weight:720;line-height:1.4
+}
+#reports .fp-report h2 svg {color:var(--brand);width:22px;height:22px}
+#reports .fp-report .fp-range {font-size:13px;color:#526861;font-variant-numeric:tabular-nums;white-space:normal;text-wrap:balance}
+#reports .fp-tag {display:inline-flex;color:#45685e;background:#f1f6f4;padding:4px 9px;font-size:13px;border-radius:6px;line-height:1.4;font-weight:550}
+#reports .fp-progress {display:flex;flex-wrap:wrap;gap:8px 0;color:#556962;font-size:13px;margin:0 17px 14px;line-height:1.25}
+#reports .fp-progress span {padding-right:14px}
+#reports .fp-progress span+span {border-left:1px solid #cad8d2;padding-left:14px}
+#reports .fp-summary {width:100%;min-width:0;font-variant-numeric:tabular-nums;border-spacing:0}
+#reports .fp-summary :is(th,td) {font-size:14px;padding:8px clamp(8px,1.15vw,18px);height:47px;vertical-align:middle}
+#reports .fp-summary thead th {font-size:13px;height:40px;color:#50605a;position:static;background:#f2f6f4}
+#reports .fp-summary :is(th,td):first-child {width:100px;min-width:0;text-align:left;padding-left:17px}
+#reports .fp-summary tbody th {position:static;background:transparent}
+#reports .fp-summary tbody tr:nth-child(even) {background:#fbfcfc}
+#reports .fp-summary tbody tr:hover {background:#f3f8f6}
+#reports .fp-summary .rank-profit {font-size:13px;letter-spacing:.03em;padding:4px 8px;line-height:1.2;border-color:#f2c789;background:#fff5e5;color:#914907;border-radius:6px}
+#reports .fp-summary .score-secondary {font-size:12px}
+#reports .fp-figure {white-space:nowrap;font-variant-numeric:tabular-nums}
+#reports .fp-figure:is(.positive,.negative) {font-weight:750}
+#reports .fp-summary .fp-figure {font-size:15px}
+#reports .fp-report .stats-note {margin:10px 17px;font-size:13px;line-height:1.65}
+#reports #rc25Monitor>details {margin:0;padding:8px 17px;font-size:14px}
+#reports #rc25Monitor>details>summary {color:#285b4f;line-height:1.6;font-weight:600}
+#reports #rc25Monitor>details[open]>summary {margin-bottom:7px}
+@media(min-width:621px){#reports .fp-delta {margin-left:8px;border-left:1px solid #c6dad1;padding-left:12px}}
+#reports #rc25Monitor details table.three-rank-table :is(td,th):first-child {text-align:left;min-width:100px;width:110px}
+#reports .fp-report .ledger-heading-group {gap:9px 16px}
+#reports .ledger-detail-link,#reports .paper-entry a,.x3-bar a.xl-entry {
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+ font-weight:650;color:#0f6756;background:#edf7f3;border:1px solid #bfded3;
+ border-radius:8px;padding:8px 13px;font-size:15px;line-height:1.3;transition:background .14s,border-color .14s,box-shadow .14s
+}
+#reports .ledger-detail-link {min-height:38px;padding:7px 12px;gap:7px}
+#reports .ledger-detail-link svg:last-child,#reports .paper-entry svg:last-child {width:17px;height:17px}
+#reports :is(.ledger-detail-link,.paper-entry a):hover,.x3-bar a.xl-entry:hover {background:#dff2eb;border-color:#89bbab}
+#reports :is(.ledger-detail-link,.paper-entry a):focus-visible,.x3-bar a.xl-entry:focus-visible {outline:3px solid var(--brand);outline-offset:3px}
+#reports .fp-account {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;padding:18px}
+#reports .fp-intro {display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap}
+#reports .fp-intro p {flex-basis:100%;margin:0;color:#596b65;font-size:14px;line-height:1.55}
+#reports .fp-account .paper-entry {display:flex;align-items:stretch;flex-wrap:wrap;gap:12px;padding:0}
+#reports .paper-entry a {min-height:46px;padding:11px 16px;gap:10px;white-space:nowrap;box-shadow:0 1px 2px #153b2f0b}
+#reports .paper-entry a.xl-entry {color:#fff;background:#116b5a;border-color:#116b5a}
+#reports .paper-entry a.xl-entry:hover {background:#095445;box-shadow:0 3px 7px #153b2f24}
+.workspace-nav .xl-entry svg {width:16px;height:16px;margin-right:5px}
+.x3-bar a.xl-entry {font-size:12px;border-radius:5px;padding:4px 9px;min-height:26px}
+@media(max-width:1050px) {
+ #reports .fp-report>.panel-head {align-items:center}
+ #reports .fp-account .paper-entry {flex:1 1 420px}
+ #reports .paper-entry a {flex:1}
+ #reports .fp-summary :is(th,td) {padding-inline:8px}
+ #reports .fp-summary :is(th,td):first-child {width:82px}
+}
+@media(max-width:890px) {
+ #reports .fp-report .table-wrap:has(>.fp-summary) {overflow:visible}
+ #reports .fp-summary,#reports .fp-summary tbody {display:block}
+ #reports .fp-summary thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #reports .fp-summary tbody tr {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;padding:12px 8px;gap:10px 0;border-bottom:1px solid var(--line)}
+ #reports .fp-summary tbody tr :is(th,td):nth-child(n) {
+  width:auto;min-width:0;max-width:none;height:auto;grid-column:span 4;padding:0 3px;
+  font-size:14px;line-height:1.4;text-align:center;background:transparent;border:0;white-space:normal;overflow-wrap:anywhere
+ }
+ #reports .fp-summary tbody tr th:first-child {grid-column:span 3;text-align:left;padding-left:7px}
+ #reports .fp-summary tbody tr td::before {content:attr(data-label);display:block;font-size:12px;color:#586963;margin-bottom:3px}
+ #reports .fp-summary tbody tr td:nth-child(7) {order:-1;grid-column:span 4}
+ #reports .fp-summary tbody tr td:nth-child(8) {order:-1;grid-column:span 5}
+ #reports .fp-summary tbody tr th {order:-1}
+ #reports .fp-summary tbody tr td:nth-child(n+2):nth-child(-n+6) {font-size:13px}
+ #reports #rc25Monitor .fp-summary tr td:nth-child(n+3):nth-child(-n+5) {grid-column:span 2}
+ #reports #rc25Monitor .fp-summary tr td:is(:nth-child(2),:nth-child(6)) {grid-column:span 3}
+ #reports .fp-summary .profit-cumulative-inline {display:inline-flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 6px;max-width:100%}
+ #reports .fp-report .ledger-heading-group {width:100%;justify-content:space-between}
+ #reports .fp-progress {gap:7px 14px}
+ #reports .fp-progress span:nth-child(n) {border:none;padding:0}
+ #reports .ledger-detail-link,.x3-bar a.xl-entry {min-height:42px}
+}
+@media(max-width:620px) {
+ #reports .fp-report>.panel-head {padding:12px}
+ #reports .fp-report h2,#reports .fp-account h2 {font-size:16px;gap:6px}
+ #reports .fp-report .fp-range {font-size:12px}
+ #reports .fp-report .stats-note,#reports .fp-progress {margin-inline:12px}
+ #reports #rc25Monitor>details {padding-inline:12px;font-size:13px}
+ #reports #rc25Monitor>details>summary span.fp-delta {display:block;margin:3px 0 0 16px}
+ #reports .fp-tag {font-size:12px;padding:3px 7px}
+ #reports .fp-account {padding:14px 12px;gap:12px}
+ #reports .fp-account .paper-entry {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #reports .paper-entry a {font-size:14px;gap:6px;padding:10px 5px}
+ #reports .paper-entry a svg:last-child {display:none}
+ #reports .fp-summary .fp-figure {font-size:14px}
+ #reports .ledger-detail-link {font-size:15px;min-height:44px}
+ #reports .fp-report .ledger-heading-group {gap:10px}
+ #reports .fp-intro p {font-size:13px}
+}
+@media(max-width:375px) {
+ #reports .fp-account .paper-entry {grid-template-columns:1fr}
+ #reports .paper-entry a {padding-inline:14px}
+ #reports .paper-entry a svg:last-child {display:inline}
+ #reports .fp-summary tbody tr td::before {font-size:11px}
+ #reports .fp-summary .fp-figure {font-size:13px}
+}
+#reports #rc25Monitor details details {margin:10px 12px}
+#reports #rc25Monitor summary {font:inherit;padding:3px 0}
 #reports table.three-rank-table :is(th,td) {padding:3px 7px}
 #rc25Monitor .dc20-risk-detail a[href],#ledgerPage .dc20-risk-detail a[href] {color:inherit;font:inherit}
 #reports .fp-seat-history {margin:10px 12px}
@@ -1605,8 +1708,8 @@ async function fullPoolData(onChange) {
 #ledgerPage th,#ledgerPage td{padding:8px;border-bottom:1px solid #dfe7e4;text-align:left}
 #ledgerPage th{position:sticky;top:0;background:#edf3f1;z-index:2}
 #ledgerPage tbody tr:nth-child(even){background:#f8faf9}
-#ledgerPage .up{color:#cf3027}
-#ledgerPage .down{color:#16824c}
+#ledgerPage .up{color:var(--up);font-weight:700}
+#ledgerPage .down{color:var(--down);font-weight:700}
 #ledgerPage .muted{color:#65746f}
 #ledgerPage .identity{position:sticky;left:0;background:#f5f8f7;z-index:1}
 #ledgerPage th.identity{z-index:3}
@@ -1618,10 +1721,10 @@ async function fullPoolData(onChange) {
 #ledgerPage{--ledger-green:#236f60;font-family:inherit;color:#23332e}
 #ledgerPage .panel{border:1px solid #dce5e1;border-radius:9px;box-shadow:0 1px 3px #18372b08;overflow:hidden}
 #ledgerPage .ledger-titlebar{background:#172d27;color:#f5faf7;padding:12px 14px}
-#ledgerPage .ledger-titlebar h1{font-size:16px;display:flex;align-items:center;gap:9px}
-#ledgerPage .title-icon{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid #55766b;border-radius:6px;color:#c4e3d6;font-size:18px}
+#ledgerPage .ledger-titlebar h1{font-size:19px;display:flex;align-items:center;gap:9px}
+#ledgerPage .title-icon{display:inline-grid;place-items:center;width:33px;height:33px;flex:none;border:1px solid #55766b;border-radius:6px;color:#c4e3d6;font-size:18px}
 #ledgerPage a,#ledgerPage a:visited{text-decoration:none;color:var(--ledger-green);font-weight:600}
-#ledgerPage .ledger-titlebar a{margin-left:auto;color:#d4e7df;font-size:12px}
+#ledgerPage .ledger-titlebar a{margin-left:auto;color:#d4e7df;font-size:14px}
 #ledgerPage .toolbar{gap:8px}
 #ledgerPage select,#ledgerPage input,#ledgerPage button{background:#fff;border:1px solid #cedcd5;border-radius:5px;color:#334d43;min-height:29px;outline-offset:2px}
 #ledgerPage button{font-weight:600;cursor:pointer}
@@ -1644,11 +1747,142 @@ async function fullPoolData(onChange) {
 #ledgerPage .note{font-size:11px;line-height:1.6}
 #ledgerPage #ledgerCount{margin-left:auto;color:#829086;font-size:11px}
 @media(max-width:650px){#ledgerPage .ledger-titlebar a{margin-left:0}
-#ledgerPage h1{font-size:14px}
+#ledgerPage .ledger-titlebar h1{font-size:17px}
 #ledgerPage .toolbar{padding:8px}
 #ledgerPage input{max-width:130px}
 }
 
+
+/* The full-pool exit ledger is a document. Only the main viewport scrolls. */
+#other.fp-exits {max-width:1440px;padding:20px clamp(14px,2.6vw,38px) 40px}
+.fp-exit-head,.fp-exit-head>div,.fp-exit-head a,.xl-section,.xl-section h2 {display:flex;align-items:center;gap:12px}
+.fp-exit-head {
+ justify-content:space-between;color:white;background:linear-gradient(110deg,#122e29,#165346);
+ padding:21px 24px;border-radius:15px 15px 0 0;flex-wrap:wrap
+}
+.fp-exit-period {font-size:14px;color:#c5ddd6;font-variant-numeric:tabular-nums;border-left:1px solid #ffffff44;padding-left:14px}
+.fp-exit-head h1 {font-size:25px;letter-spacing:.025em;line-height:1.3;margin:0;outline:none}
+.fp-exit-head a {color:#effff9;gap:7px;padding:8px 12px;min-height:40px;background:#ffffff0d;border:1px solid #ffffff4f;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600}
+.fp-exit-head a:hover {background:#ffffff21}
+.fp-exit-head a svg {width:17px;height:17px}
+.fp-emblem {display:grid;place-items:center;border-radius:11px;width:42px;height:42px;color:#ffda9b;background:#ffda9b14;border:1px solid #ffda9b40}
+.fp-emblem svg {width:25px;height:25px}
+.fp-edition {padding:4px 8px;color:#caf4df;font-size:13px;line-height:1.4;border-radius:6px;background:#ffffff16;font-weight:600}
+#other.fp-exits a:focus-visible {outline:3px solid #ffda9b;outline-offset:3px}
+#other #dc20-exit-ledger {
+ width:100%;max-height:none;overflow:visible;margin:0;border-radius:0;border:0;
+ background:transparent;box-shadow:none;font-size:14px
+}
+#other #dc20-exit-ledger .xl-body {padding:0;overflow:visible}
+#other #dc20-exit-ledger :is(button,select) {min-height:39px;padding:7px 13px;font-size:14px;font-weight:600;border-radius:8px}
+#other #dc20-exit-ledger :is(button,select,summary):focus-visible {outline:3px solid var(--brand);outline-offset:2px}
+#other #dc20-exit-ledger :is(button[aria-pressed=true],select:has(option[value=""]:not(:checked))) {background:var(--brand);color:white}
+#other #dc20-exit-ledger .xl-tools {padding:14px 20px;background:white;border-radius:0 0 13px 13px;border:1px solid var(--line);border-top:0;box-shadow:var(--shadow)}
+#other #dc20-exit-ledger .xl-filters,#other #dc20-exit-ledger .xl-seats {gap:8px}
+#other #dc20-exit-ledger #xl-export {display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#ecf7f3;border-color:#bbdcd0}
+#other #dc20-exit-ledger #xl-export:hover {background:#dcefe8}
+#other #xl-export svg {width:17px;height:17px}
+#other #xl-summary {margin:18px 0 0}
+#other .xl-metrics {gap:16px;background:none;padding:0;border:0;border-radius:0;margin:0 0 14px;font-size:15px;color:#455d55}
+#other .xl-metrics>div {
+ position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+ border:1px solid var(--line);border-radius:13px;background:white;padding:20px 22px;box-shadow:var(--shadow);
+ font-weight:600;line-height:1.4;letter-spacing:.01em;font-variant-numeric:tabular-nums
+}
+#other .xl-metrics>div:first-child {color:#174f40;background:linear-gradient(120deg,#f3fcf9,#e5f5ef);border-color:#b6dacc}
+#other .xl-metrics>div b {margin:0;font-size:clamp(24px,2.35vw,34px);line-height:1.22;letter-spacing:-.02em}
+#other .xl-metrics small {width:auto;color:#5e706a;font-weight:450;font-size:14px;letter-spacing:0}
+#other #xl-summary .xl-tally {padding:12px 18px;gap:8px 24px;background:#fff;border:1px solid var(--line);border-radius:11px 11px 0 0;color:#54665f;font-size:14px}
+#other .xl-tally span {display:inline-flex;gap:6px;align-items:baseline}
+#other .xl-tally b {font-size:16px}
+#other .xl-tally span:first-child {font-weight:650;color:#1f3831}
+#other .xl-tally span:nth-child(4) b {color:#8b5316}
+#other .xl-tally span:last-child {margin-left:auto}
+#other .xl-pair {margin:0;padding:11px 18px;border:1px solid var(--line);border-top:none;border-radius:0 0 11px 11px;background:#f9fcfa;font-size:14px}
+#other .xl-note {margin:9px 3px 0;font-size:13px}
+#other .xl-section {margin:24px 0 12px;justify-content:space-between;color:var(--muted);font-size:13px}
+#other #dc20-exit-ledger .xl-section h2 {font-size:19px;color:var(--ink);gap:8px}
+#other .xl-section h2 svg {color:var(--brand)}
+#other #xl-detail {margin:0;background:white;scroll-margin-top:10px;border-radius:12px;box-shadow:var(--shadow)}
+#other #xl-detail table {font-size:14px}
+#other #xl-detail :is(th,td) {padding:12px clamp(8px,1vw,16px);line-height:1.4}
+#other #xl-detail th {top:0;font-weight:650;font-size:14px;background:#edf4f1;color:#42584e}
+#other #xl-detail td small {font-size:12px;line-height:1.5;color:#64746d}
+#other #xl-detail td b {font-weight:680;font-variant-numeric:tabular-nums}
+#other #xl-detail td:first-child small {display:table;color:#86501c;background:#fff2de;font-weight:600;border-radius:4px;padding:0 6px}
+#other #xl-detail small[data-state] {display:flex;align-items:center;gap:5px}
+#other #xl-detail small[data-state]::before {content:"";width:6px;height:6px;border-radius:50%;background:#8da39a}
+#other #xl-detail small[data-state=SETTLED]::before {background:#3b8975}
+#other #xl-detail small:is([data-state=REVIEW],[data-state=UNKNOWN]) {color:#8c5918}
+#other #xl-detail small:is([data-state=REVIEW],[data-state=UNKNOWN])::before {background:#d99329}
+#other #xl-detail td:nth-child(4) {background:#f3faf7}
+#other #xl-detail tr:hover td {background:#eef7f3}
+#other #dc20-exit-ledger .xl-training {margin-top:20px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;color:#52655f}
+#other #dc20-exit-ledger .xl-training summary {padding:13px 15px;font-size:15px;color:#205c4e}
+#other #dc20-exit-ledger .xl-training summary span {color:#5c6f69;font-size:13px}
+#other .xl-pages {margin:16px 0;font-size:14px}
+#other .xl-study strong {font-size:14px;color:#205c4e}
+@media(max-width:1070px) {
+ #other #dc20-exit-ledger .xl-tools {padding:12px}
+ #other #xl-detail :is(th,td) {padding:10px 6px;font-size:13px}
+ #other .xl-metrics {gap:10px}
+ #other .xl-metrics>div {padding:16px}
+ #other #xl-summary .xl-tally {gap:7px 16px}
+ #other .xl-tally span:last-child {margin-left:0}
+ #other .xl-studies {grid-template-columns:1fr}
+}
+@media(max-width:850px) {
+ #other.fp-exits {padding:10px 10px 28px}
+ #other .fp-exit-head {padding:14px;gap:10px}
+ #other .fp-exit-head h1 {font-size:21px}
+ #other .fp-exit-head>div {gap:8px;flex-wrap:wrap}
+ #other .fp-exit-period {flex-basis:100%;padding:0;border:0;font-size:13px}
+ #other #xl-detail {background:none;border-radius:0;box-shadow:none}
+ #other #xl-detail table tbody tr td:nth-child(n) {padding:11px 3px;line-height:1.35}
+ #other #xl-detail td small {font-size:12px}
+ #other #xl-detail td:first-child small {margin:3px auto 0;background:#fff3df}
+ #other #xl-detail small[data-state] {justify-content:center}
+ #other #xl-detail td[data-col]::before {font-size:12px}
+ #other #xl-detail td b {font-size:14px}
+ #other #dc20-exit-ledger :is(button,select) {min-height:43px;padding:7px 10px}
+ #other .xl-filters {flex:1;justify-content:space-between}
+ #other .xl-metrics>div {padding:14px 12px;font-size:14px}
+ #other .xl-metrics small {font-size:13px}
+}
+@media(max-width:650px) {
+ #other .fp-exit-head {flex-direction:column-reverse;align-items:flex-start;gap:4px;padding:0 13px 15px}
+ #other .fp-exit-head a {min-height:42px;padding:0 1px;font-size:13px;border:0;background:none;color:#caded9}
+ #other .fp-emblem {width:32px;height:32px;border-radius:8px}
+ #other .fp-emblem svg {width:20px;height:20px}
+ #other .fp-edition {font-size:12px;padding:4px 6px}
+ #other #dc20-exit-ledger .xl-tools {gap:7px;padding:10px}
+ #other #dc20-exit-ledger :is(button,select) {font-size:13px;padding:6px}
+ #other #dc20-exit-ledger .xl-seats {display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:4px;width:100%}
+ #other .xl-filters {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #other #xl-summary {margin-top:11px}
+ #other .xl-metrics {grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px;gap:9px}
+ #other .xl-metrics>div {padding:12px;gap:4px}
+ #other .xl-metrics>div:first-child {grid-column:1/-1;margin:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+ #other .xl-metrics>div:first-child b {grid-column:1;grid-row:2;font-size:28px}
+ #other .xl-metrics>div:first-child small {grid-area:1 / 2}
+ #other .xl-metrics>div b {font-size:21px}
+ #other .xl-metrics small {font-size:12px}
+ #other #xl-summary .xl-tally {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;gap:7px 13px;padding:11px 13px}
+ #other .xl-tally span {justify-content:space-between;gap:2px}
+ #other .xl-tally span:first-child,#other .xl-tally span:last-child {grid-column:1/-1}
+ #other .xl-tally b {font-size:14px}
+ #other .xl-pair {padding:10px 13px;font-size:13px}
+ #other .xl-note {line-height:1.6;font-size:12px}
+ #other .xl-section {margin:18px 0 9px}
+ #other #dc20-exit-ledger .xl-section h2 {font-size:17px}
+}
+@media(max-width:370px) {
+ #other #dc20-exit-ledger .xl-seats {grid-template-columns:repeat(4,auto)}
+ #other #xl-more {grid-column:1/-1}
+ #other #xl-detail td b {font-size:12px}
+ #other .xl-metrics small {font-size:11px}
+ #other .xl-metrics>div b {font-size:19px}
+}
 
 #profitPaperAccount .paper-filter {
   border-left:3px solid #9bb8ad;
@@ -1669,7 +1903,7 @@ async function fullPoolData(onChange) {
 </style>
 </head>
 <body class="compact-dashboard">
-<div id="streamStatus" hidden role="alert"></div><div id="dailyRoot">
+<div id="streamStatus" hidden role="alert"></div><div id="dailyRoot" data-exit-ledger>
   <a class="skip-link" href="#stagePanel">跳到今日晋级榜与盈利排序</a>
   <header class="topbar">
     <div class="topbar-inner">
@@ -2854,6 +3088,71 @@ function fpRiskLink(r){
   '<a href="risk.html?d='+encodeURIComponent(r.d)+'" target="_blank" rel="noopener noreferrer" title="'+
   esc([data.risk_model,'D '+r.d,r.mode,'查看全榜风险观察'].join(' · '))+'">'+esc(r.risk||'证据不足')+'</a></span>';
 }
+// The dashboard and ledger use the same inline icons, including offline.
+function fpIcon(name){
+ const paths={
+  trend:'M3 4v16h18M6 15l5-5 3 3 7-8m-6 0h6v6',
+  bars:'M3 20h18M5 16v-5h3v5zm6 0V4h3v12zm6 0V8h3v8z',
+  calendar:'M7 2v4m10-4v4M3 9h18M5 4h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM7 13h1m4 0h1m4 0h.1M7 17h1m4 0h1',
+  right:'M4 12h16m-6-6 6 6-6 6',
+  back:'M20 12H4m6-6-6 6 6 6',
+  book:'M5 19V5q0-2 2-2h12v14H7a2 2 0 0 0 0 4h12m-1-4v4M9 7h6m-6 4h4',
+  layers:'M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
+  external:'M14 3h7v7m0-7L10 14m0-10H5Q3 4 3 6v13q0 2 2 2h13q2 0 2-2v-5',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+  list:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11'
+ };
+ return `<svg class="fp-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+function fpRange(start,id){
+ const first=start?'D '+fmt(start)+' 起 · ':'';
+ return '<span class="count fp-range"'+(id?' id="'+id+'"':'')+'>'+first+'最新累计 · 截至 '+fmt(asof)+'</span>';
+}
+function fpFigure(n,format=fpPercent){
+ return Number.isFinite(n)?'<span class="fp-figure '+fpSign(n)+'">'+format(n)+'</span>':'—';
+}
+// Keep header labels with their values when the table folds into cards on phones.
+function fpSummary(id,labels,records){
+ return `<div class="table-wrap table-scroll-region" tabindex="0" role="region" aria-labelledby="${id}">
+  <table class="fp-summary profit-summary-table" aria-labelledby="${id}">${col(labels,1)}
+   <tbody>${records.map(([seat,...rest])=>`<tr><th scope="row" class="left">${seat}</th>${
+     rest.map((v,i)=>`<td data-label="${labels[i+1]}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function fpAccountLinks(){
+ return `<section id="profitPaperAccount" class="panel fp-account" aria-labelledby="profitPaperAccountTitle">
+   <div class="fp-intro"><h2 id="profitPaperAccountTitle">Ridge 对照 · 模拟账本</h2><span class="fp-tag">每笔预算 10 万元</span>
+    <p>原规则自 ${fmt(days[0].d)} 起统计已退出交易的扣费盈亏。</p></div>
+   <div class="paper-entry" id="profitPaperAccountContent">
+    <a class="paper-page-link" href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈1模拟账本">${fpIcon('book')}原规则 · 盈1账本${fpIcon('external')}</a>
+    ${hasExitLedger?`<a class="xl-entry" href="#exit-ledger">${fpIcon('layers')}组合退出账本${fpIcon('right')}</a>`:''}
+   </div></section>`;
+}
+function fpExitPage(root){
+ root.className='fp-exits';
+ root.innerHTML=`<header class="fp-exit-head">
+   <div><span class="fp-emblem">${fpIcon('layers')}</span><h1 id="xl-title" tabindex="-1">组合退出账本</h1><span class="fp-edition">全池版 · 模拟</span><span class="fp-exit-period"></span></div>
+   <a href="#daily">${fpIcon('back')}返回每日名单</a>
+  </header><section></section>`;
+ const host=root.querySelector('section');
+ if(!hasExitLedger){
+  host.innerHTML='<p>暂未取得全池退出账本，请刷新页面或返回每日名单。</p>';
+  return;
+ }
+ dc20Exit.renderLedger(host);
+ const day=host.querySelector('#xl-day');
+ const updateRange=()=>{
+  const first=day.value||day.options[day.length-1].value,last=day.value||day.options[1]?.value;
+  root.querySelector('.fp-exit-period').textContent=!first?'暂无信号':
+   '信号日 '+fmt(first)+(first===last?'':' 至 '+fmt(last));
+ };
+ day.addEventListener('change',updateRange);
+ updateRange();
+ host.querySelector('#xl-export').insertAdjacentHTML('afterbegin',fpIcon('download'));
+ host.querySelector('.xl-section h2').insertAdjacentHTML('afterbegin',fpIcon('list'));
+ root.querySelector('h1').focus({preventScroll:true});
+}
+
 function fpGrid(head,records){
  return '<div class="table-wrap table-scroll-region" tabindex="0"><table class="three-rank-table">'+col(head)+
   '<tbody>'+records.map(fields=>'<tr>'+fields.map(field=>'<td>'+field+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -2874,23 +3173,25 @@ function fpMonitor(){
  const common=pairs.filter(p=>p.paired);
  const rowsBySeat=fpSeats.map((n,i)=>{
   const p=fpSample(pairs.map(pair=>pair.current[i]));
-  return ['盈'+n,p.n,p.noBuy,p.count-p.n-p.noBuy-p.absent,p.absent,pct(p.win,false),pct(p.avg,false),fpCashText(p.pnl)];
+  return [mark('盈'+n,'profit'),p.n,p.noBuy,p.count-p.n-p.noBuy-p.absent,p.absent,pct(p.win,false),
+    fpFigure(p.avg),fpFigure(p.pnl,fpCashText)];
  });
  const fallback=live.every(x=>typeof x.fallback==='boolean')?live.filter(x=>x.fallback).length+' 日':'待核验';
  const invalid=pairs.flatMap(p=>p.current).filter(r=>r.state==='UNKNOWN'||(r.state==='SETTLED'&&fpCash(r)===null)).length;
  const slot=r=>!r.code?'—　缺席':esc(r.name||r.code)+fpRiskLink(r)+'　'+
-   (r.state==='NO_FILL'?'未买入':fpSettled(r)?pct(r.net_return,false):'待核验');
- const info=live.length?'截至 '+esc(asof)+' · 新信号 '+live.length+' / 60 日 · 两席结果齐全 '+
-  pairs.filter(p=>p.complete).length+' 日 · 盈2换股 '+pairs.filter(p=>p.switched).length+
-  ' 日 · 数据回退 '+fallback+' · 标签异常 '+invalid+' 条':'等待首个前向信号 · 0 / 60 日 · 历史复算单列';
- const start=live.length?'D '+fmt(live[0].d)+' 起 · ':'';
- return '<section id="rc25Monitor" class="panel" aria-labelledby="rc25Title"><div class="panel-head">'+
-   '<h2 id="rc25Title">猎锋一号 RC25 · 全池排序</h2><span class="count">'+start+'每席模拟 10 万元</span></div>'+
-   note(info)+fpGrid(['名次','已成交退出','未买入','待核验','缺席','胜率','平均扣费收益','模拟盈亏（元）'],rowsBySeat)+
-   '<details><summary>逐日对照 · 两组均可结算 '+common.length+' 日 · 相对 Ridge 盈亏差额 '+
-   fpCashText(common.length?fpSum(common.map(p=>p.delta)):null)+' 元</summary>'+
+   (r.state==='NO_FILL'?'未买入':fpSettled(r)?fpFigure(r.net_return):'待核验');
+ const info=live.length?['新信号 '+live.length+' / 60 日','两席结果齐全 '+pairs.filter(p=>p.complete).length+' 日',
+   '盈2换股 '+pairs.filter(p=>p.switched).length+' 日','数据回退 '+fallback,'标签异常 '+invalid+' 条']:
+   ['等待首个前向信号','0 / 60 日','历史复算单列'];
+ return '<section id="rc25Monitor" class="panel fp-report" aria-labelledby="rc25Title"><div class="panel-head">'+
+   '<div class="ledger-heading-group"><h2 id="rc25Title">'+fpIcon('trend')+'猎锋一号 RC25 · 全池排序</h2>'+
+   '<span class="fp-tag">每席模拟 10 万元</span></div>'+fpRange(live[0]?.d)+'</div>'+
+   '<p class="fp-progress">'+info.map(item=>'<span>'+item+'</span>').join('')+'</p>'+
+   fpSummary('rc25Title',['名次','已成交退出','未买入','待核验','缺席','胜率','平均扣费收益','模拟盈亏（元）'],rowsBySeat)+
+   '<details><summary>逐日对照 · 两组均可结算 '+common.length+' 日 <span class="fp-delta">相对 Ridge 盈亏差额 '+
+   fpFigure(common.length?fpSum(common.map(p=>p.delta)):null,fpCashText)+' 元</span></summary>'+
    fpGrid(['信号日','盈1','盈2','Ridge 第二名','策略差额（元）','盈2处理'],
-    pairs.slice().reverse().map(p=>[esc(p.day.d),slot(p.current[0]),slot(p.current[1]),slot(p.base[1]),fpCashText(p.delta),p.decision]))+
+    pairs.slice().reverse().map(p=>[fmt(p.day.d),slot(p.current[0]),slot(p.current[1]),slot(p.base[1]),fpFigure(p.delta,fpCashText),p.decision]))+
    note('仅计全池前向冻结。Ridge 对照含前三重排，RC25 复核盈2。按同日两席实际模拟扣费金额计算差额，未买入不计胜率，未核验不计盈亏。')+
    fpExtra()+'</details></section>';
 }
@@ -2909,21 +3210,20 @@ function fpLedger(){
  const body=fpSeats.map(n=>{
   const cohort=fpBaseline.filter(r=>r.base_rank===n),p=fpSample(cohort),curve=fpCurve(cohort);
   missing=missing||!!p.missing;
-  const valid=n=>Number.isFinite(n)?fpPercent(n):'待验证';
-  return '<tr><th scope="row" class="left"><span class="rank-mark rank-profit">盈'+n+'</span></th>'+
-    '<td>'+(p.count-p.absent)+'</td><td>'+p.noBuy+'</td><td>'+(p.pending+p.holding)+' / '+p.missing+
-    '</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td>'+
-    '<td class="'+fpSign(p.avg)+'">'+valid(p.avg)+'</td><td><span class="profit-cumulative-inline"><span class="'+
-    fpSign(curve?.gain)+'">'+valid(curve?.gain)+'</span><span class="score-secondary">'+(p.n+p.noBuy)+
-    ' 个完整日</span></span></td><td class="'+fpSign(curve?.dd)+'">'+valid(curve?.dd)+'</td></tr>';
- }).join('');
- return '<section id="compactLedger" class="panel" aria-labelledby="compactLedgerTitle"><div class="panel-head">'+
-  '<div class="ledger-heading-group"><h2 id="compactLedgerTitle">Ridge 对照 · 盈1 / 盈2 累计统计</h2>'+
-  '<a class="ledger-detail-link" href="#monthly" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▤</span> 查看每月明细 →</a></div>'+
-  '<span id="compactLedgerState" class="count">Ridge · 验证中 · D '+fmt(days[0].d)+'起 · 最新累计 · 截至 '+fmt(asof)+'</span></div>'+
-  '<div id="compactLedgerContent"><div class="table-wrap table-scroll-region" tabindex="0" role="region" aria-label="盈利前二独立累计统计">'+
-  '<table class="three-rank-table profit-summary-table">'+col(['盈利名次','记录','未买','待 / 缺','盈利 / 成交','胜率','平均扣费收益','已结算日合成累计','合成回撤'])+
-  '<tbody>'+body+'</tbody></table></div>'+note('全池 Ridge 含前三重排，合并历史复算与前向冻结。未买与缺失分开，未结算不记零。累计及回撤按已完成日合成，不代表账户净值。'+
+  const valid=n=>Number.isFinite(n)?fpFigure(n):'待验证';
+  return [mark('盈'+n,'profit'),p.count-p.absent,p.noBuy,(p.pending+p.holding)+' / '+p.missing,
+    p.wins+' / '+p.n,p.n?pct(p.win,false):'待验证',valid(p.avg),
+    '<span class="profit-cumulative-inline">'+valid(curve?.gain)+'<span class="score-secondary">'+
+     (p.n+p.noBuy)+' 个完整日</span></span>',valid(curve?.dd)];
+ });
+ return '<section id="compactLedger" class="panel fp-report" aria-labelledby="compactLedgerTitle"><div class="panel-head">'+
+  '<div class="ledger-heading-group"><h2 id="compactLedgerTitle">'+fpIcon('bars')+'Ridge 对照 · 盈1 / 盈2 累计统计</h2>'+
+  '<a class="ledger-detail-link" href="#monthly" target="_blank" rel="noopener noreferrer" title="在新窗口查看每月明细">'+
+  fpIcon('calendar')+'查看每月明细 '+fpIcon('right')+'</a></div>'+
+  fpRange(days[0].d,'compactLedgerState')+'</div>'+
+  '<div id="compactLedgerContent">'+fpSummary('compactLedgerTitle',
+    ['盈利名次','记录','未买','待 / 缺','盈利 / 成交','胜率','平均扣费收益','已结算日合成累计','合成回撤'],body)+
+  note('全池 Ridge 验证中，含前三重排，合并历史复算与前向冻结。未买与缺失分开，未结算不记零。累计及回撤按已完成日合成，不代表账户净值。'+
     (missing?'存在缺席或缺失的席位暂停合成。':''))+'</div></section>';
 }
 function markets(profit){
@@ -2951,7 +3251,7 @@ function stats(a,rank){
  const verified=z.filter(r=>r.capacity==='VERIFIED').length;
  return `<tr><th scope="row">盈${rank}</th><td>${b.length}</td><td>${z.length}</td><td>${count('NO_FILL')}</td><td>${count('PENDING')}</td>
  <td>${count('UNKNOWN')}</td><td>${z.length&&!z.some(r=>r.capacity)?'未记录':verified+' / '+z.length}</td><td>${pct(mean(returns.map(r=>Number(r>0))),false)}</td>
- <td>${value(mean(returns))}</td><td>${total(z)}</td></tr>`;
+ <td>${fpFigure(mean(returns))}</td><td>${total(z)}</td></tr>`;
 }
 const perf=(a,ranks=[1,2])=>table(statsHead,ranks.map(n=>stats(a,n)).join(''));
 function fpExtra(){
@@ -2970,12 +3270,10 @@ function reports(){
  $('reports').innerHTML=fpMonitor()+fpLedger()+
   section('compactStatistics','晋级次日表现','晋1 / 晋2 / 晋3 / 全名单',markets(false))+
   section('profitNextDay','Ridge 对照 · 盈利次日表现','盈1 / 盈2',markets(true))+
-  section('profitPaperAccount','Ridge 对照 · 模拟账本','每笔预算10万元',
-   '<div class="paper-entry"><p>从 '+fmt(days[0].d)+' 的信号起，按系统买卖规则统计已退出交易的扣费盈亏。</p>'+
-   '<a class="paper-page-link" href="#paper" target="_blank" rel="noopener noreferrer" title="在新窗口打开盈1模拟账本">打开盈1账本 ↗</a></div>');
+  fpAccountLinks();
 }
 function monthlyView(root){
- root.innerHTML=`<div id="ledgerPage"><section class="panel"><div class="toolbar ledger-titlebar"><h1><span class="title-icon" aria-hidden="true">▤</span>Ridge 对照 · 盈利 Top1 / Top2 影子账本</h1><a href="#daily">← 返回每日名单</a></div>
+ root.innerHTML=`<div id="ledgerPage"><section class="panel"><div class="toolbar ledger-titlebar"><h1><span class="title-icon" aria-hidden="true">${fpIcon("calendar")}</span>Ridge 对照 · 盈利 Top1 / Top2 影子账本</h1><a href="#daily">← 返回每日名单</a></div>
         <div class="toolbar"><button id="ledgerPrev" aria-label="上一月">← 上一月</button><label>月份<select id="ledgerMonth"></select></label><button id="ledgerNext" aria-label="下一月">下一月 →</button><button id="ledgerLatest">最新月份</button><button id="ledgerRefresh">刷新</button>
         <label>成绩范围<select id="ledgerScope"><option value="month">本月</option><option value="all">全部累计</option></select></label></div>
         <p id="ledgerMessage" class="note" role="status">正在校验影子账本…</p><div class="scroll" id="ledgerSummary"></div><div id="ledgerPosthocSummary" class="note"></div></section>
@@ -3115,6 +3413,9 @@ function detailView(){
 }
 const main=$('dailyRoot'),other=$('other');
 const sectionLinks=Array.from(main.querySelectorAll('.workspace-nav a:not([target])'));
+const hasExitLedger=typeof dc20Exit==='function' && typeof dc20Exit.renderLedger==='function';
+if(hasExitLedger)main.querySelector('.workspace-nav a[href="#paper"]').insertAdjacentHTML('afterend',
+ '<a class="xl-entry" href="#exit-ledger">'+fpIcon('layers')+'组合退出账本</a>');
 function activeSection(id){
  for(const a of sectionLinks){
   const active=a.hash==='#'+id;
@@ -3132,7 +3433,7 @@ for(const link of sectionLinks)link.addEventListener('click',()=>activeSection(l
 function route(){
  const fragment=location.hash.slice(1);
  const hash=fragment.startsWith('fps-')?'research':fragment==='monitor'?'rc25Monitor':fragment||({'paper-account':'paper','profit-ledger':'monthly'})[new URLSearchParams(location.search).get('view')]||'daily';
- const title={paper:'模拟账本',monthly:'按月统计',risk:'全榜风险观察',research:'盈利模型研究台',detail:'逐股证据'}[hash];
+ const title={'exit-ledger':'组合退出账本',paper:'模拟账本',monthly:'按月统计',risk:'全榜风险观察',research:'盈利模型研究台',detail:'逐股证据'}[hash];
  if(hash==='risk'){
   location.replace('risk.html?d='+days[index].d);
   return;
@@ -3159,6 +3460,7 @@ function route(){
  if(observer)observer.disconnect();
  $('reports').replaceChildren();
  window.scrollTo(0,0);
+ if(hash==='exit-ledger'){fpExitPage(other);return;}
  if(hash==='paper'){renderAccount(other,rows,asof,data);return;}
  if(hash==='monthly'){monthlyView(other);return;}
  if(hash==='research'){

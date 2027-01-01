@@ -23,6 +23,9 @@ const dc20Exit = (() => {
     MISMATCH:'计划与当前名单或结算信息不符，已停显挂价。'
   };
   const edition = book.side==='formal' ? '正式版' : book.side==='full' ? '全池版' : '';
+  // Only the full-pool template with a ledger route opts in. Older templates
+  // and the formal edition keep their existing controls and dialog.
+  const ledgerPage = book.side==='full' && !!document.querySelector?.('#dailyRoot[data-exit-ledger]');
   // The plan is the roster. Never join a trade to a different edition, date, code or seat.
   function account(day, r) {
     const fallback = {state:r.state==='NO_FILL'?'NO_FILL':
@@ -46,7 +49,7 @@ const dc20Exit = (() => {
   let current, focus = typeof location!=='undefined' && new URLSearchParams(location.search).get('x3')==='1';
   function context(d,t,u,rows,historical=false,go=null) {
     // Full-pool reports are inserted after the daily board during the same render.
-    if (edition && document.querySelectorAll) queueMicrotask(ledgerLinks);
+    if (edition && !ledgerPage && document.querySelectorAll) queueMicrotask(ledgerLinks);
     current = null;
     if (!rows.length || ![d,t,u].every(n=>typeof n==='string' && /^\d{8}$/.test(n)) ||
         !(d<t && t<u) || d < book.start) return null;
@@ -103,7 +106,8 @@ const dc20Exit = (() => {
     current={d,t,u,day,plans,go,target};
     const bar = '<div class="x3-bar" data-x3-day="'+d+'"><div><b>三档退出＋封板延持</b>' +
       '<span>模拟 · '+state+'</span><span>T+1 '+fmt(u)+'</span></div><div>' + jump +
-      (edition ? '<button type="button" data-x3="ledger" aria-haspopup="dialog">组合退出账本</button>' : '')+
+      (ledgerPage ? '<a class="xl-entry" href="#exit-ledger">组合退出账本</a>' :
+        edition ? '<button type="button" data-x3="ledger" aria-haspopup="dialog">组合退出账本</button>' : '')+
       '<button type="button" data-x3="focus" aria-pressed="'+focus+'">'+(focus?'完整榜单':'退出视图')+'</button>'+
       (ready ? '<button type="button" data-x3="csv">退出计划 CSV</button>' : '')+'</div></div>';
     function cell(code) {
@@ -254,36 +258,40 @@ const dc20Exit = (() => {
       column('forward','候选 · 前向验证','仅含 T 晚冻结且双方已结算的持仓')+
       '</div></div></details>';
   }
-  function openLedger() {
-    const all=entries(), dialog=document.createElement('dialog'), size=30;
+  function openLedger() { renderLedger(null); }
+  function renderLedger(host) {
+    const all=entries(), ledger=host || document.createElement('dialog'), size=30;
     const extra=[...new Set(all.map(r=>r.rank).filter(n=>n!==1&&n!==2))].sort((a,b)=>(a||Infinity)-(b||Infinity));
     const dates=[...new Set(all.map(r=>r.d))];
     let filter='pair', page=0, rows=[];
-    dialog.id='dc20-exit-ledger';
-    dialog.setAttribute('aria-labelledby','xl-title');
-    dialog.innerHTML='<div class="xl-top"><h2 id="xl-title">组合退出账本 <span>'+edition+' · 模拟</span></h2>'+
-      '<button type="button" aria-label="关闭账本" id="xl-close" autofocus>×</button></div>'+
+    ledger.id='dc20-exit-ledger';
+    ledger.setAttribute('aria-labelledby','xl-title');
+    const research=trainingPanel(book.training);
+    ledger.innerHTML=(host?'':'<div class="xl-top"><h2 id="xl-title">组合退出账本 <span>'+edition+' · 模拟</span></h2>'+
+      '<button type="button" aria-label="关闭账本" id="xl-close" autofocus>×</button></div>')+
       '<div class="xl-body"><div class="xl-tools"><div class="xl-seats" role="group" aria-label="盈利席位">'+
       [['pair','盈1＋盈2'],['1','盈1'],['2','盈2'],['all','全榜']].map(([value,label])=>
         '<button type="button" data-xl-seat="'+value+'">'+label+'</button>').join('')+
       (extra.length?'<select id="xl-more" aria-label="其他席位"><option value="">其他席位</option>'+
         extra.map(n=>'<option value="'+n+'">'+seatName(n)+'</option>').join('')+'</select>':'')+
-      '</div><div class="xl-filters"><select id="xl-day" aria-label="信号日 D"><option value="">全部 D 日</option>'+
+      '</div><div class="xl-filters"><select id="xl-day" aria-label="信号日 D"><option value="">'+(host?'全部信号日':'全部 D 日')+'</option>'+
       dates.map(d=>'<option value="'+d+'">D '+fmt(d)+'</option>').join('')+'</select>'+
       '<button type="button" id="xl-export">导出筛选 CSV</button></div></div>'+
       '<div id="xl-summary" aria-live="polite"></div><div class="xl-note">每笔独立预算 10 万元，扣费后按分累加。'+
       '原规则含开板退出与封板延持。增量仅比较同一持仓三种规则均已结算的记录。金额为模拟盈亏，单位元。</div>'+
-      trainingPanel(book.training)+'<div id="xl-detail"></div><div class="xl-pages">'+
+      (host?'<div class="xl-section"><h2>逐笔明细</h2><span>扣费后净额 · 元</span></div>':research)+
+      '<div id="xl-detail"></div><div class="xl-pages">'+
       '<button type="button" id="xl-prev">上一页</button><span id="xl-count"></span>'+
-      '<button type="button" id="xl-next">下一页</button></div></div>';
-    const $=selector=>dialog.querySelector(selector);
+      '<button type="button" id="xl-next">下一页</button></div>'+(host?research:'')+'</div>';
+    const $=selector=>ledger.querySelector(selector);
     function details() {
       const headers=['信号日 · 席位','股票 · 代码','退出计划','组合净额','原规则','固定10点','较原规则','较固定10点'];
       const cell=(k,n,v)=>'<td data-col="'+headers[k]+'">'+amount(n)+
         (v?'<small>'+fmt(String(v.date))+'</small>':'')+'</td>';
       const table=rows.slice(page*size,(page+1)*size).map(r=>
         '<tr><td>'+fmt(r.d)+'<small>'+seatName(r.rank)+'</small></td><td><b>'+esc(r.name||r.code)+'</b>'+
-        '<small>'+esc(r.code)+'</small></td><td>'+esc(r.label)+'<small>'+statusName[r.line.state]+'</small></td>'+
+        '<small>'+esc(r.code)+'</small></td><td>'+esc(r.label)+
+        (host && r.label===statusName[r.line.state]?'':'<small data-state="'+r.line.state+'">'+statusName[r.line.state]+'</small>')+'</td>'+
         cell(3,r.combo,r.line.combo)+cell(4,r.base,r.line.base)+cell(5,r.fixed,r.line.fixed)+
         cell(6,r.delta)+cell(7,r.delta10)+'</tr>').join('');
       $('#xl-detail').innerHTML=table?'<table aria-label="每笔模拟退出净额与可比增量"><thead><tr>'+
@@ -295,7 +303,7 @@ const dc20Exit = (() => {
       $('#xl-count').textContent=(page+1)+' / '+Math.ceil(rows.length/size)+' 页';
     }
     function render() {
-      for (const b of dialog.querySelectorAll('[data-xl-seat]'))
+      for (const b of ledger.querySelectorAll('[data-xl-seat]'))
         b.setAttribute('aria-pressed',String(b.dataset.xlSeat===filter));
       const d=$('#xl-day').value;
       rows=all.filter(r=>(!d||d===r.d) && (filter==='all'||(filter==='pair'?
@@ -323,7 +331,7 @@ const dc20Exit = (() => {
       page=0;
       details();
     }
-    for (const b of dialog.querySelectorAll('[data-xl-seat]')) b.onclick=()=>{
+    for (const b of ledger.querySelectorAll('[data-xl-seat]')) b.onclick=()=>{
       filter=b.dataset.xlSeat;
       if (extra.length) $('#xl-more').value='';
       render();
@@ -337,11 +345,12 @@ const dc20Exit = (() => {
     }
     $('#xl-prev').onclick=()=>move(-1);
     $('#xl-next').onclick=()=>move(1);
-    $('#xl-close').onclick=()=>dialog.close();
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     render();
-    document.body.append(dialog);
-    dialog.showModal();
+    if (host) return;
+    $('#xl-close').onclick=()=>ledger.close();
+    ledger.addEventListener('close',()=>ledger.remove(),{once:true});
+    document.body.append(ledger);
+    ledger.showModal();
   }
   function show(p) {
     const {d,t,u,day}=current, {r,active}=p;
@@ -414,6 +423,7 @@ const dc20Exit = (() => {
       if(p)show(p);
     }
   });
+  if (ledgerPage) context.renderLedger=renderLedger;
   return context;
 })();
 
