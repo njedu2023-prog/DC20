@@ -257,6 +257,11 @@ def _mount_full_pool(root, site):
                 template = template.replace(b"<!--FULL_POOL_LOADER-->", loader)
                 if view == "risk":
                     template = template.replace(b"<!--FULL_POOL_X3-->", full_view().encode("utf-8"))
+                    # Research status comes from its own data branch. No network dependencies at build time.
+                    assets = Path(__file__).resolve().parents[1] / "risk_cycle"
+                    progress = (b'<style>' + (assets / 'progress.css').read_bytes() + b'</style>'
+                                b'<script>' + (assets / 'progress.js').read_bytes() + b'</script>')
+                    template = template.replace(b"<!--FULL_POOL_TRAINING-->", progress)
                 if view == "risk" and b"<!--FULL_POOL_MARKET-->" in template:
                     # Data only, with no requests to other rankings or accounts.
                     # Keep the original R5 board usable if this supplement is unavailable.

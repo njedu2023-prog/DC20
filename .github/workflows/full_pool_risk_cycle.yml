@@ -1,0 +1,135 @@
+name: DC20 · 全池风险独立研究
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/full_pool_risk_cycle.yml'
+      - 'risk_cycle/**'
+      - 'full-pool/risk_dataset.py'
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ['DC20 · X3 双版盈1观察与结算']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+concurrency:
+  group: full-pool-risk-research
+  cancel-in-progress: false
+  queue: max
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'njedu2023-prog/DC20' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.path == '.github/workflows/dc20_x3.yml' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'push' &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      parent: ${{ steps.branch.outputs.parent }}
+      changed: ${{ steps.verify.outputs.changed }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /risk_cycle/
+            /full-pool/risk_dataset.py
+            /full-pool/bundle.py
+            /full-pool/channel.py
+            /full-pool/risk-market.json
+            /full-pool/risk-market.sha256
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.13'
+      - name: Test the research loop without external market data
+        run: python -B -m unittest discover -s risk_cycle -p 'test_*.py' -v
+      - name: Find the isolated research branch
+        id: branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -B - <<'PY'
+          from risk_cycle.publish import head
+          import os
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print('parent=' + head(), file=f)
+          PY
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: steps.branch.outputs.parent != ''
+        with:
+          ref: ${{ steps.branch.outputs.parent }}
+          path: previous
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: x3-data
+          path: evidence
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /audit.json
+            /training.json
+            /latest.json
+            /freeze/full/
+            /no_seat/full/
+            /trial2/full/
+            /trial13/full/
+            /results/full/
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: full-pool-data
+          path: pool
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /audit.json
+            /latest.json
+            /state.json.gz
+      - name: Verify frozen features, settle labels and advance the research models
+        id: verify
+        run: |
+          set -euo pipefail
+          prior=()
+          if [ -f previous/audit.json ]; then prior=(--previous previous); fi
+          python -B risk_cycle/run.py --pool pool --x3 evidence --out delivery "${prior[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -B risk_cycle/publish.py check
+          if ! cmp -s previous/audit.json delivery/audit.json; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.verify.outputs.changed == 'true'
+        with:
+          name: full-risk-${{ github.run_id }}
+          path: delivery/
+          retention-days: 3
+          overwrite: true
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /risk_cycle/publish.py
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: full-risk-${{ github.run_id }}
+          path: delivery
+      - name: Append only verified research files and read back
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RISK_PARENT: ${{ needs.build.outputs.parent }}
+        run: python3 -B risk_cycle/publish.py publish

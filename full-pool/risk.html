@@ -237,6 +237,7 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
 
 </style>
 <!--FULL_POOL_X3-->
+<!--FULL_POOL_TRAINING-->
 </head>
 <body>
 <!--FULL_POOL_LOADER-->
@@ -641,9 +642,10 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
       ${metric('已有合格退出',mature.length+'<em> 日</em>',complete.length+' 日全榜均已核实')}
       ${metric('合格样本',eligible+'<em> 笔</em>',unverified+' 笔退出容量待核')}
       ${metric('D 日扩展字段齐全',fraction(nFeatures,pool.length),'封板、量价与行业背景')}</div></section>
-      <section class="panel pad"><div class="bar"><h2>离试训还差多少</h2><small>现有模型的最低样本条件，五项需同时满足</small></div>
+      <div id="risk-training"></div>
+      <section class="panel pad"><div class="bar"><h2>原 R5 · 最低样本条件</h2><small>核对原模型的五项计数，与独立候选分开</small></div>
         <div class="tracks five">${gates.map(([k,v,g])=>track(k,v,g,'笔')).join('')}</div>
-        <p class="muted">仅纳入已分档、模拟退出日和结果已知日可核、成交容量已核的记录。重亏 ≤ −8%，未盈利 ≤ 0。达标后仍需复核完整因子、分时段验证和独立前向结果，不自动训练或换模。</p>
+        <p class="muted">仅纳入已分档、模拟退出日和结果已知日可核、成交容量已核的记录。重亏 ≤ −8%，未盈利 ≤ 0。原 R5 保持冻结，上方研究候选按各自门槛独立试训。</p>
         ${missing?`<p class="alert">另有 ${missing} 个前向日版本不同或缺凭据，未合并。</p>`:''}
         <div class="divider"></div>
         <h3>效果观察进度</h3>
@@ -669,12 +671,16 @@ dt{color:var(--muted)}dd{font-weight:600;text-align:right}
     picker.value=day?.d||'';
     $('return').href=day&&!followLatest?'./?d='+day.d:'./';
     if(mode==='x3'){
-      root.innerHTML='<section id="x3-ledger" aria-live="polite" class="panel pad">正在核对 X3 冻结记录…</section>';
+      root.innerHTML='<div id="risk-training"></div><section id="x3-ledger" aria-live="polite" class="panel pad">正在核对 X3 冻结记录…</section>';
+      window.dcRiskProgress?.($('risk-training'),'X3',data.asof);
       if(window.dc20X3Study) window.dc20X3Study($('x3-ledger'),days,data.asof);
       else $('x3-ledger').textContent='未加载 X3 验证组件，请打开已发布的全池版。';
     }
     else if(mode==='rates') root.innerHTML=rates();
-    else if(mode==='validation') root.innerHTML=validation();
+    else if(mode==='validation') {
+      root.innerHTML=validation();
+      window.dcRiskProgress?.($('risk-training'),'R',data.asof);
+    }
     else if(day) {
       root.innerHTML=summary(day,review)+`<section class="panel dist">${distribution(day.rows)}</section>`+dailyTable(day,review)+coverage(day,review);
       window.dc20X3Risk?.(root,day);
