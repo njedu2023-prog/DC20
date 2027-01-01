@@ -105,6 +105,20 @@ class Rotation(unittest.TestCase):
         self.assertAlmostEqual(fit['delta'],.08)
         e['ticks']['10:00']['stock_rt'][0]['ref']=None
         self.assertEqual(learn(st,T,'2027-01-05')['stock_rt']['days'],0)
+    def test_renewal_vs_persistence(self):
+        for route,expected in [('延续观察',0),('回流观察',1),('冷启动观察',1)]:
+            e=copy.deepcopy(self.e)
+            e['stock']=[]
+            r=e['sector'][0]
+            r.update(route=route,three=dict(strong=[1,1,1],sustained=1,new_and_sustained=1))
+            st=empty();st['days'][D]=e
+            mk={day:dict(by={'K':set(self.members)},all=set(self.members)) for day in e['next3']}
+            args=(st,mk,dict(asof=e['end3'],index={}),'2027-01-06T22:00:00+08:00')
+            verify(*args);verify(*args)
+            self.assertEqual(r['three']['new_and_sustained'],expected)
+            self.assertEqual(r['three']['sustained'],1)
+            r['three']['strong'][1]=0
+            with self.assertRaises(ValueError):verify(*args)
     def test_model(self):
         self.assertFalse(gate([-.1]*59)['active'])
         self.assertTrue(gate([-.01]*60)['active'])

@@ -164,7 +164,7 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
    <p>收盘基准与收盘候选在 D 日生成。展示分按对应收盘模型的启用状态选择。所有分数均为 0 至 1 的研究分，未校准为概率。晋级不代表模拟买入，更不等于盈利。</p>
    <p>行业强日要求涨停至少 3 家，且占市场涨停至少 5%。启动、加速、高潮、减速、退潮描述已发生的变化，证据不足时显示待确认。个股表的同行阶段按剔除本股后的行业计算。</p>
    <p>个股周期中的放量与缩量按连续两日涨停档案内的成交额比计算。同行新进为此前 5 日未涨停，续强为前一日也涨停，回流为昨日未涨停且更早 4 日曾涨停。三项均剔除本股。</p>
-   <p>盘中只看截至 D 日最近 20 个交易日曾涨停的活跃股，按最近一次记录归属行业。上涨广度是同一时点可比样本中上涨的比例，不能代替全市场涨停统计或资金净流向。个股盘中触及涨停价不保证收盘封板。盘中个股以相同时点是否在涨停价分组，行业以上涨广度分组。同组满 10 日才显示同刻基准。候选启用时仅在同刻基准齐备的行生效。盘中分需另行积累训练数据，缺行情或已过期时显示“—”。</p>
+   <p>盘中只看截至 D 日最近 20 个交易日曾涨停的活跃股，按最近一次记录归属行业。上涨广度是同一时点可比样本中上涨的比例，不能代替全市场涨停统计或资金净流向。个股盘中触及涨停价不保证收盘封板。盘中个股以相同时点是否在涨停价分组，行业以上涨广度分组。同组满 10 日才显示同刻基准。盘中采用分默认取同刻基准。候选启用后，仅在两者齐备时改用盘中候选分。盘中分需另行积累训练数据，缺行情或已过期时显示“—”。</p>
    <p>每个交易日观察 8 个北京时间闭合点，上午 10:00、10:30、11:00、11:30，下午 13:30、14:00、14:30、15:00。11:30 的午间快照参与预测，15:00 只核验收盘。16:00 盘后复核全天 8 个闭合点，复核不产生新预测。下一个闭合点过去 5 分钟仍无更新时隐藏过期读数。</p>
    <p>误差差值为最近至多 60 个配对前向交易日的候选 Brier 均方误差减去基准误差。每日等权，负值更好。达到天数只进入评估，仍须通过分段、去极值和分块检验，研究切换不改变全池原榜。</p>
   </details>
@@ -203,7 +203,7 @@ function check(x){
  for(const k of ['sector','stock']){
   if(!Array.isArray(x[k])||x[k].length>10000||new Set(x[k].map(r=>r.id)).size!==x[k].length)throw Error('名单不完整或重复');
   for(const r of x[k]){
-   if(typeof r.id!=='string'||!r.id||!score(r.base)||!score(r.score)||!score(r.rtBase)||!score(r.rtScore)||!score(r.breadth))throw Error('研究分或标识异常');
+   if(typeof r.id!=='string'||!r.id||!score(r.base)||!score(r.score)||!score(r.rtUse)||!score(r.rtBase)||!score(r.rtScore)||!score(r.breadth))throw Error('研究分或标识异常');
   }
  }
  if(x.minute!=null){
@@ -272,9 +272,9 @@ function table(){
  [['name','股票'],['rank','原盈利名次'],['phase',phaseTitle],['industry','行业'],['peer','同行阶段'],['fresh','新进'],['keep','续强'],['returned','回流']];
  cols.push(['display','收盘展示分'],['live',liveTitle]);
  if(sec)cols.push(['breadth','上涨广度']);
- if(data.minute&&data.minute.kind!=='收盘')cols.push(['rtBase','同刻基准']);
+ if(data.minute&&data.minute.kind!=='收盘')cols.push(['rtUse','盘中采用分'],['rtBase','同刻基准']);
  cols.push(['rtScore','盘中候选分'],['base','收盘基准'],['score','收盘候选']);
- const liveKeys=['live','breadth','rtBase','rtScore'];
+ const liveKeys=['live','breadth','rtBase','rtScore','rtUse'];
  const value=(r,k)=>k==='display'?(active?r.score:r.base):((!usable&&liveKeys.includes(k)||k==='rtScore'&&data.minute?.kind==='收盘')?null:r[k]);
  if(!cols.some(c=>c[0]===by)){by=sec?'n':'rank';dir=sec?-1:1}
  const rows=data[tab].filter(r=>(!f||f===(sec?r.route:r.industry))&&(!q||[r.id,r.name,r.industry].join(' ').toLowerCase().includes(q)));
@@ -298,7 +298,7 @@ function table(){
   if(k==='rank')return v?'盈'+num(v):'—';
   if(k==='phase'||k==='live')return tag(v);
   if(k==='share'||k==='breadth')return ratio(v);
-  if(k==='display')return '<span class="track"><i style="width:'+v*100+'%"></i></span><span class="score">'+fmt(v)+'</span>';
+  if(k==='display'||k==='rtUse')return '<span class="track"><i style="width:'+v*100+'%"></i></span><span class="score">'+fmt(v)+'</span>';
   if(k==='base'||k==='score'||k==='rtScore'||k==='rtBase')return fmt(v);
   return esc(v);
  }

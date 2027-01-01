@@ -221,11 +221,16 @@ def verify(state,market,book,stamp):
                     y=int(strong(len(by.get(r['id'],())),len(day['all'])))
                 check(r.get('y',y)==y,'已验证标签修订，需复核')
                 if 'y' not in r:r.update(y=y,confirmed=stamp)
-        if event['end3'] in market and event['end3']<=book['asof']:
+        if event['end3'] in market and event['end3']<=book['asof'] and all(s in market for s in event['next3']):
             for r in event['sector']:
                 hot=[int(strong(len(market[s]['by'].get(r['id'],())),len(market[s]['all']))) for s in event['next3']]
-                result={'strong':hot,'sustained':int(sum(hot)>=2),'new_and_sustained':int(hot[0] and sum(hot)>=2)}
-                check(r.get('three',result)==result,'三日核验变更')
+                paired=int(hot[0] and sum(hot)>=2)
+                result={'strong':hot,'sustained':int(sum(hot)>=2),
+                        'new_and_sustained':paired if r['route'] in ('回流观察','冷启动观察') else 0,
+                        'label_revision':2}
+                # Accept only an exact v1 result on the same three verified observations.
+                legacy=dict(strong=hot,sustained=int(sum(hot)>=2),new_and_sustained=paired)
+                check(r.get('three',result) in (result,legacy),'三日核验变更')
                 r['three']=result
 
 def close_cycle(state,book,market,calendar,now,source):
