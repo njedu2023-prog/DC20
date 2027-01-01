@@ -1653,7 +1653,10 @@ async function fullPoolData(onChange) {
  #reports .fp-summary tbody tr th {order:-1}
  #reports #rc25Monitor .fp-summary tr td:nth-child(n+3):nth-child(-n+5) {grid-column:span 2}
  #reports #rc25Monitor .fp-summary tr td:is(:nth-child(2),:nth-child(6)) {grid-column:span 3}
- #reports .fp-summary .profit-cumulative-inline {display:inline-flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 6px;max-width:100%}
+ #reports #compactLedger .fp-summary tr td:nth-child(2) {grid-column:span 3}
+ #reports #compactLedger .fp-summary tr td:nth-child(10) {grid-column:span 5}
+ #reports #compactLedger .fp-summary tr td:nth-child(n+3):nth-child(-n+6) {grid-column:span 3;order:1}
+ #reports .fp-summary .profit-cumulative-inline {display:inline-flex;flex-direction:column;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 6px;max-width:100%}
  #reports .fp-report .ledger-heading-group {width:100%;justify-content:space-between}
  #reports .fp-progress {gap:6px 12px}
  #reports .fp-progress span:nth-child(n) {border:none;padding:0}
@@ -3198,6 +3201,12 @@ function fpCurve(records){
  }
  return complete?{gain:wealth-1,dd}:null;
 }
+// Per-order budget is already reflected in the share count and after-fee net_fen.
+function fpRidgeAmount(p){
+ if(p.missing || (p.n && !Number.isSafeInteger(p.pnl)))return '待验证';
+ if(!p.n && !p.noBuy && !p.flat)return '—';
+ return fpFigure(p.n?p.pnl:0,fen=>cash(fen)+' 元');
+}
 function fpLedger(){
  let missing=false;
  const body=fpSeats.map(n=>{
@@ -3205,7 +3214,7 @@ function fpLedger(){
   missing=missing||!!p.missing;
   const valid=n=>Number.isFinite(n)?fpFigure(n):'待验证';
   return [mark('盈'+n,'profit'),p.count,p.noBuy+' / '+p.flat,(p.pending+p.holding)+' / '+p.missing,
-    p.wins+' / '+p.n,p.n?pct(p.win,false):'待验证',valid(p.avg),
+    p.wins+' / '+p.n,p.n?pct(p.win,false):'待验证',valid(p.avg),fpRidgeAmount(p),
     '<span class="profit-cumulative-inline">'+valid(curve?.gain)+'<span class="score-secondary">'+
      (p.n+p.noBuy+p.flat)+' 个完整日</span></span>',valid(curve?.dd)];
  });
@@ -3215,9 +3224,9 @@ function fpLedger(){
   fpIcon('calendar')+'查看每月明细 '+fpIcon('right')+'</a></div>'+
   fpRange(days[0].d,'compactLedgerState')+'</div>'+
   '<div id="compactLedgerContent">'+fpSummary('compactLedgerTitle',
-    ['盈利名次','信号日','未买 / 空仓','待结算 / 缺失','盈利 / 成交','胜率','平均扣费收益','合成累计收益','合成最大回撤'],body)+
+    ['盈利名次','信号日','未买 / 空仓','待结算 / 缺失','盈利 / 成交','胜率','平均扣费收益','10 万注累计收益','合成累计收益','合成最大回撤'],body)+
   note('全池 Ridge 含前三重排，合并历史复算与前向冻结。当日仅一只股票时，盈2自然空仓。未买和空仓按 0% 计入完整日，均不计成交。'+
-    '待结算暂不计入。按信号日复利合成，不代表账户净值。'+
+    '待结算暂不计入。每注预算 10 万元，累计金额按已退出交易的扣费盈亏相加。合成收益按信号日复利计算，不代表账户净值。'+
     (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
 }
 function markets(profit){
@@ -3293,7 +3302,7 @@ function monthlyView(root){
   if([...el(id).options].some(o=>o.value===query.get(key)))el(id).value=query.get(key);
  }
  el('Search').value=(query.get('q')||'').slice(0,60);
- const headings=['名次','信号日','已结算','延持','待结算 / 缺失','未买 / 空仓','盈利 / 成交','胜率','平均扣费收益'];
+ const headings=['名次','信号日','已结算','延持','待结算 / 缺失','未买 / 空仓','盈利 / 成交','胜率','平均扣费收益','10 万注累计收益'];
  const sign=n=>n>0?'up':n<0?'down':'';
  const price=n=>Number.isFinite(n)?n.toFixed(2):'—';
  const stage=r=>r.stage===2||r.stage===3?r.stage+'→'+(r.stage+1):'—';
@@ -3343,11 +3352,11 @@ function monthlyView(root){
      const p=fpSample(aggregate.filter(r=>r.base_rank===n));
      return '<tr><th>盈'+n+'</th><td>'+p.count+'</td><td>'+p.n+'</td><td>'+p.holding+'</td><td>'+p.pending+' / '+p.missing+
       '</td><td>'+p.noBuy+' / '+p.flat+'</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td><td class="'+
-       sign(p.avg)+'">'+fpPercent(p.avg)+'</td></tr>';
+       sign(p.avg)+'">'+fpPercent(p.avg)+'</td><td>'+fpRidgeAmount(p)+'</td></tr>';
     }).join('')+'</tbody></table>';
   el('PosthocSummary').innerHTML='<strong>历史复算（所选月份）</strong>　'+replay.length+' 条，已结算 '+replay.filter(fpSettled).length+
    ' 条。<br><strong>前向冻结（所选月份）</strong>　'+live.length+' 条，已结算 '+live.filter(fpSettled).length+
-   ' 条。'+(flatCount?'另有 '+flatCount+' 条自然空仓。':'')+'上表按本版 Ridge 前三重排后的名次统计。';
+   ' 条。'+(flatCount?'另有 '+flatCount+' 条自然空仓。':'')+'上表按本版 Ridge 前三重排后的名次统计。每注预算 10 万元，累计金额只加总已退出交易的扣费盈亏。';
   el('Count').textContent='显示 '+displayed.length+' / '+current.length+' 条';
   el('Rows').innerHTML=displayed.map(row).join('')||'<tr><td colspan="15">无符合条件的记录</td></tr>';
   if(location.protocol!=='file:'){

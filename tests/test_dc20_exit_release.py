@@ -79,6 +79,7 @@ class ExitTests(unittest.TestCase):
         # Run the deployed calculations against small rosters, without a browser or network.
         logic=page[page.index('const fpSeats ='):page.index('function fpRiskLink(')]
         curve=page[page.index('function fpCurve('):page.index('function fpLedger(')]
+        self.assertIn("'平均扣费收益','10 万注累计收益','合成累计收益'",page)
         script="""
 const assert=require('node:assert/strict');
 const days=[{d:'20261120'}];
@@ -86,6 +87,8 @@ const mean=a=>a.length?a.reduce((s,n)=>s+n,0)/a.length:null;
 const first={d:days[0].d,code:'002579.SZ',rank:1,base_rank:1,promotion_rank:1,score:-0.006,state:'NO_FILL'};
 const rows=[first];
 """+logic+curve+"""
+const cash=fen=>(fen/100).toFixed(2);
+const fpFigure=(n,format)=>format(n);
 const flat=fpBaseline[1];
 assert.equal(fpStatus(flat),'flat');
 assert.equal(fpStatus(fpBaseline[0]),'no-fill');
@@ -97,6 +100,11 @@ const cohort=[{state:'SETTLED',net_return:0.25},flat,first,{state:'SETTLED',net_
 const p=fpSample(cohort),c=fpCurve(cohort);
 assert.deepEqual([p.n,p.wins,p.win,p.avg,p.flat,p.noBuy,p.pending,p.missing],[2,1,0.5,0,1,1,1,0]);
 assert.deepEqual(c,{gain:-0.0625,dd:-0.25});
+const amounts=[{...cohort[0],net_fen:2499911},{...cohort[3],net_fen:-2498823},flat,first,pending];
+assert.equal(fpRidgeAmount(fpSample(amounts)),'10.88 元');
+assert.equal(fpRidgeAmount(fpSample(cohort)),'待验证');
+assert.equal(fpRidgeAmount(fpSample([pending])),'—');
+assert.equal(fpRidgeAmount(fpSample([flat,first])),'0.00 元');
 const second={...first,base_rank:2,rank:2,code:'B'};
 for(const roster of [[],[{...first,score:null}],[first,{...second,base_rank:3}],
                       [first,second,{...second,code:'C'}],[first,{...second,state:'UNKNOWN'}],
