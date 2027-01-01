@@ -1365,35 +1365,28 @@ async function fullPoolData(onChange) {
     .promotion-success-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
     .profit-next-day-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #profitPaperAccount { min-width:0; overflow:hidden; scroll-margin-top:80px; }
-    #other #profitPaperAccount { margin-bottom:5px; }
-    #other .paper-body { padding:0 9px; min-width:0; font-variant-numeric:tabular-nums; }
-    .paper-summary { display:flex; align-items:center; flex-wrap:wrap; gap:3px 12px; padding:6px 0; font-size:12px; color:var(--muted); }
-    .paper-summary h2 { margin:0; color:var(--ink); font-size:var(--board-heading); }
-    .paper-summary .paper-period { display:flex; gap:2px 12px; flex-wrap:wrap; }
-    .paper-summary .paper-period span,.paper-summary .count { white-space:nowrap; }
-    .paper-summary .count { margin-left:auto; color:var(--brand); }
-    .paper-overview { display:grid; grid-template-columns:minmax(482px,36%) minmax(0,1fr); gap:8px; margin-bottom:6px; }
-    .paper-overview .paper-intro { align-self:center; margin:0; padding:8px; color:var(--muted); }
-    .paper-cards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1px; margin:0; background:var(--line); border:1px solid var(--line); border-radius:7px; overflow:hidden; }
-    .paper-card { grid-column:span 2; min-width:0; display:grid; align-content:center; gap:4px; padding:6px 10px; background:var(--surface-soft); }
-    .paper-card:nth-child(-n+2) { grid-column:span 3; background:#f0f6f4; }
-    .paper-card dt { font-size:12px; color:var(--muted); }
-    .paper-card dd { margin:0; font-size:20px; font-weight:700; overflow-wrap:anywhere; }
+    #profitPaperAccount .paper-body { padding:12px; min-width:0; }
+    #profitPaperAccount .paper-intro { margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.65; }
+    #profitPaperAccount .paper-warning { padding:10px 12px; margin:0 0 12px; border-left:3px solid #b37924; background:#fff7e7; color:#78551e; font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
+    #profitPaperAccount .paper-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0 0 14px; }
+    #profitPaperAccount .paper-card { min-width:0; padding:12px; background:#f5f8f7; border:1px solid var(--line); border-radius:8px; }
+    #profitPaperAccount .paper-card dt { font-size:12px; color:var(--muted); }
+    #profitPaperAccount .paper-card dd { margin:6px 0 0; font-size:20px; font-weight:700; overflow-wrap:anywhere; }
     #profitPaperAccount .paper-entry { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px 12px; }
     #profitPaperAccount .paper-entry p { margin:0; color:var(--muted); font-size:12px; line-height:1.65; }
     .paper-page-link,.paper-page-link:visited { display:inline-flex; align-items:center; justify-content:center; padding:9px 13px; border:1px solid #bad0c8; border-radius:6px; background:#edf6f1; color:#17675a; font-size:13px; font-weight:650; text-decoration:none; white-space:nowrap; }
     .paper-page-link:hover { background:#dfeee6; }
     .paper-page-link:focus-visible { outline:2px solid #17675a; outline-offset:3px; }
-    .paper-curve { margin:0; padding:6px 12px 4px; min-width:0; background:linear-gradient(160deg,#fff 35%,#f7faf9); border:1px solid var(--line); border-radius:10px; font-variant-numeric:tabular-nums; }
-    .paper-curve header,.curve-readout { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; }
-    .paper-curve header { margin-bottom:6px; position:static; background:transparent; padding:0; box-shadow:none; }
+    .paper-curve { margin:16px 0; padding:16px clamp(12px,2vw,26px) 12px; background:linear-gradient(160deg,#fff 35%,#f7faf9); border:1px solid var(--line); border-radius:10px; font-variant-numeric:tabular-nums; }
+    .paper-curve header,.curve-readout { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
+    .paper-curve header { justify-content:space-between; position:static; background:transparent; padding:0; box-shadow:none; }
     .paper-curve h3 { margin:0; color:var(--text); font-size:16px; }
     .paper-curve header span,.curve-readout,.curve-dates,.curve-rule span { color:var(--muted); font-size:12px; }
-    .curve-readout { margin-left:auto; }
+    .curve-readout { margin:9px 0 10px; }
     .curve-readout time { font-weight:650; }
     .curve-readout b { margin-left:3px; }
     .curve-frame { margin:0 10px 0 46px; }
-    .curve-plot { position:relative; height:clamp(90px,10vh,108px); }
+    .curve-plot { position:relative; height:clamp(142px,16vw,225px); }
     .curve-rule { position:absolute; left:0; right:0; border-top:1px solid #e2e9e6; }
     .curve-rule.zero { border-top:1px dashed #8fa69e; }
     .curve-rule span { position:absolute; right:100%; padding-right:9px; transform:translateY(-50%); white-space:nowrap; }
@@ -1402,89 +1395,38 @@ async function fullPoolData(onChange) {
     .curve-plot:focus-within { outline:2px solid #3b8374; outline-offset:3px; }
     .curve-marker { position:absolute; inset-block:0; border-left:1px dotted #7c908a; pointer-events:none; }
     .curve-marker::after { content:''; position:absolute; top:var(--point-y); left:-.5px; transform:translate(-50%,-50%); width:8px; height:8px; border:2px solid #fff; border-radius:50%; background:var(--point-color); box-shadow:0 0 0 1px #ccd8d3; }
-    .curve-dates { position:relative; height:16px; margin-top:3px; }
+    .curve-dates { position:relative; height:22px; margin-top:4px; }
     .curve-dates span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
     .curve-dates span:first-child:not(:only-child) { transform:none; }
     .curve-dates span:last-child:not(:only-child) { transform:translateX(-100%); }
-    .paper-month-stats { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; }
-    @media(min-width:921px) { .paper-month-stats div { border-left:1px solid var(--line); padding-left:14px; } }
-    .paper-month-stats div { display:flex; align-items:baseline; gap:6px; }
+    .paper-month-stats { display:flex; flex-wrap:wrap; gap:8px 32px; margin:0 0 12px; padding:10px 14px; background:#f5f8f7; border-left:3px solid #9bb8ad; border-radius:4px; font-variant-numeric:tabular-nums; }
+    .paper-month-stats div { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; }
     .paper-month-stats dt { color:var(--muted); font-size:12px; }
     .paper-month-stats dd { margin:0; font-weight:650; }
-    .paper-history-heading,.paper-history nav { display:flex; gap:5px 16px; align-items:center; flex-wrap:wrap; }
-    .paper-history-heading { padding:4px 0; }
+    @media(max-width:600px) { .paper-month-stats { gap:6px 15px; } .curve-readout { gap:4px 10px; } .curve-frame { margin-left:38px; } }
+    .paper-history { margin-top:20px; border-top:1px solid var(--line); }
+    .paper-history-heading,.paper-history nav { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .paper-history-heading { justify-content:space-between; padding:12px 0; }
     .paper-history-heading h3 { margin:0; }
-    .paper-history-heading label { margin-left:auto; white-space:nowrap; }
     .paper-history-scroll { overflow-x:auto; }
-    .paper-history table { width:100%; min-width:860px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .paper-history :is(th,td) { height:25px; padding:2px 8px; line-height:1.25; }
-    .paper-history :is(th,td):nth-child(-n+3) { text-align:left; }
-    .paper-history .dc20-risk-detail { line-height:1.25; border-radius:4px; }
-    .paper-history nav { justify-content:center; padding:6px 0; }
-    .paper-history nav button,.paper-history select { font:inherit; padding:4px 9px; border:1px solid var(--line); border-radius:6px; background:white; cursor:pointer; }
+    .paper-history table { width:100%; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .paper-history nav { justify-content:center; padding:12px 0; }
+    .paper-history nav button,.paper-history select { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:white; cursor:pointer; }
     .paper-history button:disabled { opacity:.38; cursor:default; }
-    .paper-page-heading { display:grid; grid-template-columns:auto 1fr auto; gap:2px 14px; align-items:center; margin:0 0 6px; }
-    .paper-page-heading h1 { margin:0; font-size:20px; line-height:1.28; }
-    .paper-rank-switch { display:inline-flex; gap:2px; padding:3px; border:1px solid #c8d9d3; border-radius:9px; background:var(--surface); }
-    .paper-rank-switch button { min-width:51px; min-height:32px; padding:3px 8px; font:inherit; font-size:14px; font-weight:650; border:0; border-radius:6px; background:transparent; color:#26584d; cursor:pointer; }
-    .paper-rank-switch button:hover { background:var(--brand-soft); }
-    .paper-rank-switch button[aria-pressed="true"] { color:white; background:var(--brand); box-shadow:0 1px 3px #17352e30; }
+    .paper-page-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:10px 0 14px; }
+    .paper-page-heading h1 { margin:0 0 5px; font-size:22px; }
+    .paper-rank-switch { display:inline-flex; flex-wrap:wrap; max-width:100%; gap:2px; padding:3px; margin-bottom:8px; border:1px solid #bad0c8; border-radius:8px; background:#edf4f1; }
+    .paper-rank-switch button { min-width:56px; min-height:34px; padding:4px 12px; font:inherit; font-size:14px; font-weight:650; border:0; border-radius:5px; background:transparent; color:#26584d; cursor:pointer; }
+    .paper-rank-switch button[aria-pressed="true"] { color:white; background:#17675a; }
     .paper-rank-switch button:focus-visible { outline:2px solid #17675a; outline-offset:2px; }
     .paper-page-heading p { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
     .paper-page-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .paper-page-actions .paper-page-link { padding:5px 10px; min-height:34px; gap:5px; font-size:13px; font-weight:650; cursor:pointer; }
-    .paper-page-actions a.paper-page-link { background:white; border-color:var(--line-strong); color:var(--ink); }
-    .paper-page-actions a.paper-page-link:hover { background:var(--surface-soft); }
-    .paper-page-actions svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .paper-page-actions button { font:inherit; cursor:pointer; }
     .paper-page-actions button:disabled { opacity:.5; cursor:wait; }
     .paper-page-note { color:var(--muted); font-size:12px; line-height:1.7; padding:4px 0; }
-    @media(max-width:1179px) {
-      .paper-overview { grid-template-columns:minmax(0,1fr); gap:6px; }
-      .paper-cards { grid-template-columns:repeat(5,minmax(0,1fr)); }
-      .paper-cards .paper-card:nth-child(n) { grid-column:auto; }
-      .paper-page-heading { grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; }
-      .paper-rank-switch { justify-self:start; }
-      .paper-page-title { grid-column:1/-1; grid-row:2; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
-      .paper-summary .paper-rank-note { order:1; }
-    }
-    @media(max-width:920px) {
-      .paper-cards { grid-template-columns:repeat(6,minmax(0,1fr)); }
-      .paper-cards .paper-card:nth-child(n) { grid-column:span 2; }
-      .paper-cards .paper-card:nth-child(-n+2) { grid-column:span 3; }
-      .paper-month-stats { order:1; flex-basis:100%; }
-      .paper-history :is(th,td) { height:28px; padding-inline:6px; }
-      .paper-history-heading { padding:6px 0; }
-      .paper-history nav button,.paper-history select { min-height:34px; }
-      .paper-history nav button { min-width:36px; }
-    }
-    @media(max-width:710px) {
-      .curve-readout { width:100%; justify-content:space-between; gap:3px 8px; }
-      .paper-summary { gap:4px 12px; }
-      .paper-summary .paper-period { order:1; }
-      .paper-curve header { justify-content:space-between; }
-    }
-    @media(max-width:550px) {
-      .paper-page-heading { gap:5px 6px; }
-      .paper-rank-switch { justify-self:stretch; }
-      .paper-page-actions { gap:4px; }
-      .paper-page-actions .paper-page-link { padding:4px; width:35px; height:36px; }
-      .paper-page-actions .paper-page-link span { display:none; }
-      .paper-page-actions svg { width:18px; height:18px; }
-      .paper-rank-switch button { flex:1; min-height:34px; min-width:0; padding:3px; }
-      .paper-page-heading h1 { font-size:18px; }
-      #other .paper-body { padding:0 6px; }
-      .paper-card { padding:5px 6px; gap:2px; }
-      .paper-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .paper-cards .paper-card:nth-child(n) { grid-column:auto; }
-      .paper-cards .paper-card:last-child { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; }
-      .paper-card dd { font-size:17px; }
-      .paper-curve { padding-inline:7px; }
-      .curve-readout { display:grid; grid-template-columns:auto auto; }
-      .curve-frame { margin-left:44px; }
-      .paper-month-stats { gap:2px 12px; justify-content:space-between; }
-      .paper-month-stats div { display:grid; gap:1px; }
-      .paper-month-stats dd { font-size:12px; }
-    }
+    @media(max-width:900px) { #profitPaperAccount .paper-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) { #profitPaperAccount .paper-cards { grid-template-columns:1fr; } }
+    @media(max-width:400px) { #profitPaperAccount .paper-body { padding:8px; } #profitPaperAccount .paper-card { padding:9px; } #profitPaperAccount .paper-card dd { font-size:17px; } }
     .promotion-success-summary > div { padding: 10px 12px; border-right: 1px solid var(--line); }
     .promotion-success-summary > div:last-child { border-right: 0; }
     .promotion-success-summary dt { display: flex; align-items: center; min-height: 20px; font-size: 14px; font-weight: 700; }
@@ -1977,8 +1919,8 @@ async function fullPoolData(onChange) {
 
 #profitPaperAccount .paper-filter {
   border-left:3px solid #9bb8ad;
-  padding:3px 8px;
-  margin:0;
+  padding:10px 12px;
+  margin:0 0 12px;
   background:#f5f8f7;
   color:var(--muted);
   font-size:12px;
@@ -2139,8 +2081,8 @@ async function fullPoolData(onChange) {
       }
       const last = points.length - 1, current = points[last], zero = y(0);
       const indices = [...new Set([0,Math.round(last/2),last])];
-      return `<section class="paper-curve" aria-label="累计已实现盈亏曲线"><header><h3>累计已实现盈亏曲线</h3><span>${delayed?'按退出日或结果确认日':'按退出日'} · 扣费后 · 元</span>
-        <div class="curve-readout" id="paperCurveReadout">${paperCurveReadout(current)}</div></header>
+      return `<section class="paper-curve" aria-label="累计已实现盈亏曲线"><header><h3>累计已实现盈亏曲线</h3><span>${delayed?'按退出日或结果确认日':'按退出日'} · 扣费后 · 元</span></header>
+        <div class="curve-readout" id="paperCurveReadout">${paperCurveReadout(current)}</div>
         <div class="curve-frame"><div class="curve-plot" id="paperCurvePlot">${ticks.join('')}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
             <linearGradient id="localCurveStroke" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="100"><stop offset="${zero}%" stop-color="#ba4135"/><stop offset="${zero}%" stop-color="#187654"/></linearGradient>
@@ -2231,9 +2173,8 @@ async function fullPoolData(onChange) {
         const {total, best, worst} = summarize(records);
         const stats = [['本月合计盈亏', total], ['最大单笔盈利', best], ['最大单笔亏损', worst]];
         return `<section class="paper-history" aria-label="盈${rank}逐笔列表">
-            <div class="paper-history-heading"><h3>盈${rank}逐笔列表</h3>
+            <div class="paper-history-heading"><h3>盈${rank}逐笔列表</h3><label>信号月份 <select id="paperTradeMonth">${options}</select></label></div>
             <dl class="paper-month-stats" aria-label="当页已退出交易统计">${stats.map(([title, n]) => `<div><dt>${title}</dt><dd class="${valueTone(n)}">${money(n)}</dd></div>`).join('')}</dl>
-            <label>信号月份 <select id="paperTradeMonth">${options}</select></label></div>
             <div class="paper-history-scroll"><table aria-label="${label(month)} 盈${rank}逐笔记录">
             <thead><tr><th>信号日</th><th>代码 / 股票</th><th>状态</th><th>买入日</th><th>买入价</th><th>退出日</th><th>退出价</th><th>扣费盈亏</th></tr></thead>
             <tbody>${records.map(r => tradeRow(r, rank)).join('')}</tbody></table></div>
@@ -2264,15 +2205,16 @@ async function fullPoolData(onChange) {
                 expanded = saved.expanded === true;
             }
         } catch { /* The default view also works with storage disabled. */ }
-        root.innerHTML = `<div class="paper-page-heading">
+        root.innerHTML = `<div class="paper-page-heading"><div>
             <div class="paper-rank-switch" role="group" aria-label="选择模拟账本">${ranks.map(n =>
                 `<button type="button" id="paperRank${n}" aria-controls="profitPaperAccountContent">盈${n}</button>`).join('')}</div>
-            <div class="paper-page-title"><h1 id="paperAccountHeading"></h1>
+            <h1 id="paperAccountHeading"></h1>
             <p id="paperAccountIntro"></p>
             </div><nav class="paper-page-actions" aria-label="账本导航">
-            <a class="paper-page-link" href="#daily" aria-label="返回每日名单" title="返回每日名单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回每日名单</span></a>
-            <button id="paperAccountRefresh" class="paper-page-link" type="button" aria-label="刷新最新数据" title="刷新最新数据"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg><span>刷新最新数据</span></button></nav></div>
+            <a class="paper-page-link" href="#daily">← 返回每日名单</a>
+            <button id="paperAccountRefresh" class="paper-page-link" type="button">刷新最新数据</button></nav></div>
             <section id="profitPaperAccount" class="panel" aria-labelledby="profitPaperAccountTitle">
+            <div class="panel-head"><h2 id="profitPaperAccountTitle">已退出交易盈亏</h2><span class="count">已扣模拟交易成本</span></div>
             <div id="profitPaperAccountContent" class="paper-body" aria-live="polite"></div></section>
             <p class="paper-page-note">按系统规则确认退出后计入盈亏。一字涨停未买入和仍待退出核验的信号不计入统计。全池历史复算不计入前向验证。</p>`;
 
@@ -2283,7 +2225,7 @@ async function fullPoolData(onChange) {
             const title = base && rank === 1 ? '盈1 · 模拟账本' : `${label} · 盈${rank} 模拟账本`;
             document.title = title + ' | DC20 全池版';
             find('paperAccountHeading').textContent = title;
-            find('paperAccountIntro').textContent = `全池 ${label}${base ? '（含前三重排）' : ''} · ${start} 起 · 下一交易日竞价模拟买入 · 每笔预算 10 万元，假设资金充足${mode ? ' · 仅看' + mode : ''}`;
+            find('paperAccountIntro').textContent = `全池${label}账本${base ? '（含前三重排）' : ''} · 从 ${start} 的信号起，下一交易日竞价模拟买入。每笔预算10万元，假设资金充足。${mode ? ' 仅看' + mode + '。' : ''}`;
             const trades = seatRows(data.filter(r => !mode || r.mode === mode), rank, meta.days.filter(d => !mode || d.mode === mode), basis);
             const months = [...new Set(trades.map(r => r.d.slice(0, 6)))];
             if (!months.includes(month)) month = months[0];
@@ -2300,16 +2242,10 @@ async function fullPoolData(onChange) {
             const delayed = trades.some(r => r.state === 'SETTLED' && !r.exit_date);
             const points = count && !missing ? paperDailyRealized(trades) : [];
             find('profitPaperAccountContent').innerHTML = `
-                <div class="paper-summary">
-                  <h2 id="profitPaperAccountTitle">已退出交易盈亏</h2>
-                  <div class="paper-period"><span>起始信号日 ${dateText(trades.at(-1)?.d)}</span><span>数据截至 ${dateText(asof)}</span><span>${last ? '最近退出日 ' + dateText(last) : count?'退出日期待核':'尚无已退出交易'}</span></div>
-                  ${rank >= 10 ? `<span class="paper-rank-note">盈${rank}按全池 ${label} 第 ${rank} 名独立统计，缺席不递补，未买入和待核验不计盈亏。</span>` : ''}
-                  <span class="count">已扣模拟交易成本</span>
-                </div>
-                <div class="paper-overview">
+                <p class="paper-intro">起始信号日 ${dateText(trades.at(-1)?.d)} · 数据截至 ${dateText(asof)} · ${last ? '最近退出日 ' + dateText(last) : count?'退出日期待核':'尚无已退出交易'}</p>
+                ${rank >= 10 ? `<p class="paper-intro">盈${rank}按全池${label}第 ${rank} 名独立统计。名次不足不递补，未买入和待核验记录不计盈亏。</p>` : ''}
                 <dl class="paper-cards">${cards.map(([title, text, amount]) => `<div class="paper-card"><dt>${title}</dt><dd class="${valueTone(amount)}">${text}</dd></div>`).join('')}</dl>
                 ${missing ? '<p class="paper-intro">部分已结算记录缺退出日和确认日，暂停曲线。</p>' : paperCurveMarkup(points, delayed)}
-                </div>
                 <details class="paper-filter" id="localPaperOptions"${expanded?' open':''}>
                   <summary>全池筛选 · ${label} · ${escapeHtml(mode || '全部信号')}</summary>
                   <div class="paper-filter-controls">
@@ -2348,19 +2284,11 @@ async function fullPoolData(onChange) {
             showMonth(month);
         }
         for (const n of ranks) find('paperRank' + n).onclick = () => {
-            if (rank === n) return;
-            rank = n;
-            draw();
-            if (location.protocol !== 'file:') {
-                const url = new URL(location.href);
-                url.searchParams.set('slot', String(rank));
-                window.history.replaceState(window.history.state, '', url);
-            }
+            if (rank !== n) { rank = n; draw(); }
         };
         find('paperAccountRefresh').onclick = e => {
             e.currentTarget.disabled = true;
-            e.currentTarget.querySelector('span').textContent = '正在刷新…';
-            e.currentTarget.setAttribute('aria-label', '正在刷新');
+            e.currentTarget.textContent = '正在刷新…';
             try {
                 sessionStorage.setItem(historyKey, JSON.stringify({rank, month, mode, basis, expanded,
                     url:location.href, time:Date.now()}));
