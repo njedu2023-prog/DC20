@@ -1734,60 +1734,266 @@ async function fullPoolData(onChange) {
 #rc25Monitor .dc20-risk-detail a[href],#ledgerPage .dc20-risk-detail a[href] {color:inherit;font:inherit}
 #reports .fp-seat-history {margin:10px 12px}
 #reports .fp-seat-history summary {padding:0}
-#ledgerPage{font-size:12px}
-#ledgerPage h1{font-size:18px;margin:0}
-#ledgerPage .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px}
-#ledgerPage label{display:flex;gap:5px;align-items:center}
-#ledgerPage select,#ledgerPage input,#ledgerPage button{font:inherit;padding:5px 8px}
-#ledgerPage .scroll{overflow:auto;max-height:68vh}
-#ledgerPage table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
-#ledgerPage th,#ledgerPage td{padding:8px;border-bottom:1px solid #dfe7e4;text-align:left}
-#ledgerPage th{position:sticky;top:0;background:#edf3f1;z-index:2}
-#ledgerPage tbody tr:nth-child(even){background:#f8faf9}
-#ledgerPage .up{color:var(--up);font-weight:700}
-#ledgerPage .down{color:var(--down);font-weight:700}
-#ledgerPage .muted{color:#65746f}
-#ledgerPage .identity{position:sticky;left:0;background:#f5f8f7;z-index:1}
-#ledgerPage th.identity{z-index:3}
-#ledgerPage details{max-width:430px;white-space:normal}
-#ledgerPage summary{cursor:pointer;white-space:nowrap}
-#ledgerPage .note{margin:8px 12px;color:#65746f}
-#ledgerPage .badge{border:1px solid #deb887;color:#955100;border-radius:3px;padding:1px 4px}
-
-#ledgerPage{--ledger-green:#236f60;font-family:inherit;color:#23332e}
-#ledgerPage .panel{border:1px solid #dce5e1;border-radius:9px;box-shadow:0 1px 3px #18372b08;overflow:hidden}
-#ledgerPage .ledger-titlebar{background:#172d27;color:#f5faf7;padding:12px 14px}
-#ledgerPage .ledger-titlebar h1{font-size:19px;display:flex;align-items:center;gap:9px}
-#ledgerPage .title-icon{display:inline-grid;place-items:center;width:33px;height:33px;flex:none;border:1px solid #55766b;border-radius:6px;color:#c4e3d6;font-size:18px}
-#ledgerPage a,#ledgerPage a:visited{text-decoration:none;color:var(--ledger-green);font-weight:600}
-#ledgerPage .ledger-titlebar a{margin-left:auto;color:#d4e7df;font-size:14px}
-#ledgerPage .toolbar{gap:8px}
-#ledgerPage select,#ledgerPage input,#ledgerPage button{background:#fff;border:1px solid #cedcd5;border-radius:5px;color:#334d43;min-height:29px;outline-offset:2px}
-#ledgerPage button{font-weight:600;cursor:pointer}
-#ledgerPage button:hover:not(:disabled){border-color:#6d9b89;background:#edf6f1}
-#ledgerPage button:disabled{opacity:.4;cursor:default}
-#ledgerPage input:focus,#ledgerPage select:focus{outline:2px solid #8bb6a4}
-#ledgerPage #ledgerExport{background:#eaf4ee;color:#236f60;border-color:#b5d0c1}
-#ledgerPage th{font-size:11px;color:#64776d;font-weight:600}
-#ledgerPage td{font-variant-numeric:tabular-nums;padding:7px 8px}
-#ledgerPage tbody tr:hover{background:#eef5f1}
-#ledgerPage .badge{background:#fff5e6;border-color:#eccb98;color:#a56619;font-weight:700;font-size:11px}
-#ledgerPage .promotion-chip{display:inline-block;min-width:19px;text-align:center;color:#376fa0;border:1px solid #b9d0e5;background:#eef5fc;border-radius:3px;font-weight:600}
-#ledgerPage .path-chip{display:inline-block;background:#edf4f0;border:1px solid #d1e0d7;color:#476b59;border-radius:3px;padding:0 4px;font-size:11px}
-#ledgerPage .status-chip{display:inline-flex;gap:4px;align-items:center;padding:1px 5px;border-radius:4px;font-size:11px;border:1px solid #dce4df;color:#687a70;background:#f4f7f5}
-#ledgerPage .status-settled{color:#2e7460;border-color:#bfd9cd;background:#edf7f1}
-#ledgerPage .status-holding{color:#9c6816;border-color:#ead4a6;background:#fff7e8}
-#ledgerPage .status-missing{color:#a65633;border-color:#e5c7b9;background:#fff1ea}
-#ledgerPage summary{color:#426b5a;font-size:11px}
-#ledgerPage details p{line-height:1.6;overflow-wrap:anywhere}
-#ledgerPage .note{font-size:11px;line-height:1.6}
-#ledgerPage #ledgerCount{margin-left:auto;color:#829086;font-size:11px}
-@media(max-width:650px){#ledgerPage .ledger-titlebar a{margin-left:0}
-#ledgerPage .ledger-titlebar h1{font-size:17px}
-#ledgerPage .toolbar{padding:8px}
-#ledgerPage input{max-width:130px}
+/* Ridge monthly ledger. Keep this view independent of the daily and exit tables. */
+#other.fp-monthly {max-width:1540px;padding:16px clamp(14px,2vw,32px) 30px}
+#ledgerPage {--ml-dim:#5e706b;--ml-line:#dce6e1;color:#172d28;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+#ledgerPage :is(h1,h2,h3,dl,dd,fieldset) {margin:0}
+#ledgerPage :is(button,select,input) {color:inherit;font:inherit;min-width:0}
+#ledgerPage :is(button,select,.ml-search,.ml-month) {min-height:36px;border:1px solid #ccd9d3;background:#fff;border-radius:8px}
+#ledgerPage :is(button,select) {padding:0 12px;cursor:pointer;font-weight:550}
+#ledgerPage button {display:inline-flex;justify-content:center;align-items:center;gap:6px}
+#ledgerPage button:disabled {opacity:.42;cursor:default}
+#ledgerPage button:not(:disabled):hover,#ledgerPage select:hover {border-color:#73a093;color:#0b6654;background:#eef7f4}
+#ledgerPage :is(button,a,summary,select):focus-visible,#ledgerPage .ml-switch input:focus-visible+span {outline:3px solid #81bdad;outline-offset:2px}
+#ledgerPage svg:not(.ml-spark) {width:17px;height:17px;flex:none;vertical-align:middle}
+#ledgerPage :where(.ml-head,.ml-head h1,.ml-head a,.ml-period,.ml-dates,.ml-month,.ml-month label,.ml-switch,.ml-card-top,.ml-cash,.ml-counts,.ml-guide,.ml-section,.ml-section h2,#ledgerPosthocSummary,.ml-filters,.ml-hide,.ml-search) {display:flex;align-items:center;gap:10px}
+#ledgerPage .ml-head {background:linear-gradient(110deg,#122f29,#174c40);color:white;border-radius:12px;padding:14px 20px;gap:20px}
+#ledgerPage .ml-head h1 {font-size:21px;letter-spacing:-.02em;line-height:1.2}
+#ledgerPage .ml-logo {display:grid;place-items:center;background:#ffda92;color:#183c32;width:35px;height:35px;border-radius:10px}
+#ledgerPage .ml-logo svg {width:23px;height:23px}
+#ledgerPage .ml-edition {font-size:12px;letter-spacing:.04em;color:#ffde9d;padding:4px 7px;border:1px solid #ffd28350;border-radius:5px}
+#ledgerPage .ml-asof {color:#c8dcd6;border-left:1px solid #ffffff38;padding-left:20px;font-size:13px}
+#ledgerPage .ml-head a {margin-left:auto;color:#fff;text-decoration:none;border:1px solid #ffffff4d;padding:7px 12px;border-radius:7px;font-size:13px;gap:6px}
+#ledgerPage .ml-head a:hover {background:#ffffff15}
+#ledgerPage .ml-period {padding:15px 0;flex-wrap:wrap}
+#ledgerPage .ml-month {gap:0;box-shadow:var(--shadow);min-width:0}
+#ledgerPage .ml-month button,#ledgerPage #ledgerRefresh {width:36px;padding:0}
+#ledgerPage .ml-month :is(button,select) {border:0;background:transparent}
+#ledgerPage .ml-month label {border-inline:1px solid var(--ml-line);padding:0 10px;gap:6px;color:var(--brand)}
+#ledgerPage .ml-month select {color:#16362e;font-weight:680;padding:0 3px;font-size:15px}
+#ledgerPage :is(#ledgerMessage,.ml-scope-label,#ledgerCount) {color:var(--ml-dim);font-size:13px}
+#ledgerPage #ledgerMessage {margin-left:5px}
+#ledgerPage #ledgerJump {display:none}
+#ledgerPage .ml-scope-label {margin-left:auto}
+#ledgerPage .ml-switch {min-width:0;padding:3px;gap:3px;border-radius:9px;background:#e6eeeb;border:0}
+#ledgerPage .ml-switch label {position:relative;flex:1}
+#ledgerPage .ml-sr,#ledgerPage .ml-switch input {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#ledgerPage .ml-switch span {display:block;white-space:nowrap;font-size:13px;font-weight:600;line-height:32px;cursor:pointer;border-radius:6px;text-align:center;color:#48625a;padding:0 14px}
+#ledgerPage .ml-switch label:hover span {background:#f5fbf8}
+#ledgerPage .ml-switch input:checked+span,#ledgerPage #ledgerExport {background:#126957;border-color:#126957;color:#fff;box-shadow:0 1px 2px #0f3d3017}
+#ledgerSummary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#ledgerPage :is(.ml-card,.ml-detail) {background:white;border:1px solid var(--ml-line);border-radius:12px;box-shadow:0 2px 5px #18372b08}
+#ledgerPage .ml-card {padding:16px 18px 0;min-width:0}
+#ledgerPage .ml-card-top {gap:9px;font-size:13px;font-weight:550;color:#465f57}
+#ledgerPage .ml-card-top h3 {display:flex}
+#ledgerPage .ml-card-top .rank-mark {font-size:14px;min-width:48px;line-height:1.45;border-radius:5px}
+#ledgerPage .ml-card-top>span {margin-left:auto;color:var(--ml-dim);font-size:12px;font-weight:400}
+#ledgerPage .ml-cash {justify-content:space-between;margin:6px 0 10px;min-height:46px}
+#ledgerPage .ml-cash strong {white-space:nowrap;letter-spacing:-.025em;font-size:clamp(21px,2vw,30px)}
+#ledgerPage .ml-cash .fp-figure {font-weight:720}
+#ledgerPage .ml-spark {width:34%;max-width:145px;min-width:0;max-height:48px;overflow:visible}
+#ledgerPage .ml-stats {display:grid;grid-template-columns:1.2fr 1fr 1fr;line-height:1.4}
+#ledgerPage .ml-stats>div+div {border-left:1px solid #e4ebe8;padding-left:clamp(10px,1.45vw,24px)}
+#ledgerPage dt {font-size:12px;color:var(--ml-dim)}
+#ledgerPage .ml-stats dd {font-size:17px;margin-top:2px;font-weight:650}
+#ledgerPage .ml-counts {margin-top:13px;border-top:1px solid #e6ede9;padding:10px 0;gap:4px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--ml-dim)}
+#ledgerPage .ml-counts b,#ledgerPage #ledgerPosthocSummary b {color:#263f36;font-weight:620}
+#ledgerPage .ml-guide {justify-content:space-between;color:var(--ml-dim);font-size:12px;line-height:1.6;padding:9px 3px 12px;flex-wrap:wrap;gap:4px}
+#ledgerPage .ml-guide details[open] {width:100%}
+#ledgerPage .ml-guide summary {list-style:none;cursor:pointer;color:#17604f;display:flex;align-items:center;gap:5px;width:fit-content;padding:2px 0;font-weight:600}
+#ledgerPage .ml-guide summary::-webkit-details-marker {display:none}
+#ledgerPage .ml-guide details p {margin:4px 0}
+#ledgerPage .ml-section {padding:14px 18px;gap:18px;border-bottom:1px solid #e6eeea;flex-wrap:wrap}
+#ledgerPage .ml-section h2 {font-size:17px;gap:7px}
+#ledgerPage .ml-section h2 svg {color:var(--brand);width:20px;height:20px}
+#ledgerPage #ledgerPosthocSummary {color:var(--ml-dim);font-size:13px;gap:12px;flex-wrap:wrap}
+#ledgerPage #ledgerPosthocSummary strong {color:var(--brand)}
+#ledgerPage #ledgerPosthocSummary span {padding-left:12px;border-left:1px solid var(--ml-line);line-height:1.25}
+#ledgerPage #ledgerExport {margin-left:auto;font-size:13px;font-weight:600}
+#ledgerPage #ledgerExport:hover {background:#0d5446}
+#ledgerPage .ml-filters {padding:11px 18px;flex-wrap:wrap;gap:12px;font-size:13px}
+#ledgerPage .ml-search {gap:6px;padding:0 10px;color:var(--ml-dim)}
+#ledgerPage .ml-search:focus-within {outline:2px solid #81bdad}
+#ledgerPage .ml-search input {width:150px;border:0;outline:0;color:var(--ink);background:transparent;padding:0}
+#ledgerPage .ml-hide {gap:6px;cursor:pointer;min-height:36px}
+#ledgerPage .ml-hide input {margin:0;width:16px;height:16px;accent-color:var(--brand)}
+#ledgerPage #ledgerReset {background:none;color:var(--brand);border:none;padding:0 3px}
+#ledgerPage #ledgerCount {margin-left:auto}
+#ledgerPage table {min-width:0;border-spacing:0;border-collapse:separate;font-size:14px;line-height:1.35}
+#ledgerPage :is(th,td) {height:auto;padding:9px 8px;border-bottom:1px solid #e5ece8;text-align:left}
+#ledgerPage th {background:#edf4f1;color:#435e55;font-size:13px;font-weight:600;box-shadow:0 1px 0 #d8e4de}
+#ledgerPage :is(th,td):first-child {padding-left:18px}
+#ledgerPage :is(th,td):last-child {padding-right:18px;text-align:center}
+#ledgerPage #ledgerSort {padding:0;min-height:22px;background:none;border:0;font-weight:inherit}
+#ledgerPage #ledgerSort span {color:var(--brand)}
+#ledgerPage .ml-record {cursor:pointer}
+#ledgerPage .ml-record:hover td,#ledgerPage .ml-record:has([aria-expanded=true]) td {background:#f1f8f5}
+#ledgerPage td small {display:block;color:var(--ml-dim);font-size:12px;margin-top:2px}
+#ledgerPage .ml-num {text-align:right}
+#ledgerPage .ml-num b {font-weight:550}
+#ledgerPage .ml-stock strong {font-weight:670}
+#ledgerPage .ml-stock .dc20-risk-detail {font-size:11px;line-height:1.5}
+#ledgerPage .ml-stage span {display:inline-block;background:#edf5fd;border-radius:4px;color:#265d90;font-size:12px;padding:1px 4px;margin-left:3px}
+#ledgerPage .ml-status {display:inline-flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap;line-height:1.8;font-weight:550;color:var(--ml-dim)}
+#ledgerPage .ml-status:before {content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#ledgerPage .ml-state,#ledgerPage th:nth-child(9) {padding-left:clamp(10px,2.2vw,40px)}
+#ledgerPage .status-settled {color:#176858}
+#ledgerPage :is(.status-pending,.status-holding) {color:#966100}
+#ledgerPage .status-missing {color:#a5351c}
+#ledgerPage .ml-flat td {background:#f8faf9;color:#63746f;font-size:13px;padding-block:3px}
+#ledgerPage .ml-flat small {display:none}
+#ledgerPage .ml-expand button {width:32px;min-height:32px;padding:0;color:#40675c;border-color:transparent;background:none}
+#ledgerPage .ml-expand button[aria-expanded=true] svg {transform:rotate(180deg)}
+#ledgerPage .ml-expanded td {background:#f6faf8;text-align:left;white-space:normal;padding-block:14px}
+#ledgerPage .ml-info {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;font-size:13px;overflow-wrap:anywhere}
+#ledgerPage .ml-info dd {margin-top:3px}
+#ledgerPage .ml-info div:nth-child(12) {grid-column:1/-1}
+#ledgerPage .ml-empty {padding:36px 10px;text-align:center;color:var(--ml-dim)}
+#ledgerPage .ml-empty button {margin-left:6px;color:var(--brand)}
+#ledgerPage .ml-note {font-size:12px;padding:12px 18px;margin:0;color:var(--ml-dim)}
+@media(max-width:1160px){
+ #ledgerPage .ml-card {padding:13px 12px 0}
+ #ledgerPage .ml-stats dd {font-size:15px}
+ #ledgerPage .ml-counts {font-size:11px}
+ #ledgerPage .ml-filters {gap:8px}
+ #ledgerPage .ml-section {gap:10px}
+ #ledgerPage table {font-size:13px}
+ #ledgerPage :is(th,td) {padding-inline:5px}
+ #ledgerPage th {font-size:12px}
+ #ledgerPage .ml-state,#ledgerPage th:nth-child(9) {padding-left:8px}
+ #ledgerPage :is(th,td):first-child {padding-left:10px}
+ #ledgerPage :is(th,td):last-child {padding-right:10px}
 }
-
+@media(max-width:1000px){
+ #other.fp-monthly {padding:10px 12px 24px}
+ #ledgerPage .ml-section {gap:7px 16px;padding:11px 14px}
+ #ledgerPage #ledgerPosthocSummary {order:3;width:100%;font-size:12px}
+ #ledgerPage .ml-filters {padding:10px 14px}
+ #ledgerPage .ml-switch span {padding:0 10px}
+ #ledgerPage .ml-search input {width:118px}
+ #ledgerPage .ml-asof {font-size:12px;padding-left:12px}
+ #ledgerPage .ml-head {gap:12px}
+ #ledgerPage .ml-stats>div+div {padding-left:8px}
+ #ledgerSummary {gap:8px}
+ #ledgerPage table,#ledgerPage tbody,#ledgerPage .ml-expanded,#ledgerPage .ml-expanded td,#ledgerPage .ml-empty {display:block}
+ #ledgerPage thead,#ledgerPage thead tr {display:block}
+ #ledgerPage th:not(:first-child) {display:none}
+ #ledgerPage th:first-child {display:block;padding:3px 14px}
+ #ledgerPage #ledgerSort {min-height:34px}
+ #ledgerPage .ml-record {
+  display:grid;align-items:center;grid-template-columns:94px 46px minmax(134px,1fr) 96px 96px 110px 35px;
+  grid-template-areas:"day seat stock buy sell net more" "state state industry stage path path more";
+  padding:10px 14px;gap:5px;border-bottom:1px solid var(--ml-line)
+ }
+ #ledgerPage .ml-record td:nth-child(n) {padding:0;border:0;height:auto;background:transparent}
+ #ledgerPage .ml-record:hover,#ledgerPage .ml-record:has([aria-expanded=true]) {background:#f1f8f5}
+ #ledgerPage .ml-day {grid-area:day}
+ #ledgerPage .ml-seat {grid-area:seat}
+ #ledgerPage .ml-stock {grid-area:stock}
+ #ledgerPage .ml-industry {grid-area:industry}
+ #ledgerPage .ml-stage {grid-area:stage}
+ #ledgerPage .ml-path {grid-area:path}
+ #ledgerPage .ml-buy {grid-area:buy}
+ #ledgerPage .ml-sell {grid-area:sell}
+ #ledgerPage .ml-state {grid-area:state}
+ #ledgerPage .ml-net {grid-area:net}
+ #ledgerPage .ml-expand {grid-area:more}
+ #ledgerPage .ml-reason {grid-area:reason;white-space:normal}
+ #ledgerPage :is(.ml-industry,.ml-path,.ml-stage) {color:var(--ml-dim);font-size:12px}
+ #ledgerPage :is(.ml-stage,.ml-path) {text-align:right}
+ #ledgerPage .ml-buy:before,#ledgerPage .ml-sell:before {content:'买 ';color:var(--ml-dim);font-size:12px}
+ #ledgerPage .ml-sell:before {content:'卖 '}
+ #ledgerPage .ml-flat {grid-template-areas:"day seat reason reason reason state more";background:#f7f9f8;padding-block:3px}
+ #ledgerPage .ml-flat .ml-net {display:none}
+ #ledgerPage .ml-flat .ml-state {text-align:right}
+ #ledgerPage .ml-flat td {background:none}
+ #ledgerPage .ml-info {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ #ledgerPage .ml-head {flex-wrap:wrap;gap:7px;padding:12px 14px}
+ #ledgerPage .ml-asof {order:3;flex-basis:100%;padding:0;border:0}
+ #ledgerPage .ml-scope-label {display:none}
+ #ledgerPage #ledgerScope {margin-left:auto}
+ #ledgerSummary {grid-template-columns:1fr}
+ #ledgerPage .ml-card {display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:4px 18px;padding:12px 14px 0}
+ #ledgerPage .ml-cash {margin:0;min-height:36px}
+ #ledgerPage .ml-spark {max-height:36px}
+ #ledgerPage .ml-card-top .rank-mark {font-size:13px;min-width:42px}
+ #ledgerPage .ml-stats {grid-column:2;grid-row:1/3}
+ #ledgerPage .ml-stats>div {text-align:center}
+ #ledgerPage .ml-counts {grid-column:1/-1;margin:0;padding:7px 0;font-size:12px;justify-content:flex-start;gap:6px 20px}
+ #ledgerPage .ml-switch span {line-height:36px}
+ #ledgerPage #ledgerRefresh,#ledgerPage .ml-month button,#ledgerPage .ml-month select,#ledgerPage #ledgerLatest,#ledgerPage #ledgerStatus,#ledgerPage .ml-search,#ledgerPage #ledgerExport {min-height:40px}
+}
+@media(max-width:730px){
+ #other.fp-monthly {padding:8px 8px 20px}
+ #ledgerPage .ml-head h1 {font-size:18px;gap:7px}
+ #ledgerPage .ml-logo {width:29px;height:29px;border-radius:8px}
+ #ledgerPage .ml-logo svg {width:19px;height:19px}
+ #ledgerPage .ml-head a {font-size:12px;padding:6px 0 6px 6px;border:0;gap:3px}
+ #ledgerPage .ml-period {gap:7px;justify-content:space-between;padding:9px 0}
+ #ledgerPage .ml-dates {width:100%;gap:7px}
+ #ledgerPage .ml-month {flex:1;justify-content:space-between}
+ #ledgerPage .ml-month label {flex:1;justify-content:center;padding:0 4px;gap:2px}
+ #ledgerPage #ledgerLatest {font-size:13px;padding:0 8px}
+ #ledgerPage #ledgerMessage {margin-left:2px;font-size:12px}
+ #ledgerPage #ledgerScope {margin-left:0}
+ #ledgerPage #ledgerJump {display:inline-flex;color:var(--brand);font-size:12px;gap:3px;padding:0 4px;background:none;border:none}
+ #ledgerPage .ml-card {display:block;padding:10px 13px 0}
+ #ledgerPage .ml-cash {min-height:39px}
+ #ledgerPage .ml-cash strong {font-size:23px}
+ #ledgerPage .ml-stats>div {text-align:left}
+ #ledgerPage .ml-stats>div+div {padding-left:14px}
+ #ledgerPage .ml-counts {margin-top:7px;gap:3px;justify-content:space-between}
+ #ledgerPage .ml-guide {padding:7px 2px;flex-wrap:nowrap;gap:6px}
+ #ledgerPage .ml-guide:has(details[open]) {flex-wrap:wrap}
+ #ledgerPage .ml-guide summary {white-space:nowrap;min-height:36px}
+ #ledgerPage .ml-section {padding:9px 12px}
+ #ledgerPage .ml-section h2 {font-size:16px}
+ #ledgerPage #ledgerPosthocSummary {display:grid;grid-template-columns:1fr auto;gap:5px}
+ #ledgerPage #ledgerPosthocSummary span {padding:0;border:0}
+ #ledgerPage #ledgerPosthocSummary span:nth-child(odd) {justify-self:end}
+ #ledgerPage #ledgerPosthocSummary span:last-child {order:1;margin-left:auto}
+ #ledgerPage #ledgerPosthocSummary span:not(:last-child) {order:2}
+ #ledgerPage #ledgerPosthocSummary strong {order:1}
+ #ledgerPage #ledgerExport {padding:0 9px;font-size:12px}
+ #ledgerPage .ml-filters {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:10px 12px;font-size:12px}
+ #ledgerPage #ledgerSlot {grid-column:1/-1}
+ #ledgerPage .ml-search {grid-column:1/3;grid-row:2;min-width:0;padding:0 7px}
+ #ledgerPage .ml-search input {width:100%;height:36px;font-size:16px}
+ #ledgerPage .ml-search input::placeholder {font-size:13px}
+ #ledgerPage #ledgerStatus {grid-column:3;grid-row:2;padding:0 2px}
+ #ledgerPage #ledgerCount {font-size:12px}
+ #ledgerPage .ml-record {grid-template-columns:auto 1fr 1fr auto 36px;
+  grid-template-areas:"seat day day state more" "stock stock stock net net" "industry industry stage path path" "buy buy buy sell sell";
+  padding:6px 12px 11px;gap:7px 5px}
+ #ledgerPage .ml-record .ml-day {color:var(--ml-dim);font-size:12px}
+ #ledgerPage .ml-day small {display:inline;margin-left:6px}
+ #ledgerPage .ml-stock strong {font-size:16px}
+ #ledgerPage .ml-stock .dc20-risk-detail {padding:1px 5px;font-size:12px}
+ #ledgerPage .ml-net {font-size:16px}
+ #ledgerPage .ml-expand button {width:36px;min-height:36px;background:#f1f6f4}
+ #ledgerPage .ml-stage {text-align:left}
+ #ledgerPage .ml-buy {text-align:left}
+ #ledgerPage .ml-record :is(.ml-buy,.ml-sell) {border-top:1px solid #edf1ef;padding-top:7px}
+ #ledgerPage :is(.ml-buy,.ml-sell) small {display:inline;margin-left:6px}
+ #ledgerPage .ml-flat {grid-template-areas:"seat day day state more" "reason reason reason reason reason";gap:1px 5px}
+ #ledgerPage .ml-flat .ml-reason {font-size:12px}
+ #ledgerPage .ml-info {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #ledgerPage .ml-expanded td:first-child,#ledgerPage .ml-note {padding:12px}
+}
+@media(max-width:420px){
+ #ledgerPage .ml-head {padding:10px;gap:5px}
+ #ledgerPage .ml-head h1 {font-size:16px}
+ #ledgerPage .ml-edition {font-size:11px;padding:3px 4px}
+ #ledgerPage .ml-month select {font-size:14px}
+ #ledgerPage .ml-counts {font-size:11px}
+ #ledgerPage .ml-switch span {padding:0 7px}
+ #ledgerPage #ledgerPosthocSummary span {font-size:11px}
+}
+@media(max-width:365px){
+ #ledgerPage .ml-logo,#ledgerPage .ml-month svg.fp-icon,#ledgerPage .ml-day small {display:none}
+ #ledgerPage .ml-stats>div+div {padding-left:7px}
+ #ledgerPage .ml-counts {font-size:10px}
+ #ledgerPage .ml-filters,#ledgerPage .ml-section {padding:8px}
+ #ledgerPage #ledgerPosthocSummary {font-size:11px}
+ #ledgerPage .ml-guide {font-size:11px}
+ #ledgerPage .ml-month button {width:30px}
+ #ledgerPage #ledgerMessage {font-size:11px;margin:0}
+ #ledgerPage #ledgerJump {padding:0;gap:0}
+ #ledgerPage .ml-record {padding-inline:8px}
+ #ledgerPage .ml-buy small,#ledgerPage .ml-sell small {font-size:11px}
+}
 
 /* The full-pool exit ledger is a document. Only the main viewport scrolls. */
 #other.fp-exits {max-width:1440px;padding:20px clamp(14px,2.6vw,38px) 40px}
@@ -3444,18 +3650,83 @@ function reports(){
   fpAccountLinks();
 }
 function monthlyView(root){
- root.innerHTML=`<div id="ledgerPage"><section class="panel"><div class="toolbar ledger-titlebar"><h1><span class="title-icon" aria-hidden="true">${fpIcon("calendar")}</span>Ridge 对照 · ${fpSeatNames} 影子账本</h1><a href="#daily">← 返回每日名单</a></div>
-        <div class="toolbar"><button id="ledgerPrev" aria-label="上一月">← 上一月</button><label>月份<select id="ledgerMonth"></select></label><button id="ledgerNext" aria-label="下一月">下一月 →</button><button id="ledgerLatest">最新月份</button><button id="ledgerRefresh">刷新</button>
-        <label>成绩范围<select id="ledgerScope"><option value="month">本月</option><option value="all">全部累计</option></select></label></div>
-        <p id="ledgerMessage" class="note" role="status">正在校验影子账本…</p><div class="scroll" id="ledgerSummary"></div><div id="ledgerPosthocSummary" class="note"></div></section>
-        <section class="panel"><div class="toolbar"><label>盈利名次<select id="ledgerSlot"><option value="">全部</option>${fpSeats.map(n=>`<option value="${n}">盈${n}</option>`).join('')}</select></label>
-        <label>状态<select id="ledgerStatus"><option value="">全部</option><option value="settled">已结算</option><option value="holding">封板延持</option><option value="pending">待结算</option><option value="missing">待补数据</option><option value="no-fill">未买入</option><option value="flat">自然空仓</option><option value="supplement">历史复算</option></select></label>
-        <label>股票<input id="ledgerSearch" placeholder="代码 / 名称" maxlength="60"></label><button id="ledgerExport" disabled>导出本月完整 CSV</button><span id="ledgerCount"></span></div>
-        <div class="scroll"><table aria-label="每月盈利名次完整明细"><thead><tr>${["D日期","名次","代码","名称","行业","晋级","连板路径","晋级排序","买入日","买入价","状态","退出日","卖出价","扣费净收益","详情"].map((s,i)=>`<th scope="col"${i===2?' class="identity"':''}>${s}</th>`).join("")}</tr></thead><tbody id="ledgerRows"></tbody></table></div>
-        <p class="note">按 D 日归档，跨月退出归原月。竞价入场代理，10:00 退出、封板延持。未买入和自然空仓仅在合成曲线中按 0% 计算，不计成交。待结算或缺失不补零。模拟不代表券商成交。</p></section></div>`;
+ root.classList.add('fp-monthly');
  const el=id=>root.querySelector('#ledger'+id);
  const months=[...new Set(days.map(r=>r.d.slice(0,6)))].sort();
  const query=new URLSearchParams(location.search);
+ const glyph=name=>{
+  const paths={
+   prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',more:'M5 9l7 7 7-7',
+   refresh:'M20 10a8 8 0 1 0-.9 6M20 4v6h-6',
+   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+   info:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5m0-9v.5'
+  };
+  return paths[name]?`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`:fpIcon(name);
+ };
+ const segment=(id,title,options)=>{
+  const value=query.get(id.toLowerCase());
+  const active=options.some(([v])=>v===value)?value:options[0][0];
+  return `<legend class="ml-sr">${title}</legend>${options.map(([v,label])=>
+   `<label><input type="radio" name="ledger${id}" value="${v}" ${v===active?'checked':''}><span>${label}</span></label>`).join('')}`;
+ };
+ root.innerHTML=`<div id="ledgerPage">
+  <div class="ml-head">
+   <h1><span class="ml-logo">${glyph('book')}</span>Ridge 影子账本<span class="ml-edition">全池版</span></h1>
+   <span class="ml-asof">D ${fmt(days[0].d)} 起　·　数据截至 ${fmt(asof)}</span>
+   <a href="#daily">${glyph('back')}返回每日名单</a>
+  </div>
+  <section aria-label="盈利名次分席成绩">
+   <div class="ml-period">
+    <div class="ml-dates">
+     <div class="ml-month">
+      <button id="ledgerPrev" aria-label="上一月" title="上一月">${glyph('prev')}</button>
+      <label>${glyph('calendar')}<select id="ledgerMonth" aria-label="月份"></select></label>
+      <button id="ledgerNext" aria-label="下一月" title="下一月">${glyph('next')}</button>
+     </div>
+     <button id="ledgerLatest">最新月份</button>
+     <button id="ledgerRefresh" aria-label="刷新" title="刷新账本">${glyph('refresh')}</button>
+    </div>
+    <span id="ledgerMessage" role="status"></span>
+    <button id="ledgerJump">查明细 ${glyph('more')}</button>
+    <span class="ml-scope-label">成绩范围</span>
+    <fieldset id="ledgerScope" class="ml-switch">${segment('Scope','成绩范围',[['month','本月'],['all','全部累计']])}</fieldset>
+   </div>
+   <div id="ledgerSummary"></div>
+   <div class="ml-guide"><span>每注 10 万元 · 按信号日累计已结算净盈亏</span>
+    <details><summary>${glyph('info')}统计口径</summary>
+     <p>按全池 Ridge 前三重排后的名次统计。曲线按信号日依次累计已结算交易，每席纵轴独立。胜率和平均扣费收益只统计已结算交易，累计净盈亏为这些交易的扣费金额之和。全部累计覆盖所有月份，明细和导出始终对应所选月份。</p>
+     <p>按 D 信号日归档，跨月退出归原月。竞价入场模拟，10:00 退出，封板可延持。未买入和自然空仓仅在合成曲线中按 0% 计算，不计成交。待结算或缺失不补零。模拟不代表券商成交。</p>
+    </details>
+   </div>
+  </section>
+  <section class="ml-detail" aria-labelledby="ledgerTitle">
+   <div class="ml-section">
+    <h2 id="ledgerTitle" tabindex="-1">${glyph('list')}逐笔明细</h2>
+    <div id="ledgerPosthocSummary"></div>
+    <button id="ledgerExport" disabled>${glyph('download')}导出本月完整 CSV</button>
+   </div>
+   <div class="ml-filters">
+    <fieldset id="ledgerSlot" class="ml-switch">${segment('Slot','盈利名次',[['','全部'],...fpSeats.map(n=>[String(n),'盈'+n])])}</fieldset>
+    <select id="ledgerStatus" aria-label="状态">
+     <option value="">全部状态</option><option value="settled">已结算</option><option value="holding">封板延持</option>
+     <option value="pending">待结算</option><option value="missing">待补数据</option><option value="no-fill">未买入</option><option value="flat">自然空仓</option>
+     <optgroup label="样本类型"><option value="supplement">历史复算</option><option value="forward">前向冻结</option></optgroup>
+    </select>
+    <label class="ml-search">${glyph('search')}<input type="search" id="ledgerSearch" aria-label="搜索股票" placeholder="股票代码或名称" maxlength="60"></label>
+    <label class="ml-hide"><input type="checkbox" id="ledgerHideFlat">隐藏自然空仓</label>
+    <button id="ledgerReset">重置筛选</button>
+    <span id="ledgerCount" role="status"></span>
+   </div>
+   <table aria-label="每月盈利名次完整明细"><thead><tr>
+    <th scope="col" aria-sort="ascending"><button id="ledgerSort" title="切换信号日顺序" aria-label="按信号日排序">D 信号日 <span>↑</span></button></th>
+    <th scope="col">名次</th><th scope="col">股票 / 代码</th><th scope="col">行业</th>
+    <th scope="col">晋级 / 排名</th><th scope="col">连板路径</th>
+    <th scope="col" class="ml-num">买入价 / 日期</th><th scope="col" class="ml-num">卖出价 / 日期</th>
+    <th scope="col">状态</th><th scope="col" class="ml-num">扣费净收益</th><th scope="col">详情</th>
+   </tr></thead><tbody id="ledgerRows"></tbody></table>
+   <p class="ml-note">明细筛选不影响分席成绩和完整导出。按 D 信号日归档，跨月退出归原月。模拟不代表券商成交。</p>
+  </section>
+ </div>`;
  for(const year of new Set(months.map(m=>m.slice(0,4)))){
   const group=document.createElement('optgroup');
   group.label=year+'年';
@@ -3464,14 +3735,13 @@ function monthlyView(root){
   }
   el('Month').append(group);
  }
+ const selected=id=>el(id).querySelector('input:checked').value;
+ const monthLabel=()=>el('Month').selectedOptions[0].text;
  el('Month').value=months.includes(query.get('month'))?query.get('month'):months.at(-1);
- const filters=[['Slot','slot'],['Status','status'],['Scope','scope']];
- for(const [id,key] of filters){
-  if([...el(id).options].some(o=>o.value===query.get(key)))el(id).value=query.get(key);
- }
+ if([...el('Status').options].some(o=>o.value===query.get('status')))el('Status').value=query.get('status');
  el('Search').value=(query.get('q')||'').slice(0,60);
- const headings=['名次','信号日','已结算','延持','待结算 / 缺失','未买 / 空仓','盈利 / 成交','胜率','平均扣费收益','10 万注累计收益'];
- const sign=n=>n>0?'up':n<0?'down':'';
+ el('HideFlat').checked=query.get('hideFlat')==='1'&&el('Status').value!=='flat';
+ let newest=query.get('order')==='desc';
  const price=n=>Number.isFinite(n)?n.toFixed(2):'—';
  const stage=r=>r.stage===2||r.stage===3?r.stage+'→'+(r.stage+1):'—';
  const source=r=>Number.isFinite(r.entry_price)?'竞价价':r.reason==='PENDING_T'?'等待竞价':r.code?'待行情回写':'';
@@ -3479,66 +3749,151 @@ function monthlyView(root){
   const kind=fpStatus(r);
   const label={settled:'已结算','no-fill':'未买入',flat:'自然空仓',pending:r.reason==='PENDING_T'?'等待买入日竞价':'待结算',
                holding:'封板延持',missing:'待补数据'}[kind];
-  return {kind,label,symbol:{settled:'✓',flat:'—',holding:'◆',missing:'!'}[kind]||'◷'};
+  return {kind,label};
  };
- function row(r){
-  const s=status(r),net=fpSettled(r)?r.net_return:null;
-  const info=s.kind==='flat'?
-   [['样本类型',r.mode],['空仓原因','当日全池 '+r.candidates+' 只，可评分 '+r.ranked+' 只，无盈'+r.base_rank],['合成日收益','0.00%'],['成交统计','未发生交易']]:
+ const selectedMonth=()=>fpBaseline.filter(r=>r.d.startsWith(el('Month').value));
+
+ // Only booked cash flows form the line. A pending or missing trade is never a zero.
+ function spark(items,p,n){
+  if(!p.n||p.missing||!Number.isSafeInteger(p.pnl))return '';
+  const series=[0];
+  for(const r of items)if(fpSettled(r))series.push(series.at(-1)+r.net_fen);
+  const low=Math.min(...series),high=Math.max(...series);
+  const y=v=>high===low?23:4+38*(high-v)/(high-low);
+  const line=series.map((v,i)=>[3+134*i/p.n,y(v)].map(x=>x.toFixed(1)).join(',')).join(' ');
+  const id='ml-fill-'+n;
+  return `<svg class="ml-spark ${fpSign(p.pnl)}" viewBox="0 0 140 46" role="img" aria-label="盈${n} 已结算 ${p.n} 笔累计净盈亏走势">
+    <title>从 0 元起，按信号日依次累计 ${p.n} 笔已结算交易的净盈亏</title>
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>
+    <path d="M3,46 L${line} V46 Z" fill="url(#${id})"/>
+    <path d="M3 ${y(0)}H137" stroke="currentColor" stroke-dasharray="3 3" opacity=".33"/>
+    <polyline fill="none" points="${line}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="137" cy="${y(p.pnl)}" r="2.7" fill="currentColor"/>
+   </svg>`;
+ }
+ function seat(items,n){
+  const p=fpSample(items);
+  const counts=[['未买入',p.noBuy],['空仓',p.flat],['延持',p.holding],['待结算',p.pending],['缺失',p.missing]];
+  return `<article class="ml-card" data-seat="${n}" aria-label="盈${n} 分席成绩">
+   <div class="ml-card-top"><h3>${mark('盈'+n,'profit')}</h3>累计净盈亏<span>${p.count} 个信号日</span></div>
+   <div class="ml-cash"><strong>${fpRidgeAmount(p)}</strong>${spark(items,p,n)}</div>
+   <dl class="ml-stats">
+    <div><dt>平均扣费收益</dt><dd>${fpFigure(p.avg)}</dd></div>
+    <div><dt>胜率</dt><dd>${p.n?pct(p.win,false):'待验证'}</dd></div>
+    <div><dt>盈利 / 已结算</dt><dd>${p.wins} / ${p.n}</dd></div>
+   </dl>
+   <div class="ml-counts">${counts.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')}</div>
+  </article>`;
+ }
+ function paintSummary(){
+  const all=selected('Scope')==='all',aggregate=all?fpBaseline:selectedMonth();
+  const unresolved=aggregate.filter(r=>fpDailyReturn(r)===null).length;
+  el('Message').textContent=(all?'全部月份':'本月')+' · '+(unresolved?unresolved+' 条未完成':'已全部核验');
+  el('Summary').innerHTML=fpSeats.map(n=>seat(aggregate.filter(r=>r.base_rank===n),n)).join('');
+ }
+ function flatReason(r){
+  return '全池 '+r.candidates+' 只，可评分 '+r.ranked+' 只，不足 '+r.base_rank+' 只';
+ }
+ function detail(r){
+  const info=fpStatus(r)==='flat'?
+   [['样本类型',r.mode],['空仓原因',flatReason(r)],['合成日收益','0.00%'],['成交统计','未发生交易']]:
    [['样本类型',r.mode],['状态代码',r.reason],['买入价来源',source(r)],['最早退出日',fmt(r.scheduled_exit)],
    ['模拟退出时间',r.exit_date?fmt(r.exit_date)+'，分钟待补':'—'],['买入容量',r.capacity==='VERIFIED'?'已核验':r.capacity==='INSUFFICIENT'?'不足':'待核验'],
    ['双边成本','0.45%（已计入净收益）'],['结算数据截至',fmt(r.known_date)],['模拟盈亏（元）',fpSettled(r)?cash(r.net_fen):'—'],
    ['前三重排后名次',r.code?r.base_rank:null],['RC25 最终名次',r.rank],['全池数据指纹',data.sha256]];
-  return '<tr><td>'+fmt(r.d)+'</td><td>'+mark('盈'+r.base_rank,'profit')+'</td><td class="identity">'+esc(r.code||'—')+
-   '</td><td><strong>'+esc(r.name||'—')+'</strong>'+fpRiskLink(r)+'</td><td>'+esc(r.industry||'—')+'</td><td>'+stage(r)+
-   '</td><td><span class="path-chip">'+esc(r.path_label||'—')+'</span></td><td><span class="promotion-chip">'+esc(r.promotion_rank??'—')+
-   '</span></td><td>'+fmt(r.t)+'</td><td>'+price(r.entry_price)+' <span class="muted">'+source(r)+
-   '</span></td><td><span class="status-chip status-'+s.kind+'"><span aria-hidden="true">'+s.symbol+'</span>'+s.label+
-   '</span></td><td>'+fmt(r.exit_date)+'</td><td>'+price(r.exit_price)+'</td><td class="'+sign(net)+'">'+fpPercent(net)+
-   '</td><td><details><summary>展开</summary>'+info.map(([k,v])=>'<p>'+k+'　'+esc(v??'—')+'</p>').join('')+'</details></td></tr>';
+  return `<dl class="ml-info">${info.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v??'—')}</dd></div>`).join('')}</dl>`;
  }
- function selectedMonth(){
-  return fpBaseline.filter(r=>r.d.startsWith(el('Month').value));
+ function row(r,i){
+  const s=status(r),flat=s.kind==='flat',net=fpSettled(r)?r.net_return:null;
+  const badge=`<span class="ml-status status-${s.kind}">${s.label}</span>`;
+  const summary=flat?`<td class="ml-reason" colspan="6">${esc(flatReason(r))}</td>`:
+   `<td class="ml-stock"><strong>${esc(r.name||'—')}</strong>${fpRiskLink(r)}<small>${esc(r.code||'—')}</small></td>
+    <td class="ml-industry">${esc(r.industry||'—')}</td>
+    <td class="ml-stage">${stage(r)} <span>晋${esc(r.promotion_rank??'—')}</span></td>
+    <td class="ml-path">${esc(r.path_label||'—')}</td>
+    <td class="ml-num ml-buy"><b title="${source(r)}">${price(r.entry_price)}</b><small>${fmt(r.t)}</small></td>
+    <td class="ml-num ml-sell"><b>${price(r.exit_price)}</b>${r.exit_date?`<small>${fmt(r.exit_date)}</small>`:''}</td>`;
+  return `<tr data-key="${i}" class="ml-record${flat?' ml-flat':''}">
+   <td class="ml-day">${fmt(r.d)}<small>${esc(r.mode||'—')}</small></td>
+   <td class="ml-seat">${mark('盈'+r.base_rank,'profit')}</td>
+   ${summary}
+   <td class="ml-state">${badge}</td>
+   <td class="ml-num ml-net">${fpFigure(net)}${fpSettled(r)&&Number.isSafeInteger(r.net_fen)?`<small>${cash(r.net_fen)} 元</small>`:''}</td>
+   <td class="ml-expand"><button aria-expanded="false" aria-label="${fmt(r.d)} 盈${r.base_rank} ${esc(r.name||s.label)} 详情">${glyph('more')}</button></td>
+  </tr>`;
  }
- function paint(){
-  const month=el('Month').value,slot=el('Slot').value,kind=el('Status').value,search=el('Search').value;
-  const all=el('Scope').value==='all';
-  const current=selectedMonth(),aggregate=all?fpBaseline:current;
+ function syncUrl(){
+  if(location.protocol==='file:')return;
+  const url=new URL(location.href);
+  url.search='';url.hash='monthly';
+  for(const [key,v] of [['month',el('Month').value],['slot',selected('Slot')],['status',el('Status').value],
+   ['q',el('Search').value],['scope',selected('Scope')],['hideFlat',el('HideFlat').checked?'1':''],['order',newest?'desc':'']]){
+   if(v)url.searchParams.set(key,v);
+  }
+  if(url.href!==location.href)history.replaceState(null,'',url);
+ }
+ let displayed=[];
+ function filterMonth(current,slot,kind,search,hideFlat,newest){
+  const needle=search.trim().toLowerCase();
+  return current.filter(r=>(!slot||slot===String(r.base_rank))&&(!hideFlat||fpStatus(r)!=='flat')&&
+    (kind==='supplement'?(!r.forward&&r.code):kind==='forward'?(r.forward&&r.code):!kind||fpStatus(r)===kind)&&
+    (!needle||[r.name,r.code].join(' ').toLowerCase().includes(needle)))
+    .sort((a,b)=>(newest?b.d-a.d:a.d-b.d)||a.base_rank-b.base_rank);
+ }
+ function paintRows(){
+  const current=selectedMonth(),slot=selected('Slot'),kind=el('Status').value,search=el('Search').value,hide=el('HideFlat').checked;
+  displayed=filterMonth(current,slot,kind,search,hide,newest);
+  el('Count').textContent='显示 '+displayed.length+' / '+current.length+' 条';
+  el('Reset').disabled=!(slot||kind||search||hide);
+  el('Sort').closest('th').setAttribute('aria-sort',newest?'descending':'ascending');
+  el('Sort').querySelector('span').textContent=newest?'↓':'↑';
+  el('Rows').innerHTML=displayed.map(row).join('')||
+   '<tr><td colspan="11" class="ml-empty">没有匹配的记录 <button>清除筛选</button></td></tr>';
+  syncUrl();
+ }
+ function paintMonth(){
+  const current=selectedMonth(),month=el('Month').value;
   const replay=current.filter(r=>!r.forward&&r.code),live=current.filter(r=>r.forward&&r.code);
   const flatCount=current.filter(r=>fpStatus(r)==='flat').length;
-  const unresolved=aggregate.filter(r=>fpDailyReturn(r)===null).length;
-  const needle=search.trim().toLowerCase();
-  const displayed=current.filter(r=>(!slot||slot===String(r.base_rank))&&
-    (kind==='supplement'?(!r.forward&&r.code):!kind||fpStatus(r)===kind)&&
-    (!needle||[r.name,r.code].join(' ').toLowerCase().includes(needle)));
-  el('Prev').disabled=month===months[0];el('Next').disabled=month===months.at(-1);
+  const group=(label,items)=>`<span>${label} <b>${items.length}</b> 条，已结算 <b>${items.filter(fpSettled).length}</b></span>`;
+  el('PosthocSummary').innerHTML=`<strong>${monthLabel()}</strong>${group('历史复算',replay)}${group('前向冻结',live)}<span>自然空仓 <b>${flatCount}</b> 条</span>`;
+  el('Prev').disabled=month===months[0];
+  el('Next').disabled=el('Latest').disabled=month===months.at(-1);
   el('Export').disabled=!current.length;
-  el('Message').textContent='全池 Ridge 对照 D '+fmt(days[0].d)+'起 · 数据截至 '+fmt(asof)+' · '+
-   (all?'全部累计':'本月')+' '+unresolved+' 条未完成。筛选不改变上方成绩。';
-  el('Summary').innerHTML='<table aria-label="盈利名次分席成绩"><thead><tr>'+headings.map(h=>'<th>'+h+'</th>').join('')+
-    '</tr></thead><tbody>'+fpSeats.map(n=>{
-     const p=fpSample(aggregate.filter(r=>r.base_rank===n));
-     return '<tr><th scope="row">'+mark('盈'+n,'profit')+'</th><td>'+p.count+'</td><td>'+p.n+'</td><td>'+p.holding+'</td><td>'+p.pending+' / '+p.missing+
-      '</td><td>'+p.noBuy+' / '+p.flat+'</td><td>'+p.wins+' / '+p.n+'</td><td>'+(p.n?pct(p.win,false):'待验证')+'</td><td class="'+
-       sign(p.avg)+'">'+fpPercent(p.avg)+'</td><td>'+fpRidgeAmount(p)+'</td></tr>';
-    }).join('')+'</tbody></table>';
-  el('PosthocSummary').innerHTML='<strong>历史复算（所选月份）</strong>　'+replay.length+' 条，已结算 '+replay.filter(fpSettled).length+
-   ' 条。<br><strong>前向冻结（所选月份）</strong>　'+live.length+' 条，已结算 '+live.filter(fpSettled).length+
-   ' 条。'+(flatCount?'另有 '+flatCount+' 条自然空仓。':'')+'上表按本版 Ridge 前三重排后的名次统计。每注预算 10 万元，累计金额只加总已退出交易的扣费盈亏。';
-  el('Count').textContent='显示 '+displayed.length+' / '+current.length+' 条';
-  el('Rows').innerHTML=displayed.map(row).join('')||'<tr><td colspan="15">无符合条件的记录</td></tr>';
-  if(location.protocol!=='file:'){
-   const url=new URL(location.href);
-   url.search='';url.hash='monthly';
-   for(const [key,v] of [['month',month],['slot',slot],['status',kind],['q',search],['scope',el('Scope').value]]){
-    if(v)url.searchParams.set(key,v);
-   }
-   if(url.href!==location.href)history.replaceState(null,'',url);
-  }
+  paintSummary();paintRows();
  }
- function setMonth(m){if(m){el('Month').value=m;paint()}}
- for(const id of ['Slot','Status','Month','Scope'])el(id).onchange=paint;
- el('Search').oninput=paint;
+ function reset(){
+  el('Slot').querySelector('input').checked=true;
+  el('Status').value=el('Search').value='';
+  el('HideFlat').checked=false;
+  paintRows();
+ }
+ el('Rows').onclick=e=>{
+  if(e.target.closest('.ml-empty button')){reset();el('Search').focus();return;}
+  const tr=e.target.closest('tr[data-key]');
+  if(!tr||e.target.closest('a')||(!e.target.closest('button')&&window.getSelection()?.toString()))return;
+  const btn=tr.querySelector('button');
+  const open=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',String(!open));
+  if(open){tr.nextElementSibling.remove();return;}
+  const sub=tr.parentElement.insertRow(tr.sectionRowIndex+1);
+  sub.className='ml-expanded';
+  const cell=sub.insertCell();
+  cell.colSpan=11;
+  cell.innerHTML=detail(displayed[tr.dataset.key]);
+ };
+ el('Jump').onclick=()=>{
+  el('Title').focus({preventScroll:true});
+  el('Title').closest('section').scrollIntoView();
+ };
+ el('Reset').onclick=reset;
+ el('Sort').onclick=()=>{newest=!newest;paintRows()};
+ el('Status').onchange=()=>{if(el('Status').value==='flat')el('HideFlat').checked=false;paintRows()};
+ el('HideFlat').onchange=()=>{if(el('HideFlat').checked&&el('Status').value==='flat')el('Status').value='';paintRows()};
+ el('Scope').onchange=()=>{paintSummary();syncUrl()};
+ el('Slot').onchange=el('Search').oninput=paintRows;
+ el('Month').onchange=paintMonth;
+ function setMonth(m){if(m){el('Month').value=m;paintMonth()}}
  el('Prev').onclick=()=>setMonth(months[months.indexOf(el('Month').value)-1]);
  el('Next').onclick=()=>setMonth(months[months.indexOf(el('Month').value)+1]);
  el('Latest').onclick=()=>setMonth(months.at(-1));
@@ -3556,7 +3911,7 @@ function monthlyView(root){
   a.download='DC20-全池-'+fpSeats.map(n=>'盈'+n).join('-')+'-'+el('Month').value+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- paint();
+ paintMonth();
 }
 
 function detailView(){

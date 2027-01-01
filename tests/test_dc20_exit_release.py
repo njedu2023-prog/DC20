@@ -132,6 +132,42 @@ assert.deepEqual(result[2].slice(1,5),[0,0,1,1]);
             self.assertEqual(page.count(anchor),1,anchor)
         self.assertIn('data-field="stage-transition"',page)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for monthly ledger checks')
+    def test_full_pool_monthly_filters_and_settled_curve(self):
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        view=page[page.index('function monthlyView('):page.index('function detailView(')]
+        # Scope changes summary only. Filters and ordering must not affect the export.
+        self.assertIn("aggregate=all?fpBaseline:selectedMonth()",view)
+        self.assertIn("...selectedMonth().map(",view[view.index("el('Export').onclick="):])
+        stats=page[page.index('const fpSign='):page.index('function fpRiskLink(')]
+        spark=view[view.index('function spark('):view.index('function seat(')]
+        filters=view[view.index('function filterMonth('):view.index('function paintRows(')]
+        script="""
+const assert=require('node:assert/strict');
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+"""+stats+spark+filters+"""
+const settled={d:'20261201',base_rank:13,rank:13,state:'SETTLED',name:'测试',code:'ABC',net_return:.1,net_fen:100};
+const flat={d:'20261202',base_rank:13,state:'FLAT'};
+const pending={d:'20261203',base_rank:13,state:'PENDING',forward:true,code:'DEF'};
+const missing={d:'20261204',base_rank:13,state:'MISSING'};
+const next={...settled,d:'20261203',base_rank:2,rank:3,code:'GHI',forward:true};
+const list=[settled,flat,next,pending,missing];
+const select=(slot='',kind='',q='',hide=false,desc=false)=>filterMonth(list,slot,kind,q,hide,desc);
+assert.deepEqual(select('13','flat'),[flat]);
+assert.deepEqual(select('13','','',true),[settled,pending,missing]);
+assert.deepEqual(select('','forward','',false,true),[next,pending]);
+assert.deepEqual(select('2','settled'),[next]);
+assert.deepEqual(select('13','supplement',' abc '),[settled]);
+assert.deepEqual(select('','missing'),[missing]);
+assert.deepEqual(select('','','',false,true),[missing,next,pending,flat,settled]);
+assert.deepEqual(list,[settled,flat,next,pending,missing]);
+const partial=[settled,flat,pending];
+assert.equal(spark(partial,fpSample(partial),13),spark([settled],fpSample([settled]),13));
+assert.equal(spark(list,fpSample(list),13),'');
+assert.equal(spark([flat],fpSample([flat]),13),'');
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     def test_full_pool_ledger_typography(self):
         # Check the merged template: the exit toolbar is injected at release time.
         page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
