@@ -3371,11 +3371,6 @@ function fpRidgeAmount(p){
 }
 function fpLedger(){
  let missing=false;
- const historyOnly=fpSeats.flatMap(n=>{
-   const seats=fpBaseline.filter(r=>r.base_rank===n&&r.code);
-   return seats.length && seats.every(r=>r.forward===false)?
-    ['盈'+n+' 的 '+seats.length+' 次入选均为历史复算，前向暂无该名次。']:[];
- }).join('');
  const body=fpSeats.map(n=>{
   const cohort=fpBaseline.filter(r=>r.base_rank===n),p=fpSample(cohort),curve=fpCurve(cohort);
   missing=missing||!!p.missing;
@@ -3392,9 +3387,7 @@ function fpLedger(){
   fpRange(days[0].d,'compactLedgerState')+'</div>'+
   '<div id="compactLedgerContent">'+fpSummary('compactLedgerTitle',
     ['盈利名次','信号日','未买 / 空仓','待结算 / 缺失','盈利 / 成交','胜率','平均扣费收益','10 万注累计收益','合成累计收益','合成最大回撤'],body)+
-  note('全池 Ridge 含前三重排，合并历史复算与前向冻结。'+historyOnly+'当日可评分股票不足相应名次时，该席自然空仓。未买和空仓按 0% 计入完整日，均不计成交。'+
-    '待结算暂不计入。每注预算 10 万元，累计金额按已退出交易的扣费盈亏相加。合成收益按信号日复利计算，不代表账户净值。'+
-    (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
+  (missing?note('排名或行情数据缺失的席位暂停合成。'):'')+'</div></section>';
 }
 const marketRanks=profit=>profit?fpSeats:[1,2,3,0];
 const marketRankMark=(profit,n)=>n?mark((profit?'盈':'晋')+n,profit?'profit':'promotion'):'全名单';
