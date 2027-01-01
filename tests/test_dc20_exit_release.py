@@ -1,5 +1,6 @@
 """Offline release tests using the dated public plan and synthetic T+1 candles."""
 import copy
+import re
 from datetime import timedelta
 from pathlib import Path
 import unittest
@@ -35,6 +36,28 @@ class ExitTests(unittest.TestCase):
         html=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full')
         self.assertIn(b'dc20-exit-style',html)
         self.assertIn('三档退出＋封板延持'.encode(),html)
+
+    def test_full_pool_ledger_typography(self):
+        # Check the merged template: the exit toolbar is injected at release time.
+        page=core.overlay(ROOT,(ROOT/'full-pool/index.html').read_bytes(),'full').decode()
+        self.assertIn('href="#exit-ledger"', page)
+        css='\n'.join(re.findall(r'<style\b[^>]*>(.*?)</style>', page, re.S))
+        for selector,token in (
+            ('.compact-dashboard .panel-head h2','--board-heading'),
+            ('#reports .fp-report h2','--board-heading'),
+            ('#reports .fp-account h2','--board-heading'),
+            ('.compact-dashboard .three-rank-btn','--board-text'),
+            ('.compact-dashboard table.three-rank-table td','--board-text'),
+            ('#reports .fp-summary :is(th,td)','--board-text'),
+            ('.x3-bar a.xl-entry','--board-text'),
+            ('#reports .paper-entry a','--board-text'),
+            ('#reports .ledger-detail-link','--board-text'),
+        ):
+            with self.subTest(selector=selector):
+                rules=re.findall(re.escape(selector)+r'\s*(?:,[^{}]+)?\{([^{}]*)\}',css)
+                sizes=re.findall(r'font-size\s*:\s*([^;}]+)',';'.join(rules))
+                self.assertTrue(sizes, 'Missing font size')
+                self.assertEqual(sizes[-1].strip(), f'var({token})')
 
     def test_quote_identity(self):
         self.active['prices_fen'][1]=792
