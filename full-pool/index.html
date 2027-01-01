@@ -1430,7 +1430,17 @@ async function fullPoolData(onChange) {
     .promotion-success-summary > div:last-child { border-right: 0; }
     .promotion-success-summary dt { font-size: 14px; font-weight: 700; }
     .promotion-success-summary dd { margin: 4px 0 0; }
-    .promotion-success-summary .success-rate { font-size: 22px; font-weight: 700; }
+    .promotion-success-summary .success-rate {
+      display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700;
+    }
+    .promotion-success-summary .limit-rate-badge {
+      display: inline-flex; flex: none; align-items: center; box-sizing: border-box;
+      height: 19px; padding: 0 5px; white-space: nowrap; letter-spacing: .04em;
+      font: 650 11px/1 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #b22f21; background: linear-gradient(#fff8f5, #ffede9);
+      border: 1px solid #f1aba0; border-radius: 4px;
+      box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px #842c1410;
+    }
     .promotion-success-summary .success-sample { font-size: 12px; color: var(--muted); }
     .promotion-success-summary .market-metric { font-size: 13px; display:flex; justify-content:space-between; gap:8px; }
     @media(min-width:581px) and (max-width:1160px) {
@@ -3245,7 +3255,8 @@ function markets(profit){
   const met=(k,v,kind='')=>'<dd class="market-metric"><span>'+k+'</span><strong class="'+kind+'">'+v+'</strong></dd>';
   const average=mean(c),middle=median(c);
   return '<div><dt>'+(n?(profit?'盈':'晋')+n:'全名单')+'</dt>'+
-   '<dd class="success-rate">'+hit+'</dd>'+
+   '<dd class="success-rate">'+hit+
+    (settled.length?'<span class="limit-rate-badge" aria-hidden="true">涨停率</span>':'')+'</dd>'+
    '<dd class="success-sample">'+outcomeLabel+'率 · 已验证 '+settled.length+' 次 · '+outcomeLabel+' '+hits+' 次</dd>'+
    met('上涨率',pct(mean(c.map(x=>Number(x>0))),false))+
    met('平均涨跌幅',fpPercent(average),fpSign(average))+met('中位涨跌幅',fpPercent(middle),fpSign(middle))+'</div>';

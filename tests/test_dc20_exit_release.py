@@ -132,11 +132,15 @@ const rows=[0.1,0.03,0,null].map((close_return,i)=>({
 """+render+"""
 for(const profit of [false,true]){
  const label=profit?'涨停':'晋级成功';
- const card=markets(profit).split('</div>')[0];
- assert(card.includes('<dd class="success-rate">33.33%</dd>'+
+ const [card,empty]=markets(profit).split('</div>');
+ assert(card.includes('<dd class="success-rate">33.33%'+
+   '<span class="limit-rate-badge" aria-hidden="true">涨停率</span></dd>'+
    '<dd class="success-sample">'+label+'率 · 已验证 3 次 · '+label+' 1 次</dd>'+
    '<dd class="market-metric"><span>上涨率</span><strong class="">66.67%</strong>'));
  assert.equal(card.match(/class="market-metric"/g).length,3);
+ assert.equal(card.match(/class="limit-rate-badge"/g).length,1);
+ assert(empty.includes('<dd class="success-rate">—</dd>'));
+ assert(!empty.includes('limit-rate-badge'));
 }
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
