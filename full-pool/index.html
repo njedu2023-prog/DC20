@@ -1433,7 +1433,12 @@ async function fullPoolData(onChange) {
     .promotion-success-summary .success-rate { font-size: 22px; font-weight: 700; }
     .promotion-success-summary .success-sample { font-size: 12px; color: var(--muted); }
     .promotion-success-summary .market-metric { font-size: 13px; display:flex; justify-content:space-between; gap:8px; }
-    @media(max-width:480px) { .promotion-success-summary { grid-template-columns: 1fr; } .promotion-success-summary > div { border-right: 0; border-bottom: 1px solid var(--line); } .promotion-success-summary > div:last-child { border-bottom: 0; } }
+    @media(min-width:581px) and (max-width:1160px) {
+      .promotion-success-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .promotion-success-summary > div:nth-child(even) { border-right: 0; }
+      .promotion-success-summary > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media(max-width:580px) { .promotion-success-summary { grid-template-columns: 1fr; } .promotion-success-summary > div { border-right: 0; border-bottom: 1px solid var(--line); } .promotion-success-summary > div:last-child { border-bottom: 0; } }
     /* D23 supplement is a compact disclosure, separate from the formal report. */
     #d23IndependentSupplement { margin: 0 0 10px; overflow: hidden; }
     #d23IndependentSupplement .supplement-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:10px 12px; border-bottom:1px solid var(--line); }
@@ -3230,6 +3235,7 @@ function fpLedger(){
     (missing?'排名或行情数据缺失的席位暂停合成。':''))+'</div></section>';
 }
 function markets(profit){
+ const outcomeLabel=profit?'涨停':'晋级成功';
  const parts=(profit?[1,2]:[1,2,3,0]).map(n=>{
   const list=rows.filter(r=>!n||r[profit?'base_rank':'promotion_rank']===n);
   const settled=list.filter(r=>typeof r.promoted==='boolean'&&(!profit||Number.isFinite(r.close_return)));
@@ -3239,8 +3245,9 @@ function markets(profit){
   const met=(k,v,kind='')=>'<dd class="market-metric"><span>'+k+'</span><strong class="'+kind+'">'+v+'</strong></dd>';
   const average=mean(c),middle=median(c);
   return '<div><dt>'+(n?(profit?'盈':'晋')+n:'全名单')+'</dt>'+
-   (profit?'':'<dd class="success-rate">'+hit+'</dd><dd class="success-sample">晋级成功率 · 已验证 '+settled.length+' 次 · 晋级成功 '+hits+' 次</dd>')+
-   met('上涨率',pct(mean(c.map(x=>Number(x>0))),false),profit?'success-rate':'')+(profit?met('涨停率',hit):'')+
+   '<dd class="success-rate">'+hit+'</dd>'+
+   '<dd class="success-sample">'+outcomeLabel+'率 · 已验证 '+settled.length+' 次 · '+outcomeLabel+' '+hits+' 次</dd>'+
+   met('上涨率',pct(mean(c.map(x=>Number(x>0))),false))+
    met('平均涨跌幅',fpPercent(average),fpSign(average))+met('中位涨跌幅',fpPercent(middle),fpSign(middle))+'</div>';
  });
  return '<dl class="promotion-success-summary '+(profit?'profit-next-day-summary':'')+'">'+parts.join('')+'</dl>'+

@@ -117,6 +117,30 @@ for(const roster of [[],[{...first,score:null}],[first,{...second,base_rank:3}],
 """
         subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for browser rendering')
+    def test_full_pool_next_day_cards(self):
+        page=(ROOT/'full-pool/index.html').read_text(encoding='utf-8')
+        render=page[page.index('function markets(profit)'):page.index('function stats(a,rank)')]
+        script="""
+const assert=require('node:assert/strict');
+const days=[{d:'20261217'}],asof='20261221',fmt=String,note=String;
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const median=mean,pct=x=>x==null?'—':(x*100).toFixed(2)+'%',fpPercent=pct,fpSign=()=>'';
+const rows=[0.1,0.03,0,null].map((close_return,i)=>({
+ promotion_rank:1,base_rank:1,close_return,promoted:i===3?null:i===0
+}));
+"""+render+"""
+for(const profit of [false,true]){
+ const label=profit?'涨停':'晋级成功';
+ const card=markets(profit).split('</div>')[0];
+ assert(card.includes('<dd class="success-rate">33.33%</dd>'+
+   '<dd class="success-sample">'+label+'率 · 已验证 3 次 · '+label+' 1 次</dd>'+
+   '<dd class="market-metric"><span>上涨率</span><strong class="">66.67%</strong>'));
+ assert.equal(card.match(/class="market-metric"/g).length,3);
+}
+"""
+        subprocess.run(['node','-'],input=script,text=True,check=True,timeout=15)
+
     def test_quote_identity(self):
         self.active['prices_fen'][1]=792
         with self.assertRaises(ValueError):core.check_day(self.day)
