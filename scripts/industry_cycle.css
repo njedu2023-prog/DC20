@@ -14,11 +14,11 @@
 #dc-heat #dc-heat-focus .glyph{width:23px;height:23px;flex-shrink:0}
 #dc-heat #dc-heat-focus .iconRound{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--faint);background:var(--wash)}
 #dc-heat #dc-heat-focus .summaryx{display:flex;align-items:center;justify-content:space-between;padding:13px 3px;border-bottom:1px solid var(--line)}
-#dc-heat #dc-heat-focus .metric{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;color:var(--faint);font-weight:550;font-size:13px}
-#dc-heat #dc-heat-focus .metric svg{color:var(--green)}
-#dc-heat #dc-heat-focus .metric b{font-size:25px;line-height:1.18;color:var(--ink);letter-spacing:-.6px;margin-right:4px}
-#dc-heat #dc-heat-focus .metric:first-child :is(svg,b){color:var(--rise)}
-#dc-heat #dc-heat-focus .metric em{font-weight:500;font-style:normal;font-size:12px}
+#dc-heat #dc-heat-focus .breadthX{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;color:var(--faint);font-weight:550;font-size:13px}
+#dc-heat #dc-heat-focus .breadthX svg{color:var(--green)}
+#dc-heat #dc-heat-focus .breadthX b{font-size:25px;line-height:1.18;color:var(--ink);letter-spacing:-.6px;margin-right:4px}
+#dc-heat #dc-heat-focus .breadthX:first-child :is(svg,b){color:var(--rise)}
+#dc-heat #dc-heat-focus .breadthX em{font-weight:500;font-style:normal;font-size:12px}
 #dc-heat #dc-heat-focus .inc{color:var(--rise)}
 #dc-heat #dc-heat-focus .dec{color:var(--fall)}
 #dc-heat #dc-heat-focus .tbar{padding:12px 0 7px;flex-wrap:wrap;gap:6px}
@@ -43,15 +43,14 @@
 #dc-heat #dc-heat-focus .pillx[data-type=高潮]{color:var(--rise);background:color-mix(in srgb,var(--rise) 9%,var(--paper));font-weight:650;padding:2px 4px}
 #dc-heat #dc-heat-focus .pillx:is([data-type=启动],[data-type=加速]){color:var(--amber);background:color-mix(in srgb,#ec962f 14%,var(--paper));padding:2px 4px;font-weight:600}
 #dc-heat #dc-heat-focus .pillx:is([data-type=减速],[data-type=退潮]){color:var(--fall);background:color-mix(in srgb,var(--fall) 9%,var(--paper));padding:2px 4px;font-weight:600}
-#dc-heat #dc-heat-focus .rowX.headX{font-size:11px;color:var(--faint);min-height:25px;border:none}
+#dc-heat #dc-heat-focus .rowX.headX{white-space:nowrap;font-size:11px;color:var(--faint);min-height:25px;border:none}
 #dc-heat #dc-heat-focus .headX span:first-child{grid-column:1/4;text-align:left}
 #dc-heat #dc-heat-focus .headX span:last-child{text-align:center}
 #dc-heat #dc-heat-focus .rowX[aria-pressed=true]{background:var(--sel);border-radius:7px}
 #dc-heat #dc-heat-focus .rowX[aria-pressed=true]:before{content:"";position:absolute;left:0;height:55%;width:3px;border-radius:5px;background:var(--green)}
 #dc-heat #dc-heat-focus button.rowX:hover:not([aria-pressed=true]),#dc-heat #dc-heat-focus .paginator button:hover:enabled{background:var(--wash)}
-#dc-heat #dc-heat-focus .detailX{background:#0b433c;color:#f6fffa;border-radius:12px;padding:13px 16px;margin-top:13px}
-#dc-heat #dc-heat-focus .detailX .hr{flex-wrap:wrap;gap:6px}
-#dc-heat #dc-heat-focus .industryx{font-size:17px;font-weight:650}
+#dc-heat #dc-heat-focus .detailX .chooseX{padding:3px 6px;color:#fff;font-weight:650;border-radius:6px;background:#20594f;border:1px solid #ffffff40;max-width:100%}
+#dc-heat #dc-heat-focus .auditX .sectorName{flex-wrap:wrap;gap:3px 9px}
 #dc-heat #dc-heat-focus .stageX{color:#ffca8e;font-weight:600;font-size:13px}
 #dc-heat #dc-heat-focus .periodsX{gap:3px;font-size:12px;color:#c7e3d9}
 #dc-heat #dc-heat-focus .periodsX button{padding:4px 8px;border-radius:5px}
@@ -65,12 +64,11 @@
 #dc-heat #dc-heat-focus .chartX svg{display:block;width:100%;height:86px;touch-action:pan-y;overflow:visible}
 #dc-heat #dc-heat-focus .underX{display:flex;align-items:center;justify-content:space-between;color:#bedbd3;font-size:11px;gap:5px}
 #dc-heat #dc-heat-focus .underX output{color:#ffe4c5;font-weight:550}
-#dc-heat #dc-heat-focus .stockX{padding-top:10px;margin-top:11px;border-top:1px solid #ffffff2e}
+#dc-heat #dc-heat-focus .detailX .stockHeading small{font-size:11px;color:#b7d5cc;font-weight:400;padding-left:5px}
 #dc-heat #dc-heat-focus .stockX .stockLine{display:flex;flex-wrap:wrap;align-items:center;width:100%;gap:5px 8px;text-align:left}
 #dc-heat #dc-heat-focus .stockX .stockLine strong{font-size:14px}
 #dc-heat #dc-heat-focus .stockX .btnlab{color:#bce0d6;font-size:12px}
 #dc-heat #dc-heat-focus .stockX .stocknum{font-size:11px;color:#fcdab3;border-radius:4px;background:#ffffff16;padding:1px 5px}
-#dc-heat #dc-heat-focus .stockX .stockmore{margin-left:auto;color:#f8d19b;font-size:12px}
 #dc-heat #dc-heat-focus .peerX{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:12px;color:#ceebe2;line-height:1.65;margin-top:7px}
 #dc-heat #dc-heat-focus .peerX b{color:#fff}
 #dc-heat #dc-heat-focus .hxNote{color:var(--faint);font-size:12px;padding:9px 0 0}
@@ -79,10 +77,10 @@
 @container(max-width:635px){
 #dc-heat #dc-heat-focus .rankings{grid-template-columns:1fr}
 #dc-heat #dc-heat-focus .tbar .seg button{padding:6px 9px}
-#dc-heat #dc-heat-focus .metric{flex-direction:column;gap:2px;font-size:12px}
-#dc-heat #dc-heat-focus .metric b{font-size:22px}
-#dc-heat #dc-heat-focus .metric svg{display:none}
-#dc-heat #dc-heat-focus .metric em{font-size:11px;margin-left:2px}
+#dc-heat #dc-heat-focus .breadthX{flex-direction:column;gap:2px;font-size:12px}
+#dc-heat #dc-heat-focus .breadthX b{font-size:22px}
+#dc-heat #dc-heat-focus .breadthX svg{display:none}
+#dc-heat #dc-heat-focus .breadthX em{font-size:11px;margin-left:2px}
 #dc-heat #dc-heat-focus .summaryx{padding:9px 0}
 #dc-heat #dc-heat-focus .titlex{font-size:17px}
 #dc-heat #dc-heat-focus .datestamp{font-size:12px;border:0;padding:0;margin:0}
@@ -95,9 +93,8 @@
 #dc-heat #dc-heat-focus .paginator{margin-left:auto}
 }
 @container(max-width:420px){
-#dc-heat #dc-heat-focus .rowX{grid-template-columns:19px 65px minmax(12px,1fr) 21px 30px 43px;gap:4px;font-size:12.5px;padding:0 5px}
+#dc-heat #dc-heat-focus .rowX{grid-template-columns:19px 65px minmax(12px,1fr) 23px 30px 43px;gap:4px;font-size:12.5px;padding:0 5px}
 #dc-heat #dc-heat-focus .rowX b{font-size:15px}
-#dc-heat #dc-heat-focus .industryx{font-size:15px}
 #dc-heat #dc-heat-focus .tbar{padding-top:7px}
 #dc-heat #dc-heat-focus .tbar .hx:first-child{justify-content:space-between;flex:1 0 100%;gap:3px}
 #dc-heat #dc-heat-focus .tbar .seg{font-size:12px}
@@ -106,23 +103,22 @@
 #dc-heat #dc-heat-focus .stageX{font-size:12px}
 #dc-heat #dc-heat-focus .datestamp{font-size:11px}
 #dc-heat #dc-heat-focus .glyph{width:17px;height:17px}
-#dc-heat #dc-heat-focus .metric{font-size:11.5px}
+#dc-heat #dc-heat-focus .breadthX{font-size:11.5px}
 #dc-heat #dc-heat-focus .iconRound{width:25px;height:25px}
-#dc-heat #dc-heat-focus .metric b{font-size:21px}
+#dc-heat #dc-heat-focus .breadthX b{font-size:21px}
 }
 @media(max-width:430px){#dc-heat #dc-heat-focus{padding-inline:9px}}
 @media(pointer:coarse){#dc-heat #dc-heat-focus button,#dc-heat #dc-heat-focus .scope{min-height:44px}#dc-heat #dc-heat-focus .paginator button,#dc-heat #dc-heat-focus .iconRound{min-width:39px}}
 #dc-heat #dc-heat-focus .frameX .summaryx{padding-block:8px}
 #dc-heat #dc-heat-focus .frameX .topline{padding-block:10px}
 #dc-heat #dc-heat-focus .frameX .tbar{padding-top:8px}
-#dc-heat #dc-heat-focus .frameX .stockX{margin:7px 0 0;padding:8px 0 0}
+#dc-heat #dc-heat-focus .detailX .stockHeading{border-top:1px solid #ffffff30;margin-top:8px;padding-top:7px}
 #dc-heat #dc-heat-focus .peerX{margin-top:4px}
 #dc-heat #dc-heat-focus .peerX+.peerX{color:#b3dacf}
 #dc-heat #dc-heat-focus .frameX .stocknum{font-size:12px}
-#dc-heat #dc-heat-focus .miniX{color:#bfded6;font-size:12px}
 #dc-heat #dc-heat-focus .frameX .stockLine{gap:4px 10px}
 #dc-heat #dc-heat-focus .frameX .stockLine strong{font-size:16px}
-#dc-heat #dc-heat-focus .frameX .detailX{padding:11px 14px;margin-top:10px}
+#dc-heat #dc-heat-focus .auditX .figX.quotesX{grid-template-columns:repeat(3,minmax(0,1fr))}
 #dc-heat #dc-heat-focus .dualX{margin:12px 0 0}
 #dc-heat #dc-heat-focus .dualX h3,#dc-heat #dc-heat-focus .auditX h3{font-size:15px;color:var(--ink);margin:0;font-weight:670}
 #dc-heat #dc-heat-focus .dualX .hr,#dc-heat #dc-heat-focus .auditX .hr{flex-wrap:wrap;gap:4px 8px}
@@ -135,7 +131,6 @@
 #dc-heat #dc-heat-focus .pairX[aria-pressed=true]{background:var(--sel);box-shadow:inset 3px 0 var(--green);color:var(--green)}
 #dc-heat #dc-heat-focus .pairX:hover:not([aria-pressed=true]){background:var(--wash)}
 #dc-heat #dc-heat-focus .mutedPhase{color:var(--faint);font-size:12px}
-#dc-heat #dc-heat-focus .pairX .uncertainX{color:var(--amber);font-size:11px}
 #dc-heat #dc-heat-focus .auditX{margin-top:12px;padding:10px 12px 8px;border-radius:11px;background:#0b433c;color:#f7fffb}
 #dc-heat #dc-heat-focus .auditX h3{color:#f7fffb;font-size:14px}
 #dc-heat #dc-heat-focus .auditX .figX{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:7px 0;gap:5px}
@@ -156,14 +151,14 @@
  #dc-heat #dc-heat-focus .pairX .pillx{font-size:11.5px;padding:2px}
  #dc-heat #dc-heat-focus .frameX .detailX,#dc-heat #dc-heat-focus .frameX .auditX{padding:10px}
  #dc-heat #dc-heat-focus .auditX .figX b{font-size:12px}
+ #dc-heat #dc-heat-focus .quotesX b span{display:block;white-space:nowrap}
  #dc-heat #dc-heat-focus .dualX .hr .mini{font-size:11px}
- #dc-heat #dc-heat-focus .frameX .stockmore{margin-left:0}
 }
 @container(max-width:365px){
  #dc-heat #dc-heat-focus .pairX{font-size:11.5px;grid-template-columns:1.1fr 1.13fr .96fr 1fr 1fr;padding:5px 3px}
  #dc-heat #dc-heat-focus .pairX.headerX{font-size:11px}
- #dc-heat #dc-heat-focus .frameX .industryx{font-size:14px}
  #dc-heat #dc-heat-focus .auditX .figX button{padding:4px}
+ #dc-heat #dc-heat-focus .stockHeading small{display:none}
  #dc-heat #dc-heat-focus .auditX .figX b{font-size:11.5px}
 }
 @media(pointer:coarse){#dc-heat #dc-heat-focus .frameX button,#dc-heat #dc-heat-focus .scope{min-height:44px}#dc-heat #dc-heat-focus .frameX .iconRound,#dc-heat #dc-heat-focus .paginator button{min-width:44px}#dc-heat #dc-heat-focus .chartX .rangeX{height:32px}}
@@ -174,7 +169,6 @@
 #dc-heat #dc-heat-focus .topline .dc-heat-icon{width:21px;height:21px}
 #dc-heat #dc-heat-focus .dh-glyph{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
 #dc-heat #dc-heat-focus .topline .iconRound{flex:none}
-#dc-heat #dc-heat-focus .industryx{overflow-wrap:anywhere}
 #dc-heat #dc-heat-focus .rowX .indName{white-space:normal;overflow-wrap:anywhere}
 #dc-heat #dc-heat-focus .rowX:before{inset-inline-start:0}
 #dc-heat #dc-heat-focus .detailX{scroll-margin-top:76px}
@@ -189,13 +183,15 @@
 #dc-heat #dc-heat-focus .duoGrid .rowsX{max-height:330px;overflow-y:auto;overscroll-behavior:auto}
 #dc-heat #dc-heat-focus .auditX{scroll-margin-top:65px}
 #dc-heat #dc-heat-focus .figX button:disabled{opacity:.65}
+#dc-heat #dc-heat-focus .outsideX{flex-basis:100%}
+#dc-heat #dc-heat-focus .fundX [data-op]{color:#ffca8e;font-weight:600}
 #dc-heat #dc-heat-focus .figX b{overflow-wrap:anywhere}
+#dc-heat #dc-heat-focus .figX b span{white-space:nowrap;display:inline-block}
+#dc-heat #dc-heat-focus .windowX{color:#ffcb96}
 #dc-heat #dc-heat-focus .rangeX{padding:0;border:none;min-height:0}
 #dc-heat #dc-heat-focus .statusX{color:var(--faint);font-size:12px}
 #dc-heat #dc-heat-focus .statusX:not(:empty){padding:8px 0}
 #dc-heat #dc-heat-focus .statusX button{font-weight:650;color:var(--green);margin-left:8px}
-#dc-heat #dc-heat-focus .miniX{line-height:1.6}
-#dc-heat #dc-heat-focus .coinX{white-space:nowrap}
 #dc-heat #dc-heat-focus .topline .mini{white-space:nowrap}
 #dc-heat #dc-heat-focus .detailX :focus-visible,#dc-heat #dc-heat-focus .auditX :focus-visible{outline:2px solid #ffca8e}
 #dc-heat #dc-heat-focus .hxNote{line-height:1.5}
@@ -212,8 +208,7 @@
  #dc-heat #dc-heat-focus .topline .titlex{font-size:15px}
  #dc-heat #dc-heat-focus .topline .hx:last-child{flex-wrap:nowrap;gap:2px}
  #dc-heat #dc-heat-focus .topline .iconRound{min-width:32px}
- #dc-heat #dc-heat-focus .gridX .pairX{padding-inline:3px}
- #dc-heat #dc-heat-focus .metric{font-size:11px}
+ #dc-heat #dc-heat-focus .breadthX{font-size:11px}
  #dc-heat #dc-heat-focus .figX b{font-size:11px}
  #dc-heat #dc-heat-focus .underX{font-size:10.5px}
 }

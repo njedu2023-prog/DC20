@@ -322,3 +322,87 @@ def industry_phases(history: dict) -> dict:
                 for k in sorted(observable)
             }
     return output
+
+
+def _trend_day(root, d, wanted, rows):
+    """Read each dated archive once, retaining only the requested symbols."""
+    folder = root / 'data' / 'market' / 'raw' / d[:4] / d
+    meta = json.loads(_read(root, folder / '_sync_meta.json', 2_000_000))
+    _require(meta['trade_date'] == meta['resolved_trade_date'] == d)
+    limits = _verified(root, folder, meta, 'limit_list_d')
+    up = {}
+    for r in csv.DictReader(io.StringIO(limits.decode('utf-8-sig'))):
+        _require(r['trade_date'] == d)
+        if r['limit_type'] == 'U':
+            code = r['ts_code'].strip()
+            price = float(r['close'])
+            _require(code not in up and 0 < price == float(r['up_limit']) < math.inf)
+            up[code] = price
+    _require(up and set(up) == {c for row in rows for c in row[4].split()})
+
+    daily = _verified(root, folder, meta, 'daily')
+    reader = csv.reader(io.StringIO(daily.decode('utf-8-sig')))
+    keys = next(reader, [])
+    _require(len(keys) == len(set(keys)))
+    symbol, date = keys.index('ts_code'), keys.index('trade_date')
+    fields = [keys.index(k) for k in ('close', 'pre_close', 'pct_chg', 'vol', 'amount')]
+    seen = set()
+    result = {}
+    for row in reader:
+        code = row[symbol]
+        _require(row[date] == d)
+        if code not in wanted:
+            continue
+        _require(code not in seen)
+        seen.add(code)
+        try:
+            close, prev, change, vol, amount = (float(row[i]) for i in fields)
+        except (IndexError, ValueError):
+            continue
+        if not (all(map(math.isfinite, (close, prev, change, vol, amount)))
+                and min(close, prev, vol, amount) > 0 and change > -100):
+            continue
+        if abs(100 * (close / prev - 1) - change) > .00006:
+            continue
+        if code in up and close != up[code]:
+            continue
+        result[code] = [close, change, round(amount / 100_000, 6), int(code in up)]
+    return result
+
+
+def build_trends(root: Path, history: dict, cycles: dict) -> dict:
+    """Union of the last 60 trading sessions ending on each selected D.
+
+    Each value is [unadjusted close in CNY, daily change in percentage points
+    as supplied by daily.csv, turnover in 100 million CNY from thousands,
+    member of the verified closing U pool as 0/1]. Omitted entries are gaps
+    (including suspensions), never a zero return or carried-forward quote.
+    For repeated names each D viewer must slice the union back to its own D.
+    The caller passes cycles restricted to actual full-pool codes per D.
+    """
+    root = Path(root).resolve()
+    sessions = history['sessions']
+    _require(sessions == sorted(set(sessions)))
+    wanted = defaultdict(set)
+    for i, d in enumerate(sessions):
+        _require(re.fullmatch(r'20[0-9]{6}', d))
+        if d < '20260914' or not cycles.get(d):
+            continue
+        codes = set(cycles[d])
+        _require(all(_CODE.fullmatch(c) for c in codes))
+        if codes:
+            for t in sessions[max(0, i - 59):i + 1]:
+                wanted[t].update(codes)
+    result = {}
+    for d in sorted(wanted):
+        rows = history['days'].get(d)
+        if not rows:
+            continue
+        try:
+            bars = _trend_day(root, d, wanted[d], rows)
+        except _BAD:
+            print('::warning::Stock trend archive unavailable for', d)
+            continue
+        for code, bar in bars.items():
+            result.setdefault(code, {})[d] = bar
+    return result

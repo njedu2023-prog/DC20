@@ -1,26 +1,24 @@
 
   // D is always the date selected in the daily table. Only the full-pool
   // Pages build supplies this extension. No research data enters a rank.
-  let cycleRequest;
-  function loadCycles() {
-    if (cycleRequest) return cycleRequest;
-    const digest = history.cycles;
-    cycleRequest = (async () => {
-      if (!/^[a-f0-9]{64}$/.test(digest)) throw Error('Invalid cycles digest');
-      const response = await fetch(`./cycles-${digest}.json`, {
-        credentials:'omit', signal:AbortSignal.timeout(15000)
-      });
+  const requests = new Map();
+  function loadPacket(prefix,digest) {
+    if (!/^[a-f0-9]{64}$/.test(digest)) return Promise.reject(Error('Missing digest'));
+    const path=`./${prefix}-${digest}.json`;
+    if (requests.has(path)) return requests.get(path);
+    const request = (async () => {
+      const response = await fetch(path,{credentials:'omit',signal:AbortSignal.timeout(15000)});
       if (!response.ok) throw Error('Missing study');
       const bytes = await response.arrayBuffer();
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       if (Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==digest)
         throw Error('Study version mismatch');
       const data = JSON.parse(new TextDecoder().decode(bytes));
-      if (data.version!==1 || data.side!=='full' || !data.sectors || !data.stocks || !data.funds)
-        throw Error('Wrong study');
+      if (data.version!==1 || data.side!=='full') throw Error('Wrong study');
       return data;
-    })().catch(err=>{cycleRequest=null;throw err});
-    return cycleRequest;
+    })().catch(err=>{requests.delete(path);throw err});
+    requests.set(path,request);
+    return request;
   }
 
   function show(d, items, chosen, code) {
@@ -69,7 +67,7 @@
     const pending=items.reduce((n,a)=>n+a.pending,0);
     const fmtDelta=(n,b)=>b==null?'':`<em class="${n>b?'inc':n<b?'dec':''}">${signed(n-b)}</em>`;
     function measure(k,label,v,b,unit) {
-      return `<div class="metric"><span class="hx" data-symbol="${k}">${label}</span><span><b>${v}</b>${unit} ${fmtDelta(v,b)}</span></div>`;
+      return `<div class="breadthX"><span class="hx" data-symbol="${k}">${label}</span><span><b>${v}</b>${unit} ${fmtDelta(v,b)}</span></div>`;
     }
     root.innerHTML=`<div class="frameX">
       <div class="hr topline"><div class="hx"><span class="titlex" id="dh-title">行业热力图</span>
@@ -78,7 +76,7 @@
           <button class="iconRound" data-op="close" autofocus aria-label="关闭行业热力图"></button></div></div>
       <div class="helpX" hidden id="dh-help">涨停榜按当日涨停家数排序，增量和回落与上一交易日比较。仅看榜内只筛选行业。${rule}
         行业看近 20 日的涨停扩散，剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。
-        个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。
+        个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。
         成交额占比采用申万二级指数成交额除以全 A 成交额，净额按有成交的指数成分股主动资金净额汇总。成分和涨停行业可能不同，成交合计或覆盖未通过校验时净额待核。上述信息不改变榜单与交易规则。</div>
       <div class="summaryx">${measure('market','市场涨停',today.all.size,prev?.all.size,'家')}${measure('link','已确认连板',totalRun,prev?.run,'家')}${measure('grid','覆盖行业',items.length,prev?.values.size,'个')}</div>
       <div class="hr tbar"><div class="hx"><div class="seg" role="group" aria-label="选择排行">
@@ -88,13 +86,13 @@
       </div>
       <div class="rankings" role="group" aria-label="行业排名"></div>
       <div class="statusX" role="status"></div>
-      <div class="detailX" aria-live="polite"></div>
+      <section class="auditX sectorX" aria-label="行业趋势和资金参考"></section>
+      <section class="auditX detailX" aria-label="个股阶段与行情"></section>
       <section class="dualX" aria-label="榜单双周期对照">
         <div class="hr"><h3>榜内个股 · 双周期对照</h3><span class="mini"></span></div>
         <div class="duoGrid"><div class="pairX headerX"><span>名次 / 股票</span><span>行业</span><span>行业阶段</span><span>个股阶段</span><span>剔除本股</span></div>
         <div class="rowsX"></div><div class="noteX">剔除本股列显示剩余同行的阶段　＊个股阶段对阈值敏感</div></div>
       </section>
-      <section class="auditX" aria-label="行业趋势和资金参考"></section>
       <div class="hr hxNote"><span>收盘研究 · 阶段待前向验证</span><span>涨停家数占比按全市场涨停家数计算</span></div>
     </div>`;
     q('.topline .hx').prepend(icon());
@@ -108,8 +106,11 @@
     });
     const byKey=new Map(groups.map(a=>[a.key,a]));
     let mode=0, only=!!chosen, pick=chosen?.name??items[0].name, selected=code;
-    let span=20, metric=0, cur=end, page=0, per=12, study, stocks=[], pendingStudy=true;
-    let fundIndex=[];
+    let span=60, metric=1, page=0, per=12, study, stocks=[], pendingStudy=true;
+    let fundIndex=[], stockSpan=60, stockMetric=0, quotes=null, chartState='loading';
+    const charts=new Map();
+    const stockTitles=['收盘价','日涨跌幅','成交额'];
+    const periods=(days,isStock)=>`<div class="hx periodsX" role="group" aria-label="${isStock?'个股':'行业'}趋势周期">${[5,20,60].map(x=>`<button data-${isStock?'stockspan':'span'}="${x}" aria-pressed="${x===days}">${x} 日</button>`).join('')}</div>`;
     const phase=a=>study?.sectors[d]?.[a.key]??(pendingStudy?'核验中':'待确认');
     const tag=(p,star=false)=>`<span class="pillx ${p==='待确认'?'mutedPhase':''}" data-type="${esc(p)}">${esc(p)}${star?'＊':''}</span>`;
     const bindStocks=()=>{
@@ -171,22 +172,46 @@
       }).join('')||'<div class="emptyX">当日暂无上榜股</div>';
       box.scrollTop=top;
     }
-    function renderFocus(a,s){
+    function renderFocus(a,s,matched){
+      const box=q('.detailX');
+      charts.delete('stock');
+      if(!s){
+        box.innerHTML=`<span class="btnlab">${esc(a.key)} · 当日该行业没有上榜股</span>`;
+        return;
+      }
       const r=s?.state;
-      const n=a.n[end], before=a.n[end-1];
-      let detail='<span class="btnlab">当日该行业没有上榜股</span>';
-      if(s){
-        const peers=r?`<div class="peerX"><span>剔除本股后　<b>同行 ${esc(r.peer)} · ${n-1} 家</b></span>
+      const n=a.n[end];
+      const peers=r?`<div class="peerX"><span>剔除本股后　<b>同行 ${esc(r.peer)} · ${n-1} 家</b></span>
           <span>续强 <b>${r.keep}</b>　回流 <b>${r.returned}</b>　新进 <b>${r.fresh}</b></span></div>`:'';
-        detail=`<div class="stockLine"><strong>${esc(s.name)}</strong><span class="stageX">个股 · ${esc(r?.phase??(pendingStudy?'核验中':'待确认'))}</span>
+      const options=matched.length>1?`<select class="chooseX" aria-label="切换同一行业的上榜股">${matched.map(stock=>`<option value="${esc(stock.code)}" ${s===stock?'selected':''}>${esc(stock.name)} · 盈${stock.rank??'—'}</option>`).join('')}</select>`:`<strong>${esc(s.name)}</strong>`;
+      const detail=`<div class="stockLine">${options}<span class="stageX">个股 · ${esc(r?.phase??(pendingStudy?'核验中':'待确认'))}</span>
           <span class="stocknum">盈${s.rank??'未评'} · 晋${s.prom??'—'}</span>
           <span class="btnlab">${s.stage?esc(s.stage)+' 板　':''}${r?esc(r.route+'·'+r.volume):''}</span>
           <button class="locate" data-op="locate" aria-label="查看名单，定位并高亮该行业上榜股">查看名单${a.item.stocks.length>1?' · '+a.item.stocks.length+' 只':''} →</button></div>
           <div class="peerX"><span>${esc(r?.why??(pendingStudy?'正在核验收盘数据':'当日周期数据不完整，保留原榜名次'))}</span>
           ${r?.r5!=null?`<span>近 5 日 <b>${signed(r.r5)}%</b></span>`:''}</div>${peers}`;
+      const bars=quotes?.[s.code];
+      box.innerHTML=`<div class="stockX" aria-live="polite">${detail}</div>`;
+      const selector=q('.chooseX');
+      if(selector)selector.onchange=()=>{selected=selector.value;render();q('.chooseX')?.focus({preventScroll:true})};
+      if(!bars){
+        const unavailable=chartState==='failed'?'个股行情暂不可用 <button data-op="retry-stock">重试</button>':
+          chartState==='loading'?'正在核验个股行情…':'当日个股行情未齐，暂不展示走势';
+        box.insertAdjacentHTML('beforeend',`<div class="fundX">${unavailable}</div>`);
+        return;
       }
-      q('.detailX').innerHTML=`<div class="hr"><div class="hx"><span class="industryx">${esc(a.key)}</span><span class="stageX">行业 · ${esc(phase(a))}</span></div>
-        <span class="miniX">涨停 ${before??'—'} → ${n} 家　涨停家数占比 ${pct(before,totals[end-1])} → ${pct(n,totals[end])}</span></div><div class="stockX">${detail}</div>`;
+      const fmt=(v,k)=>v==null?'—':k===0?v.toFixed(2)+' 元':k===1?(v>0?'+':'')+v.toFixed(2)+'%':v.toFixed(2)+' 亿';
+      const first=Math.max(0,end-stockSpan+1);
+      const buttons=stockTitles.map((key,k)=>`<button data-quote="${k}" aria-pressed="${stockMetric===k}"><small>${key}</small><b>${fmt(bars[end-1]?.[k],k)} <span>→ ${fmt(bars[end]?.[k],k)}</span></b></button>`).join('');
+      const values=bars.slice(first).map(bar=>bar?.[stockMetric]??null);
+      const marked=bars.slice(first).map(bar=>bar?.[3]===1);
+      box.insertAdjacentHTML('beforeend',`<div class="hr stockHeading"><h3>${esc(s.name)} · 个股走势 <small>${esc(s.code)}</small></h3>${periods(stockSpan,true)}</div>
+        <div class="figX quotesX" role="group" aria-label="个股行情，昨日到今日">${buttons}</div>
+        <div class="stockPlot"></div>
+        <div class="fundX">${stockMetric===0?'圆点为收盘涨停日 · 收盘价未复权':stockMetric===1?'红色上涨 · 绿色下跌':'当日成交额 · 单位为亿元'}　缺失值留空</div>`);
+      reportWindow(box,values,stockSpan);
+      attachChart('stock',q('.stockPlot'),first,s.name+' '+stockTitles[stockMetric],values,null,
+        v=>fmt(v,stockMetric),stockMetric===1,stockMetric===0?marked:null);
     }
 
     function fund(a) {
@@ -212,7 +237,7 @@
       if(!available(metric))metric=0;
       const buttons=title.map((key,k)=>{
         const value=j=>label(number(a,j,k),k);
-        return `<button data-fig="${k}" aria-pressed="${metric===k}" ${available(k)?'':'disabled'}><small>${k>=2?'申万 · ':''}${key}</small><b>${value(end-1)} → ${value(end)}</b></button>`;
+        return `<button data-fig="${k}" aria-pressed="${metric===k}" ${available(k)?'':'disabled'}><small>${k>=2?'申万 · ':''}${key}</small><b>${value(end-1)} <span>→ ${value(end)}</span></b></button>`;
       }).join('');
       const funds=study?.funds;
       const until=funds?.dates.at(-1);
@@ -222,41 +247,63 @@
         ${match&&match[1]===a.n[end]?`<span>涨停股在指数内 ${match[0]}/${match[1]}</span>`:''}
         ${f.net[i]==null?'<span>当日净额未通过核验</span>':''}`:
         `<span>${!funds?'申万资金参考待核':d>until?'资金参考截至 '+date(until)+'，当日暂无数据':'该行业当日暂无已核验的申万资金参考'}</span>`;
-      q('.auditX').innerHTML=`<div class="hr"><h3>${esc(a.key)} · 趋势与资金参考</h3>
-        <div class="hx periodsX" role="group" aria-label="趋势周期">${[5,20,60].map(x=>`<button data-span="${x}" aria-pressed="${x===span}">${x} 日</button>`).join('')}</div></div>
+      const outside=match&&match[1]===a.n[end]&&f.outside?.[i];
+      q('.sectorX').innerHTML=`<div class="hr"><div class="hx sectorName"><h3>${esc(a.key)} · 趋势与资金参考</h3>
+        <span class="stageX">行业 · ${esc(phase(a))}</span></div>${periods(span,false)}</div>
         <div class="figX" role="group" aria-label="昨日到今日">${buttons}</div>
-        <div class="chartX"><svg role="img" aria-label="${esc(a.key)} 近 ${end-first+1} 个交易日${title[metric]}"></svg>
-          <input class="rangeX" type="range" min="${first}" max="${end}" value="${end}" aria-label="逐日查看${title[metric]}">
-          <div class="underX"><span>${md(dates[first])}</span><output></output><span>${md(d)}</span></div></div>
-        <div class="fundX">${scope}<span>${metric===3?'红色为净流入，绿色为净流出':metric<2&&selected?'橙线为行业，虚线为剔除本股后':'收盘数据'} · 缺失值留空</span></div>`;
-      const svg=q('.chartX svg');
-      q('.rangeX').oninput=e=>{cur=Number(e.target.value);plot()};
+        <div class="sectorPlot"></div>
+        <div class="fundX">${scope}
+          ${outside?.length?`<span class="outsideX">指数外　${outside.map(esc).join('、')}</span>`:''}
+          <span>${metric===3?'红色为净流入，绿色为净流出':metric<2&&selected?'橙线为行业，虚线为剔除本股后':'收盘数据'} · 缺失值留空</span></div>`;
+      const s=stocks.find(x=>x.code===selected);
+      const values=dates.slice(first).map((_,j)=>number(a,first+j,metric));
+      const peers=s&&metric<2?values.map((_,j)=>number(a,first+j,metric,s)):null;
+      reportWindow(q('.sectorX'),values,span);
+      attachChart('sector',q('.sectorPlot'),first,a.key+' '+title[metric],values,peers,
+        v=>label(v,metric),metric===3,null);
+    }
+    function reportWindow(box,values,requested){
+      const count=values.filter(Number.isFinite).length;
+      if(count===requested)return;
+      box.querySelector('.fundX').append(el('span','windowX',`可用 ${count} / ${requested} 日`));
+    }
+    function attachChart(key,box,first,name,values,peers,format,bipolar,marked){
+      box.classList.add('chartX');
+      box.innerHTML=`<svg role="img" aria-label="${esc(name)} · 近 ${values.length} 个交易日"></svg>
+        <input class="rangeX" type="range" min="${first}" max="${end}" value="${end}" aria-label="逐日查看${esc(name)}">
+        <div class="underX"><span>${md(dates[first])}</span><output></output><span>${md(d)}</span></div>`;
+      const svg=box.querySelector('svg'), slider=box.querySelector('input');
+      let cur=end;
+      slider.oninput=()=>{cur=Number(slider.value);plot()};
       svg.onpointermove=svg.onpointerdown=e=>{
-        const rect=svg.getBoundingClientRect(), pad=Math.max(7,rect.width/(2*(end-first+1)));
+        const rect=svg.getBoundingClientRect(), pad=Math.max(7,rect.width/(2*values.length));
         const rel=(e.clientX-rect.left-pad)/Math.max(1,rect.width-2*pad);
         const j=Math.min(end,Math.max(first,Math.round(rel*(end-first))+first));
         if(j!==cur){cur=j;plot()}
       };
       svg.onpointerleave=e=>{if(e.pointerType==='mouse'){cur=end;plot()}};
+      charts.set(key,plot);
       plot();
+      function plot(){
+        if(!svg.clientWidth)return;
+        const idx=cur-first,w=svg.clientWidth,h=svg.clientHeight;
+        const heading=`${md(dates[cur])} · ${format(values[idx])}${peers?' / 剔除后 '+format(peers[idx]):''}${marked?.[idx]?' · 涨停':''}`;
+        box.querySelector('output').textContent=heading;
+        slider.value=cur;
+        slider.setAttribute('aria-valuetext',heading);
+        drawChart(svg,key,w,h,idx,values,peers,bipolar,marked);
+      }
     }
-    function plot(){
-      const a=byKey.get(pick),svg=q('.chartX svg');
-      if(!a||!svg||!svg.clientWidth)return;
-      const s=stocks.find(x=>x.code===selected), first=Math.max(0,end-span+1);
-      const values=dates.slice(first).map((_,j)=>number(a,first+j,metric));
-      const peers=s&&metric<2?values.map((_,j)=>number(a,first+j,metric,s)):null;
-      const idx=cur-first,w=svg.clientWidth,h=svg.clientHeight;
-      const heading=`${md(dates[cur])} · ${label(values[idx],metric)}${peers?' / 剔除后 '+label(peers[idx],metric):''}`;
-      q('.chartX output').textContent=heading;
-      q('.rangeX').value=cur;
-      q('.rangeX').setAttribute('aria-valuetext',heading);
+    function drawChart(svg,key,w,h,idx,values,peers,bipolar,marked){
       const pad=Math.max(7,w/(2*values.length)),step=(w-2*pad)/Math.max(1,values.length-1);
-      const mag=Math.max(.001,...values.concat(peers||[]).map(v=>Math.abs(v??0)));
-      const x=j=>pad+j*step,y=v=>metric===3?h/2-v/mag*(h/2-7):h-7-v/mag*(h-16);
-      let html='<defs><linearGradient id="hc-fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffa367" stop-opacity=".27"/><stop offset="1" stop-color="#ffb87e" stop-opacity=".01"/></linearGradient></defs>';
-      for(const t of (metric===3?[-1,0,1]:[0,.5,1])){
-        html+=`<path d="M3 ${y(t*mag)}H${w-3}" stroke="${t===0?'#ffffff60':'#ffffff24'}" stroke-dasharray="${t===0?'none':'3 4'}"/>`;
+      const data=values.concat(peers||[]).filter(Number.isFinite);
+      const mag=Math.max(.001,...data.map(Math.abs));
+      // Only prices use a local low. Bars and breadth have a zero baseline.
+      const low=marked&&data.length?Math.max(0,Math.min(...data)-mag*.015):0;
+      const x=j=>pad+j*step,y=v=>bipolar?h/2-v/mag*(h/2-7):h-7-(v-low)/(mag-low)*(h-16);
+      let html=`<defs><linearGradient id="hc-${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffa367" stop-opacity=".27"/><stop offset="1" stop-color="#ffb87e" stop-opacity=".01"/></linearGradient></defs>`;
+      for(const v of (bipolar?[-mag,0,mag]:[low,(low+mag)/2,mag])){
+        html+=`<path d="M3 ${y(v)}H${w-3}" stroke="${v===0?'#ffffff60':'#ffffff30'}" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
       }
       function line(arr,peer){
         let segment=[];
@@ -267,7 +314,7 @@
           if(segment.length===1){
             const j=segment[0];html+=`<circle cx="${x(j)}" cy="${y(arr[j])}" r="2" fill="${ink}"/>`;
           }else{
-            if(!peer)html+=`<polygon points="${x(segment[0])},${h-7} ${coords} ${x(segment.at(-1))},${h-7}" fill="url(#hc-fade)"/>`;
+            if(!peer)html+=`<polygon points="${x(segment[0])},${h-7} ${coords} ${x(segment.at(-1))},${h-7}" fill="url(#hc-${key})"/>`;
             html+=`<polyline points="${coords}" fill="none" stroke="${ink}" stroke-width="${peer?1.8:2.2}" stroke-linejoin="round" stroke-dasharray="${peer?'4 3':'none'}"/>`;
           }
           segment=[];
@@ -275,7 +322,7 @@
         arr.forEach((v,j)=>v==null?flush():segment.push(j));
         flush();
       }
-      if(metric===3){
+      if(bipolar){
         const wide=Math.min(28,step*.66);
         values.forEach((v,j)=>{
           if(v==null)return;
@@ -284,6 +331,9 @@
       }else{
         line(values,false);
         if(peers)line(peers,true);
+        marked?.forEach((yes,j)=>{
+          if(yes&&values[j]!=null)html+=`<circle cx="${x(j)}" cy="${y(values[j])}" r="2.8" fill="#ffb17e" stroke="#0b433c"/>`;
+        });
       }
       html+=`<path d="M${x(idx)} 3V${h-5}" stroke="#ffe2bf80" stroke-dasharray="2 3"/>`;
       const selectedValue=values[idx];
@@ -292,24 +342,45 @@
     }
     function render(){
       const lastFocus=dialog.contains(document.activeElement)?document.activeElement:null;
-      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],.rangeX');
+      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],.rangeX');
       const anchor=parent?.getAttributeNames().find(x=>x.startsWith('data-'));
       renderRanks();
       const a=byKey.get(pick);
       const matched=stocks.filter(s=>a&&s.industry===pick&&s.hit);
       const s=matched.find(x=>x.code===selected)||matched[0];
       selected=s?.code;
-      q('.detailX').hidden=q('.auditX').hidden=!a;
-      if(a)renderFocus(a,s);
+      const stockSlider=parent?.closest('.stockPlot');
+      q('.detailX').hidden=q('.sectorX').hidden=!a;
+      charts.clear();
+      if(a){
+        renderEvidence(a);
+        renderFocus(a,s,matched);
+      }else{
+        q('.sectorX').replaceChildren();q('.detailX').replaceChildren();
+      }
       renderBoard();
-      if(a)renderEvidence(a);
       if(anchor)q(`[${anchor}="${parent.getAttribute(anchor)}"]`)?.focus({preventScroll:true});
-      else if(parent?.classList.contains('rangeX'))q('.rangeX')?.focus({preventScroll:true});
+      else if(parent?.classList.contains('rangeX'))q(stockSlider?'.stockPlot input':'.sectorPlot input')?.focus({preventScroll:true});
+    }
+    async function loadQuotes(){
+      const digest=history.trends?.[d];
+      if(!digest){chartState='missing';render();return}
+      chartState='loading';
+      try{
+        const packet=await loadPacket('stock-trend',digest);
+        if(!packet.bars || JSON.stringify(packet.dates)!==JSON.stringify(dates) ||
+           Object.values(packet.bars).some(bars=>!Array.isArray(bars)||bars.length!==dates.length))
+          throw Error('Wrong trading window');
+        quotes=packet.bars;
+        chartState='ready';
+      }catch{chartState='failed'}
+      if(dialog.open)render();
     }
     function load(){
       pendingStudy=true;
       q('.statusX').textContent='正在核验当日周期…';
-      loadCycles().then(data=>{
+      loadPacket('cycles',history.cycles).then(data=>{
+        if(!data.sectors || !data.stocks || !data.funds)throw Error('Missing cycles');
         if(!dialog.open)return;
         study=data;
         fundIndex=dates.map(day=>data.funds.dates.indexOf(day));
@@ -352,10 +423,25 @@
       }
       if(data.op==='locate'){locate();return}
       if(data.op==='retry'){load();return}
+      if(data.op==='retry-stock'){loadQuotes();return}
+      if(data.span!=null||data.fig!=null||data.stockspan!=null||data.quote!=null){
+        const a=byKey.get(pick);
+        if(data.span!=null||data.fig!=null){
+          if(data.span!=null)span=Number(data.span);
+          if(data.fig!=null)metric=Number(data.fig);
+          renderEvidence(a);
+        }else{
+          if(data.stockspan!=null)stockSpan=Number(data.stockspan);
+          if(data.quote!=null)stockMetric=Number(data.quote);
+          const matched=stocks.filter(s=>s.industry===pick&&s.hit);
+          renderFocus(a,matched.find(s=>s.code===selected),matched);
+        }
+        const key=Object.keys(data)[0];
+        q('[data-'+key+'="'+data[key]+'"]')?.focus({preventScroll:true});
+        return;
+      }
       if(data.mode!=null){mode=Number(data.mode);pick=null;selected=null}
       else if(data.id!=null){pick=history.names[Number(data.id)];selected=null}
-      else if(data.span!=null)span=Number(data.span);
-      else if(data.fig!=null)metric=Number(data.fig);
       else if(data.stock!=null){
         const stock=stocks[Number(data.stock)];
         pick=stock.industry;selected=stock.code;
@@ -363,14 +449,14 @@
       }else if(data.op==='next'||data.op==='prev'){
         pick=pool()[(page+(data.op==='next'?1:-1))*per].key;selected=null;
       }else return;
-      cur=end;render();
+      render();
       const focus=q('.detailX');
       if(data.stock!=null&&!focus.hidden){
         const rect=focus.getBoundingClientRect(),host=dialog.getBoundingClientRect();
         if(rect.top<host.top+q('.topline').offsetHeight||rect.bottom>host.bottom)focus.scrollIntoView({block:'nearest'});
       }
     };
-    q('.scope input').onchange=e=>{only=e.target.checked;cur=end;render()};
+    q('.scope input').onchange=e=>{only=e.target.checked;render()};
     dialog.refreshRows=fresh=>{
       const map=new Map(fresh.map(a=>[a.id,a.stocks]));
       items.forEach(a=>{a.stocks=map.get(a.id)||[]});
@@ -378,7 +464,7 @@
     };
     const resize=()=>{
       const size=q('.frameX').clientWidth<=635?6:12;
-      if(per!==size){per=size;render()}else plot();
+      if(per!==size){per=size;render()}else charts.forEach(plot=>plot());
     };
     dialog.append(root);
     document.body.append(dialog);
@@ -393,5 +479,6 @@
     render();
     observer.observe(root);
     load();
+    loadQuotes();
   }
 

@@ -86,15 +86,40 @@ def market_history(root: Path) -> dict:
     return {"sessions": sessions, "days": days}
 
 
-def _full_cycle(root, history, css, js, stage):
+def _stage_trends(root, history, stocks, stage):
+    """A single signal day's stocks and up to 60 sessions, fetched only on open."""
+    from scripts.industry_cycle import build_trends
+    trends = build_trends(root, history, stocks)
+    sessions = history["sessions"]
+    files = {}
+    for i, d in enumerate(sessions):
+        if d < "20260914" or not stocks.get(d):
+            continue
+        dates = sessions[max(0, i - 59):i + 1]
+        bars = {code: [trends[code].get(t) for t in dates]
+                for code in sorted(stocks[d]) if code in trends}
+        if not bars:
+            continue
+        raw = json.dumps(dict(version=1, side="full", dates=dates, bars=bars),
+                         separators=(",", ":"), allow_nan=False).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        stage(f"stock-trend-{digest}.json", raw)
+        files[d] = digest
+    return files
+
+
+def _full_cycle(root, history, css, js, stage, board):
     """Install only in full-pool Pages. The original view remains a fallback."""
     from scripts.industry_cycle import build_cycles, industry_phases
     prefix = Path(__file__).with_name("industry_cycle")
     styles = prefix.with_suffix(".css").read_text(encoding="utf-8")
     view = prefix.with_suffix(".js").read_text(encoding="utf-8")
     funds = json.loads(prefix.with_suffix(".json").read_text(encoding="utf-8"))
+    cycles = build_cycles(root, history)
+    stocks = {d: {c: row for c, row in rows.items() if c in board[d]}
+              for d, rows in cycles.items() if d in board}
     assets = dict(version=1, side="full", sectors=industry_phases(history),
-                  stocks=build_cycles(root, history), funds=funds)
+                  stocks=stocks, funds=funds)
     packet = json.dumps(assets, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     digest = hashlib.sha256(packet).hexdigest()
     entry = "  function show(d, items, chosen) {"
@@ -105,10 +130,14 @@ def _full_cycle(root, history, css, js, stage):
         entry, view + "\n  function showBasic(d, items, chosen) {")
     stage(f"cycles-{digest}.json", packet)
     history["cycles"] = digest
+    try:
+        history["trends"] = _stage_trends(root, history, assets["stocks"], stage)
+    except Exception as exc:
+        print("::warning::Full-pool stock charts unavailable, keeping cycle panel", type(exc).__name__)
     return css + "\n" + styles, js
 
 
-def add_industry_heat(root: Path, raw: bytes, side: str, *, stage_cycle=None) -> bytes:
+def add_industry_heat(root: Path, raw: bytes, side: str, *, stage_cycle=None, board=None) -> bytes:
     """Decorate the verified daily HTML only. Repaint on list and sort changes."""
     if b'id="dc-heat-data"' in raw or b'three-rank-sort' not in raw:
         return raw
@@ -140,7 +169,7 @@ def add_industry_heat(root: Path, raw: bytes, side: str, *, stage_cycle=None) ->
         history["edition"] = "正式版" if side == "formal" else "全池版"
         if side == "full" and stage_cycle and history["days"]:
             try:
-                css, js = _full_cycle(root, history, css, js, stage_cycle)
+                css, js = _full_cycle(root, history, css, js, stage_cycle, board or {})
             except Exception as exc:
                 print("::warning::Full-pool cycle panel unavailable, keeping heatmap", type(exc).__name__)
         names = {}

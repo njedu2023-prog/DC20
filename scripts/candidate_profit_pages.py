@@ -181,29 +181,15 @@ def _mount_full_pool(root, site):
         page = add_x3_column(page, "full")
         if b'<!-- full-pool-x3-heading -->' in page:
             raise ValueError("missing full-pool X3 column")
-        # Both daily entries embed the same inline industry scores and heatmap.
-        # Market counts are shared, but list membership comes from this edition only.
-        # The full-pool cycle panel reads a dated, content-addressed sidecar
-        # on demand. Its creation must not block the daily ranking.
-        daily_page = add_industry_heat(root, page, "full", stage_cycle=stage)
         # Keep the checked HTML standalone in the repository. On Pages, serve
         # one immutable recovery file for all four views instead of repeatedly
         # downloading an old inline copy before the user's live feed can start.
         marker = b"const release = null; // FULL_POOL_PAGES"
         seed_tag = b'<script type="application/json" id="seed">'
-        # Let the heading and controls paint before parsing the historical
-        # heatmap. Keep the data and its view together, ahead of first use.
-        heat_tag = b'<script type="application/json" id="dc-heat-data">'
-        if daily_page.count(heat_tag) == daily_page.count(seed_tag) == 1:
-            start = daily_page.index(heat_tag)
-            end = daily_page.find(b"</head>", start)
-            heat = daily_page[start:end]
-            if (start < end < daily_page.index(seed_tag) and heat.count(b"</script>") == 2
-                    and b'<script id="dc-heat-view">' in heat):
-                daily_page = daily_page[:start] + daily_page[end:]
-                daily_page = daily_page.replace(seed_tag, heat + seed_tag, 1)
+        board = {}
+        meta = None
         release = None
-        if daily_page.count(marker) == 1 and raw.count(seed_tag) == 1:
+        if page.count(marker) == 1 and raw.count(seed_tag) == 1:
             import base64
             import gzip
 
@@ -216,13 +202,35 @@ def _mount_full_pool(root, site):
                         or data["side"] != "full" or data["asof"] != header["asof"]):
                     raise ValueError("invalid full-pool backup")
                 digest = hashlib.sha256(packet).hexdigest()
-                version = hashlib.sha256(daily_page).hexdigest()
+                for row in data["rows"]:
+                    board.setdefault(row["d"], set()).add(row["code"])
                 meta = dict(asof=data["asof"], d=data["days"][-1]["d"],
                             days=len(data["days"]), rows=len(data["rows"]))
+            except (OSError, EOFError, ValueError, IndexError, KeyError, TypeError):
+                board.clear()
+                print("::warning::Using standalone full-pool entry", file=sys.stderr)
+
+        # Industry breadth covers the market. Individual charts are limited
+        # to the verified full-pool rows for that signal day.
+        daily_page = add_industry_heat(root, page, "full", stage_cycle=stage, board=board)
+        # Let the heading and controls paint before parsing the historical
+        # heatmap. Keep the data and its view together, ahead of first use.
+        heat_tag = b'<script type="application/json" id="dc-heat-data">'
+        if daily_page.count(heat_tag) == daily_page.count(seed_tag) == 1:
+            start = daily_page.index(heat_tag)
+            end = daily_page.find(b"</head>", start)
+            heat = daily_page[start:end]
+            if (start < end < daily_page.index(seed_tag) and heat.count(b"</script>") == 2
+                    and b'<script id="dc-heat-view">' in heat):
+                daily_page = daily_page[:start] + daily_page[end:]
+                daily_page = daily_page.replace(seed_tag, heat + seed_tag, 1)
+        if meta is not None:
+            try:
+                version = hashlib.sha256(daily_page).hexdigest()
                 stage("snapshot-" + digest + ".json", packet)
                 stage("mirror.json", json.dumps(dict(meta, files={"latest.json": digest}, version=version)).encode())
                 release = json.dumps(dict(meta, hash=digest, version=version)).encode()
-            except (OSError, EOFError, ValueError, IndexError, KeyError, TypeError):
+            except OSError:
                 print("::warning::Using standalone full-pool entry", file=sys.stderr)
 
         def slim(html):

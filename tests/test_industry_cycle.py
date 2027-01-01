@@ -44,3 +44,23 @@ def test_full_view_pins_one_packet_and_keeps_seed(tmp_path, monkeypatch):
     assert b"function openCycle(" in page and b"function showBasic(" in page
     assert page.split(b'id="seed">')[1].split(b"</script>")[0] == raw.split(
         b'id="seed">')[1].split(b"</script>")[0]
+
+
+def test_stock_chart_does_not_leak_future_or_other_days_members(tmp_path, monkeypatch):
+    from scripts import industry_cycle
+    h = history()
+    d, later = h["sessions"][-2:]
+    a, b = "000001.SZ", "000002.SZ"
+    bar = [10.50, 5, 1.51, 0]
+    quotes = {a: {d: bar, later: [11, 4.7619, 2, 0]}, b: {later: bar}}
+    monkeypatch.setattr(industry_cycle, "build_trends", lambda *_: quotes)
+    staged = {}
+    hashes = industry_heat._stage_trends(tmp_path, h, {d: {a: {}}, later: {b: {}}},
+                                         staged.__setitem__)
+    assert len(staged) == 2
+    for day, code in ((d, a), (later, b)):
+        raw = staged[f"stock-trend-{hashes[day]}.json"]
+        assert hashlib.sha256(raw).hexdigest() == hashes[day]
+        trend = json.loads(raw)
+        assert trend["dates"][-1] == day
+        assert trend["bars"] == {code: [None] * (len(trend["dates"]) - 1) + [bar]}
