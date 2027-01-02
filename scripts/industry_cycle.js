@@ -80,7 +80,7 @@
       <div class="helpX" hidden id="dh-help">涨停榜按当日涨停家数排序，增量和回落与上一交易日比较。仅看榜内只筛选行业。${rule}
         行业看近 20 日的涨停扩散，剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。
         个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。
-        行业指标卡固定对比前一交易日与榜单日。5、20、60 日切换曲线范围，每个点代表一个交易日。选中日期后，读数与该日的前一交易日比较，占比变化以百分点表示。
+        行业和个股指标卡固定对比前一交易日与榜单日。5、20、60 日分别切换各自的曲线范围。点选曲线或用左右箭头逐日查看，读数与前一交易日比较，占比和日涨跌幅的变化以百分点表示。
         成交额占比采用申万二级指数成交额除以全 A 成交额，净额按有成交的指数成分股主动资金净额汇总。成分和涨停行业可能不同，成交合计或覆盖未通过校验时净额待核。上述信息不改变榜单与交易规则。</div>
       <div class="summaryx">${measure('market','市场涨停',today.all.size,prev?.all.size,'家')}${measure('link','已确认连板',totalRun,prev?.run,'家')}${measure('grid','覆盖行业',items.length,prev?.values.size,'个')}</div>
       <div class="hr tbar"><div class="hx"><div class="seg" role="group" aria-label="选择排行">
@@ -110,8 +110,9 @@
     });
     const byKey=new Map(groups.map(a=>[a.key,a]));
     let mode=0, only=!!chosen, pick=chosen?.name??items[0].name, selected=code;
-    let span=5, metric=1, sectorDay=end, page=0, per=12, study, stocks=[], pendingStudy=true;
-    let fundIndex=[], stockSpan=60, stockMetric=0, quotes=null, chartState='loading';
+    let span=5, metric=1, page=0, per=12, study, stocks=[], pendingStudy=true;
+    let fundIndex=[], stockSpan=5, stockMetric=0, quotes=null, chartState='loading';
+    const chartDays={sector:end,stock:end};
     const charts=new Map();
     const stockTitles=['收盘价','日涨跌幅','成交额'];
     const periods=(days,isStock)=>`<div class="hx periodsX" role="group" aria-label="${isStock?'个股':'行业'}趋势周期">${[5,20,60].map(x=>`<button data-${isStock?'stockspan':'span'}="${x}" aria-pressed="${x===days}">${x} 日</button>`).join('')}</div>`;
@@ -204,18 +205,22 @@
         box.insertAdjacentHTML('beforeend',`<div class="fundX">${unavailable}</div>`);
         return;
       }
-      const fmt=(v,k)=>v==null?'—':k===0?v.toFixed(2)+' 元':k===1?(v>0?'+':'')+v.toFixed(2)+'%':v.toFixed(2)+' 亿';
+      const fmt=(v,k)=>!Number.isFinite(v)?'—':k===0?v.toFixed(2)+' 元':k===1?(v>0?'+':'')+v.toFixed(2)+'%':v.toFixed(2)+' 亿';
       const first=Math.max(0,end-stockSpan+1);
       const buttons=stockTitles.map((key,k)=>`<button data-quote="${k}" aria-pressed="${stockMetric===k}"><small>${key}</small><b>${fmt(bars[end-1]?.[k],k)} <span>→ ${fmt(bars[end]?.[k],k)}</span></b></button>`).join('');
       const values=bars.slice(first).map(bar=>bar?.[stockMetric]??null);
       const marked=bars.slice(first).map(bar=>bar?.[3]===1);
       box.insertAdjacentHTML('beforeend',`<div class="hr stockHeading"><h3>${esc(s.name)} · 个股走势 <small>${esc(s.code)}</small></h3>${periods(stockSpan,true)}</div>
-        <div class="figX quotesX" role="group" aria-label="个股行情，昨日到今日">${buttons}</div>
+        <div class="figX quotesX" role="group" aria-label="个股行情，前一交易日到榜单日" title="${end?md(dates[end-1])+' → ':''}${md(d)} · 切换周期仅改变下方曲线">${buttons}</div>
         <div class="stockPlot"></div>
-        <div class="fundX">${stockMetric===0?'<span class="plotKey">未复权收盘价</span><span class="plotKey dotKey">收盘涨停日</span>':stockMetric===1?'红色上涨 · 绿色下跌':'当日成交额 · 单位为亿元'}　缺失值留空</div>`);
+        <div class="fundX">${stockMetric===0?'<span class="plotKey">未复权收盘价（元）</span><span class="plotKey dotKey">收盘涨停日</span>':stockMetric===1?'<span class="plotKey dotKey upKey">上涨</span><span class="plotKey dotKey downKey">下跌</span>':'当日成交额（亿元）'}<span>缺失值留空</span></div>`);
       reportWindow(box,values,stockSpan);
-      attachStockChart(q('.stockPlot'),first,s.name+' '+stockTitles[stockMetric],values,
-        v=>fmt(v,stockMetric),stockMetric===1,stockMetric===0?marked:null);
+      attachDailyChart({
+        key:'stock',name:s.name+' '+stockTitles[stockMetric],first,values,
+        format:v=>fmt(v,stockMetric),before:bars[first-1]?.[stockMetric],
+        unit:[' 元',' 个百分点',' 亿'][stockMetric],decimals:2,
+        bipolar:stockMetric===1,marked:stockMetric===0?marked:null
+      });
     }
 
     function fund(a) {
@@ -267,30 +272,34 @@
       const values=dates.slice(first).map((_,j)=>number(a,first+j,metric));
       const peers=s&&metric<2?values.map((_,j)=>number(a,first+j,metric,s)):null;
       reportWindow(q('.sectorX'),values,span);
-      attachSectorChart(a,first,values,peers,s);
+      attachDailyChart({
+        key:'sector',name:a.key+' '+title[metric],first,values,
+        format:v=>label(v,metric),before:number(a,first-1,metric),
+        unit:[' 家',' 个百分点',' 个百分点',' 亿'][metric],decimals:[0,1,2,2][metric],
+        bipolar:metric===3,peers,peerName:s?.name
+      });
     }
     function reportWindow(box,values,requested){
       const count=values.filter(Number.isFinite).length;
       if(count===requested)return;
       box.querySelector('.fundX').append(el('span','windowX',`可用 ${count} / ${requested} 日`));
     }
-    function dailyChange(value,before){
-      if(!Number.isFinite(value))return '当日无数据';
-      if(!Number.isFinite(before))return '暂无前日对照';
-      const diff=(value-before).toFixed([0,1,2,2][metric]);
-      if(Number(diff)===0)return '较前日持平';
-      return '较前日 '+(diff>0?'+':'')+diff+[' 家',' 个百分点',' 个百分点',' 亿'][metric];
+    function dailyChange(value,before,decimals,unit){
+      if(!Number.isFinite(value))return '<small>当日无数据</small>';
+      if(!Number.isFinite(before))return '<small>暂无前日对照</small>';
+      const diff=(value-before).toFixed(decimals);
+      if(Number(diff)===0)return '<small>较前日持平</small>';
+      return `<small data-change="${diff>0?'up':'down'}">较前日 ${diff>0?'+':''}${diff}${unit}</small>`;
     }
-    function attachSectorChart(a,first,values,peers,stock){
-      const box=q('.sectorPlot'), name=a.key+' '+title[metric];
-      const last=values.length-1, flow=metric===3;
+    function attachDailyChart({key,name,first,values,format,before,unit,decimals,bipolar,marked,peers,peerName}){
+      const box=q('.'+key+'Plot'),last=values.length-1;
       const intervals=Math.min(4,last);
       const stops=Array.from({length:intervals+1},(_,i)=>Math.round(i*last/(intervals||1)));
       const fraction=j=>last?j/last:.5;
       const ticks=stops.map(j=>{
-        const day=dates[first+j],value=label(values[j],metric);
-        return `<button data-day="${day}" style="left:${100*fraction(j)}%" aria-label="${date(day)} · ${value}">
-          <span>${md(day)}</span><b>${flow?value.replace(' 亿',''):value}</b></button>`;
+        const day=dates[first+j],value=format(values[j]);
+        return `<button data-day="${day}" style="left:${100*fraction(j)}%" aria-label="${date(day)} · ${value}${marked?.[j]?' · 涨停':''}">
+          <span>${md(day)}</span><b>${value.replace(/ [亿元]$/,'')}</b></button>`;
       }).join('');
       box.classList.add('chartX');
       box.innerHTML=`<div class="readingX">
@@ -301,36 +310,37 @@
         <div class="daysX" role="group" aria-label="选择交易日">${ticks}</div>`;
       const svg=box.querySelector('svg'),output=box.querySelector('output');
       const ticksBox=box.querySelector('.daysX'), [prevDay,nextDay]=box.querySelectorAll('[data-step]');
-      const peerKey=q('.sectorX .peerKey');
-      sectorDay=Math.max(first,sectorDay);
+      const peerKey=peers&&q('.sectorX .peerKey');
+      chartDays[key]=Math.max(first,chartDays[key]);
       let hover=null;
       function plot(){
         // The date axis is also the hit-test and drawing area for every period.
         if(!svg.clientWidth)return;
-        const i=hover??sectorDay,j=i-first,day=md(dates[i]);
-        const value=label(values[j],metric),delta=dailyChange(values[j],number(a,i-1,metric));
-        output.innerHTML=`<span>${day}</span><b>${value}</b><small>${delta}</small>`;
-        if(peerKey&&peers)peerKey.textContent=`剔除${stock.name}后　${day} · ${label(peers[j],metric)}`;
-        prevDay.disabled=sectorDay===first;
-        nextDay.disabled=sectorDay===end;
+        const i=hover??chartDays[key],j=i-first,day=md(dates[i]);
+        const delta=dailyChange(values[j],j===0?before:values[j-1],decimals,unit);
+        const limit=marked?.[j]&&Number.isFinite(values[j])?'<em>涨停</em>':'';
+        output.innerHTML=`<span>${day}</span><b>${format(values[j])}</b>${limit}${delta}`;
+        if(peerKey)peerKey.textContent=`剔除${peerName}后　${day} · ${format(peers[j])}`;
+        prevDay.disabled=chartDays[key]===first;
+        nextDay.disabled=chartDays[key]===end;
         for(const button of ticksBox.children)button.setAttribute('aria-pressed',button.dataset.day===dates[i]);
-        drawChart(svg,j,values,{key:'sector',peers,bipolar:flow,stops,axis:ticksBox.getBoundingClientRect()});
+        drawChart(svg,j,values,{key,peers,bipolar,marked,stops,axis:ticksBox.getBoundingClientRect()});
       }
       function select(i){
-        sectorDay=Math.min(end,Math.max(first,i));
+        chartDays[key]=Math.min(end,Math.max(first,i));
         hover=null;
         output.setAttribute('aria-live','polite');
         plot();
       }
       box.onclick=e=>{
         const btn=e.target.closest('button');
-        if(btn?.dataset.step)select(sectorDay+Number(btn.dataset.step));
+        if(btn?.dataset.step)select(chartDays[key]+Number(btn.dataset.step));
         if(btn?.dataset.day)select(dates.indexOf(btn.dataset.day));
       };
       box.onkeydown=e=>{
         if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
         e.preventDefault();
-        select(sectorDay+(e.key==='ArrowLeft'?-1:1));
+        select(chartDays[key]+(e.key==='ArrowLeft'?-1:1));
       };
       const hit=e=>{
         const axis=ticksBox.getBoundingClientRect();
@@ -344,63 +354,41 @@
         if(hover!=null){hover=null;plot()}
       };
       svg.onpointerup=e=>{if(e.button===0)select(hit(e))};
-      charts.set('sector',plot);
+      charts.set(key,plot);
       plot();
     }
-    function attachStockChart(box,first,name,values,format,bipolar,marked){
-      box.classList.add('chartX');
-      box.innerHTML=`<svg role="img" aria-label="${esc(name)} · 近 ${values.length} 个交易日"></svg>
-        <input class="rangeX" type="range" min="${first}" max="${end}" value="${end}" aria-label="逐日查看${esc(name)}">
-        <div class="underX"><span>${md(dates[first])}</span><output></output><span>${md(d)}</span></div>`;
-      const svg=box.querySelector('svg'), slider=box.querySelector('input');
-      let cur=end;
-      slider.oninput=()=>{cur=Number(slider.value);plot()};
-      svg.onpointermove=svg.onpointerdown=e=>{
-        const rect=svg.getBoundingClientRect(), pad=Math.max(7,rect.width/(2*values.length));
-        const rel=(e.clientX-rect.left-pad)/Math.max(1,rect.width-2*pad);
-        const j=Math.min(end,Math.max(first,Math.round(rel*(end-first))+first));
-        if(j!==cur){cur=j;plot()}
-      };
-      svg.onpointerleave=e=>{if(e.pointerType==='mouse'){cur=end;plot()}};
-      charts.set('stock',plot);
-      plot();
-      function plot(){
-        if(!svg.clientWidth)return;
-        const idx=cur-first;
-        const heading=`${md(dates[cur])} · ${format(values[idx])}${marked?.[idx]?' · 涨停':''}`;
-        box.querySelector('output').textContent=heading;
-        slider.value=cur;
-        slider.style.setProperty('--progress',100*idx/Math.max(1,values.length-1)+'%');
-        slider.setAttribute('aria-valuetext',heading);
-        drawChart(svg,idx,values,{key:'stock',bipolar,marked});
-      }
-    }
-    function drawChart(svg,idx,values,{key,peers,bipolar,marked,axis,stops=[]}){
-      const {width:w,height:h,left}=svg.getBoundingClientRect();
-      const sector=key==='sector',pad=sector?axis.left-left:Math.max(7,w/(2*values.length));
-      const step=(w-2*pad)/Math.max(1,values.length-1);
+    function drawChart(svg,idx,values,{key,peers,bipolar,marked,axis,stops}){
+      const {height:h,left}=svg.getBoundingClientRect();
+      const start=axis.left-left,stop=start+axis.width;
+      const step=axis.width/Math.max(1,values.length-1);
+      const x=j=>values.length===1?(start+stop)/2:start+j*step;
       const data=values.concat(peers||[]).filter(Number.isFinite);
-      const mag=Math.max(.001,...data.map(Math.abs));
-      // Only prices use a local low. Bars and breadth have a zero baseline.
-      const low=marked&&data.length?Math.max(0,Math.min(...data)-mag*.015):0;
-      const x=j=>values.length===1?w/2:pad+j*step,y=v=>bipolar?h/2-v/mag*(h/2-7):h-7-(v-low)/(mag-low)*(h-16);
-      const edge=sector?pad:3;
+      const max=data.length?Math.max(...data):0,min=data.length?Math.min(...data):0;
+      // Give prices a local range. Keep zero visible for amounts, breadth and signed metrics.
+      const room=Math.max(.02,(max-min)*.07);
+      let low=marked?Math.max(0,min-room):bipolar?Math.min(0,min):0;
+      let high=Math.max(low+.01,marked?max+room:max);
+      if(key==='sector'&&bipolar){
+        high=Math.max(.001,-min,max);
+        low=-high;
+      }
+      const y=v=>h-8-(v-low)/(high-low)*(h-17);
       let html=`<defs><linearGradient id="hc-${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--plot-area)" stop-opacity=".26"/><stop offset="1" stop-color="var(--plot-area)" stop-opacity=".01"/></linearGradient></defs>`;
-      for(const v of (bipolar?[-mag,0,mag]:[low,(low+mag)/2,mag])){
-        html+=`<path d="M${edge} ${y(v)}H${w-edge}" stroke="var(--plot-grid)" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
+      for(const v of new Set([low,bipolar?0:(low+high)/2,high])){
+        html+=`<path d="M${start} ${y(v)}H${stop}" stroke="var(--plot-grid)" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
       }
       for(const j of stops)html+=`<path d="M${x(j)} 6V${h-4}" stroke="var(--plot-grid)" stroke-dasharray="2 4"/>`;
       function line(arr,peer){
         let segment=[];
         function flush(){
           if(!segment.length)return;
-          const ink=peer?'#9deaca':bipolar?'var(--plot-sub)':'var(--plot-line)';
+          const ink=peer?'#9deaca':bipolar?'var(--plot-neutral)':'var(--plot-line)';
           const coords=segment.map(j=>x(j)+','+y(arr[j])).join(' ');
           if(segment.length===1){
-            if(!sector||peer)html+=`<circle cx="${x(segment[0])}" cy="${y(arr[segment[0]])}" r="2" fill="${ink}"/>`;
+            if(peer)html+=`<circle cx="${x(segment[0])}" cy="${y(arr[segment[0]])}" r="2" fill="${ink}"/>`;
           }else{
-            if(!peer&&!bipolar)html+=`<polygon points="${x(segment[0])},${h-7} ${coords} ${x(segment.at(-1))},${h-7}" fill="url(#hc-${key})"/>`;
-            const width=peer?1.5:!sector?2.2:values.length>20?1.6:2;
+            if(!peer&&!bipolar)html+=`<polygon points="${x(segment[0])},${h-8} ${coords} ${x(segment.at(-1))},${h-8}" fill="url(#hc-${key})"/>`;
+            const width=peer?1.5:values.length>20?1.6:2;
             html+=`<polyline points="${coords}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round" stroke-dasharray="${peer?'4 3':'none'}"/>`;
           }
           segment=[];
@@ -408,45 +396,35 @@
         arr.forEach((v,j)=>Number.isFinite(v)?segment.push(j):flush());
         flush();
       }
-      const barColor=v=>v>0?'var(--plot-up)':v<0?'var(--plot-down)':'var(--plot-sub)';
-      if(bipolar&&!sector){
-        const wide=Math.min(28,step*.66);
-        values.forEach((v,j)=>{
-          if(v==null)return;
-          html+=`<rect x="${x(j)-wide/2}" y="${Math.min(y(0),y(v))}" width="${wide}" height="${Math.max(1,Math.abs(y(0)-y(v)))}" fill="${barColor(v)}"/>`;
-        });
-      }else{
-        line(values,false);
-        if(peers)line(peers,true);
-        marked?.forEach((yes,j)=>{
-          if(yes&&values[j]!=null)html+=`<circle cx="${x(j)}" cy="${y(values[j])}" r="3.1" fill="var(--plot-dot)" stroke="var(--plot-ring)" stroke-width="1.15"/>`;
-        });
-      }
+      line(values,false);
+      if(peers)line(peers,true);
+      const color=j=>{
+        if(marked?.[j])return 'var(--plot-dot)';
+        if(!bipolar)return 'var(--plot-line)';
+        return values[j]>0?'var(--plot-up)':values[j]<0?'var(--plot-down)':'var(--plot-sub)';
+      };
       html+=`<path d="M${x(idx)} 3V${h-5}" stroke="var(--plot-sub)" opacity=".55" stroke-dasharray="2 3"/>`;
-      const selectedValue=values[idx];
-      if(sector){
-        const r=Math.min(step*.34,values.length<=5?2.45:values.length<=20?1.9:1.45);
-        const color=v=>bipolar?barColor(v):'var(--plot-line)';
-        if(Number.isFinite(selectedValue))html+=`<path d="M${pad} ${y(selectedValue)}H${w-pad}" stroke="${color(selectedValue)}" opacity=".46" stroke-dasharray="3 4"/>`;
-        const dot=j=>`<circle class="day-point" cx="${x(j)}" cy="${y(values[j])}" r="${j===idx?3.55:r}" stroke="${j===idx?'#fff8e9':'var(--plot-ring)'}" stroke-width="${j===idx?1.25:values.length>20 ? .72 : 1}" fill="${color(values[j])}"/>`;
-        values.forEach((v,j)=>{if(j!==idx&&Number.isFinite(v))html+=dot(j)});
-        if(Number.isFinite(selectedValue))html+=dot(idx);
-      }else if(selectedValue!=null){
-        const fill=bipolar?barColor(selectedValue):marked?.[idx]?'var(--plot-dot)':'var(--plot-line)';
-        html+=`<circle cx="${x(idx)}" cy="${y(selectedValue)}" r="3.7" stroke="var(--plot-ring)" stroke-width="1.5" fill="${fill}"/>`;
+      if(Number.isFinite(values[idx]))html+=`<path d="M${start} ${y(values[idx])}H${stop}" stroke="${color(idx)}" opacity=".46" stroke-dasharray="3 4"/>`;
+      const tiny=Math.min(step*.34,values.length<=5?2.45:values.length<=20?1.9:1.45);
+      function dot(j){
+        const on=j===idx;
+        const radius=on?(key==='stock'?3.95:3.55):marked?.[j]?Math.min(step*.43,tiny+.62):tiny;
+        return `<circle class="day-point" cx="${x(j)}" cy="${y(values[j])}" r="${radius}" stroke="${on?'#fff8e9':'var(--plot-ring)'}" stroke-width="${on?1.35:values.length>20 ? .72 : 1}" fill="${color(j)}"/>`;
       }
+      values.forEach((v,j)=>{if(j!==idx&&Number.isFinite(v))html+=dot(j)});
+      if(Number.isFinite(values[idx]))html+=dot(idx);
       svg.innerHTML=html;
     }
     function render(){
       const lastFocus=dialog.contains(document.activeElement)?document.activeElement:null;
-      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],[data-step],button[data-day],.rangeX');
+      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],[data-step],button[data-day]');
+      const scope=parent?.closest('.stockPlot')?'.stockPlot ':parent?.closest('.sectorPlot')?'.sectorPlot ':'';
       const anchor=parent?.getAttributeNames().find(x=>x.startsWith('data-'));
       renderRanks();
       const a=byKey.get(pick);
       const matched=stocks.filter(s=>a&&s.industry===pick&&s.hit);
       const s=matched.find(x=>x.code===selected)||matched[0];
       selected=s?.code;
-      const stockSlider=parent?.closest('.stockPlot');
       q('.detailX').hidden=q('.sectorX').hidden=!a;
       charts.clear();
       if(a){
@@ -456,8 +434,7 @@
         q('.sectorX').replaceChildren();q('.detailX').replaceChildren();
       }
       renderBoard();
-      if(anchor)q(`[${anchor}="${parent.getAttribute(anchor)}"]`)?.focus({preventScroll:true});
-      else if(stockSlider)q('.stockPlot input')?.focus({preventScroll:true});
+      if(anchor)q(`${scope}[${anchor}="${parent.getAttribute(anchor)}"]`)?.focus({preventScroll:true});
     }
     async function loadQuotes(){
       const digest=history.trends?.[d];

@@ -60,9 +60,10 @@
 #dc-heat #dc-heat-focus .figX b{font-size:16px;font-weight:620}
 #dc-heat #dc-heat-focus .figX small{display:block;font-size:11.5px}
 #dc-heat #dc-heat-focus .chartX{min-width:0}
-#dc-heat #dc-heat-focus .chartX svg{display:block;width:100%;height:86px;touch-action:pan-y;overflow:visible}
-#dc-heat #dc-heat-focus .sectorPlot svg{cursor:crosshair;user-select:none}
-#dc-heat #dc-heat-focus .sectorPlot button{-webkit-tap-highlight-color:transparent}
+#dc-heat #dc-heat-focus .chartX svg{display:block;width:100%;height:86px;touch-action:pan-y;overflow:visible;cursor:crosshair;user-select:none}
+#dc-heat #dc-heat-focus .chartX button{-webkit-tap-highlight-color:transparent}
+#dc-heat #dc-heat-focus .stockPlot svg{height:96px}
+#dc-heat #dc-heat-focus .detailX .stageX{display:inline-flex;align-items:center;flex:none;white-space:nowrap;font-size:13.5px;font-weight:750;letter-spacing:.25px;line-height:19px;border-radius:6px;padding:4px 10px;background:var(--industry-bg);color:#fff}
 #dc-heat #dc-heat-focus .readingX{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px}
 #dc-heat #dc-heat-focus .readingX button{display:grid;place-items:center;flex:none;width:32px;height:28px;font-size:20px;line-height:1;border-radius:6px;background:var(--plot-tile)}
 #dc-heat #dc-heat-focus .readingX output{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:1px 12px;font-size:12px;color:var(--plot-sub)}
@@ -71,15 +72,20 @@
 #dc-heat #dc-heat-focus .daysX{position:relative;margin-inline:27px;height:44px}
 #dc-heat #dc-heat-focus .daysX button{display:grid;position:absolute;top:0;transform:translateX(-50%);align-content:center;gap:2px;border-radius:6px;width:54px;height:42px;white-space:nowrap;color:var(--plot-sub);font-size:11.5px}
 #dc-heat #dc-heat-focus .daysX b{font-size:12px;color:var(--plot-ink)}
-#dc-heat #dc-heat-focus .sectorPlot button:hover:enabled{background:var(--plot-active)}
-#dc-heat #dc-heat-focus .daysX button[aria-pressed=true]{background:#ffb27b23;color:var(--plot-label);font-weight:650}
+#dc-heat #dc-heat-focus .stockPlot .daysX b{font-family:Arial,sans-serif;font-weight:700;letter-spacing:-.15px}
+#dc-heat #dc-heat-focus .chartX button:hover:enabled{background:var(--plot-active)}
+#dc-heat #dc-heat-focus .daysX button[aria-pressed=true]{background:var(--plot-day);color:var(--plot-label);font-weight:650}
 #dc-heat #dc-heat-focus .daysX button[aria-pressed=true] b{color:inherit}
+#dc-heat #dc-heat-focus .stockPlot .readingX button{background:#dfeedf70;box-shadow:inset 0 0 0 1px var(--plot-edge);color:var(--plot-selected)}
+#dc-heat #dc-heat-focus .stockPlot .readingX button:hover:enabled{background:#d2eae0}
+#dc-heat #dc-heat-focus .stockPlot .readingX b{color:var(--plot-ink)}
+#dc-heat #dc-heat-focus .stockPlot .readingX em{font-size:11px;font-weight:650;font-style:normal;color:#9b4509}
+#dc-heat #dc-heat-focus .stockPlot [data-change=up]{color:var(--plot-up)}
+#dc-heat #dc-heat-focus .stockPlot [data-change=down]{color:var(--plot-down)}
 @media(pointer:coarse){
  #dc-heat #dc-heat-focus .readingX button{width:44px}
- #dc-heat #dc-heat-focus .sectorPlot.chartX svg{height:110px}
+ #dc-heat #dc-heat-focus .auditX .chartX svg{height:110px}
 }
-#dc-heat #dc-heat-focus .underX{display:flex;align-items:center;justify-content:space-between;color:var(--plot-sub);font-size:11px;gap:5px}
-#dc-heat #dc-heat-focus .underX output{color:var(--plot-label);font-weight:550}
 #dc-heat #dc-heat-focus .detailX .stockHeading small{font-size:11px;color:var(--plot-sub);font-weight:400;padding-left:5px}
 #dc-heat #dc-heat-focus .stockX .stockLine{display:flex;flex-wrap:wrap;align-items:center;width:100%;gap:5px 8px;text-align:left}
 #dc-heat #dc-heat-focus .stockX .stockLine strong{font-size:14px}
@@ -104,7 +110,7 @@
 #dc-heat #dc-heat-focus .detailX{padding:12px}
 #dc-heat #dc-heat-focus .figX{display:flex;flex-wrap:wrap;gap:7px 19px}
 #dc-heat #dc-heat-focus .figX b{font-size:14px}
-#dc-heat #dc-heat-focus .chartX svg{height:71px}
+#dc-heat #dc-heat-focus .sectorPlot svg{height:71px}
 #dc-heat #dc-heat-focus .hx .hideX{display:none}
 #dc-heat #dc-heat-focus .paginator{margin-left:auto}
 }
@@ -151,18 +157,21 @@
 #dc-heat #dc-heat-focus .pairX:hover:not([aria-pressed=true]){background:var(--wash)}
 #dc-heat #dc-heat-focus .mutedPhase{color:var(--faint);font-size:12px}
 /* Panel palettes apply to both the controls and inline chart. */
+#dc-heat #dc-heat-focus .frameX{--industry-bg:#0b433c}
 #dc-heat #dc-heat-focus .sectorX{
   --plot-ink:#f7fffb;--plot-sub:#c3dfd7;--plot-label:#ffcb92;--plot-edge:#ffffff2b;
   --plot-selected:#ffffff26;--plot-tile:#ffffff0c;--plot-active:#ffffff18;
   --plot-line:#ffb27b;--plot-area:#ffb37a;--plot-grid:#eafff735;
   --plot-up:#ff947e;--plot-down:#6ddcb1;--plot-dot:#ffaf77;--plot-ring:#0b433c;
-  background:#0b433c
+  --plot-day:#ffb27b23;--plot-neutral:var(--plot-sub);
+  background:var(--industry-bg)
 }
 #dc-heat #dc-heat-focus .detailX{
   --plot-ink:#113b33;--plot-sub:#425f58;--plot-label:#05614d;--plot-edge:#15594729;
   --plot-selected:#0b6957;--plot-tile:#ffffff9c;--plot-active:#fff;
   --plot-line:#087962;--plot-area:#3aaa88;--plot-grid:#13604e30;
-  --plot-up:#c43730;--plot-down:#08795a;--plot-dot:#df632c;--plot-ring:#fbfffd;
+  --plot-up:#bf362b;--plot-down:#08795a;--plot-dot:#da621c;--plot-ring:#fbfffd;
+  --plot-day:#cbe7dc;--plot-neutral:#6c9288;
   color-scheme:light;background:#eaf5f0 linear-gradient(115deg,#eaf5f0,#f3f9f6);
   box-shadow:inset 0 0 0 1px #c8e1d7
 }
@@ -175,19 +184,13 @@
 #dc-heat #dc-heat-focus .auditX .figX button[aria-pressed=true]{color:var(--plot-label);background:var(--plot-active);box-shadow:inset 0 -2px var(--plot-line)}
 #dc-heat #dc-heat-focus .detailX .figX button[aria-pressed=true]{box-shadow:inset 0 -2px var(--plot-line),0 1px 4px #155c4820}
 #dc-heat #dc-heat-focus .auditX .figX b{font-size:12.5px;white-space:normal;letter-spacing:-.1px}
-#dc-heat #dc-heat-focus .auditX .underX{gap:5px}
-#dc-heat #dc-heat-focus .auditX .underX output{text-align:center}
 #dc-heat #dc-heat-focus .fundX{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11.5px;color:var(--plot-sub);margin-top:6px;padding-top:6px;border-top:1px solid var(--plot-edge)}
-#dc-heat #dc-heat-focus .chartX .rangeX{display:block;accent-color:var(--plot-line);width:100%;height:16px;margin:0;background:transparent;cursor:pointer}
-@supports selector(input::-webkit-slider-thumb){
-#dc-heat #dc-heat-focus .chartX .rangeX{appearance:none}
-#dc-heat #dc-heat-focus .rangeX::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--plot-line) var(--progress),var(--plot-edge) var(--progress))}
-#dc-heat #dc-heat-focus .rangeX::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--plot-line);margin-top:-4px}
-}
 #dc-heat #dc-heat-focus .plotKey{display:inline-flex;align-items:center;gap:5px}
 #dc-heat #dc-heat-focus .plotKey::before{content:"";width:15px;border-top:2px solid var(--plot-line)}
 #dc-heat #dc-heat-focus .plotKey.peerKey::before{border-top:2px dashed #9deaca}
 #dc-heat #dc-heat-focus .plotKey.dotKey::before{width:7px;height:7px;border:0;border-radius:50%;background:var(--plot-dot)}
+#dc-heat #dc-heat-focus .dotKey.upKey::before{background:var(--plot-up)}
+#dc-heat #dc-heat-focus .dotKey.downKey::before{background:var(--plot-down)}
 #dc-heat #dc-heat-focus .noteX{font-size:11px;color:var(--faint);font-weight:500}
 #dc-heat #dc-heat-focus .frameX .hxNote{gap:4px 10px;flex-wrap:wrap;font-size:11.5px}
 @container(max-width:635px){
@@ -208,7 +211,7 @@
  #dc-heat #dc-heat-focus .stockHeading small{display:none}
  #dc-heat #dc-heat-focus .auditX .figX b{font-size:11.5px}
 }
-@media(pointer:coarse){#dc-heat #dc-heat-focus .frameX button,#dc-heat #dc-heat-focus .scope{min-height:44px}#dc-heat #dc-heat-focus .frameX .iconRound,#dc-heat #dc-heat-focus .paginator button{min-width:44px}#dc-heat #dc-heat-focus .chartX .rangeX{height:32px}}
+@media(pointer:coarse){#dc-heat #dc-heat-focus .frameX button,#dc-heat #dc-heat-focus .scope{min-height:44px}#dc-heat #dc-heat-focus .frameX .iconRound,#dc-heat #dc-heat-focus .paginator button{min-width:44px}}
 #dc-heat.dc-cycle{width:min(850px,97vw);max-width:97vw;max-height:95vh;max-height:95dvh;scrollbar-gutter:stable;border-radius:17px;background:#fff}
 #dc-heat #dc-heat-focus{max-width:100%;border:0;box-shadow:none;--depth:37px;line-height:1.4}
 #dc-heat #dc-heat-focus .topline{position:sticky;top:0;z-index:4;background:#fff}
@@ -235,7 +238,6 @@
 #dc-heat #dc-heat-focus .figX b{overflow-wrap:anywhere}
 #dc-heat #dc-heat-focus .figX b span{white-space:nowrap;display:inline-block}
 #dc-heat #dc-heat-focus .windowX{color:var(--plot-label)}
-#dc-heat #dc-heat-focus .rangeX{padding:0;border:none;min-height:0}
 #dc-heat #dc-heat-focus .statusX{color:var(--faint);font-size:12px}
 #dc-heat #dc-heat-focus .statusX:not(:empty){padding:8px 0}
 #dc-heat #dc-heat-focus .statusX button{font-weight:650;color:var(--green);margin-left:8px}
@@ -257,5 +259,5 @@
  #dc-heat #dc-heat-focus .topline .iconRound{min-width:32px}
  #dc-heat #dc-heat-focus .breadthX{font-size:11px}
  #dc-heat #dc-heat-focus .figX b{font-size:11px}
- #dc-heat #dc-heat-focus .underX{font-size:10.5px}
+ #dc-heat #dc-heat-focus .detailX .stageX{padding-inline:8px}
 }

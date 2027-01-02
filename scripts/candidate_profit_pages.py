@@ -210,9 +210,8 @@ def _mount_full_pool(root, site):
                 board.clear()
                 print("::warning::Using standalone full-pool entry", file=sys.stderr)
 
-        # Both full-pool entry points share the daily industry comparison.
-        # Its 5/20/60-session axis uses the market calendar, while stock
-        # charts are restricted to securities on the verified board.
+        # Industry and stock comparisons use the same trading calendar but
+        # independent dates and periods. Only stage stocks on the verified board.
         daily_page = add_industry_heat(root, page, "full", stage_cycle=stage, board=board)
         # Let the heading and controls paint before parsing the historical
         # heatmap. Keep the data and its view together, ahead of first use.
