@@ -211,6 +211,34 @@ def _freeze(store, frame, forward, stamp):
     store['days'][frame['d']] = event
 
 
+def classification(store):
+    """Read-only row counts. Ties have no unique top label and earn no hit."""
+    def counts():
+        return dict(chosen=[0]*K, hits=[0]*K, tied=0)
+    def block():
+        return dict(actual=[0]*K, base=counts(), score=counts())
+    result = {key:dict(history=block(), forward=block()) for key in TRACKS}
+    for event in store['days'].values():
+        for key, labels in event.get('outcomes', {}).items():
+            part = result[key]['forward' if event['forward'] else 'history']
+            for name, y in labels.items():
+                row = event[key][name]
+                if row['score'] is None:
+                    continue
+                part['actual'][y] += 1
+                for model in ('base','score'):
+                    probs = row[model]
+                    best = max(probs)
+                    if probs.count(best) != 1:
+                        part[model]['tied'] += 1
+                        continue
+                    i = probs.index(best)
+                    part[model]['chosen'][i] += 1
+                    if i == y:
+                        part[model]['hits'][i] += 1
+    return result
+
+
 def _public(event):
     out = dict(version=VERSION, labels=list(LABELS), d=event['d'], t=event['t'],
                forward=event['forward'], created=event['created'], models=event['models'])

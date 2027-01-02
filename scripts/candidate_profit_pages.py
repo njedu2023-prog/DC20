@@ -240,7 +240,7 @@ def _mount_full_pool(root, site):
                                                 f'content="{cycle_id}" name="cycle-packet"'.encode(), 1)
                 stage("rotation.html", viewer)
                 link = ('<a href="rotation.html" target="_blank" rel="noopener noreferrer" '
-                        'title="在新窗口打开行业轮动研究台（最新研究快照）">行业轮动研究台 ↗</a>')
+                        'title="在新窗口查看行业与个股周期、次日验证和各阶段命中记录">行业轮动研究台 ↗</a>')
                 daily_page = daily_page.replace(paper, link.encode() + b"\n      " + paper, 1)
             except (OSError, ValueError, AttributeError):
                 print("::warning::Full-pool rotation viewer unavailable", file=sys.stderr)

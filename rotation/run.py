@@ -54,7 +54,8 @@ def stage(dest,parent,state,event,status,now):
     doc['history']=history(state)
     report=state.get('phaseReport') or {}
     if report.get('d')==doc['d'] and report.get('t')==doc['t']:
-        doc['transition']=report
+        from phase_learning import classification
+        doc['transition']=dict(report,classification=classification(state['phaseStudy']))
     b={'latest.json':dump(doc),'state.json.gz':gzip.compress(dump(state),compresslevel=5,mtime=0),'README.md':markdown(doc)}
     receipt=dict(project=PROJECT,version=VERSION,parent=parent,created=doc['created'],d=doc['d'],t=doc['t'],
                  files={name:digest(v) for name,v in b.items()})

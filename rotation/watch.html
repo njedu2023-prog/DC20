@@ -348,7 +348,8 @@ function table(){
  const phaseTitle=sec?'行业阶段':'路径与量能',liveTitle=data.minute?.kind==='收盘'?'收盘状态':data.minute?.kind==='午休'?'午休状态':'盘中状态';
  const cols=sec?[['id','行业'],['phase',phaseTitle],['n','涨停家数'],['share','涨停占比'],['route','类型']]:
  [['name','股票'],['rank','原盈利名次'],['stockPhase','个股阶段'],['industry','行业'],['sectorPhase','行业阶段'],['peer','剔除后同行'],['phase',phaseTitle],['fresh','新进'],['keep','续强'],['returned','回流']];
- if(isStudy(data.d))cols.splice(sec?2:3,0,['next','T 阶段推测']);
+ if(isStudy(data.d))cols.splice(sec?2:3,0,['next','T 权重首位']);
+ const uniform=isStudy(data.d)&&sameLeader(tab,data.d);
  cols.push(['display','收盘展示分'],['live',liveTitle]);
  if(sec)cols.push(['breadth','上涨广度']);
  if(data.minute&&data.minute.kind!=='收盘')cols.push(['rtUse','盘中采用分'],['rtBase','同刻基准']);
@@ -380,6 +381,7 @@ function table(){
   if(k==='rtScore'&&usable&&data.minute?.kind==='收盘')return '<span class="dim">仅核验</span>';
   if(k==='rtScore'&&v==null&&(!data.minute||usable&&data.minute.kind!=='收盘'&&r.live))return '<span class="dim">积累样本中</span>';
   if(v==null||v==='')return '—';
+  if(k==='next'&&uniform)return '<span class="dim">首位相同</span>';
   if(k==='rank')return v?'盈'+num(v):'—';
   if(k==='phase'||k==='live'||k==='stockPhase'||k==='sectorPhase'||k==='peer')return tag(v);
   if(k==='share'||k==='breadth')return ratio(v);
@@ -512,13 +514,21 @@ function prediction(key,id,d){
   Math.abs(r.use.reduce((a,b)=>a+b,0)-1)>.00001)return null;
  return r;
 }
+function sameLeader(key,d){
+ const t=transition(d);
+ if(!t)return null;
+ const list=Object.keys(t[key]).map(id=>prediction(key,id,d)).filter(Boolean);
+ return list.length>1&&list[0].next&&list.every(r=>r.next===list[0].next)?{n:list.length,label:list[0].next}:null;
+}
 function outlook(key,id,d){
  const t=transition(d),r=prediction(key,id,d);
  if(!t||!r)return '';
  const top=r.use.map((v,i)=>[t.labels[i],v]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  const missing=t.labels.filter((_,i)=>t.models[key].labels?.[i]===0);
+ const common=sameLeader(key,d);
+ const title=common?'本期 '+num(common.n)+(key==='stock'?' 只股票':' 个行业')+'的首位均为「'+esc(common.label)+'」，无法据此区分'+(key==='stock'?'个股':'行业'):esc(r.next||'并列');
  return `<div class="forecast"><span>T ${dateText(t.t)} · ${key==='stock'?'个股':'行业'}阶段推测</span>
-  <b>${esc(r.next||'并列')}</b>${top.map(([label,v])=>'<span>'+esc(label)+' '+ratio(v)+'</span>').join('')}
+  <b>${title}</b>${top.map(([label,v])=>'<span>'+esc(label)+' '+ratio(v)+'</span>').join('')}
   <span>${t.forward?'事前冻结':'历史复算'} · ${t.models[key].active&&r.score?'候选':'基准'}权重前三项</span>
   ${missing.length?'<span>训练中未见 '+esc(missing.join('、'))+'，权重未经概率校准</span>':''}</div>`;
 }
@@ -643,6 +653,22 @@ function phaseReview(days){
  panel('行业五阶段','次日强日要求至少 3 家涨停且占比至少 5%。三日内至少两天达到强日计为延续。',['阶段','行业记录','次日已核','次日强日','强日率','三日已核','延续率'],summarize(false))+
  panel('个股五阶段',packetNote+' 按原规则模拟净额统计，未买入和未结算不计。',['阶段','个股记录','晋级已核','晋级','晋级率','已结算','单笔平均净额'],summarize(true))+paired;
 }
+function hitReport(t){
+ if(!t.classification)return '';
+ const rows=[],text=[];
+ for(const k of ['sector','stock'])for(const type of ['history','forward']){
+  const a=t.classification[k]?.[type],m=t.models[k][type];
+  if(!m.n||!a||!['base','score'].every(key=>a[key]?.chosen?.length===7&&a[key]?.hits?.length===7)||
+    a.actual?.length!==7||!a.actual.every((n,i)=>count(n)&&n===m.labels?.[i]))continue;
+  const scope=(k==='stock'?'个股':'行业')+' · '+(type==='history'?'历史':'前向');
+  const hits=row=>row.hits.reduce((x,y)=>x+y,0);
+  const brief=row=>num(hits(row))+' / '+num(m.n)+(row.tied?'（并列 '+num(row.tied)+'）':'');
+  text.push(scope+'　基准命中 '+brief(a.base)+'，候选命中 '+brief(a.score));
+  t.labels.forEach((name,i)=>rows.push(tr([scope,tag(name),num(a.actual[i]),
+   num(a.base.chosen[i]),num(a.base.hits[i]),num(a.score.chosen[i]),num(a.score.hits[i])])));
+ }
+ return rows.length?panel('各阶段首选与命中','按记录逐条计数。首选为权重最高的阶段，并列不计命中。只对照次日规则标签，同一阶段被大量选中时，总命中率可能掩盖其他阶段的遗漏。'+text.join('。')+'。',['对象','阶段','实际出现','基准首选','基准命中','候选首选','候选命中'],rows):'';
+}
 function transitionReport(){
  const t=transition(data.d);
  if(!t)return note('暂未收到与当前 D、T 匹配的周期预测报告。下方保留原有强势和晋级任务。');
@@ -662,6 +688,7 @@ function transitionReport(){
  });
  return panel('次日阶段预测 · 独立检验','比较同一批对象下一交易日的七类规则标签。多类别 Brier 误差按日等权，差值为候选减基准，负值较好。历史复算不参与升级。',['对象','样本来源','配对日','配对数','基准误差','候选误差','差值','训练日','训练行','当前采用','版本'],rows)+
   panel('次日阶段样本分布','按 T 日实际规则标签统计。个股只从 D 日榜单抽取，离榜后仍核验。某类为 0 表示这组样本没有覆盖该阶段。训练与配对有重叠，不能累加。',['对象','样本来源','合计',...t.labels],coverage)+
+  hitReport(t)+
   note('当前周期版本 '+t.version+'，'+(t.forward?'事前冻结':'历史复算')+'于 '+stamp(t.created)+'。同时具备 D、T 明确标签才可参与检验，T 离榜也会跟踪。至少 60 个配对前向日才首次评估。下面四条模型单独预测次日行业强势和个股晋级。');
 }
 function loopView(){

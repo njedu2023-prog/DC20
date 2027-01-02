@@ -20,6 +20,21 @@ def frame(i, reverse=False):
 
 
 class PhaseLearning(unittest.TestCase):
+    def test_classification_counts_paired_rows_by_evidence_and_handles_ties(self):
+        state = {}
+        pl.update(state, [frame(i) for i in range(24)], when(23))
+        day = state['days'][frame(20)['d']]
+        day['sector']['0']['score'] = [.5,.5,0.,0.,0.,0.,0.]
+        before = json.dumps(state)
+        results = pl.classification(state)
+        self.assertEqual(json.dumps(state),before)
+        self.assertEqual(sum(results['sector']['forward']['actual']),0)
+        h = results['sector']['history']
+        self.assertEqual(sum(h['actual']),24)
+        self.assertEqual(h['score']['tied'],1)
+        self.assertEqual(sum(h['score']['chosen']),23)
+        self.assertTrue(all(n<=t for n,t in zip(h['score']['hits'],h['actual'])))
+
     def test_calendar_cutoff_and_replay(self):
         first = frame(0)
         first['d'], first['t'] = '20261231', '20270104'
