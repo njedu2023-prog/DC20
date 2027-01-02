@@ -56,6 +56,15 @@ def stage(dest,parent,state,event,status,now):
     if report.get('d')==doc['d'] and report.get('t')==doc['t']:
         from phase_learning import classification
         doc['transition']=dict(report,classification=classification(state['phaseStudy']))
+    if state.get('profitStudy') and not state.get('profitPending'):
+        try:
+            from cycle_profit import public
+            profit=public(state['profitStudy'])
+            check((profit['d'],profit['t'])==(doc['d'],doc['t']),'组合预测时点不符')
+            dump(profit)
+            doc['cycleProfit']=profit
+        except Exception as exc:
+            print('::warning::组合盈利展示待核',type(exc).__name__)
     b={'latest.json':dump(doc),'state.json.gz':gzip.compress(dump(state),compresslevel=5,mtime=0),'README.md':markdown(doc)}
     receipt=dict(project=PROJECT,version=VERSION,parent=parent,created=doc['created'],d=doc['d'],t=doc['t'],
                  files={name:digest(v) for name,v in b.items()})
@@ -87,20 +96,37 @@ def reconcile(prev,mk,cal,d,rev,now):
         # Missing receipt means quarantine. Later runs may retry, never refit a frozen D.
         print('::warning::盘中收盘归档未通过独立核验，隔离本日盘中样本')
 
-def phase_update(state, root, now=None):
-    """Commit the independent study only as a complete unit, after computing D."""
+def phase_frames(state, root):
     from scripts.industry_heat import market_history
     from scripts.cycle_research import build_frames
-    from phase_learning import update
     events=state['days']
     board={d:{r['id'] for r in e['stock']} for d,e in events.items()}
     funds=json.loads((root/'scripts'/'industry_cycle.json').read_bytes())
     frames=build_frames(root,market_history(root),board,funds,events)
     check([f['d'] for f in frames]==sorted(events),'周期研究日期不一致')
+    return frames
+
+def phase_update(state, root, now=None):
+    """Commit the independent study only as a complete unit, after computing D."""
+    from phase_learning import update
+    events=state['days']
     store=copy.deepcopy(state.get('phaseStudy',{}))
+    frames=phase_frames(state,root)
     report=update(store,frames,now or nowcn())
-    check(report['d']==max(board) and report['t']==events[max(board)]['t'],'周期预测时点不符')
+    check(report['d']==max(events) and report['t']==events[max(events)]['t'],'周期预测时点不符')
     state.update(phaseStudy=store,phaseReport=report)
+
+def profit_update(state, root, book, source):
+    """Recheck even on the same D. A late exit must not refit an old prediction."""
+    import cycle_profit
+    store=copy.deepcopy(state.get('profitStudy',{}))
+    frozen=store.get('days',{})
+    frames=[] if book['asof'] in frozen else [
+        f for f in phase_frames(state,root) if f['d'] not in frozen]
+    cycle_profit.update(store,frames,state['days'],book,nowcn(),source,clock=nowcn)
+    dump(cycle_profit.public(store))
+    state['profitStudy']=store
+    state.pop('profitPending',None)
 
 def run():
     now=nowcn();date=now.strftime('%Y%m%d')
@@ -167,6 +193,14 @@ def run():
                 status+=' · 周期迁移待核'
                 issue=True
             now=nowcn()
+        try:
+            profit_update(state,ROOT.resolve().parents[1],book,source)
+        except Exception as exc:
+            print('::warning::组合盈利未通过核验，保留既有研究与账本',type(exc).__name__)
+            status+=' · 组合盈利待核'
+            state['profitPending']=True
+            issue=True
+        now=nowcn()
         if before==digest(dump(state)) and not manual:
             print('无新增收盘信息');return
     stage(Path('delivery'),parent,state,event,status,now)

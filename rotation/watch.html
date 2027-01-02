@@ -170,6 +170,35 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
 #labView .banner .forecast b{color:#ffd396}
 .labHead{padding:14px 15px;background:white;border:1px solid var(--line);border-radius:12px}
 .labHead p{color:#436156}
+#profitView{margin-top:13px;overflow-wrap:anywhere}
+.profitLink{display:block;background:var(--mint);padding:11px 15px;border-radius:9px;margin-top:13px;color:var(--green);text-decoration:none}
+.profitLink:hover,.profitLink:focus-visible{outline:2px solid var(--green)}
+.profitLink small{display:block;margin-top:3px}
+#profitView .banner{display:grid;grid-template-columns:1.6fr 1fr;gap:15px}
+#profitView .banner .meter{background:#39685d;margin:7px 0}
+#profitView .banner .meter i{background:#fbc782}
+#profitView .banner .progress{padding-left:16px;border-left:1px solid #49786e}
+#profitView .buttons{font-size:13px}
+#profitView .buttons button{padding:3px 11px}
+#profitView .profitLog .scroll{max-height:392px}
+#profitView .profitLog th{position:sticky;top:0;z-index:2}
+#profitView .profitLog th:first-child{z-index:3}
+#profitView .profitTools{margin:12px 0 0}
+#profitView .profitTools label{display:flex;align-items:center;gap:6px}
+#profitView .scroll td{vertical-align:middle}
+#profitView .selected td:first-child{box-shadow:inset 3px 0 var(--green)}
+@media(max-width:640px){
+ #profitView .banner{grid-template-columns:1fr;gap:10px;padding:12px}
+ #profitView .banner .progress{border-left:0;border-top:1px solid #49786e;padding:8px 0 0}
+ #profitView .buttons button{padding:4px 3px;white-space:nowrap}
+ #profitView .profitTools{gap:6px}
+ #profitView .profitTools .flex{gap:6px}
+ #profitView .profitTools label{font-size:12px}
+ #profitView .profitTools select{padding-inline:4px}
+}
+@media(max-width:475px){
+ #sections{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}
+}
 @media(max-width:730px){
  #labView .flow{grid-template-columns:1fr 1fr}
  .flow div{padding:10px 12px}.flow div:last-child{grid-column:1/-1}
@@ -195,6 +224,7 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
   <button aria-pressed="false" data-page="verify">逐股核验</button>
   <button aria-pressed="false" data-page="rotate">轮动检验</button>
   <button aria-pressed="false" data-page="phases">五阶段复盘</button>
+  <button aria-pressed="false" data-page="profit">组合盈利</button>
   <button aria-pressed="false" data-page="loop">模型闭环</button>
  </nav>
  <div class="flex" id="ruleSet">
@@ -327,7 +357,7 @@ function head(){
  $('review').hidden=!review;
  $('review').innerHTML=review?'<div class="apart"><h2>'+dateText(review.date)+' · 16:00 盘后复核</h2><b class="'+(review.complete===true?'good':'bad')+'">已核对 '+review.covered+' / 8 个闭合点</b></div>'+
   '<p>'+esc(review.result)+(review.missing.length?'　缺少 '+review.missing.join('、'):'')+'</p><small>北京时间 '+clock(Date.parse(review.received))+' 收到复核结果。盘后复核不产生新预测。</small>':'';
- $('origin').textContent='版本 0.4　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
+ $('origin').textContent='版本 0.5　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
  $('models').innerHTML=Object.keys(groups).map(k=>{
   const m=data.models[k],err=m.delta;
   return '<div><div class="apart"><h3>'+groups[k]+'</h3><span class="label">'+(m.active?'候选启用':m.n?'沿用基准':'待积累')+'</span></div>'+
@@ -691,6 +721,131 @@ function transitionReport(){
   hitReport(t)+
   note('当前周期版本 '+t.version+'，'+(t.forward?'事前冻结':'历史复算')+'于 '+stamp(t.created)+'。同时具备 D、T 明确标签才可参与检验，T 离榜也会跟踪。至少 60 个配对前向日才首次评估。下面四条模型单独预测次日行业强势和个股晋级。');
 }
+// Profit estimates have their own archive. Never use the current cycle labels
+// to reconstruct an earlier decision, or count these runs as active models.
+const profitScopes={all:'全榜',both:'前二',one:'盈1',two:'盈2'};
+const profitGroups={pair:'行业 × 个股',sector:'行业阶段',stock:'个股阶段'};
+const profitStatuses={SETTLED:'已结算',NO_FILL:'未买入',UNCHECKED:'容量未核',PENDING:'待结算',UNKNOWN:'待核'};
+let profitDate='',profitScope='all',profitGroup='pair';
+function profitData(){
+ const p=data?.cycleProfit;
+ if(!p||p.version!=='cycle-profit-v1'||p.d!==data.d||p.t!==data.t||!Array.isArray(p.days))return null;
+ const last=p.days.at(-1);
+ if(last?.d!==p.d||last.t!==p.t||last.forward!==p.forward||last.id!==p.id)return null;
+ const dates=new Map(archive.map(e=>[e.d,e.t]));
+ const valid=p.days.every((e,i)=>e&&validDay(e.d)&&validDay(e.t)&&e.d<e.t&&e.t<=p.t&&
+   (!i||e.d>p.days[i-1].d)&&(!dates.has(e.d)||e.t===dates.get(e.d))&&typeof e.forward==='boolean'&&
+   Array.isArray(e.rows)&&e.rows.every(r=>Array.isArray(r)&&r.length>=13&&typeof r[0]==='string'&&
+    (r[2]===null||count(r[2])&&r[2]>0)&&Object.hasOwn(profitStatuses,r[10])&&
+    ['保留','回避','观察','待积累','缺证'].includes(r[7])&&[r[5],r[6],r[11]].every(n=>n==null||Number.isSafeInteger(n)))&&
+   new Set(e.rows.map(r=>r[0])).size===e.rows.length);
+ return valid?p:null;
+}
+function profitLink(){
+ const p=profitData(),r=p?.review;
+ const line=p?'盈1、盈2 前向配对 '+num(r?.days)+' 日，复核窗口内判断不同 '+num(r?.changed)+' 日。':'当前信号日暂缺匹配记录。';
+ return '<a href="#profit" class="profitLink"><b>组合盈利 · 独立研究 →</b><small>'+line+' 单独复核，未计入上方已启用候选。</small></a>';
+}
+const profitSubset=e=>e.rows.filter(r=>profitScope==='all'||profitScope==='both'&&(r[2]===1||r[2]===2)||
+ profitScope==='one'&&r[2]===1||profitScope==='two'&&r[2]===2);
+const profitSettled=r=>(r[10]==='SETTLED'||r[10]==='UNCHECKED')&&Number.isSafeInteger(r[11]);
+const profitMark=forward=>forward?'事前冻结':'历史复算';
+function profitTotals(rows){
+ const closed=rows.filter(profitSettled);
+ return [num(closed.length),num(closed.filter(r=>r[10]==='UNCHECKED').length),
+  share(closed.filter(r=>r[11]>0).length,closed.length),closed.length?money(closed.reduce((sum,r)=>sum+r[11],0)): '—'];
+}
+function profitScore(p){
+ const rows=['history','forward'].flatMap(k=>(profitScope==='both'?['both','complete']:[profitScope]).map(scope=>{
+  const a=p.scores?.[k]?.[scope]||{};
+  const value=n=>a.n>0?money(n):'—';
+  const delta=Number.isSafeInteger(a.filtered)&&Number.isSafeInteger(a.rankAll)?a.filtered-a.rankAll:null;
+  const vsRank=Number.isSafeInteger(a.filtered)&&Number.isSafeInteger(a.rankOnly)?a.filtered-a.rankOnly:null;
+  const vsGate=Number.isSafeInteger(a.filtered)&&Number.isSafeInteger(a.rankGated)?a.filtered-a.rankGated:null;
+  const source=(k==='history'?'历史复算':'事前冻结')+(scope==='complete'?' · 双席齐全':scope==='both'?' · 逐席':'');
+  const summary=source+'<small>'+num(a.dates)+' 日 · '+num(a.n)+' 条 · 成交 '+num(a.fills)+' 笔</small>';
+  const two=(x,y)=>value(x)+'<small>'+value(y)+'</small>';
+  const error=v=>a.n>0&&Number.isSafeInteger(v)?(v/100).toLocaleString('zh-CN',{minimumFractionDigits:2})+' 元':'—';
+  return tr([summary,value(a.filtered),two(vsRank,vsGate),two(a.exBest,a.exBestGated),
+   two(a.rankOnly,a.rankGated),value(a.rankAll),value(delta),
+   [a.skipped,a.avoided,a.missed].map(num).join(' / '),error(a.maeBase)+'<small>'+error(a.maeModel)+'</small>']);
+ }));
+ return panel('同批信号对照 · '+profitScopes[profitScope],
+  (profitScope==='both'?'逐席统计包含只核实一席的日期，前向复核只用双席齐全日。':'')+
+  '每注预算 10 万元，确认未买计 0 元，成交须核验容量。两行差额依次对比纯名次、同门槛名次。去最佳日会分别剔除三维相对各基准贡献最大的一天。绝对误差按日等权，越低越好。',
+  ['样本来源','三维净额','较纯名次 / 同门槛','去最佳日后差额','纯名次 / 同门槛净额','原榜净额','三维较原榜','跳过成交 / 避亏 / 错过盈利','平均绝对误差 · 名次 / 三维'],rows);
+}
+function profitStats(p){
+ const groups=new Map();
+ let total=0,unverified=0;
+ for(const e of p.days)for(const r of profitSubset(e)){
+  if(!profitSettled(r))continue;
+  const sector=r[3]||'缺数据',stock=r[4]||'缺数据';
+  const group=profitGroup==='pair'?[sector,stock]:[profitGroup==='sector'?sector:stock];
+  const key=JSON.stringify(group);
+  if(!groups.has(key))groups.set(key,{group,records:[],amount:0});
+  const bucket=groups.get(key);
+  bucket.records.push(r);bucket.amount+=r[11];
+  total++;if(r[10]==='UNCHECKED')unverified++;
+ }
+ const rows=Array.from(groups.values()).sort((a,b)=>b.amount-a.amount).map(({group,records,amount},i)=>
+  tr([num(i+1),...group.map(tag),...profitTotals(records),money(Math.round(amount/records.length))]));
+ return panel('原账本分组 · '+profitScopes[profitScope],
+  '按全部存档的已结算模拟净额从高到低排列，共 '+num(total)+' 笔，其中容量未核 '+num(unverified)+' 笔。含历史和前向，仅描述样本，未按估值筛选。胜率按正净额笔数占比计算。',
+  ['排名',...(profitGroup==='pair'?['行业阶段','个股阶段']:[profitGroups[profitGroup]]),'结算','容量未核','胜率','合计净额','笔均净额'],rows);
+}
+function profitRecords(p,selected){
+ return panel('逐日留证 · '+profitScopes[profitScope],
+  '点信号日查看当日明细。配对净额只计可评分样本，原账本合计含容量未核的结算。版本随信号日保存。',
+  ['信号日 D','买入日 T','记录类型','信号','模拟回避','可评分','配对原榜','纯名次','同门槛名次','配对三维','结算','容量未核','胜率','原账本合计','模型版本'],
+  p.days.slice().reverse().map(e=>{
+   const rows=profitSubset(e);
+   const pairs=rows.filter(r=>r[5]!=null&&r[6]!=null&&(r[10]==='NO_FILL'||r[10]==='SETTLED'&&Number.isSafeInteger(r[11])));
+   const net=keep=>pairs.length?money(pairs.reduce((sum,r)=>sum+(r[10]==='SETTLED'&&keep(r)?r[11]:0),0)):'—';
+   return tr(['<button class="link" data-profit-day="'+e.d+'">'+dateText(e.d)+'</button>',
+    dateText(e.t),profitMark(e.forward),num(rows.length),num(rows.filter(r=>r[7]==='回避').length),num(pairs.length),
+    net(()=>true),net(r=>r[5]>=0),net(r=>r[7]==='观察'||r[5]>=0),net(r=>r[7]!=='回避'),...profitTotals(rows),esc(e.id||'—')],e===selected);
+  }));
+}
+function profitView(){
+ const p=profitData();
+ if(!p)return note(data?'组合盈利暂缺与当前 D、T 日期一致的有效记录。其他研究照常显示。':'正在核验组合盈利档案…');
+ const review=p.review||{},latest=p.days.at(-1),e=p.days.find(a=>a.d===profitDate)||latest;
+ const progress=count(review.days)&&count(review.next)&&review.next?Math.min(100,review.days*100/review.next):0;
+ const tools=(labels,selected,key,name)=>'<div class="buttons" role="group" aria-label="'+name+'">'+
+   Object.entries(labels).map(([k,v])=>'<button data-profit-'+key+'="'+k+'" aria-pressed="'+(k===selected)+'">'+v+'</button>').join('')+'</div>';
+ const banner='<div class="banner"><div><h2>组合盈利　<strong>独立研究</strong></h2>'+
+  '<p>按原盈利名次、行业阶段和个股阶段估计每个信号的模拟净额。保留和回避只用于研究，不更改原榜或交易规则。</p>'+
+  '<p>最新模型 '+esc(p.id||'—')+' · <span style="white-space:nowrap">'+stamp(p.created)+' 北京时间</span><br>训练截至 '+dateOrDash(p.through)+' · '+num(p.trainedDays)+' 日 · '+num(p.n)+' 条</p></div>'+
+  '<div class="progress"><b>盈1、盈2 · 前向复核</b><p>双席齐全 <strong>'+num(review.days)+' 日</strong>　'+(review.checked?'上次复核':'累计')+'判断不同 '+num(review.changed)+' 日</p>'+
+  '<div class="meter"><i style="width:'+progress+'%"></i></div><p>'+
+  (review.eligible===true?'已达到研究复核门槛':'尚未达到研究复核门槛')+' · 下次累计 '+num(review.next)+' 日</p></div></div>';
+ const dayOptions=p.days.slice().reverse().map(day=>'<option value="'+day.d+'"'+(day===e?' selected':'')+'>'+dateText(day.d)+' · '+profitMark(day.forward)+'</option>').join('');
+ const selection='<div class="apart profitTools">'+tools(profitScopes,profitScope,'scope','选择原榜名次')+
+   '<div class="flex"><label>信号日<select id="profitDay">'+dayOptions+'</select></label><button data-profit-day="'+latest.d+'"'+(latest===e?' disabled':'')+'>最新</button></div></div>';
+ const rows=profitSubset(e).sort((a,b)=>(a[2]??Infinity)-(b[2]??Infinity));
+ const first=panel((latest===e?'当前预测':'逐股明细')+' · '+dateText(e.d)+' · '+profitMark(e.forward),
+   'T '+dateText(e.t)+' · 版本 '+(e.id||'—')+'。两个估值均按每条信号计算，未买计 0 元。样本为相同名次档和两种阶段的成熟记录。',
+   ['原名次 / 股票','研究判断','三维估值','仅名次估值','行业','行业阶段','个股阶段','样本日 / 条','原账本状态','已结净额'],
+   rows.map(([code,name,rank,sector,stock,base,estimate,flag,days,n,status,net,industry])=>
+    tr([(rank?'盈'+num(rank):'—')+'　<b>'+esc(name)+'</b><small>'+esc(code)+'</small>',
+     '<span class="tag '+(flag==='回避'?'hot':flag==='保留'?'':flag==='观察'?'mixed':'weak')+'">'+esc(flag)+'</span>',
+     money(estimate),money(base),esc(industry||'—'),tag(sector),tag(stock),num(days)+' / '+num(n),profitStatuses[status],
+     status==='SETTLED'||status==='UNCHECKED'?money(net):'—'])));
+ const rules=note('名次分为盈1、盈2、盈3、盈4–10、盈11及以后。纯名次在名次估值为负时跳过。同门槛名次与三维模型在组合样本不足 5 日时都保留观察，满 5 日后分别按各自估值跳过负值。跳过不递补，待积累和缺证不评分。');
+ return '<div id="profitView">'+banner+selection+first+rules+profitScore(p)+
+  note('下方统计使用全部留档日期，不随上方信号日改变。每次训练只取 D 日前已确认的最近 180 个有结果信号日，至少 20 日、80 条。历史复算不计入前向复核。')+
+  '<div class="apart profitTools"><b>按阶段查看原账本</b>'+tools(profitGroups,profitGroup,'group','原账本分组方式')+'</div>'+
+  '<div class="profitLog">'+profitStats(p)+profitRecords(p,e)+'</div></div>';
+}
+function selectProfitDay(d){
+ if(!validDay(d))return;
+ profitDate=d===data?.d?'':d;
+ renderLab();
+ $('profitDay')?.focus({preventScroll:true});
+ $('profitDay')?.scrollIntoView({block:'nearest'});
+}
+$('labView').onchange=e=>{if(e.target.id==='profitDay')selectProfitDay(e.target.value)};
 function loopView(){
  const last=archive.at(-1),models=Object.entries(data.models).filter(([k])=>Object.hasOwn(groups,k));
  const forward=archive.filter(e=>e.forward),old=archive.length-forward.length;
@@ -716,15 +871,15 @@ function loopView(){
  e.forward?`<span title="${esc(e.ticks.join('、'))}">${e.ticks.length} / 8</span>`:'—',e.forward?step(e.review):'—',e.forward?step(e.nightly):'—',
  !e.forward?'—':e.eligible?'通过':e.review===false||e.nightly===false||e.t<=data.d?'隔离':'待核',
  esc(e.models?.sector||'—')+' / '+esc(e.models?.stock||'—')])));
- return progress+transitionReport()+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
+ return progress+profitLink()+transitionReport()+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
  receipt+note('盘中每 30 分钟闭合，15:00 只核验，16:00 独立复核。8 个时点齐全且通过两次对账才允许盘中样本进入训练。历史复算不计前向。');
 }
-const areas=['today','verify','rotate','phases','loop'];
+const areas=['today','verify','rotate','phases','profit','loop'];
 function renderLab(){
  const daily=area==='today',byDate=area==='verify'||area==='rotate';
  const date=byDate?$('labDay').value:data?.d;
  const available=area==='phases'?Object.keys(studyDays).length>0:!!studyDays[date];
- $('ruleSet').hidden=area==='loop';
+ $('ruleSet').hidden=area==='loop'||area==='profit';
  $('researchRules').disabled=!available;
  $('researchRules').setAttribute('aria-pressed',available&&research);
  $('legacyRules').setAttribute('aria-pressed',!available||!research);
@@ -733,7 +888,7 @@ function renderLab(){
  $('observe').hidden=!daily;
  $('study').hidden=!daily&&area!=='loop';
  $('labView').hidden=daily;
- $('labBar').hidden=daily||area==='loop'||!archive.length;
+ $('labBar').hidden=daily||area==='loop'||area==='profit'||!archive.length;
  $('dayLabel').hidden=!byDate;
  $('scopeLabel').hidden=area!=='phases';
  $('taskLabel').hidden=area!=='rotate';
@@ -741,6 +896,7 @@ function renderLab(){
  for(const btn of $('sections').children)btn.setAttribute('aria-pressed',btn.dataset.page===area);
  if(daily)return;
  const view=$('labView');
+ if(area==='profit'){view.innerHTML=profitView();return}
  if(!archive.length){view.innerHTML=note(data?'暂未收到可核验的复盘记录。可先查看轮动观察和验证进度。':'正在读取研究档案…');return}
  const e=archive.find(row=>row.d===$('labDay').value)||archive.at(-1);
  if(area==='verify')view.innerHTML=verifyStocks(e);
@@ -757,6 +913,15 @@ $('sections').onclick=e=>{const k=e.target.closest('button')?.dataset.page;if(k)
 $('labBar').onchange=()=>{pick='';renderLab()};
 $('labView').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ const {profitScope:scope,profitGroup:group,profitDay:d}=b.dataset;
+ if(d){selectProfitDay(d);return}
+ if(Object.hasOwn(profitScopes,scope)||Object.hasOwn(profitGroups,group)){
+  if(scope)profitScope=scope;
+  if(group)profitGroup=group;
+  renderLab();
+  $('labView').querySelector(scope?'[data-profit-scope][aria-pressed=true]':'[data-profit-group][aria-pressed=true]')?.focus({preventScroll:true});
+  return;
+ }
  if(b.dataset.pick){pick=b.dataset.pick;renderLab();$('labView').querySelector('.selected button')?.focus({preventScroll:true})}
  if(b.dataset.goto){$('labDay').value=b.dataset.goto;pick='';location.hash='verify';$('sections').scrollIntoView({block:'start'})}
 };
