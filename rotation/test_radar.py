@@ -1,6 +1,5 @@
 from copy import deepcopy
 from datetime import datetime, timedelta
-import json
 import unittest
 
 import radar as r
@@ -117,6 +116,15 @@ class RadarTests(unittest.TestCase):
         self.assertEqual(r.fit(days,'top',date(20)),(meta,model))
         days[date(19)]['unresolved']['top']=['B']
         self.assertEqual(r.fit(days,'top',date(20))[0]['counts'],[19,20])
+
+    def test_coefficient_reproduces_across_platforms(self):
+        # This feature exercises the last-bit difference between pow and multiplication.
+        days = {date(i): dict(rows={'A':dict(eligible=['top'],x=[.301906]),
+                                    'B':dict(eligible=['top'],x=[0.])},
+                              actual=dict(top=['A']),known=dict(top=date(i+1)),unresolved={})
+                for i in range(20)}
+        _, weights = r.fit(days, 'top', date(20))
+        self.assertEqual(weights, [(.15095299999999995, 2.012706666666666)])
 
     def test_tie_weights_and_unknown_reference(self):
         self.assertEqual(r.fractional(dict(A=4,B=3,C=1,D=1)),dict(A=1,B=1,C=.5,D=.5))

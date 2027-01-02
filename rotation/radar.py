@@ -1,5 +1,5 @@
 """Independent DC20-FULL close-to-close event rankings. No production hooks."""
-from math import exp, isfinite
+from math import exp, fsum, isfinite
 from statistics import fmean
 
 from engine import PROJECT, CN, digest, dump, strong, check
@@ -104,13 +104,16 @@ def fit(days, key, d):
     width = len(samples[0][0])
     moments = []
     for part in classes:
-        weight = sum(w for _, w in part)
+        weight = fsum(w for _, w in part)
         a, b = [0.]*width, [0.]*width
         for x,w in part:
             for j,v in enumerate(x):
                 a[j] += w*v
                 b[j] += w*v*v
-        moments.append([(v/weight, max(0,u/weight-(v/weight)**2)) for v,u in zip(a,b)])
+        # Squaring via libm pow can change the last bit across platforms.
+        # The model fingerprint covers the exact floating-point coefficients.
+        means = [v / weight for v in a]
+        moments.append([(m, max(0, u / weight - m*m)) for m,u in zip(means,b)])
     params = [((a+b)/2, (b-a)/(.15+(va+vb)/2)) for (a,va),(b,vb) in zip(*moments)]
     return meta, params
 
