@@ -241,8 +241,9 @@ def _mount_full_pool(root, site):
             return html.replace(b"connect-src https:", b"connect-src 'self' https:", 1)
 
         daily_page = slim(daily_page)
-        stage("index.html", daily_page)
-        stage("daily.html", daily_page)
+        # Keep the daily header and industry links identical at both entry points.
+        for entry in ("index.html", "daily.html"):
+            stage(entry, daily_page)
         print(f"Mounted full-pool/{name}.html (SHA-256 {hashlib.sha256(daily_page).hexdigest()})", file=sys.stderr)
 
         # Both auxiliary views share the checked loader and content-addressed packet.

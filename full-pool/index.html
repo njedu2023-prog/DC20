@@ -1690,7 +1690,8 @@ async function fullPoolData(onChange,initialWaitMs=45) {
 </style>
 <style>.brand small{color:#c6eadd;font-size:12px;display:inline-block;border:1px solid #659386;border-radius:4px;margin-left:6px;padding:2px 6px;vertical-align:2px}
 #stagePanel select{color:inherit;font:inherit;font-size:12px;background:white;padding:4px;border:1px solid var(--line);border-radius:4px}
-#stagePanel .risk-cell a{text-decoration:none}
+#stagePanel .risk-cell a,
+#stagePanel #ranks .dc-heat-name{text-decoration:none}
 #paperLink .paper-entry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px}
 #paperLink p{font-size:12px;color:var(--muted);margin:0}
 .fp-up{color:var(--up,#ba3228);font-weight:650}.fp-down{color:var(--down,#187747);font-weight:650}
@@ -1832,8 +1833,7 @@ async function fullPoolData(onChange,initialWaitMs=45) {
 #boardCalendar .calendar-foot {border-top:1px solid var(--line);padding:6px 2px 0;color:var(--muted);font-size:13px}
 #boardCalendar .calendar-foot button {background:var(--brand-soft);padding:0 10px}
 @media(max-height:460px){#boardCalendar {max-height:calc(100dvh - 108px)}}
-#streamStatus button,#followLatest{padding:5px 10px;border:1px solid currentColor;color:#116b5a;background:#fff;font-size:13px;border-radius:6px;cursor:pointer}
-#followLatest{margin-left:6px;white-space:nowrap}
+#streamStatus button{padding:5px 10px;border:1px solid currentColor;color:#116b5a;background:#fff;font-size:13px;border-radius:6px;cursor:pointer}
 #refreshBtn[aria-busy=true]{opacity:.55}
 #reports>.panel{content-visibility:auto;contain-intrinsic-size:auto 250px}
 #streamStatus{background:#fff4dc;color:#784407;padding:8px 16px;font-size:13px}
@@ -3458,12 +3458,6 @@ function daily(){
  $('stageSignalDate').innerHTML=`<span class="fp-day">D：${fmt(day.d)}<select id="pickDay" aria-label="切换信号日" title="切换信号日">${days.map((x,i)=>`<option value="${i}" ${i===index?'selected':''}>${fmt(x.d)}</option>`).reverse().join('')}</select></span>`;
  const pinned=new URLSearchParams(location.search).has('d')||index!==days.length-1;
  $('riskObserverLink').href=pinned?'risk.html?d='+day.d:'risk.html';
- if(pinned){
-  const back=document.createElement('button');
-  back.type='button';back.id='followLatest';back.textContent='回到最新';
-  back.onclick=()=>move(days.length-1);
-  $('stageSignalDate').append(back);
- }
  for(const [id,delta,dir] of [['prevBtn',-1,'上一'],['nextBtn',1,'下一']]){
   const d=days[index+delta];
   const label=(d?'':'没有')+dir+'交易日名单'+(d?' · D '+fmt(d.d):'');
