@@ -1,10 +1,12 @@
 """Read-only collection, model update, evaluation and rendering. Writes only the staging directory."""
 from pathlib import Path
 from datetime import datetime
-import gzip,json,os,sys
-from engine import PROJECT,VERSION,TRACKS,digest,dump,check,close_cycle,empty
+from http.client import HTTPException
+import csv,gzip,json,os,sys
+from engine import PROJECT,VERSION,TRACKS,digest,dump,check,close_cycle,empty,rt_eligible
 from adapter import board,calendar,market,basket,closes,clock,nowcn
 import channel,minute
+from evidence import history
 
 ROOT=Path('data/market')
 def view(event,status,now):
@@ -31,7 +33,7 @@ def markdown(doc):
         v=doc['review']
         lines+=['**16:00 盘后复核**　'+v['result']+f"　覆盖 {v['covered']}/8　缺档 "+('、'.join(v['missing']) or '无'),'']
     lines.extend(['仅用于独立研究。GitHub 页面为快照。分数未经概率校准，盘中分按可用样本更新，不构成交易指令。','',
-                  '## 个股周期','','|盈|个股|所属行业|自身周期|剔除后阶段|续强 / 回流 / 新进|收盘基准|候选|分钟状态|盘中采用|同刻基准|盘中候选|',
+                  '## 榜内个股','','|盈|个股|所属行业|路径与量能|剔除后阶段|续强 / 回流 / 新进|收盘基准|候选|分钟状态|盘中采用|同刻基准|盘中候选|',
                   '|---:|---|---|---|---|---:|---:|---:|---|---:|---:|---:|'])
     for r in doc['stock']:
         lines.append('|'+ '|'.join(map(esc,[r['rank'] or '—',r['name'],r['industry'],r['phase'],r['peer'],
@@ -49,6 +51,7 @@ def markdown(doc):
 
 def stage(dest,parent,state,event,status,now):
     doc=view(event,status,now)
+    doc['history']=history(state)
     b={'latest.json':dump(doc),'state.json.gz':gzip.compress(dump(state),compresslevel=5,mtime=0),'README.md':markdown(doc)}
     receipt=dict(project=PROJECT,version=VERSION,parent=parent,created=doc['created'],d=doc['d'],t=doc['t'],
                  files={name:digest(v) for name,v in b.items()})
@@ -61,6 +64,24 @@ def outputs(**params):
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as file:
             for k,v in params.items():print(k+'='+str(v),file=file)
+
+def reconcile(prev,mk,cal,d,rev,now):
+    """Check the frozen 15:00 snapshot against T's independent daily archive."""
+    if not prev or not prev.get('forward') or prev.get('t')!=d or 'nightly' in prev:return
+    try:
+        ticks=prev['ticks']
+        tick=ticks.get('15:00')
+        matched=None
+        if tick:
+            daily=closes(channel.file(f'data/market/raw/{d[:4]}/{d}/daily.csv',rev),d)
+            members=basket(mk,cal,prev['d'])
+            actual=minute.signature({c:daily[c] for c in members if c in daily})
+            matched=tick['closing']==actual
+        prev['nightly']=dict(checked=now.isoformat(timespec='seconds'),
+            matched=matched,covered=len(ticks),review_received=bool(prev.get('review')))
+    except (RuntimeError,OSError,HTTPException,ValueError,KeyError,TypeError,csv.Error):
+        # Missing receipt means quarantine. Later runs may retry, never refit a frozen D.
+        print('::warning::盘中收盘归档未通过独立核验，隔离本日盘中样本')
 
 def run():
     now=nowcn();date=now.strftime('%Y%m%d')
@@ -86,6 +107,8 @@ def run():
     start=cal[cal.index(min(book['dates']))-22]
     mk=market(ROOT/'raw',cal,start,d)
     before=digest(dump(state))
+    prev=state['days'].get(cal[cal.index(d)-1])
+    if not live:reconcile(prev,mk,cal,d,rev,now)
     event=close_cycle(state,book,mk,cal,now,{'market':rev,'full':source,'packet':book['sha']})
     status='收盘研究已就绪，等待下一交易日' if event['forward'] else '历史复算，不计前向'
     issue=False
@@ -114,22 +137,9 @@ def run():
         if not manual:
             expected=max(s for s in cal if s<date or (s==date and now.hour>=20))
             check(d==expected,'全池尚未更新至预期信号日，将在下一轮补验')
-        # Only verify against the final daily archive. Do not substitute a late 16:00 forecast.
-        prev=state['days'].get(cal[cal.index(d)-1])
-        if prev and prev.get('forward') and 'nightly' not in prev:
-            daily=closes(channel.file(f'data/market/raw/{d[:4]}/{d}/daily.csv',rev),d)
-            members=basket(mk,cal,prev['d'])
-            actual=minute.signature({c:daily[c] for c in members if c in daily})
-            tick=prev['ticks'].get('15:00',{})
-            prev['nightly']=dict(checked=now.isoformat(timespec='seconds'),
-                matched=(tick['closing']==actual if tick else None),covered=len(prev['ticks']),
-                review_received=bool(prev.get('review')))
-        if prev and 'nightly' in prev:
-            nightly=prev['nightly']
-            good=nightly['matched'] is True and prev.get('review',{}).get('complete') is True
-            if not good:
-                print('::warning::前一轮收盘或盘后复核不完整，请检查对应 T 日')
-                status+=f" · {d} 盘后待核，覆盖 {nightly['covered']}/8"
+        if prev and prev.get('forward') and not rt_eligible(prev):
+            print('::warning::前一轮收盘或盘后复核不完整，请检查对应 T 日')
+            status+=f" · {d} 盘后待核，覆盖 {len(prev['ticks'])}/8"
         if before==digest(dump(state)) and not manual:
             print('无新增收盘信息');return
     stage(Path('delivery'),parent,state,event,status,now)

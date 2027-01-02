@@ -1,10 +1,10 @@
 """No network, no real credentials, no dependence on system date."""
 from datetime import datetime,timedelta
-from types import SimpleNamespace
+from unittest.mock import patch
 import copy,unittest
-from engine import CN,gate,empty,verify,learn,train,score,same_clock
+from engine import CN,gate,empty,verify,learn,train,score,same_clock,rt_eligible,close_cycle
 from adapter import clock,SLOTS,POINTS
-import minute
+import minute,run
 
 D='20261231';T='20270104'
 def now(point):return datetime.fromisoformat('2027-01-04T'+point+':00+08:00')
@@ -47,6 +47,14 @@ class Rotation(unittest.TestCase):
         ts=now(pt)+timedelta(minutes=4)
         kind=clock(ts,{T:1})[0]
         return minute.update(self.e,self.members,self.prices,{},bars(pt,self.members),ts,kind,pt)
+    def reviewed(self):
+        for pt in POINTS:self.fill(pt)
+        self.assertTrue(minute.review(self.e,self.members,now('16:04'),lambda *_:[
+            dict(ts_code=c,trade_date=T,close=10,vol=1700) for c in self.members]))
+    def accepted(self):
+        self.reviewed()
+        self.e['nightly']=dict(checked=now('21:30').isoformat(),matched=True,covered=8,review_received=True)
+        self.assertTrue(rt_eligible(self.e))
     def test_lifecycle(self):
         for pt in POINTS:
             self.assertTrue(self.fill(pt));self.assertFalse(self.fill(pt))
@@ -69,6 +77,9 @@ class Rotation(unittest.TestCase):
         verify(st,mk,b,stamp)
         self.assertEqual(self.e['stock'][0]['y'],1)
         self.assertNotIn('y',self.e['ticks']['15:00']['stock_rt'][0])
+        self.assertFalse(rt_eligible(self.e))
+        self.assertEqual(learn(st,T,stamp)['stock_rt']['n'],0)
+        self.e['nightly']=dict(checked=stamp,matched=True,covered=8,review_received=True)
         a=learn(st,T,stamp)
         self.assertEqual(a['sector_rt']['n'],7)
         self.assertEqual(a['stock_rt']['n'],7)
@@ -95,9 +106,9 @@ class Rotation(unittest.TestCase):
         ratios=same_clock(a,range(10))
         self.assertAlmostEqual(ratios['10:00/limit']['rate'],10.5/11)
         self.assertAlmostEqual(ratios['10:30/limit']['rate'],.5/11)
+        self.accepted()
         e=self.e
-        e['ticks']['10:00']=dict(kind='盘中',stock_rt=[dict(point='10:00',base=.1,ref=.9,score=.7,y=1,
-            confirmed='2027-01-04',x=[0])],sector_rt=[])
+        e['ticks']['10:00']['stock_rt'][0].update(base=.1,ref=.9,score=.7,y=1,confirmed='2027-01-04',x=[0])
         st=empty();st['days'][D]=e
         # Better than D score, worse than the fair concurrent baseline.
         fit=learn(st,T,'2027-01-05')['stock_rt']
@@ -105,6 +116,75 @@ class Rotation(unittest.TestCase):
         self.assertAlmostEqual(fit['delta'],.08)
         e['ticks']['10:00']['stock_rt'][0]['ref']=None
         self.assertEqual(learn(st,T,'2027-01-05')['stock_rt']['days'],0)
+    def test_quarantine_only_intraday(self):
+        self.accepted()
+        stamp=now('20:00').isoformat()
+        for key in ('sector','stock'):
+            self.e[key][0].update(y=1,confirmed=stamp)
+            self.e['ticks']['10:00'][key+'_rt'][0].update(y=1,confirmed=stamp,score=.9,ref=.8)
+        self.assertFalse(rt_eligible(self.e,stamp))
+        for corrupt in (lambda e:e.pop('nightly'),lambda e:e.pop('review'),
+                lambda e:e['review'].update(match=False),lambda e:e['review'].update(complete=False),
+                lambda e:e['nightly'].update(matched=None),lambda e:e['nightly'].update(matched=1),
+                lambda e:e['ticks'].pop('11:30'),lambda e:e['ticks']['10:30'].update(date=D),
+                lambda e:e['ticks']['15:00'].update(kind='盘中'),lambda e:e.update(forward=False)):
+            e=copy.deepcopy(self.e);corrupt(e)
+            self.assertFalse(rt_eligible(e))
+            st=empty();st['days'][D]=e
+            saved=copy.deepcopy(st)
+            with patch('engine.same_clock',wraps=same_clock) as baseline:
+                models=learn(st,T,now('22:00').isoformat())
+            self.assertEqual(len(baseline.call_args_list),2)
+            self.assertTrue(all(not c.args[0] and not c.args[1] for c in baseline.call_args_list))
+            for key in ('sector','stock'):
+                self.assertEqual(models[key]['n'],1)
+                self.assertEqual(models[key+'_rt']['n'],0)
+                self.assertEqual(models[key+'_rt']['days'],0)
+            self.assertEqual(st,saved)
+    def test_nightly_precedes_fit_and_retries_preserve_frozen_scores(self):
+        # Two real close_cycle calls, with only the external adapters stubbed.
+        ts=datetime.fromisoformat('2026-12-31T21:00:00+08:00')
+        cal=[(ts-timedelta(days=i)).strftime('%Y%m%d') for i in reversed(range(23))]
+        cal+=[T,'20270105','20270106','20270107']
+        market={d:dict(by={'K':set(self.members)},all=set(self.members),amt={},sha=d,
+                       known=ts.isoformat()) for d in cal[:-3]}
+        dates={D:dict(t=T,forward=True,recorded=ts.isoformat())}
+        stock=dict(code='000001.SZ',industry='K',name='A',rank=1,stage=2,promotion_prob=.2)
+        book=dict(asof=D,dates=dates,rows={D:[stock],T:[stock]},index={},sha='packet')
+        initial=empty()
+        self.e=close_cycle(initial,book,{k:v for k,v in market.items() if k<=D},cal,ts,{})
+        self.reviewed()
+        dates[T]=dict(t='20270105',forward=True,recorded=now('21:00').isoformat())
+        book.update(asof=T,index={(D,stock['code']):dict(state='PENDING',promoted=True)})
+        market[T]['known']=now('20:00').isoformat()
+        def cycle(state,price,hour):
+            with patch.object(run,'ROOT'),patch.object(run,'calendar',return_value=({T:1},cal)), \
+                 patch.object(run,'nowcn',return_value=now(hour)),patch.object(run,'market',return_value=market), \
+                 patch.object(run,'board',return_value=book),patch.object(run,'stage'),patch.object(run,'outputs'), \
+                 patch.object(run,'channel') as remote,patch.object(run,'closes') as final,patch('builtins.print'), \
+                 patch.dict(run.os.environ,GITHUB_SHA='a'*40,GITHUB_EVENT_NAME='schedule',SCHEDULE=''):
+                remote.restore.return_value=('parent',state)
+                remote.head.return_value='b'*40
+                remote.sha.return_value='a'*40
+                if price is None:final.side_effect=RuntimeError('daily archive unavailable')
+                else:final.return_value={c:float(price) for c in self.members}
+                run.run()
+        for price in (10,9.9,None):
+            st=copy.deepcopy(initial)
+            cycle(st,price,'22:13')
+            prev=st['days'][D];frozen=st['days'][T]['models']
+            self.assertEqual(rt_eligible(prev),price==10)
+            for key in ('sector','stock'):
+                self.assertEqual(frozen[key]['n'],1)
+                self.assertEqual(frozen[key+'_rt']['n'],7 if price==10 else 0)
+                self.assertIn('y',prev['ticks']['10:00'][key+'_rt'][0])
+            saved=copy.deepcopy(st)
+            cycle(st,price,'23:43')
+            self.assertEqual(st,saved)
+            if price is None:
+                cycle(st,10,'23:43')
+                self.assertTrue(rt_eligible(prev))
+                self.assertEqual(st['days'][T],saved['days'][T])
     def test_renewal_vs_persistence(self):
         for route,expected in [('延续观察',0),('回流观察',1),('冷启动观察',1)]:
             e=copy.deepcopy(self.e)
@@ -136,4 +216,7 @@ class Rotation(unittest.TestCase):
             return []
         minute.collect({str(n):'K' for n in range(636)},T,ask,lambda:now('10:03'),lambda _:None)
         self.assertEqual(calls,[250,250,136])
-if __name__=='__main__':unittest.main()
+if __name__=='__main__':
+    # The scheduled workflow uses this entry point for all offline checks.
+    from test_evidence import Evidence
+    unittest.main()

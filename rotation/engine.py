@@ -147,6 +147,37 @@ def same_clock(groups,dates):
     # Shrink toward 1/2 with one day of weight. Count dates rather than securities.
     return {k:dict(days=len(v),rate=round((sum(v)+.5)/(len(v)+1),7)) for k,v in pools.items() if len(v)>=10}
 
+def rt_eligible(event,asof=None):
+    """Only a fully reconciled T session may enter any intraday learning track."""
+    from adapter import POINTS
+    try:
+        if event['forward'] is not True:return False
+        day=event['t'];ticks=event['ticks'];review=event['review'];night=event['nightly']
+        if (not isinstance(ticks,dict) or set(ticks)!=set(POINTS)
+                or review['date']!=day or review['time']!='16:00'
+                or review['complete'] is not True or review['match'] is not True
+                or review['missing']!=[] or review['covered']!=len(POINTS)
+                or night['matched'] is not True or night['review_received'] is not True
+                or night['covered']!=len(POINTS) or not ticks['15:00']['closing']):return False
+        received=datetime.fromisoformat(review['received'])
+        checked=datetime.fromisoformat(night['checked'])
+        if received.tzinfo is None or checked.tzinfo is None or checked<received:return False
+        received=received.astimezone(CN)
+        if received.strftime('%Y%m%d')!=day or received.hour<16:return False
+        if asof is not None:
+            cutoff=datetime.fromisoformat(asof) if isinstance(asof,str) else asof
+            if cutoff.tzinfo is None:cutoff=cutoff.replace(tzinfo=CN)
+            if checked>cutoff:return False
+        for point,snap in ticks.items():
+            kind={'11:30':'午休','15:00':'收盘'}.get(point,'盘中')
+            if snap['date']!=day or snap['time']!=point or snap['kind']!=kind:return False
+            if not snap['sector_rt'] and not snap['stock_rt']:return False
+            for key in ('sector_rt','stock_rt'):
+                if not isinstance(snap[key],list) or any(r['point']!=point for r in snap[key]):return False
+        return True
+    except (KeyError,TypeError,ValueError,OverflowError,AttributeError):
+        return False
+
 def learn(state,asof,now):
     """Use labels actually confirmed by this run. No current/future target."""
     groups={k:defaultdict(list) for k in TRACKS}
@@ -154,7 +185,9 @@ def learn(state,asof,now):
     for day in sorted(state['days']):
         event=state['days'][day]
         if event['t']>asof:continue
+        admitted=rt_eligible(event,now)
         for model in TRACKS:
+            if model.endswith('_rt') and not admitted:continue
             items=event.get(model,[]) if not model.endswith('_rt') else [
                 r for snap in event['ticks'].values() if snap['kind'] in ('盘中','午休') for r in snap[model]]
             for r in items:
