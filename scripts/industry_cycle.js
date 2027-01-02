@@ -10,6 +10,7 @@
       const response = await fetch(path,{credentials:'omit',signal:AbortSignal.timeout(15000)});
       if (!response.ok) throw Error('Missing study');
       const bytes = await response.arrayBuffer();
+      if (prefix==='cycles' && bytes.byteLength>5_000_000) throw Error('Oversized cycle packet');
       const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       if (Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')!==digest)
         throw Error('Study version mismatch');
@@ -78,11 +79,19 @@
         <div class="hx"><button class="iconRound" data-op="help" aria-expanded="false" aria-controls="dh-help" aria-label="统计口径"></button>
           <button class="iconRound" data-op="close" autofocus aria-label="关闭${panelName}"></button></div></div>
       <div class="helpX" hidden id="dh-help">涨停榜按当日涨停家数排序，增量和回落与上一交易日比较。仅看榜内只筛选行业。${rule}
-        行业看近 20 日的涨停扩散，剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。
-        个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。
+        原规则按近 20 日涨停扩散判断行业阶段，个股独立看涨幅、回撤、成交额和封板变化。周期研究另列市场阶段，并在启动、加速、高潮、减速、退潮之外区分潜伏和分歧。潜伏不代表即将上涨，分歧表示强弱信号不一致，数据不足或无法判断时显示待确认。
+        剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。活跃样本为近 20 日曾涨停的行业股票。单股成交占比按行业涨停股中成交额最大的一只计算。
+        回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。
         行业和个股指标卡固定对比前一交易日与榜单日。5、20、60 日分别切换各自的曲线范围。点选曲线或用左右箭头逐日查看，读数与前一交易日比较，占比和日涨跌幅的变化以百分点表示。
         成交额占比采用申万二级指数成交额除以全 A 成交额，净额按有成交的指数成分股主动资金净额汇总。成分和涨停行业可能不同，成交合计或覆盖未通过校验时净额待核。上述信息不改变榜单与交易规则。</div>
       <div class="summaryx">${measure('market','市场涨停',today.all.size,prev?.all.size,'家')}${measure('link','已确认连板',totalRun,prev?.run,'家')}${measure('grid','覆盖行业',items.length,prev?.values.size,'个')}</div>
+      <div class="cycleBarX">
+        <div class="seg cycleModeX" role="group" aria-label="选择周期口径">
+          <button data-cycle="study" disabled>周期研究</button><button data-cycle="original" disabled>原规则</button>
+        </div>
+        <div class="marketX" hidden></div>
+        <div class="cycleHintX" role="status"></div>
+      </div>
       <div class="hr tbar"><div class="hx"><div class="seg" role="group" aria-label="选择排行">
         <button data-mode="0">涨停榜</button><button data-mode="1">增量榜</button><button data-mode="2">回落榜</button></div>
         <label class="scope"><input type="checkbox">仅看榜内</label></div>
@@ -116,8 +125,39 @@
     const charts=new Map();
     const stockTitles=['收盘价','日涨跌幅','成交额'];
     const periods=(days,isStock)=>`<div class="hx periodsX" role="group" aria-label="${isStock?'个股':'行业'}趋势周期">${[5,20,60].map(x=>`<button data-${isStock?'stockspan':'span'}="${x}" aria-pressed="${x===days}">${x} 日</button>`).join('')}</div>`;
-    const phase=a=>study?.sectors[d]?.[a.key]??(pendingStudy?'核验中':'待确认');
+    // Use the selected day's research labels as a unit. Missing labels in
+    // this mode must never silently inherit a phase from the original rules.
+    const phases=new Set(['潜伏','启动','加速','高潮','分歧','减速','退潮','待确认']);
+    const marketPhases=new Set(['过热','冰点','主升','退潮','修复','震荡','分歧','待确认']);
+    const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const text=(v,empty='')=>typeof v==='string'&&v.trim()?esc(v.trim()):empty;
+    const phaseOf=v=>phases.has(v)?v:'待确认';
+    const reason=(v,fallback='数据不足或无法判断')=>text(v?.why,fallback);
+    let research=null, useResearch=true;
+    const activeDay=()=>useResearch?research:null;
+    const phase=a=>activeDay()?phaseOf(research.sectors[a.key]?.phase):
+      study?.sectors[d]?.[a.key]??(pendingStudy?'核验中':'待确认');
     const tag=(p,star=false)=>`<span class="pillx ${p==='待确认'?'mutedPhase':''}" data-type="${esc(p)}">${esc(p)}${star?'＊':''}</span>`;
+    function renderMode(){
+      const active=!!activeDay(), market=q('.marketX'), hint=q('.cycleHintX');
+      const trial=q('[data-cycle="study"]'), original=q('[data-cycle="original"]');
+      trial.disabled=!research;
+      original.disabled=!study;
+      trial.setAttribute('aria-pressed',String(active||pendingStudy));
+      original.setAttribute('aria-pressed',String(!active&&!pendingStudy));
+      q('.topline .mini').textContent=active?'收盘复盘 · 周期研究':'收盘复盘';
+      market.hidden=!active;
+      if(active){
+        const m=research.market;
+        const label=marketPhases.has(m.phase)?m.phase:'待确认';
+        market.innerHTML=`<strong>市场 · ${label}</strong><span>${reason(m)}</span>`;
+        hint.textContent='潜伏不代表即将上涨，分歧表示信号不一致，待确认表示数据不足或无法判断。';
+      }else{
+        market.replaceChildren();
+        hint.textContent=pendingStudy?'正在核验周期数据…':!study?'周期数据暂不可用':!research?
+          '当日周期研究数据不完整，已显示原规则。':'当前显示原规则的行业、个股及同行阶段。';
+      }
+    }
     const bindStocks=()=>{
       const verified=new Map(items.flatMap(a=>a.stocks.map(s=>[s.code,{...s,industry:a.name}])));
       stocks=Array.from(document.querySelectorAll('#ranks tr[data-code]'),row=>{
@@ -125,10 +165,14 @@
         const industry=hit?.industry??row.querySelector('[data-industry]')?.dataset.industry??'—';
         const a=byKey.get(industry);
         // Only match the same date, code and industry in this edition.
-        const state=hit?study?.stocks[d]?.[c]:null;
+        const base=hit?study?.stocks[d]?.[c]:null;
+        const rowStudy=hit?activeDay()?.stocks[c]:null;
+        const state=!activeDay()?base:record(rowStudy)?{
+          ...rowStudy, phase:phaseOf(rowStudy.phase), peer:phaseOf(rowStudy.peer)
+        }:null;
         const rank=Number(row.dataset.profitRank)||null;
         const name=hit?.name||row.querySelector('.company-line')?.firstChild?.textContent?.trim()||c;
-        return {row,code:c,name,rank,industry,hit,state,sector:hit&&a?phase(a):'待核',
+        return {row,code:c,name,rank,industry,hit,base,state,sector:hit&&a?phase(a):'待核',
           prom:Number(row.dataset.promotionRank)||null,stage:row.querySelector('[data-field="stage-transition"]')?.textContent.split('→')[0]};
       }).sort((a,b)=>(a.rank||Infinity)-(b.rank||Infinity)||(a.prom||Infinity)-(b.prom||Infinity));
     };
@@ -173,9 +217,23 @@
       box.innerHTML=stocks.map((s,i)=>{
         const r=s.state, p=r?.phase??(pendingStudy?'核验中':'待确认');
         return `<button class="pairX" data-stock="${i}" aria-pressed="${s.code===selected}" ${s.hit?'':'disabled'} title="${esc(s.code+' · '+(s.hit?(r?.why??'周期待核'):'当日行业归属待核'))}">
-          <span><small>${s.rank?'盈'+s.rank:'未评'}</small><b>${esc(s.name)}</b></span><span>${esc(s.industry)}</span>${tag(s.sector)}${tag(p,r&&p!=='待确认'&&!r.stable)}${tag(r?.peer??(pendingStudy?'核验中':'待确认'))}</button>`;
+          <span><small>${s.rank?'盈'+s.rank:'未评'}</small><b>${esc(s.name)}</b></span><span>${esc(s.industry)}</span>${tag(s.sector)}${tag(p,r?.stable===false&&p!=='待确认')}${tag(r?.peer??(pendingStudy?'核验中':'待确认'))}</button>`;
       }).join('')||'<div class="emptyX">当日暂无上榜股</div>';
       box.scrollTop=top;
+    }
+    function phaseTrail(r){
+      const changes=new Map();
+      if(Array.isArray(r?.trail))for(const entry of r.trail){
+        if(!Array.isArray(entry))continue;
+        const [day,p]=entry;
+        if(day<=d&&dates.includes(day)&&phases.has(p))changes.set(day,p);
+      }
+      const days=dates.filter(day=>changes.has(day)).slice(-5);
+      if(!days.length)return '';
+      return `<div class="trailX" role="group" aria-label="最近个股阶段">
+        <span class="trailLabel">个股轨迹</span>
+        <div class="trailDays">${days.map(day=>`<span data-date="${day}"><small>${md(day)}</small>${tag(changes.get(day))}</span>`).join('')}</div>
+      </div>`;
     }
     function renderFocus(a,s,matched){
       const box=q('.detailX');
@@ -184,17 +242,21 @@
         box.innerHTML=`<span class="btnlab">${esc(a.key)} · 当日该行业没有上榜股</span>`;
         return;
       }
-      const r=s?.state;
+      const {state:r,base}=s;
       const n=a.n[end];
-      const peers=r?`<div class="peerX"><span>剔除本股后　<b>同行 ${esc(r.peer)} · ${n-1} 家</b></span>
-          <span>续强 <b>${r.keep}</b>　回流 <b>${r.returned}</b>　新进 <b>${r.fresh}</b></span></div>`:'';
+      const peers=base||activeDay()?`<div class="peerX"><span>剔除本股后　<b>同行 ${esc(r?.peer??'待确认')} · ${n-1} 家</b></span>
+          ${base?`<span>续强 <b>${base.keep}</b>　回流 <b>${base.returned}</b>　新进 <b>${base.fresh}</b></span>`:''}</div>`:'';
+      const assessment=activeDay()?`
+          <div class="peerWhy">${text(r?.peerWhy,'同行数据不足或无法判断')}</div>
+          <div class="pairWhy"><b>双周期</b><span>${text(r?.pair,'行业与个股的关系待确认')}</span></div>
+          ${phaseTrail(r)}`:'';
       const options=matched.length>1?`<select class="chooseX" aria-label="切换同一行业的上榜股">${matched.map(stock=>`<option value="${esc(stock.code)}" ${s===stock?'selected':''}>${esc(stock.name)} · 盈${stock.rank??'—'}</option>`).join('')}</select>`:`<strong>${esc(s.name)}</strong>`;
       const detail=`<div class="stockLine">${options}<span class="stageX">个股 · ${esc(r?.phase??(pendingStudy?'核验中':'待确认'))}</span>
           <span class="stocknum">盈${s.rank??'未评'} · 晋${s.prom??'—'}</span>
-          <span class="btnlab">${s.stage?esc(s.stage)+' 板　':''}${r?esc(r.route+'·'+r.volume):''}</span>
+          <span class="btnlab">${s.stage?esc(s.stage)+' 板　':''}${base?esc(base.route+'·'+base.volume):''}</span>
           <button class="locate" data-op="locate" aria-label="查看名单，定位并高亮该行业上榜股">查看名单${a.item.stocks.length>1?' · '+a.item.stocks.length+' 只':''} →</button></div>
-          <div class="peerX"><span>${esc(r?.why??(pendingStudy?'正在核验收盘数据':'当日周期数据不完整，保留原榜名次'))}</span>
-          ${r?.r5!=null?`<span>近 5 日 <b>${signed(r.r5)}%</b></span>`:''}</div>${peers}`;
+          <div class="peerX"><span class="stockWhy">${reason(r,pendingStudy?'正在核验收盘数据':'当日周期数据不完整，保留原榜名次')}</span>
+          ${base?.r5!=null?`<span>近 5 日 <b>${signed(base.r5)}%</b></span>`:''}</div>${peers}${assessment}`;
       const bars=quotes?.[s.code];
       box.innerHTML=`<div class="stockX" aria-live="polite">${detail}</div>`;
       const selector=q('.chooseX');
@@ -244,6 +306,16 @@
       if(k<3)return v.toFixed(k===1?1:2)+'%';
       return (v>0?'+':'')+v.toFixed(2)+' 亿';
     }
+    function industryReason(a){
+      if(!activeDay())return '';
+      const info=research.sectors[a.key];
+      const parts=[];
+      for(const [key,name] of [['breadth','近 20 日活跃样本中今日上涨'],['top','涨停股中成交额首位占比']]){
+        const v=info?.[key];
+        if(Number.isFinite(v)&&v>=0&&v<=1)parts.push(`<span>${name} <b>${(100*v).toFixed(1)}%</b></span>`);
+      }
+      return `<div class="sectorWhy">${reason(info)}</div>${parts.length?`<div class="researchFacts">${parts.join('')}</div>`:''}`;
+    }
     function renderEvidence(a){
       const f=fund(a),i=fundIndex[end],first=Math.max(0,end-span+1);
       const available=k=>k<2||!!f&&dates.some((_,j)=>j>=first&&number(a,j,k)!=null);
@@ -263,6 +335,7 @@
       const outside=match&&match[1]===a.n[end]&&f.outside?.[i];
       q('.sectorX').innerHTML=`<div class="hr"><div class="hx sectorName"><h3>${esc(a.key)} · 趋势与资金参考</h3>
         <span class="stageX">行业 · ${esc(phase(a))}</span></div>${periods(span,false)}</div>
+        ${industryReason(a)}
         <div class="figX" role="group" aria-label="前一交易日到榜单日" title="${end?md(dates[end-1])+' → ':''}${md(d)} · 切换周期仅改变下方曲线">${buttons}</div>
         <div class="sectorPlot"></div>
         <div class="fundX">${scope}
@@ -420,6 +493,7 @@
       const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],[data-step],button[data-day]');
       const scope=parent?.closest('.stockPlot')?'.stockPlot ':parent?.closest('.sectorPlot')?'.sectorPlot ':'';
       const anchor=parent?.getAttributeNames().find(x=>x.startsWith('data-'));
+      renderMode();
       renderRanks();
       const a=byKey.get(pick);
       const matched=stocks.filter(s=>a&&s.industry===pick&&s.hit);
@@ -457,6 +531,8 @@
         if(!data.sectors || !data.stocks || !data.funds)throw Error('Missing cycles');
         if(!dialog.open)return;
         study=data;
+        const day=data.study?.version===1&&data.study.days?.[d];
+        research=record(day?.market)&&record(day.sectors)&&record(day.stocks)?day:null;
         fundIndex=dates.map(day=>data.funds.dates.indexOf(day));
         pendingStudy=false;
         q('.statusX').textContent=[
@@ -498,6 +574,11 @@
       if(data.op==='locate'){locate();return}
       if(data.op==='retry'){load();return}
       if(data.op==='retry-stock'){loadQuotes();return}
+      if(data.cycle){
+        useResearch=data.cycle==='study';
+        bindStocks();render();
+        return;
+      }
       if(data.span!=null||data.fig!=null||data.stockspan!=null||data.quote!=null){
         const a=byKey.get(pick);
         if(data.span!=null||data.fig!=null){

@@ -234,7 +234,8 @@ def _mount_full_pool(root, site):
                 if daily_page.count(heat_tag) == 1:
                     chart = daily_page.split(heat_tag, 1)[1].split(b"</script>", 1)[0]
                     cycle_id = json.loads(chart).get("cycles")
-                    if isinstance(cycle_id, str) and len(cycle_id) == 64 and cycle_id.isalnum():
+                    if (isinstance(cycle_id, str) and len(cycle_id) == 64
+                            and all(c in "0123456789abcdef" for c in cycle_id)):
                         viewer = viewer.replace(b'content="" name="cycle-packet"',
                                                 f'content="{cycle_id}" name="cycle-packet"'.encode(), 1)
                 stage("rotation.html", viewer)

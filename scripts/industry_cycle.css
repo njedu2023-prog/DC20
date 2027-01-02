@@ -43,6 +43,8 @@
 #dc-heat #dc-heat-focus .pillx[data-type=高潮]{color:var(--rise);background:color-mix(in srgb,var(--rise) 9%,var(--paper));font-weight:650;padding:2px 4px}
 #dc-heat #dc-heat-focus .pillx:is([data-type=启动],[data-type=加速]){color:var(--amber);background:color-mix(in srgb,#ec962f 14%,var(--paper));padding:2px 4px;font-weight:600}
 #dc-heat #dc-heat-focus .pillx:is([data-type=减速],[data-type=退潮]){color:var(--fall);background:color-mix(in srgb,var(--fall) 9%,var(--paper));padding:2px 4px;font-weight:600}
+#dc-heat #dc-heat-focus .pillx[data-type=潜伏]{color:#49556b;background:#e9edf5;padding:2px 4px;font-weight:600}
+#dc-heat #dc-heat-focus .pillx[data-type=分歧]{color:#78487d;background:#f4e8f4;padding:2px 4px;font-weight:600}
 #dc-heat #dc-heat-focus .rowX.headX{white-space:nowrap;font-size:11px;color:var(--faint);min-height:25px;border:none}
 #dc-heat #dc-heat-focus .headX span:first-child{grid-column:1/4;text-align:left}
 #dc-heat #dc-heat-focus .headX span:last-child{text-align:center}
@@ -244,7 +246,40 @@
 #dc-heat #dc-heat-focus .topline .mini{white-space:nowrap}
 #dc-heat #dc-heat-focus .detailX :focus-visible,#dc-heat #dc-heat-focus .auditX :focus-visible{outline:2px solid var(--plot-label)}
 #dc-heat #dc-heat-focus .hxNote{line-height:1.5}
+/* The selected rules affect labels only. The rankings and charts remain in place. */
+#dc-heat #dc-heat-focus .cycleBarX{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;
+ align-items:center;padding:8px 0;border-bottom:1px solid var(--line);
+ font-size:12px;color:var(--faint);line-height:1.45;overflow-wrap:anywhere
+}
+#dc-heat #dc-heat-focus .cycleModeX{grid-row:1 / span 2;align-self:center}
+#dc-heat #dc-heat-focus .marketX{display:flex;align-items:baseline;gap:8px;color:var(--ink)}
+#dc-heat #dc-heat-focus .marketX strong{font-size:13px;color:var(--green);white-space:nowrap}
+#dc-heat #dc-heat-focus .cycleHintX{font-size:11.5px}
+#dc-heat #dc-heat-focus .marketX[hidden]+.cycleHintX{grid-row:1 / span 2}
+#dc-heat #dc-heat-focus :is(.sectorWhy,.peerWhy,.pairWhy,.researchFacts,.trailX){
+ margin-top:5px;font-size:12px;color:var(--plot-sub);line-height:1.5;overflow-wrap:anywhere
+}
+#dc-heat #dc-heat-focus .researchFacts{display:flex;flex-wrap:wrap;gap:1px 16px;margin-top:2px}
+#dc-heat #dc-heat-focus .researchFacts b{color:var(--plot-ink)}
+#dc-heat #dc-heat-focus .peerWhy{margin-top:1px}
+#dc-heat #dc-heat-focus .pairWhy{display:flex;gap:9px;align-items:baseline;padding:5px 8px;background:#fff9;border-radius:6px}
+#dc-heat #dc-heat-focus .pairWhy b{white-space:nowrap;color:var(--plot-label)}
+#dc-heat #dc-heat-focus .trailX{display:flex;align-items:center;gap:10px}
+#dc-heat #dc-heat-focus .trailLabel{font-weight:600;color:var(--plot-ink)}
+#dc-heat #dc-heat-focus .trailDays{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#dc-heat #dc-heat-focus .trailDays [data-date]{display:flex;align-items:center;justify-content:center;gap:5px}
+#dc-heat #dc-heat-focus .trailDays small{font-size:11px}
+#dc-heat #dc-heat-focus .trailDays .pillx{font-size:11.5px;border-radius:4px;white-space:nowrap}
 @container(max-width:635px){
+ #dc-heat #dc-heat-focus .cycleBarX{gap:4px 6px}
+ #dc-heat #dc-heat-focus .cycleModeX{grid-row:1;font-size:12px}
+ #dc-heat #dc-heat-focus .cycleModeX button{padding:5px 9px}
+ #dc-heat #dc-heat-focus .marketX{display:contents}
+ #dc-heat #dc-heat-focus .marketX strong{justify-self:end}
+ #dc-heat #dc-heat-focus .marketX span,#dc-heat #dc-heat-focus .cycleHintX{grid-column:1 / -1}
+ #dc-heat #dc-heat-focus .marketX[hidden]+.cycleHintX{grid-row:auto}
+ #dc-heat #dc-heat-focus .trailDays [data-date]{flex-direction:column;gap:1px}
  #dc-heat #dc-heat-focus .rankings{grid-template-columns:minmax(0,1fr)}
  #dc-heat #dc-heat-focus .duoGrid .rowsX{max-height:378px}
  #dc-heat #dc-heat-focus .pairX.headerX{font-size:11px}
@@ -252,6 +287,8 @@
  #dc-heat #dc-heat-focus .hx .datestamp{font-size:11.5px}
 }
 @container(max-width:360px){
+ #dc-heat #dc-heat-focus .trailX{display:block}
+ #dc-heat #dc-heat-focus .trailDays{gap:2px;margin-top:2px}
  #dc-heat #dc-heat-focus .topline .hx:first-child{gap:3px}
  #dc-heat #dc-heat-focus .topline .dc-heat-icon{width:16px;height:16px}
  #dc-heat #dc-heat-focus .topline .titlex{font-size:15px}

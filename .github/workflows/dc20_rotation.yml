@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - 'rotation/**'
+      - 'scripts/cycle_research.py'
+      - 'scripts/stock_cycle_research.py'
+      - 'scripts/industry_cycle.py'
+      - 'scripts/industry_cycle.json'
+      - 'scripts/industry_heat.py'
       - '.github/workflows/dc20_rotation.yml'
   workflow_dispatch: {}
   schedule:
@@ -43,11 +48,22 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /rotation/
+            /scripts/cycle_research.py
+            /scripts/stock_cycle_research.py
+            /scripts/industry_cycle.py
+            /scripts/industry_cycle.json
+            /scripts/industry_heat.py
+            /tests/test_stock_cycle_research.py
+            /tests/test_cycle_research.py
             /data/market/trade_cal_sse.csv
+            /data/market/raw/*/*/daily.csv
             /data/market/raw/*/*/limit_list_d.csv
             /data/market/raw/*/*/_sync_meta.json
       - name: Check isolated lifecycle and clock
-        run: python3 -B rotation/test_loop.py
+        run: |
+          python3 -B rotation/test_loop.py
+          python3 -B rotation/test_phase_learning.py
+          python3 -B -m unittest discover -s tests -p 'test_*cycle_research.py'
       - name: Validate inputs and compute isolated snapshot
         id: run
         env:

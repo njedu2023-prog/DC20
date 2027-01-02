@@ -120,6 +120,13 @@ def _full_cycle(root, history, css, js, stage, board):
               for d, rows in cycles.items() if d in board}
     assets = dict(version=1, side="full", sectors=industry_phases(history),
                   stocks=stocks, funds=funds)
+    if board:
+        try:
+            from scripts.cycle_research import build_frames, public_study
+            frames = build_frames(root, history, board, funds)
+            assets["study"] = public_study(frames)
+        except Exception as exc:
+            print("::warning::Phase study unavailable, keeping original rules", type(exc).__name__)
     packet = json.dumps(assets, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     digest = hashlib.sha256(packet).hexdigest()
     entry = "  function show(d, items, chosen) {"

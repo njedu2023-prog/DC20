@@ -158,7 +158,7 @@ class Rotation(unittest.TestCase):
         book.update(asof=T,index={(D,stock['code']):dict(state='PENDING',promoted=True)})
         market[T]['known']=now('20:00').isoformat()
         def cycle(state,price,hour):
-            with patch.object(run,'ROOT'),patch.object(run,'calendar',return_value=({T:1},cal)), \
+            with patch.object(run,'phase_update'),patch.object(run,'ROOT'),patch.object(run,'calendar',return_value=({T:1},cal)), \
                  patch.object(run,'nowcn',return_value=now(hour)),patch.object(run,'market',return_value=market), \
                  patch.object(run,'board',return_value=book),patch.object(run,'stage'),patch.object(run,'outputs'), \
                  patch.object(run,'channel') as remote,patch.object(run,'closes') as final,patch('builtins.print'), \

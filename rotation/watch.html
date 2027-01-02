@@ -147,6 +147,29 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
 #labView .context{background:#f0f7f3;color:#355951;border-left:3px solid #89b5a4;padding:10px 14px;margin:0 0 12px}
 #labView td small{display:block;line-height:1.4}
 #labView .positive{color:#ae3024}#labView .negative{color:#087451}
+.tag.mixed{background:#fff0d6;color:#87460d}
+.tag.quiet{background:#edeaf7;color:#625077}
+#ruleSet{font-size:13px;margin-top:10px;gap:9px}
+#ruleSet button{min-height:28px;padding:3px 11px}
+#ruleSet small{flex:1 1 200px}
+#inspect{border-top:1px solid var(--line);padding:12px 15px;background:#eef7f2}
+#inspect p{font-size:13px;margin:5px 0;color:#294f47}
+.phaseLine{display:flex;align-items:center;gap:7px 15px;flex-wrap:wrap;margin-top:7px;font-size:13px}
+.phaseLine strong{color:#0b6654}
+.phaseLine small{margin-left:5px}
+.phaseStrip{display:flex;gap:5px;flex-wrap:wrap;padding:8px 0 0}
+.phaseStrip span{display:inline-grid;gap:2px;min-width:59px;text-align:center;font-size:13px;background:#fff;border:1px solid #d1e2d9;border-radius:7px;padding:4px 6px}
+.phaseStrip .currentD{background:#ffdfac;color:#392906;border-color:#ffdfac}
+.phaseStrip i{font-style:normal;font-size:11px;opacity:.78}
+#labView .phaseStrip{color:var(--fg);margin-bottom:4px}
+.phaseReply{background:#f1f6f3;padding:10px 13px;border-radius:9px;margin:10px 0}
+#board tr[data-chosen] td{background:#ecf6f0}
+.forecast{display:flex;gap:6px 15px;flex-wrap:wrap;align-items:center;font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.forecast b{color:#0b6654}
+#labView .banner .forecast{border-color:#44766b}
+#labView .banner .forecast b{color:#ffd396}
+.labHead{padding:14px 15px;background:white;border:1px solid var(--line);border-radius:12px}
+.labHead p{color:#436156}
 @media(max-width:730px){
  #labView .flow{grid-template-columns:1fr 1fr}
  .flow div{padding:10px 12px}.flow div:last-child{grid-column:1/-1}
@@ -174,6 +197,13 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
   <button aria-pressed="false" data-page="phases">五阶段复盘</button>
   <button aria-pressed="false" data-page="loop">模型闭环</button>
  </nav>
+ <div class="flex" id="ruleSet">
+  <div class="flex buttons" role="group" aria-label="周期规则">
+   <button id="researchRules" aria-pressed="true">周期研究</button>
+   <button id="legacyRules" aria-pressed="false">原规则</button>
+  </div>
+  <small id="rulesNote">读取当日阶段…</small>
+ </div>
  <div id="warning" role="status" hidden></div>
  <div id="labBar" class="flex" hidden>
   <label id="dayLabel">信号日<select id="labDay"></select></label>
@@ -198,6 +228,7 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
    </div>
    <p id="target"></p>
   </div>
+  <section id="inspect" hidden aria-label="周期依据"></section>
   <div class="scroll" role="region" tabindex="0" aria-label="轮动明细，可横向滑动"><table id="board"><thead></thead><tbody></tbody></table></div>
   <div class="apart pager"><span id="count" class="dim"></span><div class="flex"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div>
  </section>
@@ -208,7 +239,8 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
   <details>
    <summary>怎样读分数、阶段和盘中快照</summary>
    <p>收盘基准与收盘候选在 D 日生成。展示分按对应收盘模型的启用状态选择。所有分数均为 0 至 1 的研究分，未校准为概率。晋级不代表模拟买入，更不等于盈利。</p>
-   <p>行业强日要求涨停至少 3 家，且占市场涨停至少 5%。启动、加速、高潮、减速、退潮描述已发生的变化，证据不足时显示待确认。个股表的同行阶段按剔除本股后的行业计算。</p>
+   <p>行业强日要求涨停至少 3 家，且占市场涨停至少 5%。启动、加速、高潮、减速、退潮描述已发生的变化。研究版另列潜伏（活跃度低，没有启动承诺）和分歧（信号不一致）。连续数据不足或无法区分时保留待确认。同行阶段会逐日剔除本股，并重算市场分母，不使用含本股的行业总资金。</p>
+   <p>周期预测估计 T 日规则会归入哪个阶段，包括离榜个股。基准按当前阶段的历史转移频率平滑，候选再计入量价和市场环境。分布权重只用于研究，不能当作上涨、晋级或盈利概率。市场环境结合涨停数、上涨广度和接力情况单独描述。</p>
    <p>个股周期中的放量与缩量按连续两日涨停档案内的成交额比计算。同行新进为此前 5 日未涨停，续强为前一日也涨停，回流为昨日未涨停且更早 4 日曾涨停。三项均剔除本股。</p>
    <p>盘中只看截至 D 日最近 20 个交易日曾涨停的活跃股，按最近一次记录归属行业。上涨广度是同一时点可比样本中上涨的比例，不能代替全市场涨停统计或资金净流向。个股盘中触及涨停价不保证收盘封板。盘中个股以相同时点是否在涨停价分组，行业以上涨广度分组。同组满 10 日才显示同刻基准。盘中采用分默认取同刻基准。候选启用后，仅在两者齐备时改用盘中候选分。盘中分需另行积累训练数据，缺行情或已过期时显示“—”。</p>
    <p>每个交易日观察 8 个北京时间闭合点，上午 10:00、10:30、11:00、11:30，下午 13:30、14:00、14:30、15:00。11:30 的午间快照参与预测，15:00 只核验收盘。16:00 盘后复核全天 8 个闭合点，复核不产生新预测。下一个闭合点过去 5 分钟仍无更新时隐藏过期读数。</p>
@@ -236,7 +268,7 @@ const count=v=>Number.isSafeInteger(v)&&v>=0;
 const score=v=>v==null||Number.isFinite(v)&&v>=0&&v<=1;
 const closes=['10:00','10:30','11:00','11:30','13:30','14:00','14:30','15:00'];
 const minuteAt=m=>Date.parse(dateText(m.date)+'T'+m.time+':00+08:00');
-const tag=v=>v?'<span class="tag '+(/高潮|加速|走强|扩散/.test(v)?'hot':/退潮|减速|待确认|走弱/.test(v)?'weak':'')+'">'+esc(v)+'</span>':'—';
+const tag=v=>v?'<span class="tag '+(/高潮|加速|走强|扩散/.test(v)?'hot':/退潮|减速|待确认|走弱/.test(v)?'weak':v==='分歧'?'mixed':v==='潜伏'?'quiet':'')+'">'+esc(v)+'</span>':'—';
 function check(x){
  if(!x||x.project!=='DC20-FULL'||x.version!=='0.3'||!validDay(x.d)||!validDay(x.t)||x.d>=x.t)throw Error('项目、版本或交易日期不符');
  const made=Date.parse(x.created),now=Date.now();
@@ -295,7 +327,7 @@ function head(){
  $('review').hidden=!review;
  $('review').innerHTML=review?'<div class="apart"><h2>'+dateText(review.date)+' · 16:00 盘后复核</h2><b class="'+(review.complete===true?'good':'bad')+'">已核对 '+review.covered+' / 8 个闭合点</b></div>'+
   '<p>'+esc(review.result)+(review.missing.length?'　缺少 '+review.missing.join('、'):'')+'</p><small>北京时间 '+clock(Date.parse(review.received))+' 收到复核结果。盘后复核不产生新预测。</small>':'';
- $('origin').textContent='版本 0.3　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
+ $('origin').textContent='版本 0.4　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
  $('models').innerHTML=Object.keys(groups).map(k=>{
   const m=data.models[k],err=m.delta;
   return '<div><div class="apart"><h3>'+groups[k]+'</h3><span class="label">'+(m.active?'候选启用':m.n?'沿用基准':'待积累')+'</span></div>'+
@@ -314,15 +346,19 @@ function filters(){
 function table(){
  const sec=tab==='sector',usable=state()[1],active=data.models[tab].active,q=$('query').value.trim().toLowerCase(),f=$('filter').value;
  const phaseTitle=sec?'行业阶段':'路径与量能',liveTitle=data.minute?.kind==='收盘'?'收盘状态':data.minute?.kind==='午休'?'午休状态':'盘中状态';
- const cols=sec?[['id','行业'],['phase',phaseTitle],['n','涨停家数'],['share','市场占比'],['route','类型']]:
+ const cols=sec?[['id','行业'],['phase',phaseTitle],['n','涨停家数'],['share','涨停占比'],['route','类型']]:
  [['name','股票'],['rank','原盈利名次'],['stockPhase','个股阶段'],['industry','行业'],['sectorPhase','行业阶段'],['peer','剔除后同行'],['phase',phaseTitle],['fresh','新进'],['keep','续强'],['returned','回流']];
+ if(isStudy(data.d))cols.splice(sec?2:3,0,['next','T 阶段推测']);
  cols.push(['display','收盘展示分'],['live',liveTitle]);
  if(sec)cols.push(['breadth','上涨广度']);
  if(data.minute&&data.minute.kind!=='收盘')cols.push(['rtUse','盘中采用分'],['rtBase','同刻基准']);
  cols.push(['rtScore','盘中候选分'],['base','收盘基准'],['score','收盘候选']);
  const liveKeys=['live','breadth','rtBase','rtScore','rtUse'];
  const value=(r,k)=>k==='stockPhase'?stockState(data.d,r.id)?.phase:
-  k==='sectorPhase'?data.sector.find(a=>a.id===r.industry)?.phase:
+  k==='next'?prediction(tab,r.id,data.d)?.next:
+  k==='phase'&&sec?sectorState(data.d,r.id,r.phase):
+  k==='peer'?peerState(data.d,r.id,r.peer):
+  k==='sectorPhase'?sectorState(data.d,r.industry,data.sector.find(a=>a.id===r.industry)?.phase):
   k==='display'?(active?r.score:r.base):((!usable&&liveKeys.includes(k)||k==='rtScore'&&data.minute?.kind==='收盘')?null:r[k]);
  if(!cols.some(c=>c[0]===by)){by=sec?'n':'rank';dir=sec?-1:1}
  const rows=data[tab].filter(r=>(!f||f===(sec?r.route:r.industry))&&(!q||[r.id,r.name,r.industry].join(' ').toLowerCase().includes(q)));
@@ -332,14 +368,15 @@ function table(){
   return dir*(typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-CN'))||a.id.localeCompare(b.id,'zh-CN')
  });
  const pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(page,pages-1);
- const target=sec?'T 收盘达到强日 · 至少 3 家涨停且占全市场涨停家数 ≥ 5%':'T 收盘晋级 · 同行已剔除本股 · '+(phases[data.d]?'个股阶段取同日主榜':'主榜个股阶段待核');
+ const target=sec?'收盘分检验 T 日强势 · 至少 3 家涨停且占全市场涨停家数 ≥ 5%':'收盘分检验 T 日晋级 · 同行已剔除本股';
  $('target').innerHTML='<span class="label">收盘展示取'+(active?'候选':'基准')+'</span><span>'+target+'</span><span>研究分未经概率校准</span>';
  document.querySelector('#board thead').innerHTML='<tr>'+cols.map(([k,t])=>'<th scope="col"'+(k===by?' aria-sort="'+(dir>0?'ascending':'descending')+'"':'')+'><button data-key="'+k+'">'+t+'</button></th>').join('')+'</tr>';
  const members=new Set(data.stock.map(r=>r.industry));
  function cell(r,k){
   const v=value(r,k);
-  if(k==='id')return members.has(v)?'<button class="link" data-industry="'+esc(v)+'" title="查看该行业的榜内个股">'+esc(v)+'</button>':'<b>'+esc(v)+'</b>';
-  if(k==='name')return '<b>'+esc(v)+'</b><small>'+esc(r.id)+'</small>';
+   if(isStudy(data.d)&&(k==='id'||k==='name'))return '<button class="link" data-inspect="'+esc(r.id)+'">'+esc(v)+'</button>'+(sec?'':'<small>'+esc(r.id)+'</small>');
+   if(k==='id')return members.has(v)?'<button class="link" data-industry="'+esc(v)+'" title="查看该行业的榜内个股">'+esc(v)+'</button>':'<b>'+esc(v)+'</b>';
+   if(k==='name')return '<b>'+esc(v)+'</b><small>'+esc(r.id)+'</small>';
   if(k==='rtScore'&&usable&&data.minute?.kind==='收盘')return '<span class="dim">仅核验</span>';
   if(k==='rtScore'&&v==null&&(!data.minute||usable&&data.minute.kind!=='收盘'&&r.live))return '<span class="dim">积累样本中</span>';
   if(v==null||v==='')return '—';
@@ -350,7 +387,10 @@ function table(){
   if(k==='base'||k==='score'||k==='rtScore'||k==='rtBase')return fmt(v);
   return esc(v);
  }
- document.querySelector('#board tbody').innerHTML=rows.length?rows.slice(page*size,(page+1)*size).map(r=>'<tr>'+cols.map(([k])=>'<td>'+cell(r,k)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">暂无匹配记录</td></tr>';
+ const visible=rows.slice(page*size,(page+1)*size);
+ const selected=visible.find(r=>r.id===inspected[tab])||visible[0];
+ inspectRow(selected,members);
+ document.querySelector('#board tbody').innerHTML=rows.length?visible.map(r=>'<tr'+(isStudy(data.d)&&r===selected?' data-chosen':'')+'>'+cols.map(([k])=>'<td>'+cell(r,k)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">暂无匹配记录</td></tr>';
  $('count').textContent='共 '+rows.length+(sec?' 个行业':' 只股票')+' · 横滑查看更多';
  $('page').textContent=(page+1)+' / '+pages;
  $('prev').disabled=page===0;$('next').disabled=page>=pages-1;
@@ -363,6 +403,13 @@ function choose(k,f=''){
 for(const k of ['sector','stock'])$(k).onclick=()=>choose(k);
 $('board').onclick=e=>{
  const b=e.target.closest('button');if(!b||!data)return;
+ if(b.dataset.inspect){
+  inspected[tab]=b.dataset.inspect;
+  table();
+  document.querySelector('#board [data-chosen] button')?.focus({preventScroll:true});
+  if($('inspect').getBoundingClientRect().top<0)$('inspect').scrollIntoView({block:'start'});
+  return;
+ }
  if(b.dataset.industry){choose('stock',b.dataset.industry);return}
  const k=b.dataset.key;if(!k)return;
  dir=by===k?-dir:(['name','rank','industry','phase','id','peer','live','route'].includes(k)?1:-1);by=k;page=0;table();
@@ -402,9 +449,13 @@ async function refresh(){
  }finally{busy=false;clearTimeout(timer);$('refresh').disabled=false}
 }
 // Separate D-day evidence from the model's confirmed T outcomes.
-let phases={},archive=[],pick='',area='today',packetNote='主榜个股阶段待核';
-const stockState=(d,c)=>phases[d]?.[c];
-const stageNames=['启动','加速','高潮','减速','退潮','待确认'];
+let phases={},studyDays={},research=true,archive=[],pick='',area='today',packetNote='主榜个股阶段待核';
+const inspected={},isStudy=d=>research&&!!studyDays[d];
+const stockState=(d,c)=>isStudy(d)?studyDays[d].stocks[c]:phases[d]?.[c];
+const sectorState=(d,k,old)=>isStudy(d)?studyDays[d].sectors[k]?.phase:old;
+const peerState=(d,c,old)=>isStudy(d)?stockState(d,c)?.peer:old;
+const primary=['启动','加速','高潮','减速','退潮'];
+const stageNames=[...primary,'潜伏','分歧','待确认'];
 const result=(v,yes,no)=>v===1?yes:v===0?no:'待核';
 const step=v=>v===true?'通过':v===false?'未通过':'待核';
 const done=v=>v===1||v===0;
@@ -443,25 +494,91 @@ async function getPhases(){
   const p=JSON.parse(new TextDecoder().decode(bytes));
   if(p.side!=='full'||p.version!==1||!p.stocks)throw Error();
   phases=p.stocks;
+  if(p.study?.version===1&&p.study.days)studyDays=p.study.days;
   packetNote='个股阶段来自主榜按日期及代码复算的记录，缺少同日数据时留空。';
  }catch{packetNote='主榜阶段数据未通过核验，个股阶段暂留空。'}
  if(data){table();renderLab()}
+}
+function transition(d){
+ const t=data?.transition;
+ return t?.version==='transition-v1'&&t.d===d&&t.t===data.t&&t.labels?.join()===stageNames.slice(0,7).join()&&
+  ['sector','stock'].every(k=>t.models?.[k]?.history&&t.models[k].forward&&t[k])?t:null;
+}
+function prediction(key,id,d){
+ if(!isStudy(d))return null;
+ const t=transition(d),r=t?.[key][id];
+ const label=(key==='sector'?studyDays[d].sectors:studyDays[d].stocks)[id]?.phase;
+ if(!r||r.phase!==label||!Array.isArray(r.use)||r.use.length!==7||!r.use.every(v=>Number.isFinite(v)&&v>=0&&v<=1)||
+  Math.abs(r.use.reduce((a,b)=>a+b,0)-1)>.00001)return null;
+ return r;
+}
+function outlook(key,id,d){
+ const t=transition(d),r=prediction(key,id,d);
+ if(!t||!r)return '';
+ const top=r.use.map((v,i)=>[t.labels[i],v]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const missing=t.labels.filter((_,i)=>t.models[key].labels?.[i]===0);
+ return `<div class="forecast"><span>T ${dateText(t.t)} · ${key==='stock'?'个股':'行业'}阶段推测</span>
+  <b>${esc(r.next||'并列')}</b>${top.map(([label,v])=>'<span>'+esc(label)+' '+ratio(v)+'</span>').join('')}
+  <span>${t.forward?'事前冻结':'历史复算'} · ${t.models[key].active&&r.score?'候选':'基准'}权重前三项</span>
+  ${missing.length?'<span>训练中未见 '+esc(missing.join('、'))+'，权重未经概率校准</span>':''}</div>`;
+}
+function strip(rows,d){
+ return '<div class="phaseStrip">'+rows.map(([day,label])=>`<span class="${d===day?'currentD':''}"><i>${dateText(day).slice(5)}${d===day?' · D':''}</i>${esc(label)}</span>`).join('')+'</div>';
+}
+function inspectRow(r,members){
+ const box=$('inspect'),day=studyDays[data.d],sec=tab==='sector';
+ box.hidden=!r||!isStudy(data.d);
+ if(box.hidden)return;
+ const industry=sec?r.id:r.industry,a=day.sectors[industry],m=day.market,s=day.stocks[r.id];
+ const heading=`<div class="apart"><div><b>${esc(industry)}</b>　${tag(a?.phase)}　${esc(a?.why||'行业缺档')}</div>
+  ${sec&&members.has(industry)?'<button class="link" data-related="'+esc(industry)+'">查看榜内个股 →</button>':''}</div>`;
+ const facts=a?`<div class="phaseLine"><span>续板 <strong>${num(a.continued)}</strong></span><span>新增涨停 <strong>${num(a.added)}</strong></span>
+  <span>最高连板 <strong>${num(a.height)}</strong></span><span>活跃样本上涨 <strong>${ratio(a.breadth)}</strong></span>
+  <span>涨停股成交首位占比 <strong>${ratio(a.top)}</strong></span>
+  <span>申万成交占比较昨 <strong>${Number.isFinite(a.volume)?(a.volume>0?'+':'')+a.volume.toFixed(2)+' 个百分点':'—'}</strong></span>
+  <span>近 3 日主动净流入为正 <strong>${a.flowDays==null?'—':num(a.flowDays)+' 日'}</strong></span></div>`:'';
+ const own=s?`<p><b>${esc(r.name)}</b>　${tag(s.phase)}　${esc(s.why)}　<strong>${esc(s.pair)}</strong></p>
+  <p>剔除本股后　${tag(s.peer)}　${esc(s.peerWhy)}</p>${strip(s.trail||[],data.d)}`:'';
+ box.innerHTML=heading+(sec?facts:own)+outlook(tab,r.id,data.d)+
+  `<p>市场 · <b>${esc(m?.phase)}</b>　${esc(m?.why)}　<small>选择表内名称查看依据</small></p>`;
+}
+$('inspect').onclick=e=>{const k=e.target.closest('button')?.dataset.related;if(k)choose('stock',k)};
+function setRule(value){
+ research=value;
+ if(data)table();
+ renderLab();
+}
+$('researchRules').onclick=()=>setRule(true);
+$('legacyRules').onclick=()=>setRule(false);
+function follow(e,code,own){
+ if(!isStudy(e.d))return '';
+ const rows=(own?.trail||[]).slice();
+ let next=e.t;
+ for(const a of archive.filter(v=>v.d>e.d).slice(0,5)){
+  if(next!==a.d)break;
+  const obs=studyDays[a.d];
+  rows.push([a.d,obs?.stocks[code]?.phase??obs?.offList?.[code]??'缺数据']);
+  next=a.t;
+ }
+ return `<div class="phaseReply"><b>上榜前后 · 个股轨迹</b>　<small>标记日为 D。右侧最多 5 日为事后复盘，离榜后继续跟踪。</small>${strip(rows,e.d)}</div>`;
 }
 function verifyStocks(e){
  const rows=e.stocks,stock=rows.find(r=>r[0]===pick)||rows[0];
  if(!stock)return note('当日没有榜内个股。');
  const [code,name,industry,,,,,,y,status,net,when]=stock;
  const sector=e.sectors.find(r=>r[0]===industry),own=stockState(e.d,code);
- const current=sector?.[3]??own?.sector;
+ const current=sectorState(e.d,industry,sector?.[3]??own?.sector);
  const settlement=(st,n)=>st==='SETTLED'?money(n):st==='NO_FILL'?'未买入':'待结算或待核';
  return `<div class="banner"><div class="apart"><h2>${esc(name)}　<strong>${esc(own?.phase??'阶段待核')}</strong></h2><span>${e.forward?'事前冻结':'历史复算'}　T ${dateText(e.t)}</span></div>
- <p>${esc(industry)}　行业 ${esc(current??'—')}　→　剔除本股后 ${esc(stock[5]??'—')} ${sector?' · 涨停 '+num(sector[1])+' → '+num(sector[1]-1)+' 家':''}　　路径与量能 ${esc(stock[4])}</p>
- <p>${esc(own?.why||packetNote)}　　T ${result(y,'已晋级','未晋级')}　确认时间 ${stamp(when)}</p></div>`+
+ <p>${esc(industry)}　行业 ${esc(current??'—')}　→　剔除本股后 ${esc(peerState(e.d,code,stock[5])??'—')} ${sector?' · 涨停 '+num(sector[1])+' → '+num(sector[1]-1)+' 家':''}　　路径与量能 ${esc(stock[4])}</p>
+ <p>${esc(own?.why||packetNote)}　　T ${result(y,'已晋级','未晋级')}　确认时间 ${stamp(when)}</p>
+ ${isStudy(e.d)?'<p><strong>'+esc(own?.pair)+'</strong>　同行依据　'+esc(own?.peerWhy||'待核')+'</p>':''}
+ ${outlook('stock',code,e.d)}</div>`+follow(e,code,own)+
  panel('逐股对照','选择股票查看阶段依据。T 日晋级单独验证，模拟净额只统计已退出且扣费后的交易。',['股票','名次','行业','行业阶段','剔除后同行','个股阶段','路径与量能','基准分','候选分','T 晋级','模拟净额'],
  rows.map(([c,n,k,rank,path,peer,base,candidate,out,st,fen])=>{
   const phase=stockState(e.d,c);
   return tr([`<button class="link" data-pick="${esc(c)}">${esc(n)}</button>`,rank?'盈'+num(rank):'—',esc(k),
-    tag(e.sectors.find(r=>r[0]===k)?.[3]??phase?.sector),tag(peer),tag(phase?.phase),esc(path),fmt(base),fmt(candidate),
+    tag(sectorState(e.d,k,e.sectors.find(r=>r[0]===k)?.[3]??phase?.sector)),tag(peerState(e.d,c,peer)),tag(phase?.phase),esc(path),fmt(base),fmt(candidate),
     result(out,'是','否'),settlement(st,fen)],c===code)
  }))+note(packetNote+' 历史日期没有事前候选分时不回填。');
 }
@@ -484,33 +601,79 @@ function rotationTest(e,days){
  }).filter(Boolean);
  return panel('轮动检验 · '+(e.forward?'事前冻结':'历史复算'),rules[task]+' 按同类信号累计到所选 D，结果按当前已确认记录复盘。',['分类','行业记录','已验证','待核','符合目标','发生率'],groups)+
  panel(dateText(e.d)+' · 逐行业核验','次日强日与 3 日延续分列。分数只针对次日强日，发生率不代表模型命中率。',['行业','阶段','类型','涨停','涨停占比','基准分','候选分','次日强日','3 日延续','符合目标'],
- subset.map(r=>tr([esc(r[0]),tag(r[3]),esc(r[4]),num(r[1]),ratio(r[2]),fmt(r[5]),fmt(r[6]),result(r[7],'是','否'),result(r[8],'是','否'),result(target(r),'是','否')])));
+ subset.map(r=>tr([esc(r[0]),tag(sectorState(e.d,r[0],r[3])),esc(r[4]),num(r[1]),ratio(r[2]),fmt(r[5]),fmt(r[6]),result(r[7],'是','否'),result(r[8],'是','否'),result(target(r),'是','否')])));
 }
 function phaseReview(days){
+ const study=research&&Object.keys(studyDays).length>0;
+ const rows=days.flatMap(e=>e.stocks.map(r=>{
+  const sample=studyDays[e.d];
+  const own=study?sample?.stocks[r[0]]:phases[e.d]?.[r[0]];
+  const group=study?sample?.sectors[r[2]]?.phase:e.sectors.find(s=>s[0]===r[2])?.[3];
+  return {group,stock:own?.phase,y:r[8],why:own?.why,pair:own?.pair};
+ }));
+ const count=fn=>rows.filter(fn).length;
+ const dual=count(r=>primary.includes(r.group)&&primary.includes(r.stock));
+ const brief=`<div class="labHead"><h2>${study?'周期研究':'原规则'} · ${days[0]?.forward?'事前冻结信号日':'历史复算信号日'} · ${days.length} 日</h2>
+  <div class="phaseLine"><span>榜内记录 <strong>${num(rows.length)}</strong></span><span>行业与个股均属五阶段 <strong>${dual}（${share(dual,rows.length)}）</strong></span>
+  <span>个股分歧 <strong>${count(r=>r.stock==='分歧')}</strong></span><span>个股待确认 <strong>${count(r=>r.stock==='待确认')}</strong></span>
+  <span>行业或个股缺数据 <strong>${count(r=>!r.group||!r.stock)}</strong></span></div>
+  <p>潜伏、分歧都不计入五阶段覆盖率。覆盖率反映分类范围，次日结果反映分组后表现，均不能代替预测准确率。</p></div>`;
  function summarize(stock){
-  const records=days.flatMap(e=>stock?e.stocks.map(r=>[stockState(e.d,r[0])?.phase,r[8],r[9],r[10]]):e.sectors.map(r=>[r[3],r[7],r[8]]));
+  const records=days.flatMap(e=>stock?e.stocks.map(r=>[study?studyDays[e.d]?.stocks[r[0]]?.phase:phases[e.d]?.[r[0]]?.phase,r[8],r[9],r[10]]):
+   e.sectors.map(r=>[study?studyDays[e.d]?.sectors[r[0]]?.phase:r[3],r[7],r[8]]));
   return [...stageNames,'缺数据'].map(k=>{
    const rows=records.filter(r=>(r[0]||'缺数据')===k);
-   if(k==='缺数据'&&!rows.length)return '';
+   if(!rows.length&&(k==='缺数据'||(!study&&['分歧','潜伏'].includes(k))))return '';
    const valid=rows.filter(r=>done(r[1])),hits=valid.filter(r=>r[1]).length;
    const extra=rows.filter(r=>stock?r[2]==='SETTLED'&&Number.isSafeInteger(r[3]):done(r[2]));
    return tr([tag(k),num(rows.length),num(valid.length),num(hits),share(hits,valid.length),num(extra.length),
     stock?extra.length?money(Math.round(extra.reduce((a,r)=>a+r[3],0)/extra.length)):'—':share(extra.filter(r=>r[2]).length,extra.length)]);
   }).filter(Boolean);
  }
- return note('按信号日分组，每个行业或个股每天计一次。结果按实际已核记录统计，未到期不算失败。发生率描述后续表现，不能直接当作阶段判断的准确率。')+
+ const pairs=new Map();
+ if(study)for(const r of rows){
+  if(!r.group||!r.stock)continue;
+  const key=r.group+'-'+r.stock;
+  if(!pairs.has(key))pairs.set(key,{...r,n:0,hits:0,valid:0});
+  const p=pairs.get(key);p.n++;if(done(r.y)){p.valid++;p.hits+=r.y}
+ }
+ const paired=study?panel('行业与个股组合','仅按同一信号日的两个阶段分组。样本少时更容易出现极端比例。',['行业','个股','双周期关系','样本','已核','晋级','晋级率'],
+  [...pairs.values()].sort((a,b)=>b.n-a.n).map(p=>tr([tag(p.group),tag(p.stock),esc(p.pair),num(p.n),num(p.valid),num(p.hits),share(p.hits,p.valid)]))):'';
+ return brief+
  panel('行业五阶段','次日强日要求至少 3 家涨停且占比至少 5%。三日内至少两天达到强日计为延续。',['阶段','行业记录','次日已核','次日强日','强日率','三日已核','延续率'],summarize(false))+
- panel('个股五阶段',packetNote+' 按原规则模拟净额统计，未买入和未结算不计。',['阶段','个股记录','晋级已核','晋级','晋级率','已结算','单笔平均净额'],summarize(true));
+ panel('个股五阶段',packetNote+' 按原规则模拟净额统计，未买入和未结算不计。',['阶段','个股记录','晋级已核','晋级','晋级率','已结算','单笔平均净额'],summarize(true))+paired;
+}
+function transitionReport(){
+ const t=transition(data.d);
+ if(!t)return note('暂未收到与当前 D、T 匹配的周期预测报告。下方保留原有强势和晋级任务。');
+ const f=v=>Number.isFinite(v)?v.toFixed(5):'—';
+ const rows=['sector','stock'].flatMap(k=>{
+  const m=t.models[k];
+  return ['history','forward'].map(type=>{
+   const a=m[type];
+   return tr([k==='sector'?'行业':'个股',type==='history'?'历史滚动':'事前冻结',num(a.days),num(a.n),f(a.base),f(a.score),f(a.delta),
+    num(m.trainedDays),num(m.n),m.active?'候选':'基准',esc(m.id)]);
+  });
+ });
+ const coverage=['sector','stock'].flatMap(k=>{
+  const m=t.models[k];
+  return [[m,'当前训练'],[m.history,'历史配对'],[m.forward,'前向配对']].map(([a,scope])=>
+   tr([k==='sector'?'行业':'个股',scope,num(a.n),...t.labels.map((_,i)=>num(a.labels?.[i]))]));
+ });
+ return panel('次日阶段预测 · 独立检验','比较同一批对象下一交易日的七类规则标签。多类别 Brier 误差按日等权，差值为候选减基准，负值较好。历史复算不参与升级。',['对象','样本来源','配对日','配对数','基准误差','候选误差','差值','训练日','训练行','当前采用','版本'],rows)+
+  panel('次日阶段样本分布','按 T 日实际规则标签统计。个股只从 D 日榜单抽取，离榜后仍核验。某类为 0 表示这组样本没有覆盖该阶段。训练与配对有重叠，不能累加。',['对象','样本来源','合计',...t.labels],coverage)+
+  note('当前周期版本 '+t.version+'，'+(t.forward?'事前冻结':'历史复算')+'于 '+stamp(t.created)+'。同时具备 D、T 明确标签才可参与检验，T 离榜也会跟踪。至少 60 个配对前向日才首次评估。下面四条模型单独预测次日行业强势和个股晋级。');
 }
 function loopView(){
  const last=archive.at(-1),models=Object.entries(data.models).filter(([k])=>Object.hasOwn(groups,k));
  const forward=archive.filter(e=>e.forward),old=archive.length-forward.length;
- const pairCount=models.filter(([k,m])=>m.active).length;
+ const allModels=models.map(([,m])=>m).concat(Object.values(transition(data.d)?.models||{}));
+ const pairCount=allModels.filter(m=>m.active).length;
  const summary=[
   ['01　预测',last?.forward?'已冻结':last?'历史复算':'待核验',dateText(data.d).slice(5)+' → '+dateText(data.t).slice(5)],
   ['02　验证',num(forward.filter(e=>e.sectors.some(r=>done(r[7]))||e.stocks.some(r=>done(r[8]))).length)+' 日有结果','事前记录 '+num(forward.length)+' 日'],
   ['03　数据',num(archive.length)+' 个信号日','历史复算 '+num(old)+' 日'],
-  ['04　训练与升级',num(pairCount)+' / 4 已启用候选','只在研究台内切换'],
+  ['04　训练与升级',num(pairCount)+' / '+num(allModels.length)+' 已启用候选','只在研究台内切换'],
   ['05　下一轮','按新信号冻结','新标签参与后续训练']
  ];
  const progress=`<div class="flow">${summary.map(([t,a,b])=>`<div><small>${t}</small><strong>${a}</strong><small>${b}</small></div>`).join('')}</div>`;
@@ -526,12 +689,20 @@ function loopView(){
  e.forward?`<span title="${esc(e.ticks.join('、'))}">${e.ticks.length} / 8</span>`:'—',e.forward?step(e.review):'—',e.forward?step(e.nightly):'—',
  !e.forward?'—':e.eligible?'通过':e.review===false||e.nightly===false||e.t<=data.d?'隔离':'待核',
  esc(e.models?.sector||'—')+' / '+esc(e.models?.stock||'—')])));
- return progress+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
+ return progress+transitionReport()+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
  receipt+note('盘中每 30 分钟闭合，15:00 只核验，16:00 独立复核。8 个时点齐全且通过两次对账才允许盘中样本进入训练。历史复算不计前向。');
 }
 const areas=['today','verify','rotate','phases','loop'];
 function renderLab(){
  const daily=area==='today',byDate=area==='verify'||area==='rotate';
+ const date=byDate?$('labDay').value:data?.d;
+ const available=area==='phases'?Object.keys(studyDays).length>0:!!studyDays[date];
+ $('ruleSet').hidden=area==='loop';
+ $('researchRules').disabled=!available;
+ $('researchRules').setAttribute('aria-pressed',available&&research);
+ $('legacyRules').setAttribute('aria-pressed',!available||!research);
+ $('rulesNote').textContent=!available?'周期研究数据未就绪，暂用原规则。':research?
+  '潜伏表示活跃度低，分歧表示信号不一致。待确认保留给证据不足的情况。T 阶段权重不代表盈利概率。':'原有五阶段规则。可切换周期研究查看辅助状态和阶段依据。';
  $('observe').hidden=!daily;
  $('study').hidden=!daily&&area!=='loop';
  $('labView').hidden=daily;
