@@ -61,6 +61,23 @@
 #dc-heat #dc-heat-focus .figX small{display:block;font-size:11.5px}
 #dc-heat #dc-heat-focus .chartX{min-width:0}
 #dc-heat #dc-heat-focus .chartX svg{display:block;width:100%;height:86px;touch-action:pan-y;overflow:visible}
+#dc-heat #dc-heat-focus .sectorPlot svg{cursor:crosshair;user-select:none}
+#dc-heat #dc-heat-focus .sectorPlot button{-webkit-tap-highlight-color:transparent}
+#dc-heat #dc-heat-focus .readingX{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:36px}
+#dc-heat #dc-heat-focus .readingX button{display:grid;place-items:center;flex:none;width:32px;height:28px;font-size:20px;line-height:1;border-radius:6px;background:var(--plot-tile)}
+#dc-heat #dc-heat-focus .readingX output{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:1px 12px;font-size:12px;color:var(--plot-sub)}
+#dc-heat #dc-heat-focus .readingX b{color:var(--plot-label);font-size:14px}
+#dc-heat #dc-heat-focus .readingX small{font-size:11.5px;white-space:nowrap}
+#dc-heat #dc-heat-focus .daysX{position:relative;margin-inline:27px;height:44px}
+#dc-heat #dc-heat-focus .daysX button{display:grid;position:absolute;top:0;transform:translateX(-50%);align-content:center;gap:2px;border-radius:6px;width:54px;height:42px;white-space:nowrap;color:var(--plot-sub);font-size:11.5px}
+#dc-heat #dc-heat-focus .daysX b{font-size:12px;color:var(--plot-ink)}
+#dc-heat #dc-heat-focus .sectorPlot button:hover:enabled{background:var(--plot-active)}
+#dc-heat #dc-heat-focus .daysX button[aria-pressed=true]{background:#ffb27b23;color:var(--plot-label);font-weight:650}
+#dc-heat #dc-heat-focus .daysX button[aria-pressed=true] b{color:inherit}
+@media(pointer:coarse){
+ #dc-heat #dc-heat-focus .readingX button{width:44px}
+ #dc-heat #dc-heat-focus .sectorPlot.chartX svg{height:110px}
+}
 #dc-heat #dc-heat-focus .underX{display:flex;align-items:center;justify-content:space-between;color:var(--plot-sub);font-size:11px;gap:5px}
 #dc-heat #dc-heat-focus .underX output{color:var(--plot-label);font-weight:550}
 #dc-heat #dc-heat-focus .detailX .stockHeading small{font-size:11px;color:var(--plot-sub);font-weight:400;padding-left:5px}
@@ -92,6 +109,11 @@
 #dc-heat #dc-heat-focus .paginator{margin-left:auto}
 }
 @container(max-width:420px){
+ #dc-heat #dc-heat-focus .daysX button{width:44px;font-size:11px}
+ #dc-heat #dc-heat-focus .daysX b{font-size:11px}
+ #dc-heat #dc-heat-focus .readingX output{gap:1px 6px;font-size:11px}
+ #dc-heat #dc-heat-focus .readingX b{font-size:12px}
+ #dc-heat #dc-heat-focus .readingX small{font-size:11px}
 #dc-heat #dc-heat-focus .rowX{grid-template-columns:19px 65px minmax(12px,1fr) 23px 30px 43px;gap:4px;font-size:12.5px;padding:0 5px}
 #dc-heat #dc-heat-focus .rowX b{font-size:15px}
 #dc-heat #dc-heat-focus .tbar{padding-top:7px}

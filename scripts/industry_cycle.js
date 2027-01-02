@@ -52,7 +52,7 @@
     const dates = history.sessions.slice(Math.max(0,index-59),index+1);
     const end = dates.length-1;
     // A missing receipt is distinct from zero stocks in a verified market.
-    const series = dates.map(day=>{
+    function session(day){
       const tape = history.days[day];
       if (!tape?.length) return null;
       return {
@@ -60,9 +60,12 @@
         all:new Set(tape.flatMap(row=>row[4].split(' '))),
         run:tape.reduce((n,r)=>n+r[2],0)
       };
-    });
+    }
+    const series=dates.map(session);
+    // Keep one extra receipt for the first point of a full 60-day window.
+    const priorDay=history.sessions[index-dates.length];
+    const prior=priorDay?session(priorDay):null;
     const today=series[end], prev=series[end-1];
-    const totals=series.map(x=>x?.all.size);
     const totalRun=items.reduce((n,a)=>n+a.run,0);
     const pending=items.reduce((n,a)=>n+a.pending,0);
     const fmtDelta=(n,b)=>b==null?'':`<em class="${n>b?'inc':n<b?'dec':''}">${signed(n-b)}</em>`;
@@ -77,6 +80,7 @@
       <div class="helpX" hidden id="dh-help">涨停榜按当日涨停家数排序，增量和回落与上一交易日比较。仅看榜内只筛选行业。${rule}
         行业看近 20 日的涨停扩散，剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。
         个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。
+        行业指标卡固定对比前一交易日与榜单日。5、20、60 日切换曲线范围，每个点代表一个交易日。选中日期后，读数与该日的前一交易日比较，占比变化以百分点表示。
         成交额占比采用申万二级指数成交额除以全 A 成交额，净额按有成交的指数成分股主动资金净额汇总。成分和涨停行业可能不同，成交合计或覆盖未通过校验时净额待核。上述信息不改变榜单与交易规则。</div>
       <div class="summaryx">${measure('market','市场涨停',today.all.size,prev?.all.size,'家')}${measure('link','已确认连板',totalRun,prev?.run,'家')}${measure('grid','覆盖行业',items.length,prev?.values.size,'个')}</div>
       <div class="hr tbar"><div class="hx"><div class="seg" role="group" aria-label="选择排行">
@@ -106,7 +110,7 @@
     });
     const byKey=new Map(groups.map(a=>[a.key,a]));
     let mode=0, only=!!chosen, pick=chosen?.name??items[0].name, selected=code;
-    let span=60, metric=1, page=0, per=12, study, stocks=[], pendingStudy=true;
+    let span=5, metric=1, sectorDay=end, page=0, per=12, study, stocks=[], pendingStudy=true;
     let fundIndex=[], stockSpan=60, stockMetric=0, quotes=null, chartState='loading';
     const charts=new Map();
     const stockTitles=['收盘价','日涨跌幅','成交额'];
@@ -210,7 +214,7 @@
         <div class="stockPlot"></div>
         <div class="fundX">${stockMetric===0?'<span class="plotKey">未复权收盘价</span><span class="plotKey dotKey">收盘涨停日</span>':stockMetric===1?'红色上涨 · 绿色下跌':'当日成交额 · 单位为亿元'}　缺失值留空</div>`);
       reportWindow(box,values,stockSpan);
-      attachChart('stock',q('.stockPlot'),first,s.name+' '+stockTitles[stockMetric],values,null,
+      attachStockChart(q('.stockPlot'),first,s.name+' '+stockTitles[stockMetric],values,
         v=>fmt(v,stockMetric),stockMetric===1,stockMetric===0?marked:null);
     }
 
@@ -218,11 +222,15 @@
       return study?.funds.by[a.key];
     }
     function number(a,i,k,s){
-      if(i<0 || i>end)return null;
-      if(k>1)return fund(a)?.[k===2?'share':'net']?.[fundIndex[i]]??null;
-      if(a.n[i]==null)return null;
-      const part=a.n[i]-Number(!!s&&series[i].values.get(a.id)?.codes.has(s.code));
-      const market=totals[i]-Number(!!s&&series[i].all.has(s.code));
+      if(k>1){
+        const j=i===-1?study?.funds.dates.indexOf(priorDay):fundIndex[i];
+        return fund(a)?.[k===2?'share':'net']?.[j]??null;
+      }
+      const tape=i===-1?prior:series[i];
+      if(!tape)return null;
+      const row=tape.values.get(a.id);
+      const part=(row?.count??0)-Number(!!s&&row?.codes.has(s.code));
+      const market=tape.all.size-Number(!!s&&tape.all.has(s.code));
       return k===0?part:market?part*100/market:null;
     }
     function label(v,k){
@@ -243,31 +251,103 @@
       const until=funds?.dates.at(-1);
       const match=f?.match[i];
       const scope=f&&i>=0?`<span>申万二级 · ${esc(f.name)}指数 ${f.members[i]} 只</span>
-        <span>当日成交 ${f.turn[i].toFixed(2)} 亿 / 全 A ${funds.market[i].toLocaleString('zh-CN',{minimumFractionDigits:2})} 亿</span>
+        <span>${md(d)} 成交 ${f.turn[i].toFixed(2)} 亿 / 全 A ${funds.market[i].toLocaleString('zh-CN',{minimumFractionDigits:2})} 亿</span>
         ${match&&match[1]===a.n[end]?`<span>涨停股在指数内 ${match[0]}/${match[1]}</span>`:''}
         ${f.net[i]==null?'<span>当日净额未通过核验</span>':''}`:
         `<span>${!funds?'申万资金参考待核':d>until?'资金参考截至 '+date(until)+'，当日暂无数据':'该行业当日暂无已核验的申万资金参考'}</span>`;
       const outside=match&&match[1]===a.n[end]&&f.outside?.[i];
       q('.sectorX').innerHTML=`<div class="hr"><div class="hx sectorName"><h3>${esc(a.key)} · 趋势与资金参考</h3>
         <span class="stageX">行业 · ${esc(phase(a))}</span></div>${periods(span,false)}</div>
-        <div class="figX" role="group" aria-label="昨日到今日">${buttons}</div>
+        <div class="figX" role="group" aria-label="前一交易日到榜单日" title="${end?md(dates[end-1])+' → ':''}${md(d)} · 切换周期仅改变下方曲线">${buttons}</div>
         <div class="sectorPlot"></div>
         <div class="fundX">${scope}
           ${outside?.length?`<span class="outsideX">指数外　${outside.map(esc).join('、')}</span>`:''}
-          ${metric<2&&selected?'<span class="plotKey">行业</span><span class="plotKey peerKey">剔除本股后</span>':`<span>${metric===3?'红色为净流入，绿色为净流出':'收盘数据'}</span>`}<span>缺失值留空</span></div>`;
+          ${metric<2&&selected?'<span class="plotKey">行业</span><span class="plotKey peerKey"></span>':`<span>${metric===3?'红点净流入 · 绿点净流出 · 单位为亿元':'行业成交额 / 全 A 成交额'}</span>`}<span>缺失值留空</span></div>`;
       const s=stocks.find(x=>x.code===selected);
       const values=dates.slice(first).map((_,j)=>number(a,first+j,metric));
       const peers=s&&metric<2?values.map((_,j)=>number(a,first+j,metric,s)):null;
       reportWindow(q('.sectorX'),values,span);
-      attachChart('sector',q('.sectorPlot'),first,a.key+' '+title[metric],values,peers,
-        v=>label(v,metric),metric===3,null);
+      attachSectorChart(a,first,values,peers,s);
     }
     function reportWindow(box,values,requested){
       const count=values.filter(Number.isFinite).length;
       if(count===requested)return;
       box.querySelector('.fundX').append(el('span','windowX',`可用 ${count} / ${requested} 日`));
     }
-    function attachChart(key,box,first,name,values,peers,format,bipolar,marked){
+    function dailyChange(value,before){
+      if(!Number.isFinite(value))return '当日无数据';
+      if(!Number.isFinite(before))return '暂无前日对照';
+      const diff=(value-before).toFixed([0,1,2,2][metric]);
+      if(Number(diff)===0)return '较前日持平';
+      return '较前日 '+(diff>0?'+':'')+diff+[' 家',' 个百分点',' 个百分点',' 亿'][metric];
+    }
+    function attachSectorChart(a,first,values,peers,stock){
+      const box=q('.sectorPlot'), name=a.key+' '+title[metric];
+      const last=values.length-1, flow=metric===3;
+      const intervals=Math.min(4,last);
+      const stops=Array.from({length:intervals+1},(_,i)=>Math.round(i*last/(intervals||1)));
+      const fraction=j=>last?j/last:.5;
+      const ticks=stops.map(j=>{
+        const day=dates[first+j],value=label(values[j],metric);
+        return `<button data-day="${day}" style="left:${100*fraction(j)}%" aria-label="${date(day)} · ${value}">
+          <span>${md(day)}</span><b>${flow?value.replace(' 亿',''):value}</b></button>`;
+      }).join('');
+      box.classList.add('chartX');
+      box.innerHTML=`<div class="readingX">
+        <button data-step="-1" aria-label="前一个交易日">‹</button>
+        <output aria-live="off"></output>
+        <button data-step="1" aria-label="后一个交易日">›</button></div>
+        <svg role="img" aria-label="${esc(name)} · 近 ${values.length} 个交易日"></svg>
+        <div class="daysX" role="group" aria-label="选择交易日">${ticks}</div>`;
+      const svg=box.querySelector('svg'),output=box.querySelector('output');
+      const ticksBox=box.querySelector('.daysX'), [prevDay,nextDay]=box.querySelectorAll('[data-step]');
+      const peerKey=q('.sectorX .peerKey');
+      sectorDay=Math.max(first,sectorDay);
+      let hover=null;
+      function plot(){
+        // The date axis is also the hit-test and drawing area for every period.
+        if(!svg.clientWidth)return;
+        const i=hover??sectorDay,j=i-first,day=md(dates[i]);
+        const value=label(values[j],metric),delta=dailyChange(values[j],number(a,i-1,metric));
+        output.innerHTML=`<span>${day}</span><b>${value}</b><small>${delta}</small>`;
+        if(peerKey&&peers)peerKey.textContent=`剔除${stock.name}后　${day} · ${label(peers[j],metric)}`;
+        prevDay.disabled=sectorDay===first;
+        nextDay.disabled=sectorDay===end;
+        for(const button of ticksBox.children)button.setAttribute('aria-pressed',button.dataset.day===dates[i]);
+        drawChart(svg,j,values,{key:'sector',peers,bipolar:flow,stops,axis:ticksBox.getBoundingClientRect()});
+      }
+      function select(i){
+        sectorDay=Math.min(end,Math.max(first,i));
+        hover=null;
+        output.setAttribute('aria-live','polite');
+        plot();
+      }
+      box.onclick=e=>{
+        const btn=e.target.closest('button');
+        if(btn?.dataset.step)select(sectorDay+Number(btn.dataset.step));
+        if(btn?.dataset.day)select(dates.indexOf(btn.dataset.day));
+      };
+      box.onkeydown=e=>{
+        if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+        e.preventDefault();
+        select(sectorDay+(e.key==='ArrowLeft'?-1:1));
+      };
+      const hit=e=>{
+        const axis=ticksBox.getBoundingClientRect();
+        return first+Math.round(last*Math.min(1,Math.max(0,(e.clientX-axis.left)/axis.width)));
+      };
+      svg.onpointermove=e=>{
+        const i=hit(e);
+        if(hover!==i){hover=i;output.setAttribute('aria-live','off');plot()}
+      };
+      svg.onpointercancel=svg.onpointerleave=()=>{
+        if(hover!=null){hover=null;plot()}
+      };
+      svg.onpointerup=e=>{if(e.button===0)select(hit(e))};
+      charts.set('sector',plot);
+      plot();
+    }
+    function attachStockChart(box,first,name,values,format,bipolar,marked){
       box.classList.add('chartX');
       box.innerHTML=`<svg role="img" aria-label="${esc(name)} · 近 ${values.length} 个交易日"></svg>
         <input class="rangeX" type="range" min="${first}" max="${end}" value="${end}" aria-label="逐日查看${esc(name)}">
@@ -282,49 +362,54 @@
         if(j!==cur){cur=j;plot()}
       };
       svg.onpointerleave=e=>{if(e.pointerType==='mouse'){cur=end;plot()}};
-      charts.set(key,plot);
+      charts.set('stock',plot);
       plot();
       function plot(){
         if(!svg.clientWidth)return;
-        const idx=cur-first,w=svg.clientWidth,h=svg.clientHeight;
-        const heading=`${md(dates[cur])} · ${format(values[idx])}${peers?' / 剔除后 '+format(peers[idx]):''}${marked?.[idx]?' · 涨停':''}`;
+        const idx=cur-first;
+        const heading=`${md(dates[cur])} · ${format(values[idx])}${marked?.[idx]?' · 涨停':''}`;
         box.querySelector('output').textContent=heading;
         slider.value=cur;
         slider.style.setProperty('--progress',100*idx/Math.max(1,values.length-1)+'%');
         slider.setAttribute('aria-valuetext',heading);
-        drawChart(svg,key,w,h,idx,values,peers,bipolar,marked);
+        drawChart(svg,idx,values,{key:'stock',bipolar,marked});
       }
     }
-    function drawChart(svg,key,w,h,idx,values,peers,bipolar,marked){
-      const pad=Math.max(7,w/(2*values.length)),step=(w-2*pad)/Math.max(1,values.length-1);
+    function drawChart(svg,idx,values,{key,peers,bipolar,marked,axis,stops=[]}){
+      const {width:w,height:h,left}=svg.getBoundingClientRect();
+      const sector=key==='sector',pad=sector?axis.left-left:Math.max(7,w/(2*values.length));
+      const step=(w-2*pad)/Math.max(1,values.length-1);
       const data=values.concat(peers||[]).filter(Number.isFinite);
       const mag=Math.max(.001,...data.map(Math.abs));
       // Only prices use a local low. Bars and breadth have a zero baseline.
       const low=marked&&data.length?Math.max(0,Math.min(...data)-mag*.015):0;
-      const x=j=>pad+j*step,y=v=>bipolar?h/2-v/mag*(h/2-7):h-7-(v-low)/(mag-low)*(h-16);
+      const x=j=>values.length===1?w/2:pad+j*step,y=v=>bipolar?h/2-v/mag*(h/2-7):h-7-(v-low)/(mag-low)*(h-16);
+      const edge=sector?pad:3;
       let html=`<defs><linearGradient id="hc-${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--plot-area)" stop-opacity=".26"/><stop offset="1" stop-color="var(--plot-area)" stop-opacity=".01"/></linearGradient></defs>`;
       for(const v of (bipolar?[-mag,0,mag]:[low,(low+mag)/2,mag])){
-        html+=`<path d="M3 ${y(v)}H${w-3}" stroke="var(--plot-grid)" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
+        html+=`<path d="M${edge} ${y(v)}H${w-edge}" stroke="var(--plot-grid)" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
       }
+      for(const j of stops)html+=`<path d="M${x(j)} 6V${h-4}" stroke="var(--plot-grid)" stroke-dasharray="2 4"/>`;
       function line(arr,peer){
         let segment=[];
         function flush(){
           if(!segment.length)return;
-          const ink=peer?'#9deaca':'var(--plot-line)';
+          const ink=peer?'#9deaca':bipolar?'var(--plot-sub)':'var(--plot-line)';
           const coords=segment.map(j=>x(j)+','+y(arr[j])).join(' ');
           if(segment.length===1){
-            const j=segment[0];html+=`<circle cx="${x(j)}" cy="${y(arr[j])}" r="2" fill="${ink}"/>`;
+            if(!sector||peer)html+=`<circle cx="${x(segment[0])}" cy="${y(arr[segment[0]])}" r="2" fill="${ink}"/>`;
           }else{
-            if(!peer)html+=`<polygon points="${x(segment[0])},${h-7} ${coords} ${x(segment.at(-1))},${h-7}" fill="url(#hc-${key})"/>`;
-            html+=`<polyline points="${coords}" fill="none" stroke="${ink}" stroke-width="${peer?1.8:2.2}" stroke-linejoin="round" stroke-dasharray="${peer?'4 3':'none'}"/>`;
+            if(!peer&&!bipolar)html+=`<polygon points="${x(segment[0])},${h-7} ${coords} ${x(segment.at(-1))},${h-7}" fill="url(#hc-${key})"/>`;
+            const width=peer?1.5:!sector?2.2:values.length>20?1.6:2;
+            html+=`<polyline points="${coords}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round" stroke-dasharray="${peer?'4 3':'none'}"/>`;
           }
           segment=[];
         }
-        arr.forEach((v,j)=>v==null?flush():segment.push(j));
+        arr.forEach((v,j)=>Number.isFinite(v)?segment.push(j):flush());
         flush();
       }
       const barColor=v=>v>0?'var(--plot-up)':v<0?'var(--plot-down)':'var(--plot-sub)';
-      if(bipolar){
+      if(bipolar&&!sector){
         const wide=Math.min(28,step*.66);
         values.forEach((v,j)=>{
           if(v==null)return;
@@ -339,7 +424,14 @@
       }
       html+=`<path d="M${x(idx)} 3V${h-5}" stroke="var(--plot-sub)" opacity=".55" stroke-dasharray="2 3"/>`;
       const selectedValue=values[idx];
-      if(selectedValue!=null){
+      if(sector){
+        const r=Math.min(step*.34,values.length<=5?2.45:values.length<=20?1.9:1.45);
+        const color=v=>bipolar?barColor(v):'var(--plot-line)';
+        if(Number.isFinite(selectedValue))html+=`<path d="M${pad} ${y(selectedValue)}H${w-pad}" stroke="${color(selectedValue)}" opacity=".46" stroke-dasharray="3 4"/>`;
+        const dot=j=>`<circle class="day-point" cx="${x(j)}" cy="${y(values[j])}" r="${j===idx?3.55:r}" stroke="${j===idx?'#fff8e9':'var(--plot-ring)'}" stroke-width="${j===idx?1.25:values.length>20 ? .72 : 1}" fill="${color(values[j])}"/>`;
+        values.forEach((v,j)=>{if(j!==idx&&Number.isFinite(v))html+=dot(j)});
+        if(Number.isFinite(selectedValue))html+=dot(idx);
+      }else if(selectedValue!=null){
         const fill=bipolar?barColor(selectedValue):marked?.[idx]?'var(--plot-dot)':'var(--plot-line)';
         html+=`<circle cx="${x(idx)}" cy="${y(selectedValue)}" r="3.7" stroke="var(--plot-ring)" stroke-width="1.5" fill="${fill}"/>`;
       }
@@ -347,7 +439,7 @@
     }
     function render(){
       const lastFocus=dialog.contains(document.activeElement)?document.activeElement:null;
-      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],.rangeX');
+      const parent=lastFocus?.closest('[data-stock],[data-id],[data-fig],[data-span],[data-quote],[data-stockspan],[data-step],button[data-day],.rangeX');
       const anchor=parent?.getAttributeNames().find(x=>x.startsWith('data-'));
       renderRanks();
       const a=byKey.get(pick);
@@ -365,7 +457,7 @@
       }
       renderBoard();
       if(anchor)q(`[${anchor}="${parent.getAttribute(anchor)}"]`)?.focus({preventScroll:true});
-      else if(parent?.classList.contains('rangeX'))q(stockSlider?'.stockPlot input':'.sectorPlot input')?.focus({preventScroll:true});
+      else if(stockSlider)q('.stockPlot input')?.focus({preventScroll:true});
     }
     async function loadQuotes(){
       const digest=history.trends?.[d];
