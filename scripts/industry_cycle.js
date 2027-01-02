@@ -208,7 +208,7 @@
       box.insertAdjacentHTML('beforeend',`<div class="hr stockHeading"><h3>${esc(s.name)} · 个股走势 <small>${esc(s.code)}</small></h3>${periods(stockSpan,true)}</div>
         <div class="figX quotesX" role="group" aria-label="个股行情，昨日到今日">${buttons}</div>
         <div class="stockPlot"></div>
-        <div class="fundX">${stockMetric===0?'圆点为收盘涨停日 · 收盘价未复权':stockMetric===1?'红色上涨 · 绿色下跌':'当日成交额 · 单位为亿元'}　缺失值留空</div>`);
+        <div class="fundX">${stockMetric===0?'<span class="plotKey">未复权收盘价</span><span class="plotKey dotKey">收盘涨停日</span>':stockMetric===1?'红色上涨 · 绿色下跌':'当日成交额 · 单位为亿元'}　缺失值留空</div>`);
       reportWindow(box,values,stockSpan);
       attachChart('stock',q('.stockPlot'),first,s.name+' '+stockTitles[stockMetric],values,null,
         v=>fmt(v,stockMetric),stockMetric===1,stockMetric===0?marked:null);
@@ -254,7 +254,7 @@
         <div class="sectorPlot"></div>
         <div class="fundX">${scope}
           ${outside?.length?`<span class="outsideX">指数外　${outside.map(esc).join('、')}</span>`:''}
-          <span>${metric===3?'红色为净流入，绿色为净流出':metric<2&&selected?'橙线为行业，虚线为剔除本股后':'收盘数据'} · 缺失值留空</span></div>`;
+          ${metric<2&&selected?'<span class="plotKey">行业</span><span class="plotKey peerKey">剔除本股后</span>':`<span>${metric===3?'红色为净流入，绿色为净流出':'收盘数据'}</span>`}<span>缺失值留空</span></div>`;
       const s=stocks.find(x=>x.code===selected);
       const values=dates.slice(first).map((_,j)=>number(a,first+j,metric));
       const peers=s&&metric<2?values.map((_,j)=>number(a,first+j,metric,s)):null;
@@ -290,6 +290,7 @@
         const heading=`${md(dates[cur])} · ${format(values[idx])}${peers?' / 剔除后 '+format(peers[idx]):''}${marked?.[idx]?' · 涨停':''}`;
         box.querySelector('output').textContent=heading;
         slider.value=cur;
+        slider.style.setProperty('--progress',100*idx/Math.max(1,values.length-1)+'%');
         slider.setAttribute('aria-valuetext',heading);
         drawChart(svg,key,w,h,idx,values,peers,bipolar,marked);
       }
@@ -301,15 +302,15 @@
       // Only prices use a local low. Bars and breadth have a zero baseline.
       const low=marked&&data.length?Math.max(0,Math.min(...data)-mag*.015):0;
       const x=j=>pad+j*step,y=v=>bipolar?h/2-v/mag*(h/2-7):h-7-(v-low)/(mag-low)*(h-16);
-      let html=`<defs><linearGradient id="hc-${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffa367" stop-opacity=".27"/><stop offset="1" stop-color="#ffb87e" stop-opacity=".01"/></linearGradient></defs>`;
+      let html=`<defs><linearGradient id="hc-${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--plot-area)" stop-opacity=".26"/><stop offset="1" stop-color="var(--plot-area)" stop-opacity=".01"/></linearGradient></defs>`;
       for(const v of (bipolar?[-mag,0,mag]:[low,(low+mag)/2,mag])){
-        html+=`<path d="M3 ${y(v)}H${w-3}" stroke="${v===0?'#ffffff60':'#ffffff30'}" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
+        html+=`<path d="M3 ${y(v)}H${w-3}" stroke="var(--plot-grid)" stroke-dasharray="${v===0?'none':'3 4'}"/>`;
       }
       function line(arr,peer){
         let segment=[];
         function flush(){
           if(!segment.length)return;
-          const ink=peer?'#a0efcf':'#ffb47e';
+          const ink=peer?'#9deaca':'var(--plot-line)';
           const coords=segment.map(j=>x(j)+','+y(arr[j])).join(' ');
           if(segment.length===1){
             const j=segment[0];html+=`<circle cx="${x(j)}" cy="${y(arr[j])}" r="2" fill="${ink}"/>`;
@@ -322,22 +323,26 @@
         arr.forEach((v,j)=>v==null?flush():segment.push(j));
         flush();
       }
+      const barColor=v=>v>0?'var(--plot-up)':v<0?'var(--plot-down)':'var(--plot-sub)';
       if(bipolar){
         const wide=Math.min(28,step*.66);
         values.forEach((v,j)=>{
           if(v==null)return;
-          html+=`<rect x="${x(j)-wide/2}" y="${Math.min(y(0),y(v))}" width="${wide}" height="${Math.max(1,Math.abs(y(0)-y(v)))}" fill="${v>0?'#ff8c78':v<0?'#75dfb5':'#f2faef'}"/>`;
+          html+=`<rect x="${x(j)-wide/2}" y="${Math.min(y(0),y(v))}" width="${wide}" height="${Math.max(1,Math.abs(y(0)-y(v)))}" fill="${barColor(v)}"/>`;
         });
       }else{
         line(values,false);
         if(peers)line(peers,true);
         marked?.forEach((yes,j)=>{
-          if(yes&&values[j]!=null)html+=`<circle cx="${x(j)}" cy="${y(values[j])}" r="2.8" fill="#ffb17e" stroke="#0b433c"/>`;
+          if(yes&&values[j]!=null)html+=`<circle cx="${x(j)}" cy="${y(values[j])}" r="3.1" fill="var(--plot-dot)" stroke="var(--plot-ring)" stroke-width="1.15"/>`;
         });
       }
-      html+=`<path d="M${x(idx)} 3V${h-5}" stroke="#ffe2bf80" stroke-dasharray="2 3"/>`;
+      html+=`<path d="M${x(idx)} 3V${h-5}" stroke="var(--plot-sub)" opacity=".55" stroke-dasharray="2 3"/>`;
       const selectedValue=values[idx];
-      if(selectedValue!=null)html+=`<circle cx="${x(idx)}" cy="${y(selectedValue)}" r="3.5" stroke="white" stroke-width="1.5" fill="${selectedValue<0?'#39ab86':'#ff9e5b'}"/>`;
+      if(selectedValue!=null){
+        const fill=bipolar?barColor(selectedValue):marked?.[idx]?'var(--plot-dot)':'var(--plot-line)';
+        html+=`<circle cx="${x(idx)}" cy="${y(selectedValue)}" r="3.7" stroke="var(--plot-ring)" stroke-width="1.5" fill="${fill}"/>`;
+      }
       svg.innerHTML=html;
     }
     function render(){
@@ -481,4 +486,3 @@
     load();
     loadQuotes();
   }
-

@@ -210,8 +210,8 @@ def _mount_full_pool(root, site):
                 board.clear()
                 print("::warning::Using standalone full-pool entry", file=sys.stderr)
 
-        # Industry breadth covers the market. Individual charts are limited
-        # to the verified full-pool rows for that signal day.
+        # Embed the dark industry and mint stock panels in both full-pool
+        # entry points. Only the stock panel is scoped to the verified board.
         daily_page = add_industry_heat(root, page, "full", stage_cycle=stage, board=board)
         # Let the heading and controls paint before parsing the historical
         # heatmap. Keep the data and its view together, ahead of first use.
