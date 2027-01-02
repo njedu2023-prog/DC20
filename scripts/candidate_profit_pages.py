@@ -181,6 +181,21 @@ def _mount_full_pool(root, site):
         page = add_x3_column(page, "full")
         if b'<!-- full-pool-x3-heading -->' in page:
             raise ValueError("missing full-pool X3 column")
+
+        # Serve the existing read-only rotation viewer in its own tab. Do not
+        # load its live feed on the daily page or copy the research directory.
+        paper = b'<a href="#paper"'
+        if page.count(paper) == 1:
+            try:
+                viewer = safe_read(root, "rotation/watch.html")
+                label = "行业轮动研究台"
+                stage("rotation.html", viewer.replace("行业与个股轮动".encode(), label.encode()))
+                link = ('<a href="rotation.html" target="_blank" rel="noopener noreferrer" '
+                        f'title="在新窗口打开{label}（最新研究快照）">{label} ↗</a>')
+                page = page.replace(paper, link.encode() + b"\n      " + paper, 1)
+            except (OSError, ValueError):
+                print("::warning::Full-pool rotation viewer unavailable", file=sys.stderr)
+
         # Keep the checked HTML standalone in the repository. On Pages, serve
         # one immutable recovery file for all four views instead of repeatedly
         # downloading an old inline copy before the user's live feed can start.

@@ -2,6 +2,7 @@
   'use strict';
   const history = JSON.parse(document.getElementById('dc-heat-data').textContent);
   const ranked = history.edition === '全池版';
+  const panelName = ranked ? '行业轮动' : '行业热力图';
   const rule = '热度分＝本行业涨停家数 ÷ 当日涨停最多行业的家数 × 100，四舍五入，最低 1 分。连板已计入涨停，不重复加分。';
   const date = d => d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6);
   const el = (tag, cls, text) => {
@@ -181,11 +182,11 @@
     dialog.dataset.day = d;
     dialog.setAttribute('aria-labelledby','dh-title');
     const top = el('div','dh-top');
-    const title = el('strong','', '行业热力图');
+    const title = el('strong','',panelName);
     title.id = 'dh-title';
     const tabs = el('div','dh-tabs');
     const close = button('dh-close', '×', () => dialog.close());
-    close.setAttribute('aria-label','关闭行业热力图');
+    close.setAttribute('aria-label','关闭' + panelName);
     const stamp = el('span','dh-date',date(d));
     top.append(icon(), title, stamp, close);
     const info = el('details','dh-info');
@@ -360,7 +361,7 @@
     if (active?.open && active.dataset.day !== d) active.close();
     const items = (history.days[d] || []).map(([id,up,run,pending,codes,score]) =>
       ({id,name:history.names[id],up,run,pending,codes:new Set(codes.split(' ')),score,stocks:[]}));
-    const open = button('three-rank-btn dc-heat-open','行业热力图',()=>show(d,items));
+    const open = button('three-rank-btn dc-heat-open',panelName,()=>show(d,items));
     open.setAttribute('aria-haspopup','dialog');
     open.prepend(icon());
     open.dataset.day = d;
@@ -395,7 +396,7 @@
       chip.dataset.industry = name;
       chip.dataset.score = item.score;
       chip.title = '热度 ' + item.score + ' 分 · ' + name + ' · ' + counts(item);
-      chip.setAttribute('aria-label',chip.title + '，查看行业热力图');
+      chip.setAttribute('aria-label',chip.title + '，查看' + panelName);
       chip.setAttribute('aria-haspopup','dialog');
       cell.replaceChildren(chip);
       const stock = row.querySelector('.company-line') || row.cells[1];

@@ -73,10 +73,10 @@
       return `<div class="breadthX"><span class="hx" data-symbol="${k}">${label}</span><span><b>${v}</b>${unit} ${fmtDelta(v,b)}</span></div>`;
     }
     root.innerHTML=`<div class="frameX">
-      <div class="hr topline"><div class="hx"><span class="titlex" id="dh-title">行业热力图</span>
+      <div class="hr topline"><div class="hx"><span class="titlex" id="dh-title">${panelName}</span>
         <span class="datestamp">${date(d)}</span><span class="mini hideX">收盘复盘</span></div>
         <div class="hx"><button class="iconRound" data-op="help" aria-expanded="false" aria-controls="dh-help" aria-label="统计口径"></button>
-          <button class="iconRound" data-op="close" autofocus aria-label="关闭行业热力图"></button></div></div>
+          <button class="iconRound" data-op="close" autofocus aria-label="关闭${panelName}"></button></div></div>
       <div class="helpX" hidden id="dh-help">涨停榜按当日涨停家数排序，增量和回落与上一交易日比较。仅看榜内只筛选行业。${rule}
         行业看近 20 日的涨停扩散，剔除本股后逐日重算行业及市场分母。同行续强指昨日也涨停，回流指此前 5 日涨停过而昨日未涨停，新进指此前 5 日均未涨停。
         个股独立看本股涨幅、回撤、成交额和封板变化。启动、加速、高潮、减速、退潮为研究判断，证据不足显示待确认。回流或首轮看本轮连板开始前 20 日有无涨停，量能对比前一交易日。个股图显示未复权收盘价、行情源日涨跌幅和成交额，停牌或缺失处不连线。

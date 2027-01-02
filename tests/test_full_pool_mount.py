@@ -131,6 +131,31 @@ def test_daily_brand_across_templates(entry, side, label):
             raw.decode().split('id="seed">', 1)[1].split("</script>", 1)[0])
 
 
+@pytest.mark.parametrize("entry", ["index", "rescue"])
+def test_rotation_viewer_is_linked_only_when_mounted(case, entry):
+    source, site = case
+    root = source.parent
+    publish(source, entry, (Path(__file__).resolve().parents[1] / "full-pool" / (entry + ".html")).read_bytes())
+    if entry == "rescue":
+        (source / "index.html").unlink()
+    target = site / "full-pool"
+    pages._mount_full_pool(root, site)
+    assert b'rotation.html' not in (target / "index.html").read_bytes()
+
+    watch = root / "rotation" / "watch.html"
+    watch.parent.mkdir()
+    watch.write_bytes((Path(__file__).resolve().parents[1] / "rotation/watch.html").read_bytes())
+    pages._mount_full_pool(root, site)
+    viewer = (target / "rotation.html").read_text()
+    assert "<h1>行业轮动研究台</h1>" in viewer and "rotation-data/latest.json" in viewer
+    for name in ("index.html", "daily.html"):
+        html = (target / name).read_text()
+        nav = html.split('<nav class="workspace-nav"', 1)[1].split("</nav>", 1)[0]
+        assert nav.count('href="rotation.html" target="_blank" rel="noopener noreferrer"') == 1
+        assert nav.index("全榜风险观察") < nav.index("行业轮动研究台 ↗") < nav.index('href="#paper"')
+        assert "rotation-data/latest.json" not in html
+
+
 def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(tmp_path):
     import json
     import shutil
