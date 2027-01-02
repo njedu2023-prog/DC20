@@ -250,7 +250,8 @@ def _mount_full_pool(root, site):
                 version = hashlib.sha256(daily_page).hexdigest()
                 # A different digest alone cannot distinguish a newer page from
                 # an older mirror still being served by another cache edge.
-                build = os.environ.get("GITHUB_RUN_NUMBER", "")
+                # Reusable Pages jobs have different caller-specific run counters.
+                build = os.environ.get("GITHUB_RUN_ID", "")
                 if build.isdecimal():
                     meta["build"] = int(build)
                 stage("snapshot-" + digest + ".json", packet)

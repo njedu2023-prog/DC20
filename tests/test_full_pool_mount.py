@@ -169,7 +169,8 @@ def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(
         for ext in (".sha256", ".html"):
             shutil.copyfile(root / "full-pool" / (name + ext), source / (name + ext))
 
-    monkeypatch.setenv("GITHUB_RUN_NUMBER", "1042")
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "7")
+    monkeypatch.setenv("GITHUB_RUN_ID", "1042")
     original = (source / "index.html").read_bytes()
     reader = (root / "full-pool/live.js").read_bytes()
     assert reader in original and reader in (source / "rescue.html").read_bytes()
