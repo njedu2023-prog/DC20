@@ -138,6 +138,7 @@ def _write(site, relative, raw):
 
 def _mount_full_pool(root, site):
     """Mount checked static full-pool pages without running research or network I/O."""
+    import os
     from tempfile import TemporaryDirectory
 
     source = root / "full-pool"
@@ -247,6 +248,11 @@ def _mount_full_pool(root, site):
         if meta is not None:
             try:
                 version = hashlib.sha256(daily_page).hexdigest()
+                # A different digest alone cannot distinguish a newer page from
+                # an older mirror still being served by another cache edge.
+                build = os.environ.get("GITHUB_RUN_NUMBER", "")
+                if build.isdecimal():
+                    meta["build"] = int(build)
                 stage("snapshot-" + digest + ".json", packet)
                 stage("mirror.json", json.dumps(dict(meta, files={"latest.json": digest}, version=version)).encode())
                 release = json.dumps(dict(meta, hash=digest, version=version)).encode()

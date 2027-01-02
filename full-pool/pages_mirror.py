@@ -75,8 +75,9 @@ def refresh():
     audit = json.loads(read(base + "audit.json", META_LIMIT))
     raw = read(base + "latest.json", PACKET_LIMIT)
     meta = verify(audit, raw, previous)
-    if "version" in previous:
-        meta["version"] = previous["version"]
+    for key in ("version", "build"):
+        if key in previous:
+            meta[key] = previous[key]
     packet = TARGET / ("snapshot-" + meta["files"]["latest.json"] + ".json")
     check(not packet.is_symlink(), "unsafe snapshot path")
     # Publish the immutable bytes first. Any interrupted update keeps the previous pointer usable.

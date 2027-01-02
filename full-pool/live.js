@@ -128,7 +128,7 @@ const poolChannel = (() => {
       last(item)===a.d && item.data.days.length===a.days && item.data.rows.length===a.rows);
     return item;
   }
-  let best=null, known=null, mounted=null, savedHash;
+  let best=null, known=null, mounted=null, savedHash, activeMirror, onMirror;
   let offer;
   const early=new Promise(resolve=>{offer=resolve;});
   function remember(item) {
@@ -190,9 +190,13 @@ const poolChannel = (() => {
   async function sync(opening=false) {
     const stamp=Date.now();
     const mirror=online && release ? read('./mirror.json?v='+stamp,2200).then(manifest).then(a=>{
-      mounted=a;
+      if(mirror===activeMirror){
+        mounted=a;
+        onMirror?.();
+      }
       return a;
     }).catch(()=>null) : null;
+    activeMirror=mirror;
     let recovery, timer;
     const restore=()=>recovery ||= backup(mirror).catch(()=>null);
     if(online){
@@ -211,13 +215,20 @@ const poolChannel = (() => {
     if(item && floor(item) && !older(item,best))best=item;
     return {item:best,mode:'backup'};
   }
+  function newVersion(){
+    if(!validHash(mounted?.version) || mounted.version===release?.version)return null;
+    if(release?.build && (!Number.isSafeInteger(mounted.build) || mounted.build<=release.build))return null;
+    return mounted.version;
+  }
   const first=online?sync(true):null;
-  return {first,ready,sync,online,wait,last,early,latestKnown:()=>known || mounted,
-    newVersion:()=>validHash(mounted?.version) && mounted.version!==release?.version?mounted.version:null};
+  return {first,ready,sync,online,wait,last,early,latestKnown:()=>known || mounted,newVersion,
+    watchMirror:fn=>{onMirror=fn;}};
 })();
 
 async function fullPoolData(onChange,initialWaitMs=45) {
   const channel=poolChannel, status=document.getElementById('streamStatus');
+  const control=document.getElementById('refreshBtn');
+  const originalTitle=control?.title;
   const wanted=()=>new URLSearchParams(location.search).get('d');
   const usable=item=>item && (!wanted() || item.data.days.some(day=>day.d===wanted()));
   const fmt=s=>s.replace(/^(....)(..)(..)$/,'$1-$2-$3');
@@ -226,7 +237,12 @@ async function fullPoolData(onChange,initialWaitMs=45) {
     b.type='button'; b.textContent=label; b.onclick=action;
     status.append(' ',b);
   };
-  function show(mode,message=''){
+  function show(mode,message='',pageUpdate=false){
+    if(control){
+      control.toggleAttribute('data-page-update',pageUpdate);
+      control.title=pageUpdate?'更新页面并回到最新名单':originalTitle;
+      control.setAttribute('aria-label',control.title);
+    }
     document.documentElement.dataset.stream=mode;
     status.textContent=message;
     status.hidden=!message;
@@ -234,9 +250,26 @@ async function fullPoolData(onChange,initialWaitMs=45) {
   let shown, busy=false, timer, lastCheck=0, queued=false;
   function reloadBoard(){
     const url=new URL(location.href);
-    url.searchParams.set('page',channel.newVersion() || String(Date.now()));
+    const target=channel.newVersion();
+    url.searchParams.set('page',target && target!==url.searchParams.get('page')?target:String(Date.now()));
     location.replace(url.href);
   }
+  const compact=matchMedia('(max-width: 900px)');
+  function versionNotice(){
+    if(channel.newVersion() && control && compact.matches){
+      // Page-only updates must not displace the board or announce a data alert.
+      show('verified','',true);
+    } else if(channel.newVersion() && document.getElementById('dailyRoot')){
+      show('verified','名单已核验，页面另有更新。');
+      button('更新页面',reloadBoard);
+    } else show('verified');
+  }
+  // The mirror may arrive after the live audit. Leave all data notices intact.
+  function syncNotice(){
+    if(control && document.documentElement.dataset.stream==='verified')versionNotice();
+  }
+  channel.watchMirror(syncNotice);
+  compact.addEventListener('change',syncNotice);
   function paint({item,mode}){
     const updated=usable(item) && (!shown || item.sha===shown.sha || onChange?.(item.data));
     if(updated)shown=item;
@@ -247,10 +280,7 @@ async function fullPoolData(onChange,initialWaitMs=45) {
       show('update',through+'。'+(mode==='verified'?'新数据已核验':'有更新的备用快照')+'，可在查看完后切换。');
       button('加载新数据',reloadBoard);
     } else if(mode==='verified'){
-      if(channel.newVersion() && document.getElementById('dailyRoot')){
-        show(mode,'名单已核验，页面另有更新。');
-        button('更新页面',reloadBoard);
-      } else show(mode);
+      versionNotice();
       const at=document.getElementById('loadedAt');
       if(at)at.textContent=new Date().toLocaleString('zh-CN',{hour12:false});
     } else if(mode==='checking'){
@@ -272,14 +302,13 @@ async function fullPoolData(onChange,initialWaitMs=45) {
     if(!manual && document.hidden)return;
     if(busy){queued ||= manual;return;}
     busy=true;
-    const control=document.getElementById('refreshBtn');
     if(manual){
       control?.setAttribute('aria-busy','true');
       show('checking','正在核验最新全池名单…');
     }
     try {
       const result=await channel.sync();
-      if(manual && channel.newVersion() && control){reloadBoard();return;}
+      if(manual && result.mode==='verified' && channel.newVersion() && control){reloadBoard();return;}
       if(!shown && usable(result.item)){location.reload();return;}
       if(shown)paint(result);
       else unavailable();

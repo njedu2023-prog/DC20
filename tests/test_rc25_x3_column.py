@@ -159,7 +159,7 @@ def test_full_public_identity_and_independent_trial_states():
       verified:true,eligible:true,flag:rank===1,stock:2/3,cycle:2/3,night:2/3,link:2/3,crossed:true,
       frozen_at:publicRow.frozen_at, frozen_sha256:'a'.repeat(64),u:day.scheduled_exit,
       ...rank===1?{}:{trial_id:'X3-F'+rank+'-v1'}});
-    async function check(expected,change=()=>{},bad=false) {
+    async function check(expected,change=()=>{},bad=false,stall='') {
       const map=new Map();
       const body={querySelectorAll(q) {
         const n=+q.match(/"(\d+)"/)[1],button={dataset:{},isConnected:true,querySelector:()=>({}),setAttribute(){}};
@@ -173,16 +173,32 @@ def test_full_public_identity_and_independent_trial_states():
       const pack=encode({rows:trial});
       const files={'training.json':pack,'latest.json':encode({rows}),'audit.json':encode({files:{
         'training.json':bad?'wrong':crypto.createHash('sha256').update(pack).digest('hex')}})};
-      const window={addEventListener(){}};
-      vm.runInNewContext(payload,{window,document:{addEventListener(){}},crypto:crypto.webcrypto,TextDecoder,
-        AbortController,clearTimeout,setTimeout,setInterval(){},fetch:async url=>({ok:true,
-          arrayBuffer:async()=>files[url.split('?')[0].split('/').at(-1)]})});
+      const window={addEventListener(){}}, events={}, calls=[];
+      const fetch=async url=>{
+        const f=url.split('?')[0].split('/').at(-1);
+        calls.push(url);
+        if(f==='training.json' && (stall==='both' || (stall==='raw' && url.includes('raw.githubusercontent'))))
+          return new Promise(()=>{});
+        return {ok:true,arrayBuffer:async()=>files[f]};
+      };
+      vm.runInNewContext(payload,{window,document:{addEventListener(k,fn){events[k]=fn}},
+        crypto:crypto.webcrypto,TextDecoder,AbortController,clearTimeout,fetch,setInterval(){},
+        setTimeout:(fn,ms,...args)=>setTimeout(fn,ms/50,...args)});
       window.dc20X3(body,d,recorded,day);
+      assert.equal(calls.length,3,'cold open starts latest, audit and training together');
       for(let i=0;i<60 && map.get(13).dataset.state==='loading';i++) await new Promise(r=>setTimeout(r,5));
       assert.deepEqual([1,2,13].map(n=>map.get(n).dataset.state),expected);
+      if(stall==='both') {
+        stall='';
+        events.click({target:{closest:q=>q==='#refreshBtn'}});
+        for(let i=0;i<60 && map.get(2).dataset.state!=='trial';i++) await new Promise(r=>setTimeout(r,5));
+        assert.equal(map.get(2).dataset.state,'trial','manual refresh bypasses failed-batch cache');
+      }
     }
     (async()=>{
       await check(['red','trial','trial']);
+      await check(['red','trial','trial'],undefined,false,'raw');
+      await check(['red','missing','missing'],undefined,false,'both');
       await check(['red','archive','watch'],(_,t)=>{delete t[1].trial_id;t[2].stock=.66;t[2].crossed=false});
       await check(['red','missing','missing'],(_,t)=>{t[1].flag=true;t[2].code='600000.SH'});
       await check(['red','missing','missing'],()=>{},true);

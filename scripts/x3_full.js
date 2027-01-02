@@ -14,12 +14,11 @@
   const unique = rows => rows?.length===1 ? rows[0] : null;
   const byButton = new WeakMap();
   let current, pending, expires=0, saved, verified;
-  async function get(file, fallback=false) {
-    const abort = new AbortController(), timer = setTimeout(()=>abort.abort(),5200);
+  async function get(file, fallback, signal) {
     try {
       const url = fallback ? api+file+'?ref=x3-data' :
         raw.replace('latest.json',file)+'?v='+Math.floor(Date.now()/120000);
-      const response = await fetch(url,{signal:abort.signal,credentials:'omit',cache:'no-store',
+      const response = await fetch(url,{signal,credentials:'omit',cache:'no-store',
         headers:fallback?{Accept:'application/vnd.github.raw+json'}:{}});
       if(!response.ok) return null;
       const bytes = await response.arrayBuffer();
@@ -31,25 +30,55 @@
       const digest = await crypto.subtle.digest('SHA-256',bytes);
       const sha = Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
       return {data,sha};
-    } catch { return null; } finally { clearTimeout(timer); }
+    } catch { return null; }
   }
-  async function supplement(fallback=false) {
-    const files=await get('audit.json',fallback);
-    if(verified && files?.['training.json']===verified.sha) return verified.rows;
-    const pack=files && await get('training.json',fallback);
-    if(pack && files['training.json']===pack.sha) {
-      const rows=pack.data.rows.filter(r=>r?.side==='full' && ranks.includes(r.rank));
-      verified={sha:pack.sha,rows};
-      return rows;
+  // Give raw a head start. Only a validated result wins, and even a stalled
+  // body reader cannot hold the board in its loading state indefinitely.
+  async function bounded(read) {
+    const controller=new AbortController();
+    let hedge, deadline;
+    const attempt=async fallback=>{
+      const value=await read(fallback,controller.signal);
+      if(!value) throw Error('X3 unavailable');
+      return value;
+    };
+    const primary=attempt(false);
+    const secondary=new Promise(resolve=>{
+      hedge=setTimeout(resolve,800);
+      primary.catch(()=>resolve());
+    }).then(()=>attempt(true));
+    try {
+      return await Promise.race([
+        Promise.any([primary,secondary]).catch(()=>null),
+        new Promise(resolve=>{deadline=setTimeout(resolve,4500,null);})
+      ]);
+    } finally {
+      clearTimeout(hedge);
+      clearTimeout(deadline);
+      controller.abort();
     }
-    return fallback ? null : supplement(true);
+  }
+  async function supplement(fallback,signal) {
+    // Fetch both files in parallel on cold open. On repeat checks, reuse
+    // only the exact packet certified by this source's current audit.
+    const audit=get('audit.json',fallback,signal);
+    const download=verified?null:get('training.json',fallback,signal);
+    const hash=(await audit)?.['training.json'];
+    if(!/^[0-9a-f]{64}$/.test(hash)) return null;
+    if(verified?.sha===hash) return verified;
+    const pack=await (download || get('training.json',fallback,signal));
+    if(pack?.sha!==hash) return null;
+    return {sha:hash,rows:pack.data.rows.filter(r=>r?.side==='full' && ranks.includes(r.rank))};
   }
   function load() {
     if(Date.now()<expires && saved) return saved;
     if(pending) return pending;
-    const main = get('latest.json').then(x=>x||get('latest.json',true))
+    const main = bounded((fallback,signal)=>get('latest.json',fallback,signal))
       .then(x=>x?.rows.filter(r=>r?.side==='full')||null);
-    const extra = supplement();
+    const extra = bounded(supplement).then(pack=>{
+      if(pack) verified=pack;
+      return pack?.rows || null;
+    });
     const batch = {main,extra};
     pending = batch;
     Promise.all([main,extra]).then(([a,b])=>{
@@ -146,6 +175,7 @@
     dialog.showModal();
   }
   document.addEventListener('click',e=>{
+    if(e.target.closest?.('#refreshBtn')) recheck();
     const button=e.target.closest?.('.x3-icon,.xf-mini,.xf-inline');
     if(button && byButton.has(button) && !button.disabled) popup(byButton.get(button));
   });
@@ -158,6 +188,10 @@
     const a=binding(day,main,view.firstRow||first);
     // Never wait on the research file to display the official result.
     if(first) show(first,a,null);
+    if(!a) {
+      for(const item of items) if(item!==first) show(item,null,null);
+      return;
+    }
     const extra=await batch.extra;
     if(!valid()) return;
     for(const item of items) {
@@ -219,6 +253,11 @@
     if(!document.hidden && current?.items[0]?.button.isConnected && Date.now()>=expires && !pending)
       void refresh(current);
   }
+  function recheck() {
+    expires=0;
+    retry();
+  }
+  window.addEventListener('online',recheck);
   window.addEventListener('pageshow',retry);
   document.addEventListener('visibilitychange',retry);
   setInterval(retry,30000);

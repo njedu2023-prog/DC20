@@ -156,7 +156,7 @@ def test_rotation_viewer_is_linked_only_when_mounted(case, entry):
         assert "rotation-data/latest.json" not in html
 
 
-def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(tmp_path):
+def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(tmp_path, monkeypatch):
     import json
     import shutil
 
@@ -169,6 +169,7 @@ def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(
         for ext in (".sha256", ".html"):
             shutil.copyfile(root / "full-pool" / (name + ext), source / (name + ext))
 
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "1042")
     original = (source / "index.html").read_bytes()
     reader = (root / "full-pool/live.js").read_bytes()
     assert reader in original and reader in (source / "rescue.html").read_bytes()
@@ -178,6 +179,7 @@ def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(
     pages._mount_full_pool(tmp_path, site)
     target = site / "full-pool"
     meta = json.loads((target / "mirror.json").read_bytes())
+    assert meta["build"] == 1042
     assert meta["files"] == {"latest.json": digest}
     assert meta["asof"] == json.loads(seed)["asof"]
     assert (source / "index.html").read_bytes() == original
@@ -185,6 +187,8 @@ def test_full_pool_web_mount_preserves_standalone_and_shares_one_checked_backup(
     assert len(list(target.glob("snapshot-*.json"))) == 1
     for name in ("index", "daily", "risk", "lab"):
         html = (target / (name + ".html")).read_bytes()
+        release = json.loads(html.split(b"const release = ", 1)[1].split(b";", 1)[0])
+        assert (release["version"], release["build"]) == (meta["version"], meta["build"])
         assert tag + b"</script>" in html and seed not in html
         assert digest.encode() in html and b"const release = null;" not in html
         if b"connect-src " in html:

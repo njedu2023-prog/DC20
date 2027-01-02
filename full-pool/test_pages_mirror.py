@@ -58,6 +58,11 @@ class TestMirror(unittest.TestCase):
     def test_same_day_correction(self):
         self.run_mirror()
 
+    def test_data_refresh_preserves_page_identity(self):
+        self.meta.update(version="b"*64, build=123)
+        self.manifest.write_bytes(dump(self.meta))
+        self.run_mirror()
+
     def test_failures_keep_previous(self):
         before = self.manifest.read_bytes()
         for args in [dict(sha256="b"*64), dict(audit_changes={"files": {"latest.json": "b"*64}}),
