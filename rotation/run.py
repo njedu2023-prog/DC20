@@ -65,6 +65,15 @@ def stage(dest,parent,state,event,status,now):
             doc['cycleProfit']=profit
         except Exception as exc:
             print('::warning::组合盈利展示待核',type(exc).__name__)
+    if state.get('radarStudy') and not state.get('radarPending'):
+        try:
+            import radar
+            snapshot=radar.public(state['radarStudy'])
+            check((snapshot['d'],snapshot['t'])==(doc['d'],doc['t']),'热点预测时点不符')
+            dump(snapshot)
+            doc['radar']=snapshot
+        except Exception as exc:
+            print('::warning::热点预测展示待核',type(exc).__name__)
     b={'latest.json':dump(doc),'state.json.gz':gzip.compress(dump(state),compresslevel=5,mtime=0),'README.md':markdown(doc)}
     receipt=dict(project=PROJECT,version=VERSION,parent=parent,created=doc['created'],d=doc['d'],t=doc['t'],
                  files={name:digest(v) for name,v in b.items()})
@@ -96,12 +105,12 @@ def reconcile(prev,mk,cal,d,rev,now):
         # Missing receipt means quarantine. Later runs may retry, never refit a frozen D.
         print('::warning::盘中收盘归档未通过独立核验，隔离本日盘中样本')
 
-def phase_frames(state, root):
+def phase_frames(state, root, *, with_funds=True):
     from scripts.industry_heat import market_history
     from scripts.cycle_research import build_frames
     events=state['days']
     board={d:{r['id'] for r in e['stock']} for d,e in events.items()}
-    funds=json.loads((root/'scripts'/'industry_cycle.json').read_bytes())
+    funds=json.loads((root/'scripts'/'industry_cycle.json').read_bytes()) if with_funds else {}
     frames=build_frames(root,market_history(root),board,funds,events)
     check([f['d'] for f in frames]==sorted(events),'周期研究日期不一致')
     return frames
@@ -127,6 +136,23 @@ def profit_update(state, root, book, source):
     dump(cycle_profit.public(store))
     state['profitStudy']=store
     state.pop('profitPending',None)
+
+def radar_update(state, root, mk, source):
+    """Do not let a backfilled industry universe select event labels or features."""
+    import radar
+    check(not state.get('profitPending'),'原规则成交凭据待核')
+    store=copy.deepcopy(state.get('radarStudy',{}))
+    frozen=store.get('days',{})
+    frames=[] if max(state['days']) in frozen else [
+        f for f in phase_frames(state,root,with_funds=False) if f['d'] not in frozen]
+    try:
+        funds=json.loads((root/'scripts'/'industry_cycle.json').read_bytes()) if frames else {}
+    except (OSError,ValueError):
+        funds={}
+    radar.update(store,frames,state['days'],mk,funds,state['profitStudy']['days'],source,nowcn(),clock=nowcn)
+    dump(radar.public(store))
+    state['radarStudy']=store
+    state.pop('radarPending',None)
 
 def run():
     now=nowcn();date=now.strftime('%Y%m%d')
@@ -199,6 +225,13 @@ def run():
             print('::warning::组合盈利未通过核验，保留既有研究与账本',type(exc).__name__)
             status+=' · 组合盈利待核'
             state['profitPending']=True
+            issue=True
+        try:
+            radar_update(state,ROOT.resolve().parents[1],mk,dict(market=rev,full=source))
+        except Exception as exc:
+            print('::warning::热点预测待核，既有档案不变',type(exc).__name__)
+            status+=' · 热点预测待核'
+            state['radarPending']=True
             issue=True
         now=nowcn()
         if before==digest(dump(state)) and not manual:

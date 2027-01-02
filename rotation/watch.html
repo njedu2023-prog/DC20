@@ -208,6 +208,45 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
  #labView h2 small{margin:2px 0;display:block}
  #labView .scroll td,#labView .scroll th{padding:7px 9px}
 }
+#radarView{margin:13px 0;overflow-wrap:anywhere}
+#radarView .radarBar{font-size:13px;gap:7px}
+.radarBar .radarPages{gap:5px}
+.radarBar .radarPages button{width:31px;font-size:19px;line-height:1}
+.radarBar select,.radarBar button{padding:5px 8px}
+.radarBar small{color:#87501c}
+#labView .radarLeaders{margin-top:10px;color:#eaf7f1}
+.radarLeaders h2{font-size:16px}
+.radarLeaders .apart span{font-size:12px;color:#c1dcd2}
+.radarLeaders ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:10px 0 0;padding:0}
+.radarLeaders li{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
+.radarLeaders li+li{border-left:1px solid #497169;padding-left:16px}
+.radarLeaders li strong{font-size:20px;font-weight:500}
+.radarLeaders li b{font-size:18px;align-self:center}
+#labView .radarLeaders li small{grid-column:2;color:#cee6db}
+#radarView .radarMode{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:650;min-height:30px;padding:3px 8px;font-size:13px}
+#radarView .radarMode[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+#radarView .radarActual{display:block;min-width:150px;max-width:265px;white-space:normal}
+#radarView .radarRole{max-width:235px;min-width:155px;white-space:normal}
+#radarView .radarRef{background:#f0f7f3;padding:9px 14px;border-left:3px solid #89b5a4;margin-bottom:12px}
+#radarView .radarRef .flex{gap:4px 21px;font-size:13px}
+#radarView .radarRef small{display:block;margin-top:4px}
+#radarView .radarMeta{font-size:12px;letter-spacing:.1px;word-break:break-all}
+@media(max-width:640px){
+ #sections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 3px}
+ #radarView .radarBar{font-size:12px;gap:4px}
+ #radarView .radarBar select{padding-inline:3px}
+ #radarView .radarLeaders{padding:11px 12px}
+ #radarView .radarLeaders .apart{gap:3px 10px}
+ .radarLeaders ol{grid-template-columns:1fr;margin-top:5px}
+ .radarLeaders li{grid-template-columns:auto auto 1fr;gap:7px;align-items:center;padding:6px 0}
+ .radarLeaders li+li{border-left:0;padding-left:0;border-top:1px solid #436a61}
+ .radarLeaders li strong,.radarLeaders li b{font-size:14px}
+ #labView .radarLeaders li small{grid-column:3;text-align:right;font-size:11px}
+ #radarView .radarMode{font-size:12px;padding-inline:5px;min-height:35px}
+ #radarView .radarRef{padding-inline:9px}
+ #radarView .radarBar .radarPages{width:100%;flex-wrap:nowrap}
+ #radarDay{flex:1}
+}
 </style>
 </head>
 <body>
@@ -221,6 +260,7 @@ header .brand{gap:5px}header .flex{gap:6px}#checked{font-size:11px}#refresh{padd
  <div class="apart"><h1>行业轮动研究台</h1><div class="flex" id="dates"></div></div>
  <nav id="sections" aria-label="研究主题">
   <button aria-pressed="true" data-page="today">轮动观察</button>
+  <button aria-pressed="false" data-page="radar">热点预测</button>
   <button aria-pressed="false" data-page="verify">逐股核验</button>
   <button aria-pressed="false" data-page="rotate">轮动检验</button>
   <button aria-pressed="false" data-page="phases">五阶段复盘</button>
@@ -357,7 +397,7 @@ function head(){
  $('review').hidden=!review;
  $('review').innerHTML=review?'<div class="apart"><h2>'+dateText(review.date)+' · 16:00 盘后复核</h2><b class="'+(review.complete===true?'good':'bad')+'">已核对 '+review.covered+' / 8 个闭合点</b></div>'+
   '<p>'+esc(review.result)+(review.missing.length?'　缺少 '+review.missing.join('、'):'')+'</p><small>北京时间 '+clock(Date.parse(review.received))+' 收到复核结果。盘后复核不产生新预测。</small>':'';
- $('origin').textContent='版本 0.5　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
+ $('origin').textContent='版本 0.6　·　'+from+'　·　生成于 '+bj(Date.parse(data.created)).slice(0,19).replace('T',' ');
  $('models').innerHTML=Object.keys(groups).map(k=>{
   const m=data.models[k],err=m.delta;
   return '<div><div class="apart"><h3>'+groups[k]+'</h3><span class="label">'+(m.active?'候选启用':m.n?'沿用基准':'待积累')+'</span></div>'+
@@ -470,7 +510,7 @@ async function refresh(){
   const r=await fetch(endpoint+'?v='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal});
   if(!r.ok)throw Error('HTTP '+r.status);
   issue='响应格式异常';const raw=await r.text();
-  if(raw.length>4000000)throw Error('过大');
+  if(raw.length>8000000)throw Error('过大');
   const obj=JSON.parse(raw);
   try{failed=false;show(obj,'远端研究快照')}catch(e){issue=e.message;throw e}
   warn('');$('checked').textContent='已检查 '+clock(Date.now());
@@ -845,7 +885,181 @@ function selectProfitDay(d){
  $('profitDay')?.focus({preventScroll:true});
  $('profitDay')?.scrollIntoView({block:'nearest'});
 }
-$('labView').onchange=e=>{if(e.target.id==='profitDay')selectProfitDay(e.target.value)};
+$('labView').onchange=e=>{
+ if(e.target.id==='profitDay')selectProfitDay(e.target.value);
+ if(e.target.id==='radarDay')selectRadarDay(e.target.value);
+};
+// The radar uses its own D-day features and outcomes. Never join a newer
+// observation, a screen label or a financial reference to an older signal.
+const radarTasks={
+ top:['涨停前三','T 日全市场涨停家数前三，同数按行业名升序取三席。','D 涨停家数'],
+ start:['启动','D 及前两日未出现强日，估计 T 日进入启动阶段。','D 增量'],
+ fast:['加速','D 及前两日出现过强日，估计 T 日进入加速阶段。','D 增量'],
+ down:['退潮预警','近 5 日出现过强日，今天未达强势标准且涨停占比已回落至少两成，阶段明确且未退潮。检验明天是否新进退潮。','D 减少家数'],
+ strong:['次日强势','T 日至少 3 家涨停，且占全市场涨停家数至少 5%。','D 涨停家数'],
+ hold:['三日持续','只选 D 日强势行业的首席，检验自 T 日起 3 个交易日内能否至少 2 日强势。','D 涨停家数']
+};
+let radarDate='',radarTask='top';
+function radarData(){
+ const p=data?.radar;
+ if(p?.version!=='radar-v1'||p.d!==data.d||p.t!==data.t||!Array.isArray(p.days))return null;
+ const last=p.days.at(-1),dates=new Map(archive.map(e=>[e.d,e.t]));
+ if(last?.d!==p.d||last.t!==p.t||last.forward!==p.forward)return null;
+ if(!p.days.every((e,i)=>e&&validDay(e.d)&&validDay(e.t)&&e.d<e.t&&e.t<=p.t&&
+   (!i||e.d>p.days[i-1].d)&&(!dates.has(e.d)||dates.get(e.d)===e.t)&&typeof e.forward==='boolean'))return null;
+ return p;
+}
+function radarLink(){
+ const p=radarData();
+ return `<a class="profitLink" href="#radar"><b>热点预测 · 试验 →</b><small>${p?'涨停前三已有 '+num(p.scores?.forward?.top?.days)+' 个前向可比日。':'当前 D、T 日期缺少匹配记录。'}六项行业任务与个股风险单独检验，不计入已启用候选。</small></a>`;
+}
+function selectRadarDay(d){
+ if(!validDay(d))return;
+ radarDate=d===data?.d?'':d;
+ renderLab();
+ $('radarDay')?.focus({preventScroll:true});
+}
+const radarScore=v=>Number.isFinite(v)&&score(v)?(v*100).toFixed(1):'—';
+const radarSigned=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2):'—';
+const nameList=v=>Array.isArray(v)&&v.every(x=>typeof x==='string')?v:[];
+const listText=(names,empty='—')=>names.length?names.map(esc).join('、'):empty;
+function radarCompare(e,k){
+ const picks=nameList(e.picks?.[k]),base=nameList(e.base?.[k]);
+ const actual=e.actual?.[k],missing=nameList(e.unresolved?.[k]);
+ const ready=Array.isArray(actual)&&actual.every(x=>typeof x==='string');
+ const pending=!ready||[...picks,...base,...nameList(e.ref20?.[k])].some(s=>missing.includes(s));
+ const hits=group=>!group.length?'不估':pending?'待核':group.filter(s=>actual.includes(s)).length+' / '+group.length;
+ const result=s=>!ready||missing.includes(s)?'待核':actual.includes(s)?'命中':'未命中';
+ return {picks,base,actual,missing,ready,pending,hits,result};
+}
+function radarLeaders(e,rows){
+ const {picks,result}=radarCompare(e,'top');
+ const cards=picks.map((name,i)=>{
+  const a=rows.get(name);
+  return `<li><strong>0${i+1}</strong><b>${esc(name)}</b><small>D 涨停 ${num(a?.n)} 家 · ${esc(a?.phase||'待核')} · T ${result(name)}</small></li>`;
+ });
+ return `<div class="banner radarLeaders"><div class="apart"><h2>${dateText(e.t)} · 行业涨停前三候选</h2>
+  <span>${profitMark(e.forward)} · ${stamp(e.created)} 北京时间</span></div>
+  ${cards.length?'<ol>'+cards.join('')+'</ol>':'<p>暂无符合条件的候选或训练样本不足，本期不估。</p>'}</div>`;
+}
+function radarDaily(e){
+ const rows=Object.entries(radarTasks).map(([k,[title,,basis]])=>{
+  const {picks,base,actual,missing,ready,pending,hits}=radarCompare(e,k);
+  const labels=r=>listText(r,'不估');
+  const actualText=ready?listText(actual,'无明确事件'):'待核';
+  const ref=nameList(e.ref20?.[k]);
+  const affected=missing.filter(name=>picks.includes(name)||base.includes(name)||ref.includes(name));
+  return tr([`<button class="radarMode" data-radar-task="${k}" aria-pressed="${k===radarTask}">${title}</button>`,
+   labels(picks),hits(picks),hits(base),hits(ref),`${labels(base)}<small>${basis}</small>`,
+   `<span class="radarActual">${actualText}</span>${ready&&pending?'<small class="radarActual">待核 · '+listText(affected)+'</small>':''}`,
+   num(e.trained?.[k])],k===radarTask);
+ });
+ const ref=nameList(e.ref20?.[radarTask]);
+ return panel('六项预测与核验','点任务名查看依据。各项独立排序，入选表示值得观察，可能同时出现相反方向。若任一对照组或模型选中阶段待核的行业，当日不计入该任务的配对统计。',
+  ['任务','模型候选','模型命中','基准命中','20 日命中','简单基准','实际达到目标','训练日'],rows)+
+  note(radarTasks[radarTask][0]+' · 近 20 日平均涨停家数占比基准选出 '+(ref.join('、')||'暂无可比记录')+'。');
+}
+function radarFunds(e,rows){
+ const [name,definition]=radarTasks[radarTask];
+ const {picks,result}=radarCompare(e,radarTask);
+ const list=picks.map((s,i)=>{
+  const v=rows.get(s);
+  return tr([`<b>${i+1}　${esc(s)}</b>`,radarScore(v?.[radarTask]),result(s),tag(v?.phase),
+   num(v?.n),num(v?.added),num(v?.kept),ratio(v?.breadth),radarSigned(v?.money),radarSigned(v?.flow)]);
+ });
+ return '<div id="radarFunds">'+panel(name+' · 入选依据与资金参考',definition+' 排序分按 100 分展示，不是概率。无合格候选或样本不足时不估。',
+ ['行业','排序分','核验','D 阶段','涨停','新进','续板','活跃样本上涨比例','成交占比变化（百分点）','净流入（亿）'],list)+
+ note('阶段独立重算，未使用申万资金数据，可能与轮动观察页不同。申万资金仅供对照，行业覆盖有限，缺失留空。')+'</div>';
+}
+function radarScores(p){
+ const rows=Object.entries(radarTasks).flatMap(([k,[name]])=>['history','forward'].map(scope=>{
+  const s=p.scores?.[scope]?.[k]||{},review=p.reviews?.[k];
+  const decision=scope==='history'?'—':review?num(review.days)+' 日 · '+step(review.passed):'待积累';
+  const hits=n=>s.total&&count(n)?num(n)+' / '+num(s.total):'—';
+  return tr([name,scope==='forward'?'前向冻结':'历史复算',num(s.days),hits(s.hit),hits(s.base),hits(s.ref20),
+    share(s.hit,s.total),share(s.base,s.total),num(s.any),num(s.invalid),s.actual?num(s.covered)+' / '+num(s.actual):'—',decision]);
+ }));
+ const ties=p.scores?.history?.top?.ties;
+ const tieNote=ties&&p.scores.history.top.total?note(`历史涨停前三按行业名处理并列。若改为平分边界席位，模型折算命中 ${ties.hit} 席，简单基准 ${ties.base} 席，20 日基准 ${ties.ref20} 席。`):'';
+ return '<div id="radarScores">'+panel('同批命中对照 · 全部存档','按同批可比日统计命中席次与入选席次。覆盖数为实际事件中已在 D 候选范围内的次数。历史复算与前向分开，切换单日不改变累计结果。',
+  ['任务','证据','可比日','模型命中','基准命中','20 日基准','模型命中率','基准命中率','命中至少一席的日数','阶段待核排除日','覆盖 / 实际','最近研究复核'],rows)+tieNote+'</div>';
+}
+function radarRisk(p,e){
+ const risk=p.risk;
+ const rows=risk?.version==='turn-risk-v1'?risk.days?.[e.d]:null;
+ if(!Array.isArray(rows)||!rows.every(r=>r&&typeof r.code==='string'&&[r.down,r.noDown,r.base,r.score].every(score))||
+    new Set(rows.map(r=>r.code)).size!==rows.length)return note('所选信号日缺少有效的个股风险记录，暂不估计。');
+ const alerts=rows.map(r=>{
+  const own=r.score==null&&r.noDown!=null;
+  const flag=`<span class="tag ${r.flag==='预警'?'hot':r.flag==='未触发'?'':'weak'}">${own&&r.down==null?'不适用':esc(r.flag||'待核')}</span>`;
+  return tr([`<b>${r.rank?'盈'+num(r.rank)+'　':''}${esc(r.name)}</b><small>${esc(r.code)}</small>`,
+   `<b>${esc(r.industry)}</b><small>${esc(r.role)}</small>`,flag,
+   `<b>${radarScore(r.score??r.noDown)}</b>${own?'<small>仅个股</small>':''}`,tag(r.sector),tag(r.stock),
+   radarScore(r.down),radarScore(r.base),radarScore(r.noDown),
+   r.status==='SETTLED'?money(r.net):esc(profitStatuses[r.status]||'待核'),`<span class="radarRole">${esc(r.roleWhy||'—')}</span>`]);
+ });
+ return '<div id="radarRisk">'+panel('榜内个股 · 行业地位与亏损风险',
+  '按 D 日原盈利名次展示。仅对符合退潮候选条件的行业计算联合分，达到 '+radarScore(risk.threshold)+' 分触发研究预警。其余保留个股分，标注「不适用」。分数未经概率校准，未触发仍可能亏损。',
+  ['原名次 / 股票','行业 / 地位','联合预警','风险分','行业阶段','个股阶段','行业退潮分','仅名次分','仅个股分','模拟净额','地位依据'],alerts)+'</div>';
+}
+function riskScores(risk){
+ if(risk?.version!=='turn-risk-v1')return '';
+ const list=['history','forward'].flatMap(scope=>['all','both','allOwn','bothOwn'].map(k=>{
+  const r=risk[scope]?.[k]||{},own=k.endsWith('Own');
+  const amount=n=>r.n>0?money(n):'—';
+  return tr([scope==='history'?'历史复算':'前向冻结',k.startsWith('both')?'盈1、盈2':'全榜',own?'仅个股':'加退潮',
+   num(r.scored)+' / '+num(r.total),num(r.dates),num(r.n),num(r.flagged),num(r.hits),num(r.missed),ratio(r.precision),ratio(r.recall),
+   amount(r.delta),own?'—':amount(r.increment),amount(r.baseDelta),amount(r.noDownDelta),fmt(r.brier),fmt(r.baseBrier),fmt(r.noDownBrier)]);
+ }));
+ return panel('个股风险对照 · 全部存档',
+  '仅统计有评分且已核实成交、退出的模拟交易。净差为模拟跳过预警后避开的亏损减去错过的盈利。退潮增量只比较同批有联合分的个股，不能跨样本相减。误差按日等权，越小越好。',
+  ['证据','范围','模型','有分 / 信号','可比日','成交','预警','避亏','错过盈利','预警中亏损占比','亏损中预警占比','模拟净差','退潮增量','仅名次净差','仅个股净差','均方误差','仅名次误差','仅个股误差'],list);
+}
+function radarView(){
+ const p=radarData();
+ if(!p)return note(data?'热点预测暂缺与当前 D、T 日期相符的有效记录，暂不估计。':'正在核验热点预测记录…');
+ const latest=p.days.at(-1),e=p.days.find(a=>a.d===radarDate)||latest;
+ const opts=p.days.slice().reverse().map(a=>`<option value="${a.d}" ${e===a?'selected':''}>D ${dateText(a.d)} → T ${dateText(a.t)}</option>`).join('');
+ const i=p.days.indexOf(e);
+ const arrow=(entry,name,sym)=>`<button aria-label="${name}" ${entry?'data-radar-day="'+entry.d+'"':'disabled'}>${sym}</button>`;
+ const head=`<div id="radarView"><div class="apart radarBar">
+  <div class="flex radarPages">${arrow(p.days[i-1],'上一信号日','‹')}<select id="radarDay" aria-label="信号日与目标日">${opts}</select>
+  ${arrow(p.days[i+1],'下一信号日','›')}</div>
+  <button data-radar-day="${latest.d}" ${latest===e?'disabled':''}>最新</button>
+  <small>试验，非买卖建议</small></div>`;
+ if(!Array.isArray(e.rows)||!e.rows.every(a=>a&&typeof a.name==='string'&&count(a.n)&&Object.keys(radarTasks).every(k=>score(a[k])))||
+    new Set(e.rows.map(a=>a.name)).size!==e.rows.length)return head+note('当日行业数据不完整，暂不估计。')+'</div>';
+ const rows=new Map(e.rows.map(a=>[a.name,a]));
+ if(Object.keys(radarTasks).some(k=>{
+  const names=nameList(e.picks?.[k]);
+  return names.length>(k==='hold'?1:3)||new Set(names).size!==names.length||names.some(n=>rows.get(n)?.[k]==null);
+ }))return head+note('候选行业与当日评分不匹配，暂不展示。')+'</div>';
+ return head+radarLeaders(e,rows)+radarDaily(e)+radarFunds(e,rows)+radarReference(p,e)+radarRisk(p,e)+
+  radarScores(p)+riskScores(p.risk)+radarAblation(p)+`<small class="radarMeta">模型版本 ${esc(e.id||'待核')} · 仅用于核验，不改变全池排名及模拟账本。</small></div>`;
+}
+function radarReference(p,e){
+ const f=e.forward?e.fundTest:null,total=p.funds;
+ const compared=n=>count(n)?num(n)+' / 3':'待核';
+ const line=f&&count(f.n)&&f.n>=6?`<div class="flex"><b>资金对照 · ${num(f.n)} 个行业</b><span>资金前三　${listText(nameList(f.picks))}（${compared(f.hit)}）</span>
+  <span>同池涨停前三　${listText(nameList(f.base))}（${compared(f.ref)}）</span></div>`:
+  (e.forward?'同日资金覆盖不足，暂不比较。':'资金对照仅限事前冻结日，历史数据不参与。');
+ const stats=total?.days>0?`前向已核 ${num(total.days)} 日，共 ${num(total.days*3)} 席，资金命中 ${num(total.hit)} 席，同池涨停基准命中 ${num(total.base)} 席。`:'暂无可比前向结果。';
+ return `<div class="radarRef">${line}<small>至少 6 个行业同时具备成交占比增量和主动净流入，按两项名次之和取前三，检验 T 日市场涨停前三。${stats}</small></div>`;
+}
+function radarAblation(p){
+ const title='周期信息对盈利的增量 · 独立对照';
+ const rows=['history','forward'].flatMap(scope=>['all','both'].map(k=>{
+  const s=p.ablation?.[scope]?.[k]||{};
+  const value=v=>s.n>0?money(v):'—';
+  const delta=Number.isSafeInteger(s.joint)&&Number.isSafeInteger(s.rank)?s.joint-s.rank:null;
+  return tr([scope==='history'?'历史复算':'前向冻结',k==='all'?'全榜':'盈1、盈2',num(s.days),num(s.n),num(s.fills),
+   value(s.all),value(s.rank),value(s.sector),value(s.stock),value(s.joint),value(delta)]);
+ }));
+ return `<details class="panel"><summary>${title}</summary>
+  <p>使用 D 日收盘阶段，不回补资金数据。每笔模拟预算 10 万元，只计已核验成交和已确认未买的信号，未买计 0 元。四种估值均在估值为负时跳过，不递补。此处不采用「组合盈利」页的同组合 5 日门槛。</p>
+  ${panel('同批模拟净额','三维增量按三维净额减去仅名次净额计算，尚无配对时留空。',
+   ['证据','范围','可比日','可比信号','已核成交','全保留','仅名次','名次＋行业','名次＋个股','三维','三维增量'],rows)}</details>`;
+}
 function loopView(){
  const last=archive.at(-1),models=Object.entries(data.models).filter(([k])=>Object.hasOwn(groups,k));
  const forward=archive.filter(e=>e.forward),old=archive.length-forward.length;
@@ -871,15 +1085,15 @@ function loopView(){
  e.forward?`<span title="${esc(e.ticks.join('、'))}">${e.ticks.length} / 8</span>`:'—',e.forward?step(e.review):'—',e.forward?step(e.nightly):'—',
  !e.forward?'—':e.eligible?'通过':e.review===false||e.nightly===false||e.t<=data.d?'隔离':'待核',
  esc(e.models?.sector||'—')+' / '+esc(e.models?.stock||'—')])));
- return progress+profitLink()+transitionReport()+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
+ return progress+radarLink()+profitLink()+transitionReport()+cards+note('各模型最多取最近 180 个已有验证结果的交易日。至少 20 日、80 行且正负结果齐全才可训练。配对前向满 60 日首次评估，此后每 20 日复评。候选相对基准的误差须前后两半均改善、剔除最佳日后仍改善，且分块抽样误差差值的第 97.5 百分位小于 0。未达标沿用或退回基准。')+
  receipt+note('盘中每 30 分钟闭合，15:00 只核验，16:00 独立复核。8 个时点齐全且通过两次对账才允许盘中样本进入训练。历史复算不计前向。');
 }
-const areas=['today','verify','rotate','phases','profit','loop'];
+const areas=['today','radar','verify','rotate','phases','profit','loop'];
 function renderLab(){
  const daily=area==='today',byDate=area==='verify'||area==='rotate';
  const date=byDate?$('labDay').value:data?.d;
  const available=area==='phases'?Object.keys(studyDays).length>0:!!studyDays[date];
- $('ruleSet').hidden=area==='loop'||area==='profit';
+ $('ruleSet').hidden=area==='loop'||area==='profit'||area==='radar';
  $('researchRules').disabled=!available;
  $('researchRules').setAttribute('aria-pressed',available&&research);
  $('legacyRules').setAttribute('aria-pressed',!available||!research);
@@ -888,7 +1102,7 @@ function renderLab(){
  $('observe').hidden=!daily;
  $('study').hidden=!daily&&area!=='loop';
  $('labView').hidden=daily;
- $('labBar').hidden=daily||area==='loop'||area==='profit'||!archive.length;
+ $('labBar').hidden=daily||area==='loop'||area==='profit'||area==='radar'||!archive.length;
  $('dayLabel').hidden=!byDate;
  $('scopeLabel').hidden=area!=='phases';
  $('taskLabel').hidden=area!=='rotate';
@@ -896,6 +1110,7 @@ function renderLab(){
  for(const btn of $('sections').children)btn.setAttribute('aria-pressed',btn.dataset.page===area);
  if(daily)return;
  const view=$('labView');
+ if(area==='radar'){view.innerHTML=radarView();return}
  if(area==='profit'){view.innerHTML=profitView();return}
  if(!archive.length){view.innerHTML=note(data?'暂未收到可核验的复盘记录。可先查看轮动观察和验证进度。':'正在读取研究档案…');return}
  const e=archive.find(row=>row.d===$('labDay').value)||archive.at(-1);
@@ -913,6 +1128,15 @@ $('sections').onclick=e=>{const k=e.target.closest('button')?.dataset.page;if(k)
 $('labBar').onchange=()=>{pick='';renderLab()};
 $('labView').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.radarDay){selectRadarDay(b.dataset.radarDay);return}
+ if(Object.hasOwn(radarTasks,b.dataset.radarTask)){
+  radarTask=b.dataset.radarTask;
+  const scroll=b.closest('.scroll'),left=scroll.scrollLeft;
+  renderLab();
+  const next=$('labView').querySelector('.radarMode[aria-pressed=true]');
+  if(next){next.closest('.scroll').scrollLeft=left;next.focus({preventScroll:true})}
+  return;
+ }
  const {profitScope:scope,profitGroup:group,profitDay:d}=b.dataset;
  if(d){selectProfitDay(d);return}
  if(Object.hasOwn(profitScopes,scope)||Object.hasOwn(profitGroups,group)){

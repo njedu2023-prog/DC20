@@ -64,6 +64,8 @@ jobs:
           python3 -B rotation/test_loop.py
           python3 -B rotation/test_phase_learning.py
           python3 -B rotation/test_cycle_profit.py
+          python3 -B rotation/test_radar.py
+          python3 -B rotation/test_turn_risk.py
           python3 -B -m unittest discover -s tests -p 'test_*cycle_research.py'
       - name: Validate inputs and compute isolated snapshot
         id: run
