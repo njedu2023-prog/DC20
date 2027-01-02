@@ -180,8 +180,9 @@ def _mount_full_pool(root, site):
 
         page = daily_brand(overlay(root, raw, "full"), "full")
         page = add_x3_column(page, "full")
-        if b'<!-- full-pool-x3-heading -->' in page:
-            raise ValueError("missing full-pool X3 column")
+        if (b'<!-- full-pool-x3-heading -->' in page
+                or (b'id="dc20-x3"' in page and page.count(b'data-field="x3"') != 1)):
+            raise ValueError("expected one full-pool X3 column")
 
         # Keep the checked HTML standalone in the repository. On Pages, serve
         # one immutable recovery file for all four views instead of repeatedly

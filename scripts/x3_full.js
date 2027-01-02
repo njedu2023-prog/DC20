@@ -148,13 +148,6 @@
     button.title='X3 · 盈'+rank+' · '+label+'。'+info;
     button.setAttribute('aria-label',button.title);
     byButton.set(button,{day,rank,code,a,q,state,label,info});
-    if(view.mini) {
-      view.mini.dataset.state=state;
-      view.mini.disabled=button.disabled;
-      view.mini.textContent='X3 · '+label;
-      view.mini.setAttribute('aria-label',button.title);
-      byButton.set(view.mini,byButton.get(button));
-    }
   }
   function popup({day,rank,code,a,q,state,label,info}) {
     document.getElementById('dc20-x3-note')?.remove();
@@ -176,7 +169,7 @@
   }
   document.addEventListener('click',e=>{
     if(e.target.closest?.('#refreshBtn')) recheck();
-    const button=e.target.closest?.('.x3-icon,.xf-mini,.xf-inline');
+    const button=e.target.closest?.('.x3-icon,.xf-inline');
     if(button && byButton.has(button) && !button.disabled) popup(byButton.get(button));
   });
   async function refresh(view) {
@@ -234,13 +227,6 @@
         if(!day || !dayOK(d) || day.d!==d || !recorded || !day.forward || d<'20261221') {
           if(day && dayOK(day.d)) show(item,null,null,['history','未登记','该日早于 X3 前向登记或没有当夜冻结。']);
           continue;
-        }
-        // A small-screen reader can check the warning without scrolling past Ridge.
-        const name=tr.querySelector('[data-field="stock"]');
-        if(name) {
-          const mini=document.createElement('button');
-          mini.type='button'; mini.className='xf-mini xf-badge';
-          name.appendChild(mini); item.mini=mini;
         }
         if(nodes.length!==1 || !stage || !/^\d{6}\.(SH|SZ|BJ)$/.test(item.code)) { show(item,null,null);continue; }
         items.push(item);

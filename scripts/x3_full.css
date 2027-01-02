@@ -5,13 +5,9 @@
 #stagePanel .x3-icon:not(:disabled):hover{border-color:currentColor}
 #stagePanel .x3-icon:focus-visible,#dc20-x3-note :focus-visible{outline:3px solid #098875;outline-offset:2px}
 #stagePanel .x3-ring{display:none;pointer-events:none}
-#stagePanel .xf-mini{display:none}
 .list button.xf-inline{display:flex;min-height:24px;font-size:11px;padding:3px 5px;margin:5px auto 0;line-height:1.2;cursor:pointer}
 .list button.xf-inline:hover{border-color:currentColor}
 @media(max-width:790px){.list button.xf-inline{margin-left:auto;margin-right:0}}
-@media(max-width:900px){
- #stagePanel:not(:has([data-x3="focus"][aria-pressed="true"])) .xf-mini{display:flex;min-height:24px;padding:3px 6px;margin-top:3px;font-size:11px;box-shadow:none;cursor:pointer}
-}
 #stagePanel .x3-icon[data-state=red] .x3-ring{display:block;width:19px;height:21px}
 #stagePanel .x3-icon[data-state=red],.xf-badge[data-state=red]{background:#b91d23;color:white;border-color:#a8141e}
 #stagePanel .x3-icon[data-state=trial],.xf-badge[data-state=trial]{color:#fff;background:#7241a2}

@@ -161,11 +161,12 @@ def test_full_public_identity_and_independent_trial_states():
       ...rank===1?{}:{trial_id:'X3-F'+rank+'-v1'}});
     async function check(expected,change=()=>{},bad=false,stall='') {
       const map=new Map();
+      const stock={appendChild(){assert.fail('X3 must only appear in the warning column')}};
       const body={querySelectorAll(q) {
         const n=+q.match(/"(\d+)"/)[1],button={dataset:{},isConnected:true,querySelector:()=>({}),setAttribute(){}};
         map.set(n,button);
         return [{dataset:{code:row(n).code},querySelector:k=>k==='.x3-icon'?button:
-          k.includes('stage-transition')?{textContent:'2→3'}:null}];
+          k.includes('stage-transition')?{textContent:'2→3'}:k.includes('stock')?stock:null}];
       }};
       const rows=[{...publicRow}], trial=[1,2,13].map(row);
       change(rows,trial);
@@ -181,7 +182,7 @@ def test_full_public_identity_and_independent_trial_states():
           return new Promise(()=>{});
         return {ok:true,arrayBuffer:async()=>files[f]};
       };
-      vm.runInNewContext(payload,{window,document:{addEventListener(k,fn){events[k]=fn}},
+      vm.runInNewContext(payload,{window,document:{createElement:()=>({}),addEventListener(k,fn){events[k]=fn}},
         crypto:crypto.webcrypto,TextDecoder,AbortController,clearTimeout,fetch,setInterval(){},
         setTimeout:(fn,ms,...args)=>setTimeout(fn,ms/50,...args)});
       window.dc20X3(body,d,recorded,day);
